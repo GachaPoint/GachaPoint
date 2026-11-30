@@ -19,6 +19,7 @@ import ru.menshovanton.gachapoint.testutil.InMemoryTrackerTestHarness;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class CalendarRepositoryTest {
@@ -491,5 +492,69 @@ public class CalendarRepositoryTest {
         AtomicReference<Integer> completedCount = new AtomicReference<>(-1);
         harness.databaseRepository.getCompletedDailiesCountInRange(GameType.GENSHIN, year, 10, 15, completedCount::set);
         assertEquals(2, (int) completedCount.get());
+    }
+
+    @Test
+    public void calculateRestorePlanHandlesBoundaryAndMultiPassCases() {
+        LocalDate today = LocalDate.of(2026, 11, 30);
+
+        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 0, false, 0));
+        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 180, true, 0));
+        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 181, false, 0));
+
+        CalendarRepository.RestorePlan lastDayPlan = CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 0, true, 0);
+        assertNotNull(lastDayPlan);
+        assertEquals(1, lastDayPlan.subCount);
+        assertEquals(LocalDate.of(2026, 11, 1), lastDayPlan.startDate);
+        assertEquals(today, lastDayPlan.endDate);
+        assertEquals(29, lastDayPlan.pastDaysCount);
+        assertEquals(30, lastDayPlan.receivedDates.size());
+        assertEquals(0, lastDayPlan.missedDates.size());
+
+        CalendarRepository.RestorePlan boughtTodayPlan = CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 29, true, 5);
+        assertNotNull(boughtTodayPlan);
+        assertEquals(1, boughtTodayPlan.subCount);
+        assertEquals(today, boughtTodayPlan.startDate);
+        assertEquals(today.plusDays(29), boughtTodayPlan.endDate);
+        assertEquals(0, boughtTodayPlan.pastDaysCount);
+        assertEquals(0, boughtTodayPlan.pastMissedCount);
+        assertEquals(1, boughtTodayPlan.receivedDates.size());
+
+        CalendarRepository.RestorePlan crossYearPlan = CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 47, true, 2);
+        assertNotNull(crossYearPlan);
+        assertEquals(2, crossYearPlan.subCount);
+        assertEquals(60, crossYearPlan.totalDays);
+        assertEquals(LocalDate.of(2026, 11, 18), crossYearPlan.startDate);
+        assertEquals(LocalDate.of(2027, 1, 16), crossYearPlan.endDate);
+        assertEquals(12, crossYearPlan.pastDaysCount);
+        assertEquals(10, crossYearPlan.pastClaimedCount);
+        assertEquals(2, crossYearPlan.pastMissedCount);
+        assertEquals(11, crossYearPlan.receivedDates.size());
+        assertEquals(2, crossYearPlan.missedDates.size());
+    }
+
+    @Test
+    public void restoreSubscriptionMarksPastDaysAndRespectsPiggyBankToggle() {
+        AtomicBoolean restored = new AtomicBoolean(false);
+        repo.restoreSubscription(GameType.GENSHIN, 15, true, 2, false, restored::set);
+        assertTrue(restored.get());
+        assertEquals(1, repo.getSubsCount(GameType.GENSHIN));
+
+        LocalDate today = LocalDate.now();
+        AtomicReference<SubscriptionEntity> activeRef = new AtomicReference<>();
+        harness.databaseRepository.getActiveSubscription(GameType.GENSHIN, today.toEpochDay(), activeRef::set);
+        SubscriptionEntity sub = activeRef.get();
+        assertNotNull(sub);
+        assertEquals(13 * 90, sub.claimed);
+        assertEquals(2 * 90, sub.missed);
+        assertEquals(15 * 90, sub.wait);
+
+        assertEquals(12 * 90, harness.preferences.getPiggyBankSpentSubsGems(GameType.GENSHIN));
+        assertEquals(0, piggy.getSubsProgress(GameType.GENSHIN));
+        assertEquals(90, piggy.getAutoSubsRemainderGems(GameType.GENSHIN));
+
+        AtomicBoolean duplicateRestore = new AtomicBoolean(true);
+        repo.restoreSubscription(GameType.GENSHIN, 10, false, 0, true, duplicateRestore::set);
+        assertFalse(duplicateRestore.get());
     }
 }

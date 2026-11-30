@@ -176,10 +176,23 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_open_restore_sub"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/genshin_font"
+        android:minHeight="36dp"
+        android:paddingHorizontal="4dp"
+        android:text="@string/dialog_add_sub_restore_link"
+        android:textColor="@color/check"
+        android:textSize="13sp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:gravity="end"
         android:orientation="horizontal">
 

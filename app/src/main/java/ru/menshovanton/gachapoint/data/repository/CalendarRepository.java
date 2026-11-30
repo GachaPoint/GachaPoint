@@ -3,9 +3,11 @@ package ru.menshovanton.gachapoint.data.repository;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -837,5 +839,165 @@ public class CalendarRepository {
         if (gameType == null) return subsCount;
         Integer count = subsCounts.get(gameType);
         return count != null ? count : 0;
+    }
+
+    public static class RestorePlan {
+        public final int subCount;
+        public final int totalDays;
+        public final LocalDate startDate;
+        public final LocalDate endDate;
+        public final int pastDaysCount;
+        public final int pastClaimedCount;
+        public final int pastMissedCount;
+        public final List<LocalDate> receivedDates;
+        public final List<LocalDate> missedDates;
+
+        public RestorePlan(
+                int subCount,
+                int totalDays,
+                LocalDate startDate,
+                LocalDate endDate,
+                int pastDaysCount,
+                int pastClaimedCount,
+                int pastMissedCount,
+                List<LocalDate> receivedDates,
+                List<LocalDate> missedDates
+        ) {
+            this.subCount = subCount;
+            this.totalDays = totalDays;
+            this.startDate = startDate;
+            this.endDate = endDate;
+            this.pastDaysCount = pastDaysCount;
+            this.pastClaimedCount = pastClaimedCount;
+            this.pastMissedCount = pastMissedCount;
+            this.receivedDates = receivedDates;
+            this.missedDates = missedDates;
+        }
+    }
+
+    @Nullable
+    public static RestorePlan calculateRestorePlan(
+            @Nullable GameType gameType,
+            @Nullable LocalDate today,
+            int remainingDays,
+            boolean claimedToday,
+            int missedPastDays
+    ) {
+        if (gameType == null || today == null || remainingDays < 0) {
+            return null;
+        }
+        int duration = gameType.getSubscriptionDurationDays();
+        int maxDays = gameType.getMaxSubs() * duration;
+        int effectiveDaysFromToday = claimedToday ? remainingDays + 1 : remainingDays;
+        if (effectiveDaysFromToday <= 0 || effectiveDaysFromToday > maxDays) {
+            return null;
+        }
+
+        int subCount = (int) Math.ceil(effectiveDaysFromToday / (double) duration);
+        int totalDays = subCount * duration;
+        LocalDate endDate = today.plusDays(effectiveDaysFromToday - 1L);
+        LocalDate startDate = endDate.minusDays(totalDays - 1L);
+
+        int pastDaysCount = (int) ChronoUnit.DAYS.between(startDate, today);
+        int clampedMissed = Math.max(0, Math.min(missedPastDays, pastDaysCount));
+        int pastClaimedCount = pastDaysCount - clampedMissed;
+
+        List<LocalDate> receivedDates = new ArrayList<>(pastClaimedCount + (claimedToday ? 1 : 0));
+        List<LocalDate> missedDates = new ArrayList<>(clampedMissed);
+        for (int i = 0; i < pastClaimedCount; i++) {
+            receivedDates.add(startDate.plusDays(i));
+        }
+        for (int i = pastClaimedCount; i < pastDaysCount; i++) {
+            missedDates.add(startDate.plusDays(i));
+        }
+        if (claimedToday) {
+            receivedDates.add(today);
+        }
+
+        return new RestorePlan(
+                subCount,
+                totalDays,
+                startDate,
+                endDate,
+                pastDaysCount,
+                pastClaimedCount,
+                clampedMissed,
+                receivedDates,
+                missedDates
+        );
+    }
+
+    public void restoreSubscription(
+            GameType gameType,
+            int remainingDays,
+            boolean claimedToday,
+            int missedPastDays,
+            boolean addPastToPiggyBank,
+            DatabaseRepository.Callback<Boolean> callback
+    ) {
+        LocalDate today = LocalDate.now();
+        long todayEpoch = today.toEpochDay();
+        RestorePlan plan = calculateRestorePlan(gameType, today, remainingDays, claimedToday, missedPastDays);
+        if (plan == null) {
+            if (callback != null) callback.onResult(false);
+            return;
+        }
+
+        getActiveSubscriptionPruned(gameType, today, activeSub -> {
+            if (activeSub != null && todayEpoch <= activeSub.endDate) {
+                if (callback != null) callback.onResult(false);
+                return;
+            }
+
+            databaseRepository.getSubscriptionsInRange(gameType, plan.startDate.toEpochDay(), plan.endDate.toEpochDay(), overlapping -> {
+                if (overlapping != null && !overlapping.isEmpty()) {
+                    if (callback != null) callback.onResult(false);
+                    return;
+                }
+
+                List<Integer> years = new ArrayList<>();
+                for (int y = plan.startDate.getYear(); y <= plan.endDate.getYear(); y++) {
+                    years.add(y);
+                }
+
+                int currencyPerDay = gameType.getCurrencyPerDay();
+                SubscriptionEntity newSub = new SubscriptionEntity(
+                        gameType.getCode(),
+                        plan.subCount,
+                        plan.startDate.toEpochDay(),
+                        plan.endDate.toEpochDay(),
+                        0,
+                        0,
+                        plan.totalDays * currencyPerDay
+                );
+
+                ensureYearsInitialized(years, 0, () ->
+                        databaseRepository.insertSubscription(newSub, id -> {
+                            newSub.id = id != null ? id.intValue() : 0;
+                            setSubsCount(gameType, plan.subCount);
+
+                            if (!addPastToPiggyBank && plan.pastClaimedCount > 0) {
+                                recordSpentSubsGems(gameType, plan.pastClaimedCount * currencyPerDay);
+                            }
+
+                            Runnable finish = () -> {
+                                if (callback != null) callback.onResult(true);
+                            };
+
+                            if (!plan.receivedDates.isEmpty() && !plan.missedDates.isEmpty()) {
+                                setDaysSubscriptionStatusBatch(plan.receivedDates, gameType, DayState.STATUS_RECEIVED, () ->
+                                        setDaysSubscriptionStatusBatch(plan.missedDates, gameType, DayState.STATUS_MISSED, finish)
+                                );
+                            } else if (!plan.receivedDates.isEmpty()) {
+                                setDaysSubscriptionStatusBatch(plan.receivedDates, gameType, DayState.STATUS_RECEIVED, finish);
+                            } else if (!plan.missedDates.isEmpty()) {
+                                setDaysSubscriptionStatusBatch(plan.missedDates, gameType, DayState.STATUS_MISSED, finish);
+                            } else {
+                                calculateMissesAndClaims(gameType, today.getYear(), finish);
+                            }
+                        })
+                );
+            });
+        });
     }
 }

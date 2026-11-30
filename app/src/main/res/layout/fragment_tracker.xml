@@ -515,6 +515,19 @@
                         app:iconSize="14dp"
                         app:iconTint="@color/white" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_tracker_restore_sub_empty"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="4dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="0dp"
+                        android:text="@string/tracker_btn_restore_sub"
+                        android:textColor="@color/check"
+                        android:textSize="12sp" />
+
                 </LinearLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout

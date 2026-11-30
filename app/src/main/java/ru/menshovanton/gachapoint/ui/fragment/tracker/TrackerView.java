@@ -12,6 +12,8 @@ import android.os.LocaleList;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.transition.ChangeBounds;
 import android.transition.Fade;
 import android.transition.TransitionManager;
@@ -49,6 +51,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.textfield.TextInputEditText;
 
 import java.time.LocalDate;
 import java.time.Month;
@@ -62,6 +65,7 @@ import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.data.repository.CalendarRepository;
 import ru.menshovanton.gachapoint.domain.enums.DayState;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.TrackerMode;
@@ -107,6 +111,7 @@ public class TrackerView extends Fragment {
     private View llTrackerSubEmpty;
     private View clTrackerStatsActive;
     private MaterialButton btnTrackerAddSubEmpty;
+    private MaterialButton btnTrackerRestoreSubEmpty;
 
     private FrameLayout flActionsContainer;
     private LinearLayout llActions;
@@ -195,9 +200,13 @@ public class TrackerView extends Fragment {
         llTrackerSubEmpty = view.findViewById(R.id.ll_tracker_sub_empty);
         clTrackerStatsActive = view.findViewById(R.id.cl_tracker_stats_active);
         btnTrackerAddSubEmpty = view.findViewById(R.id.btn_tracker_add_sub_empty);
+        btnTrackerRestoreSubEmpty = view.findViewById(R.id.btn_tracker_restore_sub_empty);
 
         if (btnTrackerAddSubEmpty != null) {
             btnTrackerAddSubEmpty.setOnClickListener(v -> showAddSubscriptionDialog(LocalDate.now()));
+        }
+        if (btnTrackerRestoreSubEmpty != null) {
+            btnTrackerRestoreSubEmpty.setOnClickListener(v -> viewModel.onRestoreClick());
         }
 
         claimPrimogems = view.findViewById(R.id.tv_received_gems);
@@ -384,6 +393,7 @@ public class TrackerView extends Fragment {
         llTrackerSubEmpty = null;
         clTrackerStatsActive = null;
         btnTrackerAddSubEmpty = null;
+        btnTrackerRestoreSubEmpty = null;
         flActionsContainer = null;
         llActions = null;
         llSelectionActions = null;
@@ -434,6 +444,7 @@ public class TrackerView extends Fragment {
         });
 
         viewModel.getOpenAddSubscriptionDialogEvent().observe(getViewLifecycleOwner(), this::showAddSubscriptionDialog);
+        viewModel.getOpenRestoreSubscriptionDialogEvent().observe(getViewLifecycleOwner(), unused -> showRestoreSubscriptionDialog());
 
         viewModel.getOpenSubAddingDialogEvent().observe(getViewLifecycleOwner(), unused -> {
             Context context = getContext();
@@ -1096,6 +1107,7 @@ public class TrackerView extends Fragment {
         if (getActivity() instanceof MainActivityView) {
             ((MainActivityView) getActivity()).showCalendarMenu(new MainActivityView.OnCalendarMenuClickListener() {
                 @Override public void onAdd() { viewModel.onAddClick(); }
+                @Override public void onRestore() { viewModel.onRestoreClick(); }
                 @Override public void onDel() { viewModel.onDelClick(); }
                 @Override public void onRecovery() { viewModel.recoveryMissDay(); }
                 @Override public void onCancel() { viewModel.onCancelCheck(); }
@@ -1137,8 +1149,17 @@ public class TrackerView extends Fragment {
         TextView tvDuration = dialog.findViewById(R.id.tv_preview_duration);
         TextView tvReward = dialog.findViewById(R.id.tv_preview_reward);
         TextView tvStartDate = dialog.findViewById(R.id.tv_preview_start_date);
+        MaterialButton btnOpenRestore = dialog.findViewById(R.id.btn_open_restore_sub);
         MaterialButton btnCancel = dialog.findViewById(R.id.btn_cancel_add_sub);
         MaterialButton btnConfirm = dialog.findViewById(R.id.btn_confirm_add_sub);
+
+        if (btnOpenRestore != null) {
+            btnOpenRestore.setVisibility(currentSubs == 0 ? View.VISIBLE : View.GONE);
+            btnOpenRestore.setOnClickListener(v -> {
+                dialog.dismiss();
+                viewModel.onRestoreClick();
+            });
+        }
 
         if (ivCurrency != null) ivCurrency.setImageResource(currentGame.getCurrencyIconResId());
         if (tvTitle != null) tvTitle.setText(currentGame.getSubscriptionNameResId());
@@ -1242,6 +1263,274 @@ public class TrackerView extends Fragment {
                     dialog.dismiss();
                     viewModel.addSubscriptionChain(selectedCount[0], effectiveStartDate);
                 }
+            });
+        }
+
+        dialog.show();
+    }
+
+    public void showRestoreSubscriptionDialog() {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        GameType currentGame = viewModel.getCurrentGameType();
+        int maxTotalDays = currentGame.getMaxSubs() * currentGame.getSubscriptionDurationDays();
+
+        BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        dialog.setContentView(R.layout.dialog_restore_subscription);
+
+        ViewGroup llRestoreRoot = dialog.findViewById(R.id.ll_restore_root);
+        ImageView ivCurrency = dialog.findViewById(R.id.iv_restore_currency);
+        TextView tvGame = dialog.findViewById(R.id.tv_restore_game);
+        MaterialButton btnDaysMinus = dialog.findViewById(R.id.btn_restore_days_minus);
+        MaterialButton btnDaysPlus = dialog.findViewById(R.id.btn_restore_days_plus);
+        TextInputEditText etDays = dialog.findViewById(R.id.et_restore_remaining_days);
+        TextView tvDaysError = dialog.findViewById(R.id.tv_restore_days_error);
+        ChipGroup chipGroupToday = dialog.findViewById(R.id.chip_group_restore_today);
+        LinearLayout llPastSection = dialog.findViewById(R.id.ll_restore_past_section);
+        ChipGroup chipGroupPast = dialog.findViewById(R.id.chip_group_restore_past);
+        LinearLayout llMissedStepper = dialog.findViewById(R.id.ll_restore_missed_stepper);
+        MaterialButton btnMissedMinus = dialog.findViewById(R.id.btn_restore_missed_minus);
+        TextView tvMissedCount = dialog.findViewById(R.id.tv_restore_missed_count);
+        MaterialButton btnMissedPlus = dialog.findViewById(R.id.btn_restore_missed_plus);
+        MaterialSwitch switchPiggyBank = dialog.findViewById(R.id.switch_restore_piggy_bank);
+        TextView tvPreviewChain = dialog.findViewById(R.id.tv_restore_preview_chain);
+        TextView tvPreviewDates = dialog.findViewById(R.id.tv_restore_preview_dates);
+        TextView tvPreviewPast = dialog.findViewById(R.id.tv_restore_preview_past);
+        MaterialButton btnCancel = dialog.findViewById(R.id.btn_cancel_restore_sub);
+        MaterialButton btnConfirm = dialog.findViewById(R.id.btn_confirm_restore_sub);
+
+        if (ivCurrency != null) ivCurrency.setImageResource(currentGame.getCurrencyIconResId());
+        if (tvGame != null) tvGame.setText(currentGame.getNameResId());
+
+        final int[] remainingDays = {15};
+        final boolean[] claimedToday = {true};
+        final int[] pastMode = {0};
+        final int[] customMissed = {1};
+        final boolean[] updatingText = {false};
+        final boolean[] animateTransitions = {false};
+
+        Locale locale = LocaleList.getDefault().get(0);
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", locale);
+        LocalDate today = LocalDate.now();
+
+        Runnable beginSmoothTransition = () -> {
+            if (!animateTransitions[0]) return;
+            ViewGroup sheetContainer = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            ViewGroup target = sheetContainer != null ? sheetContainer : llRestoreRoot;
+            if (target != null) {
+                TransitionSet transition = new TransitionSet()
+                        .addTransition(new ChangeBounds())
+                        .addTransition(new Fade(Fade.IN | Fade.OUT))
+                        .setDuration(220)
+                        .setInterpolator(new AccelerateDecelerateInterpolator());
+                TransitionManager.beginDelayedTransition(target, transition);
+            }
+        };
+
+        Runnable refreshUi = () -> {
+            beginSmoothTransition.run();
+            int minDays = claimedToday[0] ? 0 : 1;
+            int maxDays = claimedToday[0] ? (maxTotalDays - 1) : maxTotalDays;
+
+            int rawDays = -1;
+            if (etDays != null && etDays.getText() != null) {
+                String txt = etDays.getText().toString().trim();
+                if (!txt.isEmpty()) {
+                    try {
+                        rawDays = Integer.parseInt(txt);
+                    } catch (NumberFormatException ignored) {
+                        rawDays = -1;
+                    }
+                }
+            }
+
+            boolean valid = rawDays >= minDays && rawDays <= maxDays;
+            if (tvDaysError != null) {
+                if (valid) {
+                    tvDaysError.setVisibility(View.GONE);
+                } else {
+                    tvDaysError.setVisibility(View.VISIBLE);
+                    tvDaysError.setText(getString(R.string.dialog_restore_sub_days_error, minDays, maxDays));
+                }
+            }
+            if (btnConfirm != null) {
+                btnConfirm.setEnabled(valid);
+                btnConfirm.setAlpha(valid ? 1.0f : 0.4f);
+            }
+
+            if (!valid) {
+                if (llPastSection != null) llPastSection.setVisibility(View.GONE);
+                if (tvPreviewChain != null) tvPreviewChain.setText("");
+                if (tvPreviewDates != null) tvPreviewDates.setText("");
+                if (tvPreviewPast != null) tvPreviewPast.setText("");
+                return;
+            }
+
+            remainingDays[0] = rawDays;
+            CalendarRepository.RestorePlan basePlan = CalendarRepository.calculateRestorePlan(
+                    currentGame, today, rawDays, claimedToday[0], 0
+            );
+            if (basePlan == null) return;
+
+            int pastDays = basePlan.pastDaysCount;
+            if (llPastSection != null) {
+                llPastSection.setVisibility(pastDays > 0 ? View.VISIBLE : View.GONE);
+            }
+
+            if (pastDays > 0) {
+                if (customMissed[0] > pastDays) customMissed[0] = pastDays;
+                if (customMissed[0] < 1) customMissed[0] = 1;
+            }
+            if (tvMissedCount != null) {
+                tvMissedCount.setText(String.valueOf(customMissed[0]));
+            }
+            if (llMissedStepper != null) {
+                llMissedStepper.setVisibility(pastMode[0] == 1 && pastDays > 0 ? View.VISIBLE : View.GONE);
+            }
+
+            int effectiveMissed = 0;
+            if (pastDays > 0) {
+                if (pastMode[0] == 1) {
+                    effectiveMissed = customMissed[0];
+                } else if (pastMode[0] == 2) {
+                    effectiveMissed = pastDays;
+                }
+            }
+
+            CalendarRepository.RestorePlan plan = CalendarRepository.calculateRestorePlan(
+                    currentGame, today, rawDays, claimedToday[0], effectiveMissed
+            );
+            if (plan == null) return;
+
+            if (tvPreviewChain != null) {
+                tvPreviewChain.setText(getString(R.string.dialog_restore_sub_preview_chain, plan.subCount, plan.totalDays));
+            }
+            if (tvPreviewDates != null) {
+                tvPreviewDates.setText(getString(
+                        R.string.dialog_restore_sub_preview_dates,
+                        plan.startDate.format(dateFormatter),
+                        plan.endDate.format(dateFormatter)
+                ));
+            }
+            if (tvPreviewPast != null) {
+                if (plan.pastDaysCount == 0) {
+                    tvPreviewPast.setText(R.string.dialog_restore_sub_preview_no_past);
+                } else {
+                    tvPreviewPast.setText(getString(
+                            R.string.dialog_restore_sub_preview_past,
+                            plan.pastClaimedCount,
+                            plan.pastMissedCount
+                    ));
+                }
+            }
+        };
+
+        if (etDays != null) {
+            etDays.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override
+                public void afterTextChanged(Editable s) {
+                    if (!updatingText[0]) {
+                        refreshUi.run();
+                    }
+                }
+            });
+        }
+
+        if (btnDaysMinus != null) {
+            btnDaysMinus.setOnClickListener(v -> {
+                int minDays = claimedToday[0] ? 0 : 1;
+                int next = Math.max(minDays, remainingDays[0] - 1);
+                remainingDays[0] = next;
+                if (etDays != null) {
+                    updatingText[0] = true;
+                    etDays.setText(String.valueOf(next));
+                    etDays.setSelection(etDays.getText() != null ? etDays.getText().length() : 0);
+                    updatingText[0] = false;
+                }
+                refreshUi.run();
+            });
+        }
+
+        if (btnDaysPlus != null) {
+            btnDaysPlus.setOnClickListener(v -> {
+                int maxDays = claimedToday[0] ? (maxTotalDays - 1) : maxTotalDays;
+                int next = Math.min(maxDays, remainingDays[0] + 1);
+                remainingDays[0] = next;
+                if (etDays != null) {
+                    updatingText[0] = true;
+                    etDays.setText(String.valueOf(next));
+                    etDays.setSelection(etDays.getText() != null ? etDays.getText().length() : 0);
+                    updatingText[0] = false;
+                }
+                refreshUi.run();
+            });
+        }
+
+        if (chipGroupToday != null) {
+            chipGroupToday.setOnCheckedStateChangeListener((group, checkedIds) -> {
+                if (checkedIds.isEmpty()) return;
+                claimedToday[0] = checkedIds.get(0) == R.id.chip_restore_today_yes;
+                refreshUi.run();
+            });
+        }
+
+        if (chipGroupPast != null) {
+            chipGroupPast.setOnCheckedStateChangeListener((group, checkedIds) -> {
+                if (checkedIds.isEmpty()) return;
+                int id = checkedIds.get(0);
+                if (id == R.id.chip_restore_past_all_claimed) {
+                    pastMode[0] = 0;
+                } else if (id == R.id.chip_restore_past_some_missed) {
+                    pastMode[0] = 1;
+                } else if (id == R.id.chip_restore_past_all_missed) {
+                    pastMode[0] = 2;
+                }
+                refreshUi.run();
+            });
+        }
+
+        if (btnMissedMinus != null) {
+            btnMissedMinus.setOnClickListener(v -> {
+                if (customMissed[0] > 1) {
+                    customMissed[0]--;
+                    refreshUi.run();
+                }
+            });
+        }
+
+        if (btnMissedPlus != null) {
+            btnMissedPlus.setOnClickListener(v -> {
+                customMissed[0]++;
+                refreshUi.run();
+            });
+        }
+
+        refreshUi.run();
+        animateTransitions[0] = true;
+
+        if (btnCancel != null) {
+            btnCancel.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        if (btnConfirm != null) {
+            btnConfirm.setOnClickListener(v -> {
+                CalendarRepository.RestorePlan basePlan = CalendarRepository.calculateRestorePlan(
+                        currentGame, today, remainingDays[0], claimedToday[0], 0
+                );
+                if (basePlan == null) return;
+                int missed = 0;
+                if (basePlan.pastDaysCount > 0) {
+                    if (pastMode[0] == 1) {
+                        missed = Math.min(customMissed[0], basePlan.pastDaysCount);
+                    } else if (pastMode[0] == 2) {
+                        missed = basePlan.pastDaysCount;
+                    }
+                }
+                boolean addToPiggy = switchPiggyBank != null && switchPiggyBank.isChecked();
+                dialog.dismiss();
+                viewModel.restoreSubscription(remainingDays[0], claimedToday[0], missed, addToPiggy);
             });
         }
 

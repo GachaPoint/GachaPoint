@@ -269,6 +269,7 @@ public class MainActivityView extends AppCompatActivity {
 
     public interface OnCalendarMenuClickListener {
         void onAdd();
+        void onRestore();
         void onDel();
         void onRecovery();
         void onCancel();
@@ -281,6 +282,7 @@ public class MainActivityView extends AppCompatActivity {
 
         setDialogClickListener(dialog, R.id.ll_multi_select, listener::onMultiSelect);
         setDialogClickListener(dialog, R.id.ll_add, listener::onAdd);
+        setDialogClickListener(dialog, R.id.ll_restore_sub, listener::onRestore);
         setDialogClickListener(dialog, R.id.ll_delete, listener::onDel);
         setDialogClickListener(dialog, R.id.ll_mark_up_missed_day, listener::onRecovery);
         setDialogClickListener(dialog, R.id.ll_cancel_mark, listener::onCancel);

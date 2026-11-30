@@ -53,6 +53,7 @@ public class TrackerViewModel extends AndroidViewModel {
     private final SingleLiveEvent<Void> openSubDeletingDialogEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<CalendarCellUiModel> openDayDetailsEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<LocalDate> openAddSubscriptionDialogEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<Void> openRestoreSubscriptionDialogEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<Integer> playSoundEvent = new SingleLiveEvent<>();
 
     public TrackerViewModel(@NonNull Application application) {
@@ -85,6 +86,7 @@ public class TrackerViewModel extends AndroidViewModel {
     public SingleLiveEvent<Void> getOpenSubDeletingDialogEvent() { return openSubDeletingDialogEvent; }
     public SingleLiveEvent<CalendarCellUiModel> getOpenDayDetailsEvent() { return openDayDetailsEvent; }
     public SingleLiveEvent<LocalDate> getOpenAddSubscriptionDialogEvent() { return openAddSubscriptionDialogEvent; }
+    public SingleLiveEvent<Void> getOpenRestoreSubscriptionDialogEvent() { return openRestoreSubscriptionDialogEvent; }
     public LiveData<Integer> getPlaySoundEvent() { return playSoundEvent; }
 
     public void showAddSubscriptionDialog(LocalDate startDate) {
@@ -465,6 +467,34 @@ public class TrackerViewModel extends AndroidViewModel {
         } else {
             toastMessageEvent.setValue(R.string.subs_limit);
         }
+    }
+
+    public void onRestoreClick() {
+        if (calendarRepository.getSubsCount(currentGameType) > 0) {
+            toastMessageEvent.setValue(R.string.restore_sub_already_active);
+        } else {
+            openRestoreSubscriptionDialogEvent.call();
+        }
+    }
+
+    public void restoreSubscription(int remainingDays, boolean claimedToday, int missedPastDays, boolean addPastToPiggyBank) {
+        calendarRepository.restoreSubscription(
+                currentGameType,
+                remainingDays,
+                claimedToday,
+                missedPastDays,
+                addPastToPiggyBank,
+                success -> {
+                    if (Boolean.TRUE.equals(success)) {
+                        playSoundEvent.setValue(R.raw.success);
+                        toastMessageEvent.setValue(R.string.restore_sub_success);
+                        refreshData();
+                    } else {
+                        boolean hasActive = calendarRepository.getSubsCount(currentGameType) > 0;
+                        toastMessageEvent.setValue(hasActive ? R.string.restore_sub_already_active : R.string.subs_overlap);
+                    }
+                }
+        );
     }
 
     public void onDelClick() {
