@@ -2,8 +2,8 @@
 <resources>
 
     <!-- General & Navigation -->
-    <string name="description">GachaPoint — приложение-компаньон с открытым исходным кодом для игроков в Genshin Impact, Honkai: Star Rail, Zenless Zone Zero и Honkai Impact 3rd. Помогает контролировать сбор наград по ежедневным подпискам, вести детальный учет истории молитв и гаранта, а также планировать накопления к желанным баннерам.</string>
-    <string name="copyright_info">© 2024–2026 Menshov Anton. Распространяется под лицензией Apache-2.0.\n\nВсе права на Genshin Impact™, Honkai: Star Rail™, Zenless Zone Zero™, Honkai Impact 3rd™, их наименования, графические ресурсы и товарные знаки принадлежат COGNOSPHERE PTE. LTD. и miHoYo Co., Ltd. GachaPoint является независимым фанатским проектом, не связан с разработчиками или издателями игр и не спонсируется ими.</string>
+    <string name="description">Компаньон с открытым кодом для учёта ежедневных подписок, истории молитв и планирования накоплений.</string>
+    <string name="copyright_info">© 2024–2026 Menshov Anton • Apache-2.0\n\nВсе товарные знаки и ресурсы поддерживаемых игр принадлежат COGNOSPHERE PTE. LTD. и miHoYo Co., Ltd. Независимый фанатский проект, не связан с издателями.</string>
     <string name="nav_home">Домашняя</string>
     <string name="nav_tracker">Календарь</string>
     <string name="nav_journal">Журнал круток</string>
@@ -392,6 +392,8 @@
     <string name="menu_section_tools">Инструменты и сервисы</string>
     <string name="menu_section_app">Приложение</string>
     <string name="menu_section_community">Сообщество</string>
+    <string name="menu_website_title">Официальный сайт</string>
+    <string name="menu_website_desc">Релизы, возможности и база знаний</string>
     <string name="menu_telegram_title">Telegram-канал</string>
     <string name="menu_telegram_desc">Новости и инсайды</string>
     <string name="menu_tiktok_title">TikTok</string>
@@ -576,13 +578,17 @@
     <string name="donation_hall_of_fame_empty_title">Здесь будет Зал Славы</string>
     <string name="donation_hall_of_fame_empty_desc">Имена первых 5★, 4★ и 3★ спонсоров с Boosty появятся здесь с выходом обновлений.</string>
     <string name="donation_btn_boosty">Перейти на Boosty</string>
+    <string name="about_website_title">Официальный сайт</string>
+    <string name="a11y_btn_website">Открыть официальный сайт</string>
     <string name="about_github_title">Исходный код</string>
     <string name="about_telegram_title">Telegram-канал</string>
     <string name="about_telegram_desc">Новости и обсуждение проекта</string>
     <string name="about_donation_title">Поддержать проект</string>
     <string name="about_donation_desc">Boosty • Помощь в развитии</string>
     <string name="a11y_btn_donation">Поддержать проект на Boosty</string>
-    <string name="about_developer_desc">MenshovAnton • Автор проекта</string>
+    <string name="about_developer_role">Автор проекта • GitHub</string>
+    <string name="about_sources_row_title">Источники данных и безопасность</string>
+    <string name="about_sources_row_desc">Как работают обновления и приватность</string>
 
     <!-- Feedback Screen -->
     <string name="feedback">Обратная связь</string>
@@ -704,7 +710,9 @@
 
     <!-- Help & FAQ Screen -->
     <string name="help_title">Справка</string>
-    <string name="help_section_features">Возможности GachaPoint</string>
+    <string name="help_kb_title">База знаний</string>
+    <string name="help_kb_desc">Подробные гайды, поиск и решение проблем на сайте</string>
+    <string name="help_section_features">Основное в приложении</string>
     <string name="help_section_mechanics">Механики гачи</string>
     <string name="help_section_faq">Вопросы и ответы (FAQ)</string>
 
@@ -774,6 +782,8 @@
     <string name="onboarding_welcome_badge">Без регистраций • 100% приватно</string>
     <string name="onboarding_community_title">Присоединяйся к сообществу</string>
     <string name="onboarding_community_desc">Новости, обсуждения, видео и открытый исходный код</string>
+    <string name="onboarding_community_website">Официальный сайт</string>
+    <string name="onboarding_community_website_desc">Возможности, релизы и справка</string>
     <string name="onboarding_community_telegram">Telegram</string>
     <string name="onboarding_community_telegram_desc">Новости и чат</string>
     <string name="onboarding_community_tiktok">TikTok</string>
@@ -838,7 +848,7 @@
     <string name="settings_reset_confirm_btn">Сбросить всё</string>
     <string name="settings_reset_success_toast">Данные приложения сброшены.</string>
     <string name="about_sources_title">Источники данных и автоматизация</string>
-    <string name="about_sources_desc">Промокоды, расписания баннеров и справочник предметов автоматически синхронизируются через открытый CI/CD пайплайн из публичных источников сообщества (Fandom MediaWiki, HoYoWiki) и официальных анонсов HoYoverse. Приложение никогда не запрашивает учетные данные и токены.</string>
+    <string name="about_sources_desc">Промокоды, расписания баннеров и каталог предметов синхронизируются через открытый CI/CD-пайплайн. Публикуются только записи, подтверждённые официальными объявлениями и новостями HoYoverse / HoYoLAB, проверенными API (Ennead API) или ручной проверкой в игре; неподтверждённые данные из сообщества (Fandom MediaWiki и др.) остаются в карантине.\n\nПриложение никогда не запрашивает логины, пароли или приватные токены.</string>
     <string name="about_data_repo_title">GachaPoint Data</string>
     <string name="about_data_repo_desc">Открытый репозиторий данных и автоматизации</string>
     <string name="settings_notif_perm_disabled_title">Уведомления отключены в системе</string>

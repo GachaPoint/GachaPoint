@@ -33,6 +33,7 @@ public class MoreView extends Fragment {
     private View badgeNewBanners;
     private TextView tvNewPromoCount;
     private TextView tvNewBannersCount;
+    private View rowCommunityWebsite;
     private View rowCommunityTelegram;
     private View rowCommunityTiktok;
     private View rowCommunityBoosty;
@@ -67,12 +68,18 @@ public class MoreView extends Fragment {
         badgeNewBanners = view.findViewById(R.id.badge_new_banners);
         tvNewPromoCount = view.findViewById(R.id.tv_new_promo_count);
         tvNewBannersCount = view.findViewById(R.id.tv_new_banners_badge);
+        rowCommunityWebsite = view.findViewById(R.id.row_community_website);
         rowCommunityTelegram = view.findViewById(R.id.row_community_telegram);
         rowCommunityTiktok = view.findViewById(R.id.row_community_tiktok);
         rowCommunityBoosty = view.findViewById(R.id.row_community_boosty);
 
         if (rowSavings != null) {
             rowSavings.setOnClickListener(v -> viewModel.onSavingsButtonClicked());
+        }
+        if (rowCommunityWebsite != null) {
+            rowCommunityWebsite.setOnClickListener(v ->
+                    ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper.openUrl(
+                            requireContext(), getString(R.string.website_url)));
         }
         if (rowCommunityTelegram != null) {
             rowCommunityTelegram.setOnClickListener(v ->
@@ -231,6 +238,7 @@ public class MoreView extends Fragment {
         badgeNewBanners = null;
         tvNewPromoCount = null;
         tvNewBannersCount = null;
+        rowCommunityWebsite = null;
         rowCommunityTelegram = null;
         rowCommunityTiktok = null;
         rowCommunityBoosty = null;

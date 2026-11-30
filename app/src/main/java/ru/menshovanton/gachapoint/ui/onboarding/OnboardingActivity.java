@@ -317,18 +317,25 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private class WelcomeViewHolder extends RecyclerView.ViewHolder {
+        private final View cardWebsite;
         private final View cardTelegram;
         private final View cardTiktok;
         private final View cardGithub;
 
         WelcomeViewHolder(@NonNull View itemView) {
             super(itemView);
+            cardWebsite = itemView.findViewById(R.id.mcv_community_website);
             cardTelegram = itemView.findViewById(R.id.mcv_community_telegram);
             cardTiktok = itemView.findViewById(R.id.mcv_community_tiktok);
             cardGithub = itemView.findViewById(R.id.mcv_community_github);
         }
 
         void bind() {
+            cardWebsite.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(itemView.getContext(), v);
+                ChromeCustomTabsHelper.openUrl(itemView.getContext(), getString(R.string.website_url));
+            });
+
             cardTelegram.setOnClickListener(v -> {
                 HapticHelper.performClickHaptic(itemView.getContext(), v);
                 ChromeCustomTabsHelper.openUrl(itemView.getContext(), getString(R.string.telegram_url));

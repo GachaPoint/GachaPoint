@@ -3,8 +3,8 @@
     <!-- General & Navigation -->
     <string name="app_name" translatable="false">GachaPoint</string>
     <string name="app_version" translatable="false">v0.3.2</string>
-    <string name="description">GachaPoint is an open-source companion app for players of Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Honkai Impact 3rd. It helps you manage daily subscription rewards, maintain detailed wish histories and pity counters, and plan your savings toward upcoming banners.</string>
-    <string name="copyright_info">© 2024–2026 Menshov Anton. Licensed under the Apache-2.0 License.\n\nAll rights to Genshin Impact™, Honkai: Star Rail™, Zenless Zone Zero™, Honkai Impact 3rd™, their respective logos, characters, names, and visual assets belong to COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd. GachaPoint is an independent fan-made project and is not affiliated with, endorsed by, or sponsored by HoYoverse or miHoYo.</string>
+    <string name="description">Open-source companion for tracking daily subscriptions, wish history, and banner savings.</string>
+    <string name="copyright_info">© 2024–2026 Menshov Anton • Apache-2.0\n\nAll trademarks and assets of supported games belong to COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd. Independent fan-made project, not affiliated with the publishers.</string>
     <string name="nav_home">Home</string>
     <string name="nav_tracker">Calendar</string>
     <string name="nav_journal">Pulls history</string>
@@ -414,6 +414,8 @@
     <string name="menu_section_tools">Tools &amp; Services</string>
     <string name="menu_section_app">Application</string>
     <string name="menu_section_community">Community</string>
+    <string name="menu_website_title">Official Website</string>
+    <string name="menu_website_desc">Releases, features &amp; knowledge base</string>
     <string name="menu_telegram_title">Telegram Channel</string>
     <string name="menu_telegram_desc">News &amp; leaks</string>
     <string name="menu_tiktok_title">TikTok</string>
@@ -599,6 +601,9 @@
     <string name="donation_hall_of_fame_empty_title">Hall of Fame will be here</string>
     <string name="donation_hall_of_fame_empty_desc">Names of our 5★, 4★, and 3★ Boosty supporters will appear here in upcoming updates.</string>
     <string name="donation_btn_boosty">Support on Boosty</string>
+    <string name="about_website_title">Official Website</string>
+    <string name="about_website_desc" translatable="false">gachapoint.github.io</string>
+    <string name="a11y_btn_website">Open official website</string>
     <string name="about_github_title">Source Code</string>
     <string name="about_github_desc" translatable="false">github.com/GachaPoint/GachaPoint</string>
     <string name="about_telegram_title">Telegram Channel</string>
@@ -606,7 +611,10 @@
     <string name="about_donation_title">Support the Project</string>
     <string name="about_donation_desc">Boosty • Help development</string>
     <string name="a11y_btn_donation">Support the project on Boosty</string>
-    <string name="about_developer_desc">MenshovAnton • Project author</string>
+    <string name="about_developer_name" translatable="false">MenshovAnton</string>
+    <string name="about_developer_role">Project author • GitHub</string>
+    <string name="about_sources_row_title">Data Sources &amp; Security</string>
+    <string name="about_sources_row_desc">How updates and privacy work</string>
 
     <!-- Feedback Screen -->
     <string name="feedback">Feedback</string>
@@ -742,7 +750,9 @@
 
     <!-- Help & FAQ Screen -->
     <string name="help_title">Help &amp; FAQ</string>
-    <string name="help_section_features">GachaPoint Features</string>
+    <string name="help_kb_title">Knowledge Base</string>
+    <string name="help_kb_desc">Detailed guides, search, and troubleshooting on the website</string>
+    <string name="help_section_features">App Basics</string>
     <string name="help_section_mechanics">Gacha Mechanics</string>
     <string name="help_section_faq">Frequently Asked Questions (FAQ)</string>
 
@@ -812,10 +822,12 @@
     <string name="tiktok_url" translatable="false">https://www.tiktok.com/@gachapoint_official</string>
     <string name="boosty_url" translatable="false">https://boosty.to/menshovanton</string>
     <string name="telegram_url" translatable="false">https://t.me/GachaPoint_official</string>
+    <string name="website_url" translatable="false">https://gachapoint.github.io</string>
+    <string name="kb_url" translatable="false">https://gachapoint.github.io/kb</string>
 
     <!-- About Sources -->
     <string name="about_sources_title">Data Sources &amp; Automation</string>
-    <string name="about_sources_desc">Promo codes, banner schedules, and item catalog entries are automatically synchronized via open CI/CD automation from public community sources (Fandom MediaWiki, HoYoWiki) and official HoYoverse announcements. No game credentials or private tokens are ever required.</string>
+    <string name="about_sources_desc" formatted="false">Promo codes, banner schedules, and item catalog entries are synchronized via an open CI/CD pipeline. Only records verified by official HoYoverse / HoYoLAB announcements and news feeds, trusted APIs (e.g. Ennead API), or manual in-game checks are published; unverified community leads (such as Fandom MediaWiki) remain quarantined.\n\nNo game credentials or private tokens are ever required.</string>
     <string name="about_data_repo_title">GachaPoint Data</string>
     <string name="about_data_repo_desc">Open data &amp; automation repository</string>
 
@@ -825,6 +837,8 @@
     <string name="onboarding_welcome_badge">No sign-up • 100% Private</string>
     <string name="onboarding_community_title">Join the Community</string>
     <string name="onboarding_community_desc">News, discussions, videos, and project source code</string>
+    <string name="onboarding_community_website">Official Website</string>
+    <string name="onboarding_community_website_desc">Features, releases &amp; project info</string>
     <string name="onboarding_community_telegram">Telegram</string>
     <string name="onboarding_community_telegram_desc">News &amp; chat</string>
     <string name="onboarding_community_tiktok">TikTok</string>
