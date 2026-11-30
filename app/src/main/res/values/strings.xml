@@ -411,7 +411,8 @@
     <string name="games_done_button">Done</string>
 
     <!-- Menu Screen -->
-    <string name="menu_section_tools">Tools &amp; Services</string>
+    <string name="menu_section_tools">Tools</string>
+    <string name="menu_section_database">Database &amp; Events</string>
     <string name="menu_section_app">Application</string>
     <string name="menu_section_community">Community</string>
     <string name="menu_website_title">Official Website</string>
@@ -433,6 +434,18 @@
     <string name="menu_calc_desc">Savings planner for future banners</string>
     <string name="menu_promo_title">Promo Codes Hub</string>
     <string name="menu_promo_desc">Latest codes for primogems and jade</string>
+    <string name="menu_characters_title">Character Gallery</string>
+    <string name="menu_characters_desc">Hero catalog, rarity and banner history</string>
+    <string name="coming_soon_btn_suggest">Suggest an idea</string>
+    <string name="coming_soon_btn_ok">Got it</string>
+    <string name="coming_soon_calc_desc">This section is planned. It will help you estimate your pull budget for upcoming patches and banners:</string>
+    <string name="coming_soon_calc_feature_1">Primogem and pull forecast until a chosen banner including subscriptions</string>
+    <string name="coming_soon_calc_feature_2">Probability estimate for pulling a character or constellations/eidolons</string>
+    <string name="coming_soon_calc_feature_3">Integration with your current Piggy Bank balance</string>
+    <string name="coming_soon_chars_desc">This section is planned. It will bring together a unified character reference across all supported games:</string>
+    <string name="coming_soon_chars_feature_1">Character cards with rarity, element, and path/role</string>
+    <string name="coming_soon_chars_feature_2">Full banner and rerun history for each character</string>
+    <string name="coming_soon_chars_feature_3">Quick search and filtering by game</string>
     <string name="promocode_new_badge">NEW</string>
     <string name="menu_new_badge_count">+%d</string>
     <string name="promocodes_notification_channel_name">Promo Codes</string>

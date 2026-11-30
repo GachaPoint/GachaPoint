@@ -1,9 +1,12 @@
 package ru.menshovanton.gachapoint.ui.fragment.more;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -11,8 +14,10 @@ import androidx.navigation.fragment.NavHostFragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import ru.menshovanton.gachapoint.R;
 
@@ -29,6 +34,7 @@ public class MoreView extends Fragment {
     private View rowCalculator;
     private View rowPromocodes;
     private View rowBanners;
+    private View rowCharacters;
     private View badgeNewPromocodes;
     private View badgeNewBanners;
     private TextView tvNewPromoCount;
@@ -64,6 +70,7 @@ public class MoreView extends Fragment {
         rowCalculator = view.findViewById(R.id.row_calculator);
         rowPromocodes = view.findViewById(R.id.row_promocodes);
         rowBanners = view.findViewById(R.id.row_banners);
+        rowCharacters = view.findViewById(R.id.row_characters);
         badgeNewPromocodes = view.findViewById(R.id.badge_new_promocodes);
         badgeNewBanners = view.findViewById(R.id.badge_new_banners);
         tvNewPromoCount = view.findViewById(R.id.tv_new_promo_count);
@@ -163,11 +170,71 @@ public class MoreView extends Fragment {
             rowBanners.setOnClickListener(v -> viewModel.onBannersButtonClicked());
         }
 
-        View.OnClickListener comingSoonListener = v ->
-                Toast.makeText(requireContext(), R.string.menu_feature_in_dev, Toast.LENGTH_SHORT).show();
-
-        if (rowCalculator != null) rowCalculator.setOnClickListener(comingSoonListener);
+        if (rowCalculator != null) {
+            rowCalculator.setOnClickListener(v -> showComingSoonSheet(
+                    R.drawable.icon_calculator,
+                    R.string.menu_calc_title,
+                    R.string.coming_soon_calc_desc,
+                    R.string.coming_soon_calc_feature_1,
+                    R.string.coming_soon_calc_feature_2,
+                    R.string.coming_soon_calc_feature_3
+            ));
+        }
+        if (rowCharacters != null) {
+            rowCharacters.setOnClickListener(v -> showComingSoonSheet(
+                    R.drawable.icon_sparkle,
+                    R.string.menu_characters_title,
+                    R.string.coming_soon_chars_desc,
+                    R.string.coming_soon_chars_feature_1,
+                    R.string.coming_soon_chars_feature_2,
+                    R.string.coming_soon_chars_feature_3
+            ));
+        }
         ru.menshovanton.gachapoint.data.local.JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+    }
+
+    private void showComingSoonSheet(
+            @DrawableRes int iconRes,
+            @StringRes int titleRes,
+            @StringRes int descRes,
+            @StringRes int feature1Res,
+            @StringRes int feature2Res,
+            @StringRes int feature3Res
+    ) {
+        if (!isAdded()) return;
+        BottomSheetDialog dialog = new BottomSheetDialog(
+                requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_coming_soon_sheet, null);
+        dialog.setContentView(sheetView);
+
+        ImageView ivIcon = sheetView.findViewById(R.id.iv_coming_soon_icon);
+        TextView tvTitle = sheetView.findViewById(R.id.tv_coming_soon_title);
+        TextView tvDesc = sheetView.findViewById(R.id.tv_coming_soon_desc);
+        TextView tvFeature1 = sheetView.findViewById(R.id.tv_coming_soon_feature_1);
+        TextView tvFeature2 = sheetView.findViewById(R.id.tv_coming_soon_feature_2);
+        TextView tvFeature3 = sheetView.findViewById(R.id.tv_coming_soon_feature_3);
+        View btnSuggest = sheetView.findViewById(R.id.btn_coming_soon_suggest);
+        View btnOk = sheetView.findViewById(R.id.btn_coming_soon_ok);
+
+        if (ivIcon != null) ivIcon.setImageResource(iconRes);
+        if (tvTitle != null) tvTitle.setText(titleRes);
+        if (tvDesc != null) tvDesc.setText(descRes);
+        if (tvFeature1 != null) tvFeature1.setText(feature1Res);
+        if (tvFeature2 != null) tvFeature2.setText(feature2Res);
+        if (tvFeature3 != null) tvFeature3.setText(feature3Res);
+
+        if (btnSuggest != null) {
+            btnSuggest.setOnClickListener(v -> {
+                dialog.dismiss();
+                viewModel.onFeedbackButtonClicked();
+            });
+        }
+        if (btnOk != null) {
+            btnOk.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        dialog.show();
     }
 
     private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataUpdatedListener dataUpdatedListener = cacheFileName -> {
@@ -234,6 +301,7 @@ public class MoreView extends Fragment {
         rowCalculator = null;
         rowPromocodes = null;
         rowBanners = null;
+        rowCharacters = null;
         badgeNewPromocodes = null;
         badgeNewBanners = null;
         tvNewPromoCount = null;

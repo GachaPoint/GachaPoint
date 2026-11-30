@@ -389,7 +389,8 @@
     <string name="games_done_button">Готово</string>
 
     <!-- Menu Screen -->
-    <string name="menu_section_tools">Инструменты и сервисы</string>
+    <string name="menu_section_tools">Инструменты</string>
+    <string name="menu_section_database">База и события</string>
     <string name="menu_section_app">Приложение</string>
     <string name="menu_section_community">Сообщество</string>
     <string name="menu_website_title">Официальный сайт</string>
@@ -411,6 +412,18 @@
     <string name="menu_calc_desc">Расчет накоплений к баннерам</string>
     <string name="menu_promo_title">Агрегатор промокодов</string>
     <string name="menu_promo_desc">Свежие коды на гемы</string>
+    <string name="menu_characters_title">Галерея персонажей</string>
+    <string name="menu_characters_desc">Каталог героев, редкость и история баннеров</string>
+    <string name="coming_soon_btn_suggest">Предложить идею</string>
+    <string name="coming_soon_btn_ok">Понятно</string>
+    <string name="coming_soon_calc_desc">Раздел в планах. Здесь можно будет прикинуть бюджет круток на будущие патчи и баннеры:</string>
+    <string name="coming_soon_calc_feature_1">Прогноз гемов и круток до выбранного баннера с учётом подписок</string>
+    <string name="coming_soon_calc_feature_2">Оценка шансов выбить персонажа или созвездия/эйдолоны</string>
+    <string name="coming_soon_calc_feature_3">Интеграция с текущим балансом из Копилки</string>
+    <string name="coming_soon_chars_desc">Раздел в планах. Здесь соберём единый справочник персонажей по всем поддерживаемым играм:</string>
+    <string name="coming_soon_chars_feature_1">Карточки персонажей с редкостью, элементом и путём/ролью</string>
+    <string name="coming_soon_chars_feature_2">История всех баннеров и реранов каждого героя</string>
+    <string name="coming_soon_chars_feature_3">Быстрый поиск и фильтрация по играм</string>
     <string name="promocode_new_badge">НОВОЕ</string>
     <string name="menu_new_badge_count">+%d</string>
     <string name="promocodes_notification_channel_name">Промокоды</string>
