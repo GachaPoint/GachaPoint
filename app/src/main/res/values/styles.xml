@@ -221,6 +221,8 @@
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipCornerRadius">12dp</item>
         <item name="checkedIconVisible">false</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="chipMinHeight">36dp</item>
         <item name="android:textAppearance">@style/TextAppearance.GachaPoint.ChipFilter</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
