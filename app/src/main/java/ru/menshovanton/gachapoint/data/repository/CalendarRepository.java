@@ -413,7 +413,16 @@ public class CalendarRepository {
     }
 
     public void getDay(int year, int dayOfYear, GameType gameType, DatabaseRepository.Callback<Date> callback) {
-        calendar.getDay(year, dayOfYear, gameType, callback);
+        calendar.getDay(year, dayOfYear, gameType, date -> {
+            if (date == null) {
+                if (callback != null) callback.onResult(null);
+                return;
+            }
+            getDaySubDaysRemaining(year, dayOfYear, gameType, remaining -> {
+                date.subDaysRemaining = remaining != null ? remaining : 0;
+                if (callback != null) callback.onResult(date);
+            });
+        });
     }
 
     public void getMonthDailiesCompletedCount(int year, int month, GameType gameType, DatabaseRepository.Callback<Integer> callback) {

@@ -463,6 +463,22 @@ public class CalendarRepositoryTest {
     }
 
     @Test
+    public void getDayComputesSubDaysRemainingFromActiveSubscriptionWithoutPriorMark() {
+        LocalDate today = LocalDate.now();
+        repo.addSubscription(GameType.GENSHIN, 1, today, null);
+        repo.setDayDailyStatus(today.getYear(), today.getDayOfYear(), GameType.GENSHIN, 1, null);
+
+        AtomicReference<Date> dateRef = new AtomicReference<>();
+        repo.getDay(today.getYear(), today.getDayOfYear(), GameType.GENSHIN, dateRef::set);
+
+        Date date = dateRef.get();
+        assertNotNull(date);
+        assertEquals(1, date.dailyStatus);
+        assertEquals(DayState.STATUS_MISSED, date.status);
+        assertEquals(30, date.subDaysRemaining);
+    }
+
+    @Test
     public void getMonthDailiesCompletedCountComputesCorrectTotal() {
         LocalDate today = LocalDate.now();
         int year = today.getYear();
