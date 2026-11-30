@@ -1,29 +1,41 @@
 package ru.menshovanton.gachapoint.ui.fragment.help;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper;
 
 public class HelpView extends Fragment {
 
     private HelpViewModel viewModel;
     private ImageButton back;
-    private RecyclerView rvHelpSections;
+    private View kbCard;
+    private View rowPulls;
+    private View rowCalendar;
+    private View rowSavings;
+    private View rowPity;
+    private View row5050;
+    private View rowWeapon;
+    private final List<ValueAnimator> activeAnimators = new ArrayList<>();
 
     public HelpView() {}
 
@@ -35,7 +47,13 @@ public class HelpView extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_help, container, false);
         back = view.findViewById(R.id.btn_back);
-        rvHelpSections = view.findViewById(R.id.rv_help_sections);
+        kbCard = view.findViewById(R.id.mcv_help_kb);
+        rowPulls = view.findViewById(R.id.row_help_pulls);
+        rowCalendar = view.findViewById(R.id.row_help_calendar);
+        rowSavings = view.findViewById(R.id.row_help_savings);
+        rowPity = view.findViewById(R.id.row_help_pity);
+        row5050 = view.findViewById(R.id.row_help_5050);
+        rowWeapon = view.findViewById(R.id.row_help_weapon);
         return view;
     }
 
@@ -48,33 +66,112 @@ public class HelpView extends Fragment {
         if (back != null) {
             back.setOnClickListener(v -> viewModel.onBackToMenuClicked());
         }
+        if (kbCard != null) {
+            kbCard.setOnClickListener(v -> ChromeCustomTabsHelper.openUrl(requireContext(), getString(R.string.kb_url)));
+        }
 
-        setupRecyclerView();
+        bindHelpRow(rowPulls, R.string.help_feature_pulls_title, R.string.help_feature_pulls_detail, R.drawable.icon_journal);
+        bindHelpRow(rowCalendar, R.string.help_feature_calendar_title, R.string.help_feature_calendar_detail, R.drawable.icon_calendar);
+        bindHelpRow(rowSavings, R.string.help_faq_savings_title, R.string.help_faq_savings_detail, R.drawable.icon_piggy_bank);
+        bindHelpRow(rowPity, R.string.help_mech_pity_title, R.string.help_mech_pity_detail, R.drawable.icon_calculator);
+        bindHelpRow(row5050, R.string.help_mech_5050_title, R.string.help_mech_5050_detail, R.drawable.icon_percent);
+        bindHelpRow(rowWeapon, R.string.help_mech_weapon_title, R.string.help_mech_weapon_detail, R.drawable.icon_sword);
+
         observeViewModel();
     }
 
-    private void setupRecyclerView() {
-        if (rvHelpSections == null) return;
+    private void bindHelpRow(@Nullable View rowView, int titleResId, int contentResId, int iconResId) {
+        if (rowView == null) return;
 
-        List<HelpSection> sections = new ArrayList<>();
-        sections.add(new HelpSection(R.string.help_feature_pulls_title, R.string.help_feature_pulls_detail, R.drawable.icon_journal));
-        sections.add(new HelpSection(R.string.help_mech_pity_title, R.string.help_mech_pity_detail, R.drawable.icon_calculator));
-        sections.add(new HelpSection(R.string.help_mech_5050_title, R.string.help_mech_5050_detail, R.drawable.icon_percent));
-        sections.add(new HelpSection(R.string.help_mech_weapon_title, R.string.help_mech_weapon_detail, R.drawable.icon_sword));
-        sections.add(new HelpSection(R.string.help_mech_radiance_title, R.string.help_mech_radiance_detail, R.drawable.icon_sparkle));
-        sections.add(new HelpSection(R.string.help_mech_hi3_title, R.string.help_mech_hi3_detail, R.drawable.icon_star));
-        sections.add(new HelpSection(R.string.help_feature_calendar_title, R.string.help_feature_calendar_detail, R.drawable.icon_calendar));
-        sections.add(new HelpSection(R.string.help_faq_savings_title, R.string.help_faq_savings_detail, R.drawable.icon_piggy_bank));
-        sections.add(new HelpSection(R.string.help_feature_promocodes_title, R.string.help_feature_promocodes_detail, R.drawable.icon_promocode));
-        sections.add(new HelpSection(R.string.help_feature_banners_title, R.string.help_feature_banners_detail, R.drawable.icon_star_rounded));
-        sections.add(new HelpSection(R.string.help_faq_stats_title, R.string.help_faq_stats_detail, R.drawable.icon_statistics));
-        sections.add(new HelpSection(R.string.help_feature_widgets_title, R.string.help_feature_widgets_detail, R.drawable.icon_home));
-        sections.add(new HelpSection(R.string.help_feature_backup_title, R.string.help_feature_backup_detail, R.drawable.icon_backup));
-        sections.add(new HelpSection(R.string.help_faq_privacy_title, R.string.help_faq_privacy_detail, R.drawable.icon_about));
-        sections.add(new HelpSection(R.string.help_faq_sources_title, R.string.help_faq_sources_detail, R.drawable.icon_help));
+        View header = rowView.findViewById(R.id.header_help_section);
+        ImageView icon = rowView.findViewById(R.id.iv_section_icon);
+        TextView title = rowView.findViewById(R.id.tv_section_title);
+        ImageView chevron = rowView.findViewById(R.id.iv_chevron);
+        View expandableContent = rowView.findViewById(R.id.ll_expandable_content);
+        TextView content = rowView.findViewById(R.id.tv_section_content);
 
-        rvHelpSections.setLayoutManager(new LinearLayoutManager(requireContext()));
-        rvHelpSections.setAdapter(new HelpAdapter(sections));
+        icon.setImageResource(iconResId);
+        title.setText(titleResId);
+        content.setText(contentResId);
+
+        final boolean[] expanded = {false};
+        header.setOnClickListener(v -> {
+            expanded[0] = !expanded[0];
+            animateToggle(rowView, expandableContent, expanded[0]);
+            chevron.animate().rotation(expanded[0] ? 180f : 0f).setDuration(220).start();
+        });
+    }
+
+    private void animateToggle(@NonNull View container, @NonNull View expandableContent, boolean expand) {
+        if (expand) {
+            int parentWidth = container.getWidth();
+            if (parentWidth <= 0) {
+                expandableContent.setAlpha(1f);
+                expandableContent.setVisibility(View.VISIBLE);
+                return;
+            }
+            int widthSpec = View.MeasureSpec.makeMeasureSpec(parentWidth, View.MeasureSpec.EXACTLY);
+            int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            expandableContent.measure(widthSpec, heightSpec);
+            int targetHeight = expandableContent.getMeasuredHeight();
+
+            ViewGroup.LayoutParams lp = expandableContent.getLayoutParams();
+            lp.height = 0;
+            expandableContent.setLayoutParams(lp);
+            expandableContent.setAlpha(0f);
+            expandableContent.setVisibility(View.VISIBLE);
+
+            ValueAnimator animator = ValueAnimator.ofInt(0, targetHeight);
+            animator.setDuration(220);
+            animator.setInterpolator(new FastOutSlowInInterpolator());
+            animator.addUpdateListener(anim -> {
+                ViewGroup.LayoutParams params = expandableContent.getLayoutParams();
+                params.height = (int) anim.getAnimatedValue();
+                expandableContent.setLayoutParams(params);
+                expandableContent.setAlpha(anim.getAnimatedFraction());
+            });
+            animator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    ViewGroup.LayoutParams params = expandableContent.getLayoutParams();
+                    params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    expandableContent.setLayoutParams(params);
+                    expandableContent.setAlpha(1f);
+                    activeAnimators.remove(animator);
+                }
+            });
+            activeAnimators.add(animator);
+            animator.start();
+        } else {
+            int startHeight = expandableContent.getHeight();
+            if (startHeight <= 0) {
+                expandableContent.setVisibility(View.GONE);
+                return;
+            }
+
+            ValueAnimator animator = ValueAnimator.ofInt(startHeight, 0);
+            animator.setDuration(200);
+            animator.setInterpolator(new FastOutSlowInInterpolator());
+            animator.addUpdateListener(anim -> {
+                ViewGroup.LayoutParams params = expandableContent.getLayoutParams();
+                params.height = (int) anim.getAnimatedValue();
+                expandableContent.setLayoutParams(params);
+                expandableContent.setAlpha(1f - anim.getAnimatedFraction());
+            });
+            animator.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    expandableContent.setVisibility(View.GONE);
+                    ViewGroup.LayoutParams params = expandableContent.getLayoutParams();
+                    params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    expandableContent.setLayoutParams(params);
+                    expandableContent.setAlpha(1f);
+                    activeAnimators.remove(animator);
+                }
+            });
+            activeAnimators.add(animator);
+            animator.start();
+        }
     }
 
     private void observeViewModel() {
@@ -85,10 +182,17 @@ public class HelpView extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (rvHelpSections != null) {
-            rvHelpSections.setAdapter(null);
-            rvHelpSections = null;
+        for (ValueAnimator animator : new ArrayList<>(activeAnimators)) {
+            animator.cancel();
         }
+        activeAnimators.clear();
         back = null;
+        kbCard = null;
+        rowPulls = null;
+        rowCalendar = null;
+        rowSavings = null;
+        rowPity = null;
+        row5050 = null;
+        rowWeapon = null;
     }
 }
