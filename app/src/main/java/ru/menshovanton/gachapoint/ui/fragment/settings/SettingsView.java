@@ -17,7 +17,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -579,8 +579,8 @@ public class SettingsView extends Fragment {
         });
 
         viewModel.getToastMessageEvent().observe(getViewLifecycleOwner(), resId -> {
-            if (resId != null && getContext() != null) {
-                Toast.makeText(getContext(), resId, Toast.LENGTH_SHORT).show();
+            if (resId != null) {
+                UiMessageHelper.show(this, resId);
             }
         });
 

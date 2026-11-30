@@ -18,7 +18,8 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.NumberPicker;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -378,6 +379,7 @@ public class OnboardingActivity extends AppCompatActivity {
         private final TextView tvBadgeHsr;
         private final TextView tvBadgeZzz;
         private final TextView tvBadgeHi3;
+        private final TextView tvGamesError;
 
         GamesViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -405,6 +407,7 @@ public class OnboardingActivity extends AppCompatActivity {
             tvBadgeHsr = itemView.findViewById(R.id.tv_default_badge_hsr);
             tvBadgeZzz = itemView.findViewById(R.id.tv_default_badge_zzz);
             tvBadgeHi3 = itemView.findViewById(R.id.tv_default_badge_hi3);
+            tvGamesError = itemView.findViewById(R.id.tv_games_error);
         }
 
         void bind() {
@@ -432,8 +435,15 @@ public class OnboardingActivity extends AppCompatActivity {
         private void toggleGame(GameType game) {
             boolean isCurrentlyEnabled = enabledGames.contains(game);
             if (isCurrentlyEnabled && enabledGames.size() <= 1) {
-                Toast.makeText(itemView.getContext(), R.string.onboarding_games_error_select, Toast.LENGTH_SHORT).show();
+                if (tvGamesError != null) {
+                    tvGamesError.setVisibility(View.VISIBLE);
+                }
+                UiMessageHelper.shake(getCardForGame(game));
                 return;
+            }
+
+            if (tvGamesError != null) {
+                tvGamesError.setVisibility(View.GONE);
             }
 
             HapticHelper.performClickHaptic(itemView.getContext(), itemView);
@@ -454,6 +464,23 @@ public class OnboardingActivity extends AppCompatActivity {
             updateSingleGame(GameType.HSR, cardHsr, mcvCheckHsr, ivCheckHsr, btnStarHsr, tvBadgeHsr);
             updateSingleGame(GameType.ZZZ, cardZzz, mcvCheckZzz, ivCheckZzz, btnStarZzz, tvBadgeZzz);
             updateSingleGame(GameType.HI3, cardHi3, mcvCheckHi3, ivCheckHi3, btnStarHi3, tvBadgeHi3);
+            if (tvGamesError != null && enabledGames.size() > 1) {
+                tvGamesError.setVisibility(View.GONE);
+            }
+        }
+
+        private View getCardForGame(GameType game) {
+            switch (game) {
+                case HSR:
+                    return cardHsr;
+                case ZZZ:
+                    return cardZzz;
+                case HI3:
+                    return cardHi3;
+                case GENSHIN:
+                default:
+                    return cardGenshin;
+            }
         }
 
         private void updateSingleGame(GameType game, MaterialCardView card, MaterialCardView mcvCheck, ImageView ivCheck, ImageButton btnStar, TextView tvBadge) {

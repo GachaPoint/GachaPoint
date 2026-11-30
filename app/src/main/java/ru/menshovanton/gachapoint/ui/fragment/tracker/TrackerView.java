@@ -32,7 +32,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -437,9 +437,8 @@ public class TrackerView extends Fragment {
         viewModel.getOpenDayDetailsEvent().observe(getViewLifecycleOwner(), this::showDayDetailsSheet);
 
         viewModel.getToastMessageEvent().observe(getViewLifecycleOwner(), resId -> {
-            Context context = getContext();
-            if (resId != null && context != null) {
-                Toast.makeText(context, resId, Toast.LENGTH_SHORT).show();
+            if (resId != null) {
+                UiMessageHelper.show(this, resId);
             }
         });
 

@@ -5,7 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.Toast;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -246,7 +246,10 @@ public class PromocodesView extends Fragment {
                     viewModel.setExpiredByUser(code, newState);
                     HapticHelper.performClickHaptic(requireContext(), null);
                     int toastRes = newState ? R.string.promocode_marked_expired : R.string.promocode_marked_restored;
-                    Toast.makeText(requireContext(), toastRes, Toast.LENGTH_SHORT).show();
+                    UiMessageHelper.showWithAction(this, toastRes, R.string.action_undo, v -> {
+                        viewModel.setExpiredByUser(code, !newState);
+                        HapticHelper.performClickHaptic(requireContext(), null);
+                    });
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -273,7 +276,10 @@ public class PromocodesView extends Fragment {
                     String message = newState
                             ? getString(R.string.promocode_redeemed_success)
                             : getString(R.string.promocode_unredeemed_success);
-                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                    UiMessageHelper.showWithAction(PromocodesView.this, message, R.string.action_undo, v -> {
+                        viewModel.setRedeemed(code, !newState);
+                        HapticHelper.performClickHaptic(requireContext(), null);
+                    });
                 }
                 adapter.notifyItemChanged(position);
             }

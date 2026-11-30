@@ -12,7 +12,8 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,6 +41,7 @@ public class GamesConfigBottomSheetDialog {
 
         Preferences preferences = new Preferences(context);
         RecyclerView rv = sheetView.findViewById(R.id.rv_games_config);
+        TextView tvGamesError = sheetView.findViewById(R.id.tv_games_error);
         rv.setLayoutManager(new LinearLayoutManager(context));
 
         List<GameType> allGames = Arrays.asList(GameType.values());
@@ -51,8 +53,15 @@ public class GamesConfigBottomSheetDialog {
             public void onGameToggled(GameType game, boolean isChecked, MaterialSwitch switchView) {
                 if (!isChecked && enabledGames.size() <= 1) {
                     switchView.setChecked(true);
-                    Toast.makeText(context, R.string.games_error_last_one, Toast.LENGTH_SHORT).show();
+                    if (tvGamesError != null) {
+                        tvGamesError.setVisibility(View.VISIBLE);
+                    }
+                    UiMessageHelper.shake(switchView);
                     return;
+                }
+
+                if (tvGamesError != null) {
+                    tvGamesError.setVisibility(View.GONE);
                 }
 
                 triggerVibration(context, preferences);

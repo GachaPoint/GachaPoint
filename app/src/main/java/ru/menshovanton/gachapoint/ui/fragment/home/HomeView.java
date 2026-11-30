@@ -14,7 +14,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -223,14 +222,7 @@ public class HomeView extends Fragment {
         if (btnQuickDaily != null) {
             btnQuickDaily.setOnClickListener(v -> {
                 triggerVibration();
-                viewModel.markDailyToday(isDone -> {
-                    if (getContext() == null) return;
-                    if (isDone != null && isDone) {
-                        Toast.makeText(getContext(), R.string.mark_dailies_today, Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(getContext(), R.string.cancel_check_today, Toast.LENGTH_SHORT).show();
-                    }
-                });
+                viewModel.markDailyToday(isDone -> {});
             });
         }
 
@@ -239,17 +231,9 @@ public class HomeView extends Fragment {
                 triggerVibration();
                 Integer remaining = viewModel.getSubDaysRemainingTodayLiveData().getValue();
                 if (remaining == null || remaining <= 0) {
-                    Toast.makeText(getContext(), R.string.active_subs_null, Toast.LENGTH_SHORT).show();
                     navigateToTracker();
                 } else {
-                    viewModel.markSubToday(isClaimed -> {
-                        if (getContext() == null) return;
-                        if (isClaimed != null && isClaimed) {
-                            Toast.makeText(getContext(), R.string.check_today, Toast.LENGTH_SHORT).show();
-                        } else {
-                            Toast.makeText(getContext(), R.string.cancel_check_today, Toast.LENGTH_SHORT).show();
-                        }
-                    });
+                    viewModel.markSubToday(isClaimed -> {});
                 }
             });
         }

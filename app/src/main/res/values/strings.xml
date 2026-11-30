@@ -942,4 +942,6 @@
     <string name="banners_empty_title">No banners found</string>
     <string name="banners_empty_desc">Try choosing another category or changing the filter</string>
     <string name="banners_empty_reset_filter">Reset filters</string>
+    <string name="promocode_copied_short">Copied</string>
+    <string name="action_undo">Undo</string>
 </resources>

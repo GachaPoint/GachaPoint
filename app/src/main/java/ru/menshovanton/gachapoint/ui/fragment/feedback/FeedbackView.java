@@ -12,7 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.Toast;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -141,7 +141,7 @@ public class FeedbackView extends Fragment {
             try {
                 startActivity(Intent.createChooser(intent, getString(R.string.feedback_email_chooser_title)));
             } catch (ActivityNotFoundException e) {
-                Toast.makeText(requireContext(), R.string.feedback_email_client_not_found, Toast.LENGTH_SHORT).show();
+                UiMessageHelper.show(this, R.string.feedback_email_client_not_found);
             }
         });
 
@@ -154,7 +154,9 @@ public class FeedbackView extends Fragment {
             if (clipboard != null) {
                 clipboard.setPrimaryClip(clip);
             }
-            Toast.makeText(requireContext(), R.string.feedback_copied_toast, Toast.LENGTH_SHORT).show();
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                UiMessageHelper.show(this, R.string.feedback_copied_toast);
+            }
         });
 
         viewModel.getPopBackStack().observe(getViewLifecycleOwner(), unused -> {
@@ -164,9 +166,7 @@ public class FeedbackView extends Fragment {
         });
 
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), unused -> {
-            if (getContext() != null) {
-                Toast.makeText(getContext(), getString(R.string.form_load_error), Toast.LENGTH_SHORT).show();
-            }
+            UiMessageHelper.show(this, R.string.form_load_error);
         });
     }
 
@@ -203,7 +203,7 @@ public class FeedbackView extends Fragment {
     private void shareDiagnosticLog() {
         File logFile = AppLogger.getLogFile(requireContext());
         if (logFile == null || !logFile.exists() || logFile.length() == 0) {
-            Toast.makeText(requireContext(), R.string.feedback_log_empty, Toast.LENGTH_SHORT).show();
+            UiMessageHelper.show(this, R.string.feedback_log_empty);
             return;
         }
 
@@ -224,7 +224,7 @@ public class FeedbackView extends Fragment {
             startActivity(Intent.createChooser(shareIntent, getString(R.string.feedback_share_log_chooser)));
         } catch (Exception e) {
             AppLogger.e("FeedbackView", "Failed to share diagnostic log", e);
-            Toast.makeText(requireContext(), R.string.feedback_share_log_error, Toast.LENGTH_SHORT).show();
+            UiMessageHelper.show(this, R.string.feedback_share_log_error);
         }
     }
 

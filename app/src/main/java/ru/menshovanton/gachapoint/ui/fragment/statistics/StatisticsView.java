@@ -1,16 +1,20 @@
 package ru.menshovanton.gachapoint.ui.fragment.statistics;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -107,9 +111,12 @@ public class StatisticsView extends Fragment {
                         viewModel.saveReportToGallery(requireContext());
                     }
                 } else {
-                    if (getContext() != null) {
-                        Toast.makeText(requireContext(), R.string.stat_share_permission_denied, Toast.LENGTH_SHORT).show();
-                    }
+                    UiMessageHelper.showWithAction(
+                            this,
+                            R.string.stat_share_permission_denied,
+                            R.string.nav_settings,
+                            v -> openAppSettings()
+                    );
                 }
             });
 
@@ -340,13 +347,20 @@ public class StatisticsView extends Fragment {
         });
 
         viewModel.getSaveToGallerySuccessEvent().observe(getViewLifecycleOwner(), unused ->
-                Toast.makeText(requireContext(), R.string.stat_report_saved_success, Toast.LENGTH_SHORT).show());
+                UiMessageHelper.show(this, R.string.stat_report_saved_success));
 
         viewModel.getErrorEvent().observe(getViewLifecycleOwner(), error -> {
             if (error != null) {
-                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+                UiMessageHelper.show(this, error);
             }
         });
+    }
+
+    private void openAppSettings() {
+        if (getContext() == null) return;
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        intent.setData(Uri.fromParts("package", requireContext().getPackageName(), null));
+        startActivity(intent);
     }
 
     private void bindStatistics(OverallStatisticsData data) {

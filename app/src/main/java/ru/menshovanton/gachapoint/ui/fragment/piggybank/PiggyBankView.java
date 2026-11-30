@@ -18,7 +18,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -589,7 +589,7 @@ public class PiggyBankView extends Fragment {
         });
 
         viewModel.getGoalExceededEvent().observe(getViewLifecycleOwner(), unused ->
-                Toast.makeText(getContext(), R.string.goal_not_set_or_reached, Toast.LENGTH_SHORT).show()
+                UiMessageHelper.show(this, R.string.goal_not_set_or_reached)
         );
     }
 
@@ -645,7 +645,7 @@ public class PiggyBankView extends Fragment {
                     .setMessage(R.string.savings_clear_auto_confirm)
                     .setPositiveButton(R.string.reset, (d, w) -> {
                         viewModel.clearAutoProgress();
-                        Toast.makeText(requireContext(), R.string.savings_clear_auto_success, Toast.LENGTH_SHORT).show();
+                        UiMessageHelper.show(PiggyBankView.this, R.string.savings_clear_auto_success);
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();

@@ -10,7 +10,6 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -143,13 +142,14 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
             return false;
         });
 
+        holder.resetCopyState();
         holder.btnCopy.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
                 ClipData clip = ClipData.newPlainText("PromoCode", code.getCode());
                 cm.setPrimaryClip(clip);
                 HapticHelper.performClickHaptic(context, v);
-                Toast.makeText(context, R.string.promocode_copied, Toast.LENGTH_SHORT).show();
+                holder.showCopiedFeedback();
             }
         });
 
@@ -275,6 +275,7 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
         final TextView tvRewardsDescription;
         final MaterialButton btnCopy;
         final MaterialButton btnActivate;
+        private final Runnable resetCopyRunnable;
 
         public PromocodeViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -289,6 +290,20 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
             tvRewardsDescription = itemView.findViewById(R.id.tv_rewards_description);
             btnCopy = itemView.findViewById(R.id.btn_copy);
             btnActivate = itemView.findViewById(R.id.btn_activate);
+            resetCopyRunnable = this::resetCopyState;
+        }
+
+        void showCopiedFeedback() {
+            btnCopy.removeCallbacks(resetCopyRunnable);
+            btnCopy.setText(R.string.promocode_copied_short);
+            btnCopy.setIconResource(R.drawable.icon_check);
+            btnCopy.postDelayed(resetCopyRunnable, 1500L);
+        }
+
+        void resetCopyState() {
+            btnCopy.removeCallbacks(resetCopyRunnable);
+            btnCopy.setText(R.string.promocode_copy);
+            btnCopy.setIconResource(R.drawable.ic_copy);
         }
     }
 }

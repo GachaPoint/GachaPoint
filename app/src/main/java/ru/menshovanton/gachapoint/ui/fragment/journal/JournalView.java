@@ -9,7 +9,7 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.widget.Toast;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.enums.Rarity;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
@@ -1265,7 +1265,7 @@ public class JournalView extends Fragment {
         btnDuplicate.setOnClickListener(v -> {
             viewModel.duplicatePull(pull);
             dialog.dismiss();
-            Toast.makeText(context, R.string.journal_duplicate_success, Toast.LENGTH_SHORT).show();
+            UiMessageHelper.show(this, R.string.journal_duplicate_success);
             HapticHelper.performClickHaptic(context, btnDuplicate);
         });
 
@@ -1846,6 +1846,9 @@ public class JournalView extends Fragment {
         });
 
         if (btnCopyPrevDate != null) {
+            boolean hasLatestPull = viewModel.getLatestPullDate() != null;
+            btnCopyPrevDate.setEnabled(hasLatestPull);
+            btnCopyPrevDate.setAlpha(hasLatestPull ? 1f : 0.45f);
             btnCopyPrevDate.setOnClickListener(v -> {
                 LocalDate prevDate = viewModel.getLatestPullDate();
                 if (prevDate != null) {
@@ -1853,11 +1856,16 @@ public class JournalView extends Fragment {
                     editDate.setText(selectedDate[0].format(displayFormatter));
                     populateChips.accept(toggleRarity.getCheckedButtonId());
                     HapticHelper.performClickHaptic(requireContext(), btnCopyPrevDate);
-                } else Toast.makeText(requireContext(), R.string.empty_pulls_list, Toast.LENGTH_SHORT).show();
+                }
             });
         }
 
         if (btnPickBannerDate != null) {
+            BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(requireContext());
+            boolean hasBanners = !bannerRepo.getBanners(currentGameType, resolvedBannerType).isEmpty()
+                    || !bannerRepo.getBanners(currentGameType).isEmpty();
+            btnPickBannerDate.setEnabled(hasBanners);
+            btnPickBannerDate.setAlpha(hasBanners ? 1f : 0.45f);
             btnPickBannerDate.setOnClickListener(v ->
                     showBannerDatePickerDialog(currentGameType, resolvedBannerType, selectedDate, selectedBannerSchedule, editDate, displayFormatter, populateChips, toggleRarity));
         }
@@ -1957,7 +1965,6 @@ public class JournalView extends Fragment {
             banners = bannerRepo.getBanners(gameType);
         }
         if (banners.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.empty_pulls_list, Toast.LENGTH_SHORT).show();
             return;
         }
 

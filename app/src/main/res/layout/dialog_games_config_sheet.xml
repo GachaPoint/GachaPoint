@@ -48,6 +48,18 @@
         tools:listitem="@layout/item_game_config"
         tools:itemCount="3" />
 
+    <TextView
+        android:id="@+id/tv_games_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/games_error_last_one"
+        android:textColor="@color/missed"
+        android:textSize="13sp"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_done_games"
         style="@style/Button.GachaPoint.Tonal"
