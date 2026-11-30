@@ -611,7 +611,7 @@
     <string name="feedback_message_hint_bug">Подробное описание проблемы</string>
     <string name="feedback_message_hint_feature">Подробное описание вашей идеи</string>
     <string name="feedback_message_hint_review">Ваш отзыв о приложении</string>
-    <string name="feedback_steps_hint">Шаги для воспроизведения (необязательно)</string>
+    <string name="feedback_steps_hint">Шаги воспроизведения (необяз.)</string>
     <string name="feedback_device_info_title">Диагностическая информация</string>
     <string name="feedback_device_info_desc">Модель устройства, версия Android и приложения</string>
     <string name="feedback_device_info_format">Устройство: %1$s\nОС: Android %2$s (API %3$d)\nВерсия: %4$s</string>
@@ -864,6 +864,14 @@
     <string name="feedback_section_diagnostics">Диагностика</string>
     <string name="feedback_log_card_desc">Экспортировать лог работы приложения для отчёта об ошибке</string>
     <string name="feedback_btn_copy_text">Скопировать текст обращения</string>
+    <string name="feedback_action_bug_title">Сообщить об ошибке</string>
+    <string name="feedback_action_bug_desc">Описать баг и приложить диагностику</string>
+    <string name="feedback_action_feature_title">Предложить идею</string>
+    <string name="feedback_action_feature_desc">Поделиться предложением по улучшению</string>
+    <string name="feedback_action_review_title">Оставить отзыв</string>
+    <string name="feedback_action_review_desc">Оценить приложение и написать пару слов</string>
+    <string name="feedback_btn_github_short">GitHub Issue</string>
+    <string name="feedback_btn_copy_short">Скопировать</string>
     <string name="promocodes_empty_title">Промокодов нет</string>
     <string name="promocodes_empty_desc">Для выбранной игры и фильтра сейчас нет доступных промокодов</string>
     <string name="promocodes_empty_reset_filter">Показать все</string>

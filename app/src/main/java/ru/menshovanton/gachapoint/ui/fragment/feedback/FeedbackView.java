@@ -12,23 +12,17 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
+import java.io.File;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
@@ -39,30 +33,12 @@ public class FeedbackView extends Fragment {
     private FeedbackViewModel viewModel;
 
     private ImageButton btnBack;
+    private View rowReportBug;
+    private View rowSuggestFeature;
+    private View rowLeaveReview;
     private View rowTelegram;
     private View rowGithubIssues;
     private View rowGoogleForms;
-
-    private ChipGroup cgFeedbackType;
-
-    private View layoutRatingContainer;
-    private ChipGroup cgRating;
-
-    private TextInputLayout tilSubject;
-    private TextInputEditText tietSubject;
-
-    private TextInputLayout tilMessage;
-    private TextInputEditText tietMessage;
-
-    private TextInputLayout tilSteps;
-    private TextInputEditText tietSteps;
-
-    private MaterialSwitch switchDeviceInfo;
-    private MaterialCardView mcvDeviceInfoPreview;
-
-    private MaterialButton btnSendEmail;
-    private MaterialButton btnSendGithub;
-    private MaterialButton btnCopyTelegram;
     private View rowShareDiagnosticLog;
 
     public FeedbackView() {}
@@ -91,42 +67,27 @@ public class FeedbackView extends Fragment {
 
     private void initViews(View view) {
         btnBack = view.findViewById(R.id.btn_back);
+        rowReportBug = view.findViewById(R.id.row_report_bug);
+        rowSuggestFeature = view.findViewById(R.id.row_suggest_feature);
+        rowLeaveReview = view.findViewById(R.id.row_leave_review);
         rowTelegram = view.findViewById(R.id.row_telegram);
         rowGithubIssues = view.findViewById(R.id.row_github_issues);
         rowGoogleForms = view.findViewById(R.id.row_google_forms);
-
-        cgFeedbackType = view.findViewById(R.id.cg_feedback_type);
-        Chip chipTypeBug = view.findViewById(R.id.chip_type_bug);
-        Chip chipTypeFeature = view.findViewById(R.id.chip_type_feature);
-        Chip chipTypeReview = view.findViewById(R.id.chip_type_review);
-
-        layoutRatingContainer = view.findViewById(R.id.layout_rating_container);
-        cgRating = view.findViewById(R.id.cg_rating);
-
-        tilSubject = view.findViewById(R.id.til_feedback_subject);
-        tietSubject = view.findViewById(R.id.tiet_feedback_subject);
-
-        tilMessage = view.findViewById(R.id.til_feedback_message);
-        tietMessage = view.findViewById(R.id.tiet_feedback_message);
-
-        tilSteps = view.findViewById(R.id.til_feedback_steps);
-        tietSteps = view.findViewById(R.id.tiet_feedback_steps);
-
-        switchDeviceInfo = view.findViewById(R.id.switch_device_info);
-        mcvDeviceInfoPreview = view.findViewById(R.id.mcv_device_info_preview);
-        TextView tvDeviceInfoPreview = view.findViewById(R.id.tv_device_info_preview);
-
-        btnSendEmail = view.findViewById(R.id.btn_send_email);
-        btnSendGithub = view.findViewById(R.id.btn_send_github);
-        btnCopyTelegram = view.findViewById(R.id.btn_copy_telegram);
         rowShareDiagnosticLog = view.findViewById(R.id.row_share_diagnostic_log);
-
-        tvDeviceInfoPreview.setText(getDiagnosticInfo());
     }
 
     private void setupListeners() {
         btnBack.setOnClickListener(v -> viewModel.onBackTriggered());
 
+        if (rowReportBug != null) {
+            rowReportBug.setOnClickListener(v -> openFeedbackFormSheet(FeedbackViewModel.TYPE_BUG));
+        }
+        if (rowSuggestFeature != null) {
+            rowSuggestFeature.setOnClickListener(v -> openFeedbackFormSheet(FeedbackViewModel.TYPE_FEATURE));
+        }
+        if (rowLeaveReview != null) {
+            rowLeaveReview.setOnClickListener(v -> openFeedbackFormSheet(FeedbackViewModel.TYPE_REVIEW));
+        }
         if (rowTelegram != null) {
             rowTelegram.setOnClickListener(v -> viewModel.openTelegram());
         }
@@ -136,101 +97,38 @@ public class FeedbackView extends Fragment {
         if (rowGoogleForms != null) {
             rowGoogleForms.setOnClickListener(v -> viewModel.openGoogleForm());
         }
-
-        cgFeedbackType.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
-            int checkedId = checkedIds.get(0);
-            if (checkedId == R.id.chip_type_bug) {
-                viewModel.setSelectedType(FeedbackViewModel.TYPE_BUG);
-            } else if (checkedId == R.id.chip_type_feature) {
-                viewModel.setSelectedType(FeedbackViewModel.TYPE_FEATURE);
-            } else if (checkedId == R.id.chip_type_review) {
-                viewModel.setSelectedType(FeedbackViewModel.TYPE_REVIEW);
-            }
-        });
-
-        cgRating.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
-            int checkedId = checkedIds.get(0);
-            int rating = 5;
-            if (checkedId == R.id.chip_star_1) rating = 1;
-            else if (checkedId == R.id.chip_star_2) rating = 2;
-            else if (checkedId == R.id.chip_star_3) rating = 3;
-            else if (checkedId == R.id.chip_star_4) rating = 4;
-            viewModel.setRating(rating);
-        });
-
-        switchDeviceInfo.setOnCheckedChangeListener((buttonView, isChecked) ->
-                mcvDeviceInfoPreview.setVisibility(isChecked ? View.VISIBLE : View.GONE)
-        );
-
-        btnSendEmail.setOnClickListener(v -> {
-            clearErrors();
-            viewModel.onSendEmailClicked(
-                    getText(tietSubject),
-                    getText(tietMessage),
-                    getText(tietSteps),
-                    switchDeviceInfo.isChecked(),
-                    getDiagnosticInfo()
-            );
-        });
-
-        btnSendGithub.setOnClickListener(v -> {
-            clearErrors();
-            viewModel.onSendGithubClicked(
-                    getText(tietSubject),
-                    getText(tietMessage),
-                    getText(tietSteps),
-                    switchDeviceInfo.isChecked(),
-                    getDiagnosticInfo()
-            );
-        });
-
-        btnCopyTelegram.setOnClickListener(v -> {
-            clearErrors();
-            viewModel.onCopyTelegramClicked(
-                    getText(tietSubject),
-                    getText(tietMessage),
-                    getText(tietSteps),
-                    switchDeviceInfo.isChecked(),
-                    getDiagnosticInfo()
-            );
-        });
-
         if (rowShareDiagnosticLog != null) {
             rowShareDiagnosticLog.setOnClickListener(v -> shareDiagnosticLog());
         }
     }
 
-    private void observeViewModel() {
-        viewModel.getSelectedType().observe(getViewLifecycleOwner(), type -> {
-            if (type == null) return;
-            switch (type) {
-                case FeedbackViewModel.TYPE_FEATURE:
-                    tilSubject.setHint(getString(R.string.feedback_subject_hint_feature));
-                    tilMessage.setHint(getString(R.string.feedback_message_hint_feature));
-                    tilSteps.setVisibility(View.GONE);
-                    layoutRatingContainer.setVisibility(View.GONE);
-                    btnSendGithub.setVisibility(View.VISIBLE);
-                    break;
-                case FeedbackViewModel.TYPE_REVIEW:
-                    tilSubject.setHint(getString(R.string.feedback_subject_hint_review));
-                    tilMessage.setHint(getString(R.string.feedback_message_hint_review));
-                    tilSteps.setVisibility(View.GONE);
-                    layoutRatingContainer.setVisibility(View.VISIBLE);
-                    btnSendGithub.setVisibility(View.GONE);
-                    break;
-                case FeedbackViewModel.TYPE_BUG:
-                default:
-                    tilSubject.setHint(getString(R.string.feedback_subject_hint_bug));
-                    tilMessage.setHint(getString(R.string.feedback_message_hint_bug));
-                    tilSteps.setVisibility(View.VISIBLE);
-                    layoutRatingContainer.setVisibility(View.GONE);
-                    btnSendGithub.setVisibility(View.VISIBLE);
-                    break;
+    private void openFeedbackFormSheet(int type) {
+        if (getContext() == null) return;
+        viewModel.setSelectedType(type);
+        String diagnosticInfo = getDiagnosticInfo();
+
+        FeedbackFormSheetDialog.show(requireContext(), type, diagnosticInfo, new FeedbackFormSheetDialog.OnSubmitListener() {
+            @Override
+            public void onSendEmail(int rating, String subject, String message, String steps, boolean attachDiagnostics) {
+                viewModel.setRating(rating);
+                viewModel.onSendEmailClicked(subject, message, steps, attachDiagnostics, diagnosticInfo);
+            }
+
+            @Override
+            public void onSendGithub(int rating, String subject, String message, String steps, boolean attachDiagnostics) {
+                viewModel.setRating(rating);
+                viewModel.onSendGithubClicked(subject, message, steps, attachDiagnostics, diagnosticInfo);
+            }
+
+            @Override
+            public void onCopyText(int rating, String subject, String message, String steps, boolean attachDiagnostics) {
+                viewModel.setRating(rating);
+                viewModel.onCopyTelegramClicked(subject, message, steps, attachDiagnostics, diagnosticInfo);
             }
         });
+    }
 
+    private void observeViewModel() {
         viewModel.getSendEmailEvent().observe(getViewLifecycleOwner(), data -> {
             if (data == null) return;
             String mailtoUri = "mailto:" + Uri.encode(data.email)
@@ -259,13 +157,6 @@ public class FeedbackView extends Fragment {
             Toast.makeText(requireContext(), R.string.feedback_copied_toast, Toast.LENGTH_SHORT).show();
         });
 
-        viewModel.getValidationErrorEvent().observe(getViewLifecycleOwner(), resId -> {
-            if (resId != null) {
-                tilMessage.setError(getString(resId));
-                tietMessage.requestFocus();
-            }
-        });
-
         viewModel.getPopBackStack().observe(getViewLifecycleOwner(), unused -> {
             if (isAdded()) {
                 NavHostFragment.findNavController(this).popBackStack();
@@ -291,22 +182,11 @@ public class FeedbackView extends Fragment {
         );
     }
 
-    private void clearErrors() {
-        tilMessage.setError(null);
-    }
-
-    private String getText(TextInputEditText editText) {
-        if (editText == null || editText.getText() == null) {
-            return "";
-        }
-        return editText.getText().toString();
-    }
-
     private String getDiagnosticInfo() {
         String device = Build.MANUFACTURER + " " + Build.MODEL;
         String androidVersion = Build.VERSION.RELEASE;
         int apiLevel = Build.VERSION.SDK_INT;
-        String appVersion = "0.3.1";
+        String appVersion = "0.3.2";
         try {
             appVersion = requireContext().getPackageManager()
                     .getPackageInfo(requireContext().getPackageName(), 0).versionName;
@@ -321,14 +201,14 @@ public class FeedbackView extends Fragment {
     }
 
     private void shareDiagnosticLog() {
-        java.io.File logFile = AppLogger.getLogFile(requireContext());
+        File logFile = AppLogger.getLogFile(requireContext());
         if (logFile == null || !logFile.exists() || logFile.length() == 0) {
             Toast.makeText(requireContext(), R.string.feedback_log_empty, Toast.LENGTH_SHORT).show();
             return;
         }
 
         try {
-            Uri logUri = androidx.core.content.FileProvider.getUriForFile(
+            Uri logUri = FileProvider.getUriForFile(
                     requireContext(),
                     requireContext().getPackageName() + ".fileprovider",
                     logFile
@@ -352,23 +232,12 @@ public class FeedbackView extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         btnBack = null;
+        rowReportBug = null;
+        rowSuggestFeature = null;
+        rowLeaveReview = null;
         rowTelegram = null;
         rowGithubIssues = null;
         rowGoogleForms = null;
-        cgFeedbackType = null;
-        layoutRatingContainer = null;
-        cgRating = null;
-        tilSubject = null;
-        tietSubject = null;
-        tilMessage = null;
-        tietMessage = null;
-        tilSteps = null;
-        tietSteps = null;
-        switchDeviceInfo = null;
-        mcvDeviceInfoPreview = null;
-        btnSendEmail = null;
-        btnSendGithub = null;
-        btnCopyTelegram = null;
         rowShareDiagnosticLog = null;
     }
 }

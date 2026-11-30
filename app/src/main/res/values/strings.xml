@@ -915,6 +915,14 @@
     <string name="feedback_section_diagnostics">Diagnostics</string>
     <string name="feedback_log_card_desc">Export app logs for bug reports</string>
     <string name="feedback_btn_copy_text">Copy feedback text</string>
+    <string name="feedback_action_bug_title">Report a bug</string>
+    <string name="feedback_action_bug_desc">Describe an issue and attach diagnostics</string>
+    <string name="feedback_action_feature_title">Suggest an idea</string>
+    <string name="feedback_action_feature_desc">Share a feature or improvement request</string>
+    <string name="feedback_action_review_title">Leave a review</string>
+    <string name="feedback_action_review_desc">Rate the app and share your thoughts</string>
+    <string name="feedback_btn_github_short">GitHub Issue</string>
+    <string name="feedback_btn_copy_short">Copy text</string>
     <string name="promocodes_empty_title">No promo codes</string>
     <string name="promocodes_empty_desc">No promo codes match the selected game and filter</string>
     <string name="promocodes_empty_reset_filter">Show all</string>
