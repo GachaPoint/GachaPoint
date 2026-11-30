@@ -8,6 +8,7 @@
         <!-- Brand / Identity -->
         <item name="fontFamily">@font/genshin_font</item>
         <item name="android:fontFamily">@font/genshin_font</item>
+        <item name="android:textViewStyle">@style/Widget.GachaPoint.TextView</item>
 
         <!-- Base Surface & Background (Soft Light) -->
         <item name="android:windowBackground">@color/background_light</item>

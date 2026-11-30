@@ -165,6 +165,9 @@
     <style name="ShapeAppearance.GachaPoint.RoundedPopup" parent="ShapeAppearance.Material3.Corner.Medium">
         <item name="cornerSize">16dp</item>
     </style>
+    <style name="Widget.GachaPoint.TextView" parent="Widget.MaterialComponents.TextView">
+        <item name="android:includeFontPadding">false</item>
+    </style>
     <style name="Widget.GachaPoint.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/card_bg</item>
         <item name="strokeColor">@color/card_stroke</item>
