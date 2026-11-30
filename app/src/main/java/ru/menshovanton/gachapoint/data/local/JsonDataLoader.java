@@ -12,12 +12,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -133,7 +132,7 @@ public final class JsonDataLoader {
         String cachedJson = readFromDiskCache(context, cacheFileName);
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
-        if (!forceRemote && isValidJson(cachedJson, cacheFileName)) {
+        if (!forceRemote && isCachedJsonPlausible(cachedJson, cacheFileName)) {
             long lastCheck = prefs.getLong("last_check_" + cacheFileName, 0L);
             long now = System.currentTimeMillis();
             if (now - lastCheck > BACKGROUND_CHECK_COOLDOWN_MS) {
@@ -144,12 +143,12 @@ public final class JsonDataLoader {
 
         if (forceRemote) {
             String remoteJson = fetchRemoteWithFallback(context, primaryRemoteUrl, fallbackRemoteUrl, cacheFileName);
-            if (isValidJson(remoteJson, cacheFileName)) {
+            if (remoteJson != null) {
                 return remoteJson;
             }
         }
 
-        if (isValidJson(cachedJson, cacheFileName)) {
+        if (isCachedJsonPlausible(cachedJson, cacheFileName)) {
             if (forceRemote) {
                 notifySyncResult(cacheFileName, isNetworkAvailable(context) ? SyncStatus.ERROR : SyncStatus.OFFLINE);
             }
@@ -158,7 +157,7 @@ public final class JsonDataLoader {
 
         String assetJson = readFromAssets(context, assetPath);
         if (isValidJson(assetJson, cacheFileName)) {
-            writeToDiskCacheSafely(context, cacheFileName, assetJson);
+            writeValidatedToDiskCache(context, cacheFileName, assetJson);
             return assetJson;
         }
 
@@ -182,6 +181,22 @@ public final class JsonDataLoader {
                 IN_FLIGHT.remove(cacheFileName);
             }
         });
+    }
+
+    private static boolean isCachedJsonPlausible(@Nullable String json, @NonNull String cacheFileName) {
+        if (json == null) return false;
+        String trimmed = json.trim();
+        if (trimmed.length() < 4 || !trimmed.startsWith("{") || !trimmed.endsWith("}")) {
+            return false;
+        }
+        if (cacheFileName.contains("promocode")) {
+            return trimmed.contains("\"codes\"");
+        } else if (cacheFileName.contains("banner") || cacheFileName.contains("catalog")) {
+            return trimmed.contains("\"games\"");
+        } else if (cacheFileName.contains("supporter")) {
+            return trimmed.contains("\"supporters\"");
+        }
+        return true;
     }
 
     public static boolean isValidJson(@Nullable String json, @NonNull String cacheFileName) {
@@ -234,16 +249,13 @@ public final class JsonDataLoader {
         prefs.edit().putLong("last_check_" + cacheFileName, System.currentTimeMillis()).apply();
 
         String result = fetchSingleUrlWithEtag(context, primaryUrl, cacheFileName);
-        if (isValidJson(result, cacheFileName)) {
+        if (result != null) {
             return result;
         }
 
         if (fallbackUrl != null && !fallbackUrl.trim().isEmpty() && !fallbackUrl.equals(primaryUrl)) {
             AppLogger.d("JsonDataLoader", "Primary URL failed for " + cacheFileName + ", attempting fallback: " + fallbackUrl);
-            String fallbackResult = fetchSingleUrlWithEtag(context, fallbackUrl, cacheFileName);
-            if (isValidJson(fallbackResult, cacheFileName)) {
-                return fallbackResult;
-            }
+            return fetchSingleUrlWithEtag(context, fallbackUrl, cacheFileName);
         }
 
         return null;
@@ -276,7 +288,7 @@ public final class JsonDataLoader {
             if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
                 AppLogger.d("JsonDataLoader", "HTTP 304 Not Modified for: " + cacheFileName);
                 String cached = readFromDiskCache(context, cacheFileName);
-                if (isValidJson(cached, cacheFileName)) {
+                if (isCachedJsonPlausible(cached, cacheFileName)) {
                     prefs.edit().putLong("last_success_" + cacheFileName, System.currentTimeMillis()).apply();
                     notifySyncResult(cacheFileName, SyncStatus.NOT_MODIFIED);
                     return cached;
@@ -306,7 +318,7 @@ public final class JsonDataLoader {
                         notifySyncResult(cacheFileName, SyncStatus.NOT_MODIFIED);
                         return cached;
                     }
-                    boolean saved = writeToDiskCacheSafely(context, cacheFileName, content);
+                    boolean saved = writeValidatedToDiskCache(context, cacheFileName, content);
                     if (saved) {
                         SharedPreferences.Editor editor = prefs.edit();
                         if (newEtag != null && !newEtag.isEmpty()) {
@@ -390,7 +402,10 @@ public final class JsonDataLoader {
         if (!isValidJson(data, fileName)) {
             return false;
         }
+        return writeValidatedToDiskCache(context, fileName, data);
+    }
 
+    private static boolean writeValidatedToDiskCache(@NonNull Context context, @NonNull String fileName, @NonNull String data) {
         File cacheDir = context.getCacheDir();
         File targetFile = new File(cacheDir, fileName);
         File tmpFile = new File(cacheDir, fileName + ".tmp");
@@ -459,13 +474,12 @@ public final class JsonDataLoader {
 
     @NonNull
     private static String readStream(@NonNull InputStream is) throws Exception {
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line).append('\n');
-            }
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream(16384);
+        byte[] chunk = new byte[8192];
+        int bytesRead;
+        while ((bytesRead = is.read(chunk)) != -1) {
+            buffer.write(chunk, 0, bytesRead);
         }
-        return sb.toString();
+        return buffer.toString(StandardCharsets.UTF_8.name());
     }
 }

@@ -59,6 +59,9 @@ public interface CalendarDao {
     @Query("SELECT * FROM calendar_game_status WHERE year = :year AND day_of_year = :dayOfYear AND game_type = :gameType LIMIT 1")
     CalendarGameStatusEntity getGameStatus(int year, int dayOfYear, int gameType);
 
+    @Query("SELECT * FROM calendar_game_status WHERE game_type = :gameType AND year BETWEEN :minYear AND :maxYear")
+    List<CalendarGameStatusEntity> getGameStatusesInYearRange(int gameType, int minYear, int maxYear);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertOrUpdateGameStatus(CalendarGameStatusEntity statusEntity);
 

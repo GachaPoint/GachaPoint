@@ -128,7 +128,6 @@ public class MainActivityView extends AppCompatActivity {
 
         NotificationScheduler.scheduleDailyNotification(this);
         ru.menshovanton.gachapoint.data.local.JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
-        updatePromocodesBadge();
         handleNotificationIntent(getIntent());
     }
 

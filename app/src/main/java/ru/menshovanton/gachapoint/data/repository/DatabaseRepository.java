@@ -296,51 +296,96 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> getDb().calendarDao().updateSubscribeDaysTransaction(statusEntities), onComplete);
     }
 
+    private static long dayKey(int year, int dayOfYear) {
+        return ((long) year << 16) | (dayOfYear & 0xFFFFL);
+    }
+
+    private java.util.Map<Long, CalendarGameStatusEntity> loadExistingStatusesMap(
+            AppDatabase db, int gameTypeCode, List<Integer> years
+    ) {
+        int minYear = Integer.MAX_VALUE;
+        int maxYear = Integer.MIN_VALUE;
+        for (int y : years) {
+            if (y < minYear) minYear = y;
+            if (y > maxYear) maxYear = y;
+        }
+        List<CalendarGameStatusEntity> existing = db.calendarDao().getGameStatusesInYearRange(gameTypeCode, minYear, maxYear);
+        java.util.Map<Long, CalendarGameStatusEntity> map = new java.util.HashMap<>(existing != null ? existing.size() : 0);
+        if (existing != null) {
+            for (CalendarGameStatusEntity e : existing) {
+                map.put(dayKey(e.year, e.dayOfYear), e);
+            }
+        }
+        return map;
+    }
+
     public void setCalendarDaysDailyStatusBatch(List<Integer> years, List<Integer> daysOfYear, GameType gameType, int dailyStatus, Runnable onComplete) {
         executeAsyncSafe(() -> {
-            if (gameType != null && years != null && daysOfYear != null && years.size() == daysOfYear.size()) {
+            if (gameType != null && years != null && daysOfYear != null && !years.isEmpty() && years.size() == daysOfYear.size()) {
                 int gameTypeCode = gameType.getCode();
-                List<CalendarGameStatusEntity> entities = new ArrayList<>(years.size());
-                for (int i = 0; i < years.size(); i++) {
-                    int y = years.get(i);
-                    int d = daysOfYear.get(i);
-                    CalendarGameStatusEntity entity = getDb().calendarDao().getGameStatus(y, d, gameTypeCode);
-                    if (entity == null) {
-                        entity = new CalendarGameStatusEntity(y, d, gameTypeCode, 0, 0, dailyStatus);
-                    } else {
-                        entity.dailyStatus = dailyStatus;
+                AppDatabase db = getDb();
+                db.runInTransaction(() -> {
+                    java.util.Map<Long, CalendarGameStatusEntity> existingMap = loadExistingStatusesMap(db, gameTypeCode, years);
+                    List<CalendarGameStatusEntity> entities = new ArrayList<>(years.size());
+                    for (int i = 0; i < years.size(); i++) {
+                        int y = years.get(i);
+                        int d = daysOfYear.get(i);
+                        CalendarGameStatusEntity entity = existingMap.get(dayKey(y, d));
+                        if (entity == null) {
+                            entity = new CalendarGameStatusEntity(y, d, gameTypeCode, 0, 0, dailyStatus);
+                        } else {
+                            entity.dailyStatus = dailyStatus;
+                        }
+                        entities.add(entity);
                     }
-                    entities.add(entity);
-                }
-                getDb().calendarDao().insertOrUpdateGameStatusBatch(entities);
+                    db.calendarDao().insertOrUpdateGameStatusBatch(entities);
+                });
             }
         }, onComplete);
     }
 
     public void setCalendarDaysSubscriptionStatusBatch(List<Integer> years, List<Integer> daysOfYear, GameType gameType, int status, Runnable onComplete) {
         executeAsyncSafe(() -> {
-            if (gameType != null && years != null && daysOfYear != null && years.size() == daysOfYear.size()) {
+            if (gameType != null && years != null && daysOfYear != null && !years.isEmpty() && years.size() == daysOfYear.size()) {
                 int gameTypeCode = gameType.getCode();
-                List<CalendarGameStatusEntity> entities = new ArrayList<>(years.size());
-                for (int i = 0; i < years.size(); i++) {
-                    int y = years.get(i);
-                    int d = daysOfYear.get(i);
-                    long epoch = LocalDate.ofYearDay(y, d).toEpochDay();
-                    List<SubscriptionEntity> subs = getDb().subscriptionDao().getSubscriptionsInRange(gameTypeCode, epoch, epoch);
-                    int subDaysRemaining = 0;
-                    if (subs != null && !subs.isEmpty()) {
-                        subDaysRemaining = Math.max(0, (int) (subs.get(0).endDate - epoch + 1));
+                AppDatabase db = getDb();
+                db.runInTransaction(() -> {
+                    long minEpoch = Long.MAX_VALUE;
+                    long maxEpoch = Long.MIN_VALUE;
+                    long[] epochs = new long[years.size()];
+                    for (int i = 0; i < years.size(); i++) {
+                        long ep = LocalDate.ofYearDay(years.get(i), daysOfYear.get(i)).toEpochDay();
+                        epochs[i] = ep;
+                        if (ep < minEpoch) minEpoch = ep;
+                        if (ep > maxEpoch) maxEpoch = ep;
                     }
-                    CalendarGameStatusEntity entity = getDb().calendarDao().getGameStatus(y, d, gameTypeCode);
-                    if (entity == null) {
-                        entity = new CalendarGameStatusEntity(y, d, gameTypeCode, status, subDaysRemaining, 0);
-                    } else {
-                        entity.status = status;
-                        entity.subDaysRemaining = subDaysRemaining;
+                    List<SubscriptionEntity> subs = db.subscriptionDao().getSubscriptionsInRange(gameTypeCode, minEpoch, maxEpoch);
+                    java.util.Map<Long, CalendarGameStatusEntity> existingMap = loadExistingStatusesMap(db, gameTypeCode, years);
+                    List<CalendarGameStatusEntity> entities = new ArrayList<>(years.size());
+                    for (int i = 0; i < years.size(); i++) {
+                        int y = years.get(i);
+                        int d = daysOfYear.get(i);
+                        long epoch = epochs[i];
+                        int subDaysRemaining = 0;
+                        if (subs != null) {
+                            for (SubscriptionEntity sub : subs) {
+                                if (epoch >= sub.startDate && epoch <= sub.endDate) {
+                                    subDaysRemaining = Math.max(0, (int) (sub.endDate - epoch + 1));
+                                    break;
+                                }
+                            }
+                        }
+                        CalendarGameStatusEntity entity = existingMap.get(dayKey(y, d));
+                        if (entity == null) {
+                            entity = new CalendarGameStatusEntity(y, d, gameTypeCode, status, subDaysRemaining, 0);
+                        } else {
+                            entity.status = status;
+                            entity.subDaysRemaining = subDaysRemaining;
+                        }
+                        entities.add(entity);
                     }
-                    entities.add(entity);
-                }
-                getDb().calendarDao().insertOrUpdateGameStatusBatch(entities);
+                    db.calendarDao().insertOrUpdateGameStatusBatch(entities);
+                });
             }
         }, onComplete);
     }

@@ -32,9 +32,23 @@ import ru.menshovanton.gachapoint.domain.models.PatchInfo;
 public class BannerScheduleRepository {
 
     private static volatile BannerScheduleRepository INSTANCE;
+    private static final Gson GSON = new Gson();
+
+    private static final class PatchRange {
+        final long startEpoch;
+        final long endEpoch;
+        final String version;
+
+        PatchRange(long startEpoch, long endEpoch, String version) {
+            this.startEpoch = startEpoch;
+            this.endEpoch = endEpoch;
+            this.version = version;
+        }
+    }
 
     private final Context context;
     private final Map<Integer, List<PatchInfo>> patchCache = new HashMap<>();
+    private final Map<Integer, List<PatchRange>> patchRangeCache = new HashMap<>();
     private final Map<Integer, List<BannerScheduleItem>> bannerCache = new HashMap<>();
 
     private BannerScheduleRepository(Context context) {
@@ -285,16 +299,14 @@ public class BannerScheduleRepository {
     @Nullable
     public synchronized String getPatchForDate(@Nullable GameType gameType, @Nullable String dateIso) {
         if (gameType == null || dateIso == null) return null;
-        List<PatchInfo> patches = patchCache.get(gameType.getId());
-        if (patches == null || patches.isEmpty()) return null;
+        List<PatchRange> ranges = patchRangeCache.get(gameType.getId());
+        if (ranges == null || ranges.isEmpty()) return null;
 
         try {
-            LocalDate date = LocalDate.parse(dateIso, DateTimeFormatter.ISO_LOCAL_DATE);
-            for (PatchInfo patch : patches) {
-                LocalDate start = LocalDate.parse(patch.getStartDate(), DateTimeFormatter.ISO_LOCAL_DATE);
-                LocalDate end = LocalDate.parse(patch.getEndDate(), DateTimeFormatter.ISO_LOCAL_DATE);
-                if (!date.isBefore(start) && !date.isAfter(end)) {
-                    return context.getString(R.string.patch_format, patch.getVersion());
+            long epoch = LocalDate.parse(dateIso, DateTimeFormatter.ISO_LOCAL_DATE).toEpochDay();
+            for (PatchRange range : ranges) {
+                if (epoch >= range.startEpoch && epoch <= range.endEpoch) {
+                    return context.getString(R.string.patch_format, range.version);
                 }
             }
         } catch (Exception ignored) {}
@@ -457,8 +469,25 @@ public class BannerScheduleRepository {
 
         try {
             parseScheduleJson(json, patchCache, bannerCache);
+            rebuildPatchRanges();
         } catch (Exception e) {
             AppLogger.e("BannerScheduleRepository", "Failed to parse banners schedule JSON", e);
+        }
+    }
+
+    private void rebuildPatchRanges() {
+        patchRangeCache.clear();
+        for (Map.Entry<Integer, List<PatchInfo>> entry : patchCache.entrySet()) {
+            List<PatchInfo> patches = entry.getValue();
+            List<PatchRange> ranges = new ArrayList<>(patches.size());
+            for (PatchInfo patch : patches) {
+                try {
+                    long startEpoch = LocalDate.parse(patch.getStartDate(), DateTimeFormatter.ISO_LOCAL_DATE).toEpochDay();
+                    long endEpoch = LocalDate.parse(patch.getEndDate(), DateTimeFormatter.ISO_LOCAL_DATE).toEpochDay();
+                    ranges.add(new PatchRange(startEpoch, endEpoch, patch.getVersion()));
+                } catch (Exception ignored) {}
+            }
+            patchRangeCache.put(entry.getKey(), ranges);
         }
     }
 
@@ -467,8 +496,7 @@ public class BannerScheduleRepository {
             @NonNull Map<Integer, List<PatchInfo>> patchTarget,
             @NonNull Map<Integer, List<BannerScheduleItem>> bannerTarget
     ) {
-        Gson parser = new Gson();
-        JsonObject root = parser.fromJson(json, JsonObject.class);
+        JsonObject root = GSON.fromJson(json, JsonObject.class);
         if (root == null || !root.has("games")) return;
 
         JsonArray games = root.getAsJsonArray("games");

@@ -26,6 +26,7 @@ import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 public class CatalogRepository {
 
     private static volatile CatalogRepository INSTANCE;
+    private static final Gson GSON = new Gson();
 
     private final Context context;
     private final Map<Integer, List<CatalogItem>> catalogCache = new HashMap<>();
@@ -64,11 +65,18 @@ public class CatalogRepository {
     }
 
     public static String cleanKey(@Nullable String s) {
-        if (s == null) return "";
-        return s.trim()
-                .toLowerCase(Locale.ROOT)
-                .replace('ё', 'е')
-                .replaceAll("[^a-zA-Zа-яА-Я0-9]", "");
+        if (s == null || s.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = Character.toLowerCase(s.charAt(i));
+            if (c == 'ё') {
+                c = 'е';
+            }
+            if ((c >= 'a' && c <= 'z') || (c >= 'а' && c <= 'я') || (c >= '0' && c <= '9')) {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     public synchronized boolean isStandardFiveStar(@Nullable GameType gameType, @Nullable String itemName) {
@@ -163,8 +171,7 @@ public class CatalogRepository {
             @NonNull Map<Integer, List<CatalogItem>> catalogTarget,
             @NonNull Map<Integer, Map<String, CatalogItem>> lookupTarget
     ) {
-        Gson parser = new Gson();
-        JsonObject root = parser.fromJson(json, JsonObject.class);
+        JsonObject root = GSON.fromJson(json, JsonObject.class);
         if (root == null || !root.has("games")) return;
 
         JsonArray games = root.getAsJsonArray("games");

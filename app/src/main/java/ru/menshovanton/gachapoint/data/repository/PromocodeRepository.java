@@ -30,15 +30,22 @@ import ru.menshovanton.gachapoint.domain.models.PromoCode;
 public class PromocodeRepository {
 
     private static volatile PromocodeRepository INSTANCE;
+    private static final Gson GSON = new Gson();
 
     private final Context context;
     private final PromocodeDao promocodeDao;
     private final Map<String, PromocodeStatusEntity> statusCache = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile boolean isStatusesLoaded = false;
+    private volatile List<PromoCode> cachedAllCodes;
 
     private PromocodeRepository(Context context) {
         this.context = context.getApplicationContext();
         this.promocodeDao = AppDatabase.getInstance(context).promocodeDao();
+        JsonDataLoader.addDataUpdatedListener(cacheFileName -> {
+            if (DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
+                cachedAllCodes = null;
+            }
+        });
     }
 
     public static PromocodeRepository getInstance(Context context) {
@@ -74,7 +81,13 @@ public class PromocodeRepository {
         return statusCache;
     }
 
-    public List<PromoCode> getPromoCodes(GameType gameType, boolean forceRefresh) {
+    private List<PromoCode> getAllCodesCached(boolean forceRefresh) {
+        if (!forceRefresh) {
+            List<PromoCode> existing = cachedAllCodes;
+            if (existing != null) {
+                return existing;
+            }
+        }
         String json = JsonDataLoader.loadJsonData(
                 context,
                 DataSyncConfig.PROMOCODES_REMOTE_URL,
@@ -82,18 +95,27 @@ public class PromocodeRepository {
                 DataSyncConfig.ASSET_PROMOCODES,
                 forceRefresh
         );
+        List<PromoCode> parsed = parsePromoCodes(json, -1);
+        cachedAllCodes = parsed;
+        return parsed;
+    }
 
-        List<PromoCode> result = parsePromoCodes(json, gameType != null ? gameType.getId() : -1);
+    public List<PromoCode> getPromoCodes(GameType gameType, boolean forceRefresh) {
+        List<PromoCode> allCodes = getAllCodesCached(forceRefresh);
+        int targetId = gameType != null ? gameType.getId() : -1;
+        List<PromoCode> result = new ArrayList<>(allCodes.size());
 
         try {
             Map<String, PromocodeStatusEntity> statusMap = getStatusMap(forceRefresh);
 
-            for (PromoCode code : result) {
-                PromocodeStatusEntity st = statusMap.get(code.getId());
-                if (st != null) {
-                    code.setRedeemed(st.isRedeemed);
-                    code.setExpiredByUser(st.isExpiredByUser);
+            for (PromoCode code : allCodes) {
+                if (targetId != -1 && code.getGameType() != targetId) {
+                    continue;
                 }
+                PromocodeStatusEntity st = statusMap.get(code.getId());
+                code.setRedeemed(st != null && st.isRedeemed);
+                code.setExpiredByUser(st != null && st.isExpiredByUser);
+                result.add(code);
             }
         } catch (Exception e) {
             AppLogger.e("PromocodeRepository", "Error syncing promocode statuses from DB", e);
@@ -214,15 +236,7 @@ public class PromocodeRepository {
         Preferences prefs = new Preferences(context);
         Set<String> viewed = prefs.getViewedPromocodes();
 
-        String json = JsonDataLoader.loadJsonData(
-                context,
-                DataSyncConfig.PROMOCODES_REMOTE_URL,
-                DataSyncConfig.CACHE_PROMOCODES,
-                DataSyncConfig.ASSET_PROMOCODES,
-                false
-        );
-
-        List<PromoCode> allCodes = parsePromoCodes(json, gameType != null ? gameType.getCode() : -1);
+        List<PromoCode> allCodes = getAllCodesCached(false);
         Set<Integer> enabledGameCodes = null;
         if (gameType == null) {
             enabledGameCodes = new HashSet<>();
@@ -331,8 +345,7 @@ public class PromocodeRepository {
         }
 
         List<PromoCode> list = new ArrayList<>();
-        Gson parser = new Gson();
-        JsonObject root = parser.fromJson(json, JsonObject.class);
+        JsonObject root = GSON.fromJson(json, JsonObject.class);
         if (root != null && root.has("codes")) {
             JsonArray array = root.getAsJsonArray("codes");
             for (JsonElement elem : array) {
