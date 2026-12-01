@@ -307,6 +307,9 @@ public class PromocodesView extends Fragment {
                 (gameType, position) -> {
                     HapticHelper.performClickHaptic(requireContext(), null);
                     CarouselAnimator.alignPositionToStart(rvGameTypes, position, true);
+                    if (gameType == viewModel.getSelectedGameType().getValue()) {
+                        return;
+                    }
                     adapter = new PromocodesAdapter(
                             gameType,
                             (promoCode, isRedeemed) -> viewModel.setRedeemed(promoCode, isRedeemed),
