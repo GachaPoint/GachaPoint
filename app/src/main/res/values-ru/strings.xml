@@ -512,7 +512,9 @@
     <string name="drop_type_weapon">Оружие</string>
     <string name="banners_title">Хроника и баннеры</string>
     <string name="banners_tab_schedule">Расписание</string>
+    <string name="banners_tab_weapons">Оружие</string>
     <string name="banners_tab_reruns">Хроника реранов</string>
+    <string name="banner_type_weapon">Оружие</string>
     <string name="banners_status_current">Текущий</string>
     <string name="banners_status_future">Анонсирован</string>
     <string name="banners_status_past">Завершен</string>
@@ -529,6 +531,8 @@
     <string name="a11y_btn_clear_search">Очистить поисковый запрос</string>
     <string name="a11y_btn_filter">Фильтры</string>
 
+    <string name="banners_filter_section_type">Тип баннера</string>
+    <string name="banners_filter_section_status">Статус</string>
     <string name="banners_filter_all">Все</string>
     <string name="banners_filter_current">Текущие</string>
     <string name="banners_filter_future">Анонсированные</string>

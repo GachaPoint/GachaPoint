@@ -25,6 +25,7 @@ import java.util.List;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
+import ru.menshovanton.gachapoint.domain.enums.Rarity;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 
@@ -57,14 +58,24 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
 
         GameType gameType = GameType.fromId(banner.getGameType());
         String cleanVersion = banner.getVersion().replaceAll("^[vV]+", "");
+        String weaponTypeLabel = getWeaponTypeLabel(gameType, context);
+        String characterTypeLabel = getCharacterTypeLabel(gameType, context);
+
         if (banner.isChronicled()) {
             int chronicledRes = gameType == GameType.HSR
                     ? R.string.banner_type_hsr_chronicled
                     : R.string.banner_type_genshin_chronicled;
             holder.tvVersionTitle.setText(cleanVersion + " — " + context.getString(chronicledRes));
+        } else if (banner.isWeapon()) {
+            holder.tvVersionTitle.setText(context.getString(R.string.banners_version_phase_format, cleanVersion, banner.getPhase())
+                    + " • " + weaponTypeLabel);
         } else {
             holder.tvVersionTitle.setText(context.getString(R.string.banners_version_phase_format, cleanVersion, banner.getPhase()));
         }
+
+        String itemTypeLabel = banner.isWeapon() ? weaponTypeLabel : characterTypeLabel;
+        holder.tvFiveStarsLabel.setText(Rarity.LEGENDARY.getDisplayRank(gameType, context) + " " + itemTypeLabel);
+        holder.tvFourStarsLabel.setText(Rarity.EPIC.getDisplayRank(gameType, context) + " " + itemTypeLabel);
 
         List<String> fiveStars = banner.getFeaturedFiveStars(context);
         String fiveStarsText = android.text.TextUtils.join(", ", fiveStars);
@@ -215,12 +226,30 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
         return items.size();
     }
 
+    private String getCharacterTypeLabel(GameType gameType, Context context) {
+        if (gameType == GameType.ZZZ) {
+            return context.getString(R.string.journal_filter_agents);
+        }
+        return context.getString(R.string.journal_filter_characters);
+    }
+
+    private String getWeaponTypeLabel(GameType gameType, Context context) {
+        if (gameType == GameType.HSR) {
+            return context.getString(R.string.journal_filter_light_cones);
+        }
+        if (gameType == GameType.ZZZ) {
+            return context.getString(R.string.journal_filter_w_engines);
+        }
+        return context.getString(R.string.journal_filter_weapons);
+    }
+
     public static class BannerViewHolder extends RecyclerView.ViewHolder {
         final TextView tvVersionTitle;
         final MaterialCardView cardStatus;
         final TextView tvStatus;
         final TextView tvTimer;
         final TextView tvDates;
+        final TextView tvFiveStarsLabel;
         final TextView tvFiveStars;
         final TextView tvFourStarsLabel;
         final TextView tvFourStars;
@@ -234,6 +263,7 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
             tvStatus = itemView.findViewById(R.id.tv_banner_status);
             tvTimer = itemView.findViewById(R.id.tv_banner_timer);
             tvDates = itemView.findViewById(R.id.tv_banner_dates);
+            tvFiveStarsLabel = itemView.findViewById(R.id.tv_five_stars_label);
             tvFiveStars = itemView.findViewById(R.id.tv_five_stars_list);
             tvFourStarsLabel = itemView.findViewById(R.id.tv_four_stars_label);
             tvFourStars = itemView.findViewById(R.id.tv_four_stars_list);

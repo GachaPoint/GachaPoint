@@ -89,6 +89,7 @@
 
         <!-- 5★ Персонажи баннера -->
         <TextView
+            android:id="@+id/tv_five_stars_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/genshin_font"

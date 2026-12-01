@@ -50,6 +50,7 @@ public class BannerScheduleRepository {
     private final Map<Integer, List<PatchInfo>> patchCache = new HashMap<>();
     private final Map<Integer, List<PatchRange>> patchRangeCache = new HashMap<>();
     private final Map<Integer, List<BannerScheduleItem>> bannerCache = new HashMap<>();
+    private final Map<Integer, List<BannerScheduleItem>> weaponBannerCache = new HashMap<>();
 
     private BannerScheduleRepository(Context context) {
         this.context = context.getApplicationContext();
@@ -79,7 +80,10 @@ public class BannerScheduleRepository {
     @Nullable
     public synchronized BannerScheduleItem getCurrentBanner(@Nullable GameType gameType, @Nullable BannerType bannerType) {
         if (gameType == null) return null;
-        return findCurrentBanner(bannerCache.get(gameType.getId()), bannerType, LocalDate.now());
+        List<BannerScheduleItem> source = bannerType == BannerType.WEAPON
+                ? weaponBannerCache.get(gameType.getId())
+                : bannerCache.get(gameType.getId());
+        return findCurrentBanner(source, bannerType, LocalDate.now());
     }
 
     @Nullable
@@ -124,7 +128,10 @@ public class BannerScheduleRepository {
             @Nullable LocalDate date
     ) {
         if (gameType == null || date == null) return null;
-        return findBannerForDate(bannerCache.get(gameType.getId()), bannerType, date, LocalDate.now());
+        List<BannerScheduleItem> source = bannerType == BannerType.WEAPON
+                ? weaponBannerCache.get(gameType.getId())
+                : bannerCache.get(gameType.getId());
+        return findBannerForDate(source, bannerType, date, LocalDate.now());
     }
 
     @Nullable
@@ -180,8 +187,21 @@ public class BannerScheduleRepository {
     }
 
     @NonNull
+    public synchronized List<BannerScheduleItem> getWeaponBanners(@Nullable GameType gameType) {
+        if (gameType == null) return Collections.emptyList();
+        List<BannerScheduleItem> list = weaponBannerCache.get(gameType.getId());
+        if (list == null || list.isEmpty()) return Collections.emptyList();
+        List<BannerScheduleItem> result = new ArrayList<>(list);
+        Collections.reverse(result);
+        return result;
+    }
+
+    @NonNull
     public synchronized List<BannerScheduleItem> getBanners(@Nullable GameType gameType, @Nullable BannerType bannerType) {
         if (gameType == null) return Collections.emptyList();
+        if (bannerType == BannerType.WEAPON) {
+            return getWeaponBanners(gameType);
+        }
         List<BannerScheduleItem> filtered = filterBannersForType(bannerCache.get(gameType.getId()), bannerType);
         if (filtered.isEmpty()) return Collections.emptyList();
         List<BannerScheduleItem> result = new ArrayList<>(filtered);
@@ -465,13 +485,29 @@ public class BannerScheduleRepository {
                 forceRemote
         );
 
-        if (json.trim().isEmpty()) return;
+        if (!json.trim().isEmpty()) {
+            try {
+                parseScheduleJson(json, patchCache, bannerCache);
+                rebuildPatchRanges();
+            } catch (Exception e) {
+                AppLogger.e("BannerScheduleRepository", "Failed to parse banners schedule JSON", e);
+            }
+        }
 
-        try {
-            parseScheduleJson(json, patchCache, bannerCache);
-            rebuildPatchRanges();
-        } catch (Exception e) {
-            AppLogger.e("BannerScheduleRepository", "Failed to parse banners schedule JSON", e);
+        String weaponJson = JsonDataLoader.loadJsonData(
+                context,
+                DataSyncConfig.WEAPON_BANNERS_REMOTE_URL,
+                DataSyncConfig.CACHE_WEAPON_BANNERS,
+                DataSyncConfig.ASSET_WEAPON_BANNERS,
+                forceRemote
+        );
+
+        if (!weaponJson.trim().isEmpty()) {
+            try {
+                parseScheduleJson(weaponJson, new HashMap<>(), weaponBannerCache);
+            } catch (Exception e) {
+                AppLogger.e("BannerScheduleRepository", "Failed to parse weapon banners JSON", e);
+            }
         }
     }
 

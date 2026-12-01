@@ -1,5 +1,7 @@
 package ru.menshovanton.gachapoint.ui.fragment.banners;
 
+import android.annotation.SuppressLint;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -12,11 +14,13 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
@@ -49,17 +53,16 @@ public class BannersView extends Fragment {
     private View cardSearch;
     private EditText etSearch;
     private ImageButton btnClearSearch;
+    private ImageButton btnBannersFilter;
     private View emptySearchState;
     private TextView tvEmptyTitle;
     private TextView tvEmptyDesc;
     private MaterialButton btnEmptyReset;
     private TextWatcher searchTextWatcher;
 
-    private ChipGroup chipGroupScheduleFilters;
-    private ChipGroup chipGroupRerunFilters;
-
     private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataSyncResultListener syncResultListener = (cacheFileName, status) -> {
-        if (!ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)) return;
+        if (!ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)
+                && !ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_WEAPON_BANNERS.equals(cacheFileName)) return;
         if (getActivity() == null) return;
         getActivity().runOnUiThread(() -> {
             if (getContext() == null) return;
@@ -106,12 +109,11 @@ public class BannersView extends Fragment {
         cardSearch = root.findViewById(R.id.card_banners_search);
         etSearch = root.findViewById(R.id.et_banners_search);
         btnClearSearch = root.findViewById(R.id.btn_clear_banners_search);
+        btnBannersFilter = root.findViewById(R.id.btn_banners_filter);
         emptySearchState = root.findViewById(R.id.ll_empty_search);
         tvEmptyTitle = root.findViewById(R.id.tv_empty_search_title);
         tvEmptyDesc = root.findViewById(R.id.tv_empty_search_desc);
         btnEmptyReset = root.findViewById(R.id.btn_empty_banners_reset);
-        chipGroupScheduleFilters = root.findViewById(R.id.chip_group_schedule_filters);
-        chipGroupRerunFilters = root.findViewById(R.id.chip_group_rerun_filters);
 
         if (btnEmptyReset != null) {
             btnEmptyReset.setOnClickListener(v -> {
@@ -120,13 +122,8 @@ public class BannersView extends Fragment {
                     etSearch.setText("");
                 }
                 if (viewModel != null) {
-                    if (viewModel.getDisplayMode().getValue() == BannersViewModel.DisplayMode.SCHEDULE) {
-                        Chip chipAll = root.findViewById(R.id.chip_schedule_all);
-                        if (chipAll != null) chipAll.setChecked(true);
-                    } else {
-                        Chip chipAll = root.findViewById(R.id.chip_rerun_all);
-                        if (chipAll != null) chipAll.setChecked(true);
-                    }
+                    viewModel.resetCurrentFilters();
+                    updateFilterButtonTint();
                 }
             });
         }
@@ -170,7 +167,7 @@ public class BannersView extends Fragment {
 
         setupModeToggle();
         setupSearch();
-        setupFilterChips();
+        setupFilters();
 
         ru.menshovanton.gachapoint.data.local.JsonDataLoader.addSyncResultListener(syncResultListener);
         updateOfflineNotice();
@@ -238,14 +235,14 @@ public class BannersView extends Fragment {
         boolean isFilterActive = false;
         boolean isEmpty = false;
         if (viewModel != null) {
-            if (viewModel.getDisplayMode().getValue() == BannersViewModel.DisplayMode.SCHEDULE) {
-                List<BannerScheduleItem> list = viewModel.getBannersList().getValue();
-                isEmpty = list == null || list.isEmpty();
-                isFilterActive = viewModel.getScheduleFilter() != BannersViewModel.ScheduleFilter.ALL;
-            } else {
+            BannersViewModel.DisplayMode mode = viewModel.getDisplayMode().getValue();
+            isFilterActive = viewModel.isFilterActive();
+            if (mode == BannersViewModel.DisplayMode.RERUNS) {
                 List<CharacterRerunInfo> list = viewModel.getRerunList().getValue();
                 isEmpty = list == null || list.isEmpty();
-                isFilterActive = viewModel.getRerunFilter() != BannersViewModel.RerunFilter.ALL;
+            } else {
+                List<BannerScheduleItem> list = viewModel.getBannersList().getValue();
+                isEmpty = list == null || list.isEmpty();
             }
         }
         if (isEmpty) {
@@ -346,54 +343,170 @@ public class BannersView extends Fragment {
                     viewModel.setDisplayMode(BannersViewModel.DisplayMode.SCHEDULE);
                     scheduleAdapter.submitList(viewModel.getBannersList().getValue());
                     rvContent.setAdapter(scheduleAdapter);
-                    if (chipGroupScheduleFilters != null) chipGroupScheduleFilters.setVisibility(View.VISIBLE);
-                    if (chipGroupRerunFilters != null) chipGroupRerunFilters.setVisibility(View.GONE);
-                    updateEmptyState();
                 } else if (checkedId == R.id.btn_tab_reruns) {
                     viewModel.setDisplayMode(BannersViewModel.DisplayMode.RERUNS);
                     rerunAdapter.submitList(viewModel.getRerunList().getValue());
                     rvContent.setAdapter(rerunAdapter);
-                    if (chipGroupScheduleFilters != null) chipGroupScheduleFilters.setVisibility(View.GONE);
-                    if (chipGroupRerunFilters != null) chipGroupRerunFilters.setVisibility(View.VISIBLE);
-                    updateEmptyState();
                 }
+                updateFilterButtonTint();
+                updateEmptyState();
             }
         });
     }
 
-    private void setupFilterChips() {
-        if (chipGroupScheduleFilters != null) {
-            chipGroupScheduleFilters.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                if (checkedIds.isEmpty() || viewModel == null) return;
-                HapticHelper.performClickHaptic(requireContext(), null);
-                int id = checkedIds.get(0);
-                if (id == R.id.chip_schedule_all) {
-                    viewModel.setScheduleFilter(BannersViewModel.ScheduleFilter.ALL);
-                } else if (id == R.id.chip_schedule_current) {
-                    viewModel.setScheduleFilter(BannersViewModel.ScheduleFilter.CURRENT);
-                } else if (id == R.id.chip_schedule_future) {
-                    viewModel.setScheduleFilter(BannersViewModel.ScheduleFilter.FUTURE);
-                } else if (id == R.id.chip_schedule_past) {
-                    viewModel.setScheduleFilter(BannersViewModel.ScheduleFilter.PAST);
+    private void setupFilters() {
+        if (btnBannersFilter != null) {
+            btnBannersFilter.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                showFilterBottomSheet();
+            });
+        }
+        updateFilterButtonTint();
+    }
+
+    private void updateFilterButtonTint() {
+        if (btnBannersFilter == null || viewModel == null || getContext() == null) return;
+        boolean active = viewModel.isFilterActive();
+        int tintColor = ContextCompat.getColor(requireContext(), active ? R.color.check : R.color.text_secondary);
+        btnBannersFilter.setImageTintList(ColorStateList.valueOf(tintColor));
+    }
+
+    private void showFilterBottomSheet() {
+        if (getContext() == null || viewModel == null) return;
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_banners_filter_sheet, null);
+        dialog.setContentView(sheetView);
+
+        boolean isRerunsMode = viewModel.getDisplayMode().getValue() == BannersViewModel.DisplayMode.RERUNS;
+        GameType gameType = viewModel.getSelectedGameType().getValue();
+
+        TextView tvSectionCategory = sheetView.findViewById(R.id.tv_sheet_section_category);
+        ChipGroup cgCategory = sheetView.findViewById(R.id.cg_sheet_banner_category);
+        Chip chipCharacters = sheetView.findViewById(R.id.chip_sheet_characters);
+        Chip chipWeapons = sheetView.findViewById(R.id.chip_sheet_weapons);
+
+        ChipGroup cgScheduleStatus = sheetView.findViewById(R.id.cg_sheet_schedule_status);
+        Chip chipScheduleAll = sheetView.findViewById(R.id.chip_sheet_schedule_all);
+        Chip chipScheduleCurrent = sheetView.findViewById(R.id.chip_sheet_schedule_current);
+        Chip chipScheduleFuture = sheetView.findViewById(R.id.chip_sheet_schedule_future);
+        Chip chipSchedulePast = sheetView.findViewById(R.id.chip_sheet_schedule_past);
+
+        ChipGroup cgRerunStatus = sheetView.findViewById(R.id.cg_sheet_rerun_status);
+        Chip chipRerunAll = sheetView.findViewById(R.id.chip_sheet_rerun_all);
+        Chip chipRerunActive = sheetView.findViewById(R.id.chip_sheet_rerun_active);
+        Chip chipRerunOverdue = sheetView.findViewById(R.id.chip_sheet_rerun_overdue);
+        Chip chipRerunNever = sheetView.findViewById(R.id.chip_sheet_rerun_never);
+
+        MaterialButton btnReset = sheetView.findViewById(R.id.btn_reset_filters);
+        MaterialButton btnApply = sheetView.findViewById(R.id.btn_apply_filters);
+
+        if (isRerunsMode) {
+            if (tvSectionCategory != null) tvSectionCategory.setVisibility(View.GONE);
+            if (cgCategory != null) cgCategory.setVisibility(View.GONE);
+            if (cgScheduleStatus != null) cgScheduleStatus.setVisibility(View.GONE);
+            if (cgRerunStatus != null) cgRerunStatus.setVisibility(View.VISIBLE);
+
+            BannersViewModel.RerunFilter rerunFilter = viewModel.getRerunFilter();
+            if (rerunFilter == BannersViewModel.RerunFilter.ACTIVE && chipRerunActive != null) {
+                chipRerunActive.setChecked(true);
+            } else if (rerunFilter == BannersViewModel.RerunFilter.OVERDUE && chipRerunOverdue != null) {
+                chipRerunOverdue.setChecked(true);
+            } else if (rerunFilter == BannersViewModel.RerunFilter.NEVER && chipRerunNever != null) {
+                chipRerunNever.setChecked(true);
+            } else if (chipRerunAll != null) {
+                chipRerunAll.setChecked(true);
+            }
+        } else {
+            if (tvSectionCategory != null) tvSectionCategory.setVisibility(View.VISIBLE);
+            if (cgCategory != null) cgCategory.setVisibility(View.VISIBLE);
+            if (cgScheduleStatus != null) cgScheduleStatus.setVisibility(View.VISIBLE);
+            if (cgRerunStatus != null) cgRerunStatus.setVisibility(View.GONE);
+
+            if (chipCharacters != null) {
+                chipCharacters.setText(gameType == GameType.ZZZ ? R.string.journal_filter_agents : R.string.journal_filter_characters);
+            }
+            if (chipWeapons != null) {
+                if (gameType == GameType.HSR) {
+                    chipWeapons.setText(R.string.journal_filter_light_cones);
+                } else if (gameType == GameType.ZZZ) {
+                    chipWeapons.setText(R.string.journal_filter_w_engines);
+                } else {
+                    chipWeapons.setText(R.string.journal_filter_weapons);
+                }
+            }
+
+            if (viewModel.getScheduleCategory() == BannersViewModel.ScheduleCategory.WEAPONS) {
+                if (chipWeapons != null) chipWeapons.setChecked(true);
+            } else if (chipCharacters != null) {
+                chipCharacters.setChecked(true);
+            }
+
+            BannersViewModel.ScheduleFilter scheduleFilter = viewModel.getScheduleFilter();
+            if (scheduleFilter == BannersViewModel.ScheduleFilter.CURRENT && chipScheduleCurrent != null) {
+                chipScheduleCurrent.setChecked(true);
+            } else if (scheduleFilter == BannersViewModel.ScheduleFilter.FUTURE && chipScheduleFuture != null) {
+                chipScheduleFuture.setChecked(true);
+            } else if (scheduleFilter == BannersViewModel.ScheduleFilter.PAST && chipSchedulePast != null) {
+                chipSchedulePast.setChecked(true);
+            } else if (chipScheduleAll != null) {
+                chipScheduleAll.setChecked(true);
+            }
+        }
+
+        if (btnReset != null) {
+            btnReset.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                if (isRerunsMode) {
+                    if (chipRerunAll != null) chipRerunAll.setChecked(true);
+                } else {
+                    if (chipCharacters != null) chipCharacters.setChecked(true);
+                    if (chipScheduleAll != null) chipScheduleAll.setChecked(true);
                 }
             });
         }
-        if (chipGroupRerunFilters != null) {
-            chipGroupRerunFilters.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                if (checkedIds.isEmpty() || viewModel == null) return;
-                HapticHelper.performClickHaptic(requireContext(), null);
-                int id = checkedIds.get(0);
-                if (id == R.id.chip_rerun_all) {
-                    viewModel.setRerunFilter(BannersViewModel.RerunFilter.ALL);
-                } else if (id == R.id.chip_rerun_active) {
-                    viewModel.setRerunFilter(BannersViewModel.RerunFilter.ACTIVE);
-                } else if (id == R.id.chip_rerun_overdue) {
-                    viewModel.setRerunFilter(BannersViewModel.RerunFilter.OVERDUE);
-                } else if (id == R.id.chip_rerun_never) {
-                    viewModel.setRerunFilter(BannersViewModel.RerunFilter.NEVER);
+
+        if (btnApply != null) {
+            btnApply.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                if (isRerunsMode) {
+                    BannersViewModel.RerunFilter selectedRerun = BannersViewModel.RerunFilter.ALL;
+                    if (cgRerunStatus != null) {
+                        int checkedId = cgRerunStatus.getCheckedChipId();
+                        if (checkedId == R.id.chip_sheet_rerun_active) {
+                            selectedRerun = BannersViewModel.RerunFilter.ACTIVE;
+                        } else if (checkedId == R.id.chip_sheet_rerun_overdue) {
+                            selectedRerun = BannersViewModel.RerunFilter.OVERDUE;
+                        } else if (checkedId == R.id.chip_sheet_rerun_never) {
+                            selectedRerun = BannersViewModel.RerunFilter.NEVER;
+                        }
+                    }
+                    viewModel.setRerunFilter(selectedRerun);
+                } else {
+                    BannersViewModel.ScheduleCategory selectedCategory = BannersViewModel.ScheduleCategory.CHARACTERS;
+                    if (cgCategory != null && cgCategory.getCheckedChipId() == R.id.chip_sheet_weapons) {
+                        selectedCategory = BannersViewModel.ScheduleCategory.WEAPONS;
+                    }
+                    BannersViewModel.ScheduleFilter selectedStatus = BannersViewModel.ScheduleFilter.ALL;
+                    if (cgScheduleStatus != null) {
+                        int checkedId = cgScheduleStatus.getCheckedChipId();
+                        if (checkedId == R.id.chip_sheet_schedule_current) {
+                            selectedStatus = BannersViewModel.ScheduleFilter.CURRENT;
+                        } else if (checkedId == R.id.chip_sheet_schedule_future) {
+                            selectedStatus = BannersViewModel.ScheduleFilter.FUTURE;
+                        } else if (checkedId == R.id.chip_sheet_schedule_past) {
+                            selectedStatus = BannersViewModel.ScheduleFilter.PAST;
+                        }
+                    }
+                    viewModel.setScheduleFilters(selectedCategory, selectedStatus);
                 }
+                updateFilterButtonTint();
+                updateEmptyState();
+                dialog.dismiss();
             });
         }
+
+        dialog.show();
     }
 
     private void observeViewModel() {
@@ -418,8 +531,10 @@ public class BannersView extends Fragment {
         }
 
         viewModel.getBannersList().observe(getViewLifecycleOwner(), banners -> {
-            scheduleAdapter.submitList(banners);
-            updateEmptyState();
+            if (viewModel.getDisplayMode().getValue() == BannersViewModel.DisplayMode.SCHEDULE) {
+                scheduleAdapter.submitList(banners);
+                updateEmptyState();
+            }
         });
 
         viewModel.getRerunList().observe(getViewLifecycleOwner(), reruns -> {
@@ -444,6 +559,7 @@ public class BannersView extends Fragment {
         }
         etSearch = null;
         btnClearSearch = null;
+        btnBannersFilter = null;
         emptySearchState = null;
         tvEmptyTitle = null;
         tvEmptyDesc = null;
@@ -466,7 +582,5 @@ public class BannersView extends Fragment {
         scheduleAdapter = null;
         rerunAdapter = null;
         toggleBannerMode = null;
-        chipGroupScheduleFilters = null;
-        chipGroupRerunFilters = null;
     }
 }

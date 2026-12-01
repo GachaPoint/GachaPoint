@@ -123,6 +123,9 @@ public class BannerScheduleItem {
     public boolean isLightrace() {
         return "LIGHTRACE".equalsIgnoreCase(type) || id.toLowerCase(Locale.ROOT).contains("lightrace");
     }
+    public boolean isWeapon() {
+        return "WEAPON".equalsIgnoreCase(type) || id.toLowerCase(Locale.ROOT).contains("_weapon_");
+    }
 
     @NonNull
     public List<String> getFeaturedFiveStars() { return featuredFiveStars; }

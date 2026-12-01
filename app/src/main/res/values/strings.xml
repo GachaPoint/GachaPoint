@@ -534,7 +534,9 @@
     <string name="drop_type_weapon">Weapon</string>
     <string name="banners_title">Banners &amp; Chronicle</string>
     <string name="banners_tab_schedule">Schedule</string>
+    <string name="banners_tab_weapons">Weapons</string>
     <string name="banners_tab_reruns">Rerun Tracker</string>
+    <string name="banner_type_weapon">Weapon</string>
     <string name="banners_status_current">Current</string>
     <string name="banners_status_future">Announced</string>
     <string name="banners_status_past">Completed</string>
@@ -551,6 +553,8 @@
     <string name="a11y_btn_clear_search">Clear search query</string>
     <string name="a11y_btn_filter">Filters</string>
 
+    <string name="banners_filter_section_type">Banner type</string>
+    <string name="banners_filter_section_status">Status</string>
     <string name="banners_filter_all">All</string>
     <string name="banners_filter_current">Current</string>
     <string name="banners_filter_future">Announced</string>

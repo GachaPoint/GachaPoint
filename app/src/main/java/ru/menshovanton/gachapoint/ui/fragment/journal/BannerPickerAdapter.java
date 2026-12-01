@@ -68,6 +68,11 @@ public class BannerPickerAdapter extends RecyclerView.Adapter<BannerPickerAdapte
                     : R.string.banner_type_genshin_chronicled;
             holder.tvPatchPhase.setText(context.getString(R.string.patch_format, cleanVersion)
                     + " — " + context.getString(chronicledRes));
+        } else if (item.isWeapon()) {
+            String patchTitle = context.getString(R.string.patch_format, item.getVersion())
+                    + " • " + context.getString(R.string.banner_phase_format, item.getPhase())
+                    + " • " + context.getString(R.string.banner_type_weapon);
+            holder.tvPatchPhase.setText(patchTitle);
         } else {
             String patchTitle = context.getString(R.string.patch_format, item.getVersion())
                     + " • " + context.getString(R.string.banner_phase_format, item.getPhase());

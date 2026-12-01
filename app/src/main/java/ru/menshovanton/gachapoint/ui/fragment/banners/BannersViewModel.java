@@ -29,6 +29,11 @@ public class BannersViewModel extends AndroidViewModel {
         RERUNS
     }
 
+    public enum ScheduleCategory {
+        CHARACTERS,
+        WEAPONS
+    }
+
     public enum ScheduleFilter {
         ALL,
         CURRENT,
@@ -53,8 +58,10 @@ public class BannersViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
 
     private List<BannerScheduleItem> allBanners = Collections.emptyList();
+    private List<BannerScheduleItem> allWeaponBanners = Collections.emptyList();
     private List<CharacterRerunInfo> allReruns = Collections.emptyList();
     private String currentSearchQuery = "";
+    private ScheduleCategory scheduleCategory = ScheduleCategory.CHARACTERS;
     private ScheduleFilter scheduleFilter = ScheduleFilter.ALL;
     private RerunFilter rerunFilter = RerunFilter.ALL;
 
@@ -71,8 +78,17 @@ public class BannersViewModel extends AndroidViewModel {
     public LiveData<List<CharacterRerunInfo>> getRerunList() { return rerunList; }
     public LiveData<Boolean> getIsLoading() { return isLoading; }
     public String getSearchQuery() { return currentSearchQuery; }
+    public ScheduleCategory getScheduleCategory() { return scheduleCategory; }
     public ScheduleFilter getScheduleFilter() { return scheduleFilter; }
     public RerunFilter getRerunFilter() { return rerunFilter; }
+
+    public boolean isFilterActive() {
+        DisplayMode mode = displayMode.getValue();
+        if (mode == DisplayMode.RERUNS) {
+            return rerunFilter != RerunFilter.ALL;
+        }
+        return scheduleCategory != ScheduleCategory.CHARACTERS || scheduleFilter != ScheduleFilter.ALL;
+    }
 
     public void selectGameType(GameType gameType) {
         if (selectedGameType.getValue() != gameType) {
@@ -87,10 +103,12 @@ public class BannersViewModel extends AndroidViewModel {
         }
     }
 
-    public void setScheduleFilter(ScheduleFilter filter) {
-        ScheduleFilter target = filter != null ? filter : ScheduleFilter.ALL;
-        if (this.scheduleFilter != target) {
-            this.scheduleFilter = target;
+    public void setScheduleFilters(ScheduleCategory category, ScheduleFilter filter) {
+        ScheduleCategory targetCategory = category != null ? category : ScheduleCategory.CHARACTERS;
+        ScheduleFilter targetFilter = filter != null ? filter : ScheduleFilter.ALL;
+        if (this.scheduleCategory != targetCategory || this.scheduleFilter != targetFilter) {
+            this.scheduleCategory = targetCategory;
+            this.scheduleFilter = targetFilter;
             applyFilter();
         }
     }
@@ -103,6 +121,15 @@ public class BannersViewModel extends AndroidViewModel {
         }
     }
 
+    public void resetCurrentFilters() {
+        DisplayMode mode = displayMode.getValue();
+        if (mode == DisplayMode.RERUNS) {
+            setRerunFilter(RerunFilter.ALL);
+        } else {
+            setScheduleFilters(ScheduleCategory.CHARACTERS, ScheduleFilter.ALL);
+        }
+    }
+
     public void setSearchQuery(String query) {
         this.currentSearchQuery = query != null ? query.trim() : "";
         applyFilter();
@@ -111,8 +138,10 @@ public class BannersViewModel extends AndroidViewModel {
     private void applyFilter() {
         String query = currentSearchQuery.toLowerCase(Locale.ROOT);
 
+        List<BannerScheduleItem> sourceBanners =
+                scheduleCategory == ScheduleCategory.WEAPONS ? allWeaponBanners : allBanners;
         List<BannerScheduleItem> filteredBanners = new ArrayList<>();
-        for (BannerScheduleItem item : allBanners) {
+        for (BannerScheduleItem item : sourceBanners) {
             if (!matchesScheduleFilter(item, scheduleFilter)) continue;
             if (!query.isEmpty() && !matchesBanner(item, query)) continue;
             filteredBanners.add(item);
@@ -204,11 +233,13 @@ public class BannersViewModel extends AndroidViewModel {
                 catalogRepo.reload(true);
             }
             List<BannerScheduleItem> banners = bannerRepo.getBanners(game);
+            List<BannerScheduleItem> weaponBanners = bannerRepo.getWeaponBanners(game);
             List<CatalogItem> items = catalogRepo.getItemsForGame(game);
             List<CharacterRerunInfo> reruns = bannerRepo.getCharacterRerunHistory(game, items);
 
             AppDatabase.postToMain(() -> {
                 allBanners = banners;
+                allWeaponBanners = weaponBanners;
                 allReruns = reruns;
                 applyFilter();
                 isLoading.setValue(false);

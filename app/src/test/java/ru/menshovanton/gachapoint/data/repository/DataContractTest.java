@@ -125,6 +125,34 @@ public class DataContractTest {
     }
 
     @Test
+    public void weaponBannersParseAndMatchContract() throws Exception {
+        String json = readAsset("weapon_banners.json");
+        Map<Integer, List<PatchInfo>> patches = new HashMap<>();
+        Map<Integer, List<BannerScheduleItem>> banners = new HashMap<>();
+
+        BannerScheduleRepository.parseScheduleJson(json, patches, banners);
+
+        assertEquals(4, banners.size());
+        for (int gameType = 0; gameType <= 3; gameType++) {
+            List<BannerScheduleItem> items = banners.get(gameType);
+            assertNotNull("Missing game " + gameType, items);
+            Set<String> ids = new HashSet<>();
+            for (BannerScheduleItem item : items) {
+                assertTrue("Duplicate weapon banner id: " + item.getId(), ids.add(item.getId()));
+                assertTrue(item.isWeapon());
+                assertFalse(item.getVersion().isEmpty());
+                assertTrue(item.getPhase() >= 1 && item.getPhase() <= 3);
+                assertTrue(DATE_PATTERN.matcher(item.getStartDate()).matches());
+                assertTrue(DATE_PATTERN.matcher(item.getEndDate()).matches());
+                assertFalse(LocalDate.parse(item.getEndDate()).isBefore(LocalDate.parse(item.getStartDate())));
+                assertTrue(BANNER_STATUSES.contains(item.getStatus().toUpperCase(Locale.ROOT)));
+                assertFalse("Missing 5-star list: " + item.getId(), item.getFeaturedFiveStars().isEmpty());
+            }
+        }
+        assertCurrentBannersAreVerified(json);
+    }
+
+    @Test
     public void chronicledBannerResolvesSeparatelyFromEventBanner() throws Exception {
         String scheduleJson = readAsset("banners_schedule.json");
         Map<Integer, List<PatchInfo>> patches = new HashMap<>();
@@ -251,7 +279,7 @@ public class DataContractTest {
         }
         Assume.assumeTrue(hub.isDirectory());
 
-        for (String name : Arrays.asList("promocodes.json", "banners_schedule.json", "game_catalog.json")) {
+        for (String name : Arrays.asList("promocodes.json", "banners_schedule.json", "weapon_banners.json", "game_catalog.json")) {
             String asset = normalizeLineEndings(readAsset(name));
             String hubJson = normalizeLineEndings(Files.readString(new File(hub, name).toPath()));
             assertEquals("Asset drift: " + name, hubJson, asset);
