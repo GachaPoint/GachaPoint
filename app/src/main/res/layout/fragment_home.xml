@@ -246,33 +246,48 @@
                             android:clickable="true"
                             android:focusable="true">
 
-                            <LinearLayout
+                            <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="vertical"
                                 android:padding="12dp">
 
+                                <ImageView
+                                    android:id="@+id/iv_quick_savings_icon"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/icon_piggy_bank"
+                                    app:tint="@color/check"
+                                    app:layout_constraintStart_toStartOf="parent"
+                                    app:layout_constraintTop_toTopOf="@+id/tv_quick_savings_title"
+                                    app:layout_constraintBottom_toBottomOf="@+id/tv_quick_savings_title" />
+
                                 <TextView
-                                    android:layout_width="wrap_content"
+                                    android:id="@+id/tv_quick_savings_title"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
                                     android:fontFamily="@font/genshin_font"
                                     android:text="@string/home_action_savings"
                                     android:textColor="@color/text"
                                     android:textSize="14sp"
                                     android:textStyle="bold"
-                                    app:drawableStartCompat="@drawable/icon_piggy_bank"
-                                    app:drawableTint="@color/check"
-                                    android:drawablePadding="6dp" />
+                                    app:layout_constraintStart_toEndOf="@+id/iv_quick_savings_icon"
+                                    app:layout_constraintEnd_toEndOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent" />
 
                                 <TextView
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="8dp"
                                     android:text="@string/goal_edit_button"
                                     android:textColor="@color/text_secondary"
-                                    android:textSize="12sp" />
+                                    android:textSize="12sp"
+                                    app:layout_constraintStart_toStartOf="parent"
+                                    app:layout_constraintEnd_toEndOf="parent"
+                                    app:layout_constraintTop_toBottomOf="@+id/tv_quick_savings_title" />
 
-                            </LinearLayout>
+                            </androidx.constraintlayout.widget.ConstraintLayout>
 
                         </com.google.android.material.card.MaterialCardView>
 
@@ -286,33 +301,48 @@
                             android:clickable="true"
                             android:focusable="true">
 
-                            <LinearLayout
+                            <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="vertical"
                                 android:padding="12dp">
 
+                                <ImageView
+                                    android:id="@+id/iv_quick_journal_icon"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/icon_journal"
+                                    app:tint="@color/check"
+                                    app:layout_constraintStart_toStartOf="parent"
+                                    app:layout_constraintTop_toTopOf="@+id/tv_quick_journal_title"
+                                    app:layout_constraintBottom_toBottomOf="@+id/tv_quick_journal_title" />
+
                                 <TextView
-                                    android:layout_width="wrap_content"
+                                    android:id="@+id/tv_quick_journal_title"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
                                     android:fontFamily="@font/genshin_font"
                                     android:text="@string/home_action_journal"
                                     android:textColor="@color/text"
                                     android:textSize="14sp"
                                     android:textStyle="bold"
-                                    app:drawableStartCompat="@drawable/icon_journal"
-                                    app:drawableTint="@color/check"
-                                    android:drawablePadding="6dp" />
+                                    app:layout_constraintStart_toEndOf="@+id/iv_quick_journal_icon"
+                                    app:layout_constraintEnd_toEndOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent" />
 
                                 <TextView
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="8dp"
                                     android:text="@string/home_action_journal_desc"
                                     android:textColor="@color/text_secondary"
-                                    android:textSize="12sp" />
+                                    android:textSize="12sp"
+                                    app:layout_constraintStart_toStartOf="parent"
+                                    app:layout_constraintEnd_toEndOf="parent"
+                                    app:layout_constraintTop_toBottomOf="@+id/tv_quick_journal_title" />
 
-                            </LinearLayout>
+                            </androidx.constraintlayout.widget.ConstraintLayout>
 
                         </com.google.android.material.card.MaterialCardView>
 
