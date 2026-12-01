@@ -796,39 +796,40 @@
     <!-- Express Onboarding -->
     <string name="onboarding_welcome_title">Твой компаньон по гачам</string>
     <string name="onboarding_welcome_desc">Копи крутки на любимых персонажей, забирай промокоды со стримов и планируй баннеры без лишней суеты.</string>
-    <string name="onboarding_welcome_badge">Без регистраций • 100% приватно</string>
-    <string name="onboarding_community_title">Присоединяйся к сообществу</string>
-    <string name="onboarding_community_desc">Новости, обсуждения, видео и открытый исходный код</string>
-    <string name="onboarding_community_website">Официальный сайт</string>
-    <string name="onboarding_community_website_desc">Возможности, релизы и справка</string>
-    <string name="onboarding_community_telegram">Telegram</string>
-    <string name="onboarding_community_telegram_desc">Новости и чат</string>
-    <string name="onboarding_community_tiktok">TikTok</string>
-    <string name="onboarding_community_tiktok_desc">Видео и гайды</string>
-    <string name="onboarding_community_github">GitHub</string>
-    <string name="onboarding_community_github_desc">Исходный код проекта</string>
-    <string name="onboarding_community_boosty">Boosty</string>
-    <string name="onboarding_community_boosty_desc">Поддержать автора</string>
+    <string name="onboarding_welcome_badge">Копилка • Календарь • Промокоды</string>
+    <string name="onboarding_feature_savings_title">Копилка и баннеры</string>
+    <string name="onboarding_feature_savings_desc">Считай крутки до гаранта, следи за расписанием баннеров и планируй траты.</string>
+    <string name="onboarding_feature_calendar_title">Дейлики и подписки</string>
+    <string name="onboarding_feature_calendar_desc">Отмечай ежедневный прогресс и Луну с Пропуском — всё учтётся в накоплениях.</string>
+    <string name="onboarding_feature_promos_title">Промокоды под рукой</string>
+    <string name="onboarding_feature_promos_desc">Свежие коды со стримов и обновлений приходят сами — отмечай, что уже забрал.</string>
+    <string name="onboarding_restore_backup_title">Уже пользовался GachaPoint?</string>
+    <string name="onboarding_restore_backup_action">Восстановить из бэкапа</string>
+    <string name="onboarding_restore_loading">Восстановление…</string>
 
     <string name="onboarding_games_title">Во что ты играешь?</string>
     <string name="onboarding_games_desc">Выбери свои игры — мы скроем всё лишнее, чтобы интерфейс оставался чистым и удобным.</string>
-    <string name="onboarding_games_primary_hint">Нажми на звездочку, чтобы выбрать основную игру при входе.</string>
+    <string name="onboarding_games_primary_title">Открывать первой:</string>
+    <string name="onboarding_games_feedback_empty">Выбери хотя бы одну игру, чтобы продолжить</string>
+    <string name="onboarding_games_feedback_single">Приложение откроется с %1$s</string>
+    <string name="onboarding_games_feedback_multi">Выбрано игр: %1$d • Главная: %2$s</string>
     <string name="onboarding_games_error_select">Выберите хотя бы одну игру</string>
 
     <string name="onboarding_notif_title">Не упускай награды</string>
     <string name="onboarding_notif_desc">Напомним забрать дейлики и пришлём горящие промокоды до того, как они сгорят.</string>
     <string name="onboarding_notif_enable_label">Ежедневные напоминания</string>
     <string name="onboarding_notif_enable_desc">О дейликах, подписках и промокодах</string>
+    <string name="onboarding_notif_no_spam">Только 1 напоминание в день и срочные промокоды со стримов.</string>
     <string name="onboarding_notif_time_title">Время напоминания</string>
     <string name="onboarding_notif_tap_to_change">Нажмите, чтобы настроить вручную</string>
     <string name="onboarding_notif_quick_presets">Быстрый выбор</string>
     <string name="onboarding_notif_period_morning">Утро</string>
     <string name="onboarding_notif_period_noon">День</string>
     <string name="onboarding_notif_period_evening">Вечер</string>
-    <string name="onboarding_notif_period_night">Ночь</string>
+    <string name="onboarding_notif_period_night">Перед сном</string>
     <string name="onboarding_notif_time_morning">09:00</string>
-    <string name="onboarding_notif_time_noon">12:00</string>
-    <string name="onboarding_notif_time_evening">19:00</string>
+    <string name="onboarding_notif_time_noon">13:00</string>
+    <string name="onboarding_notif_time_evening">18:00</string>
     <string name="onboarding_notif_time_night">21:00</string>
     <string name="onboarding_notif_time_custom">Своё время</string>
 

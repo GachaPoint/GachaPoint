@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -18,8 +19,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.NumberPicker;
 import android.widget.TextView;
-
-import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -41,17 +41,22 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.calendar.Calendar;
+import ru.menshovanton.gachapoint.data.db.AppDatabase;
+import ru.menshovanton.gachapoint.data.db.DatabaseImporter;
+import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
-import ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.main.MainActivityView;
 import ru.menshovanton.gachapoint.worker.NotificationScheduler;
 
@@ -69,36 +74,47 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private boolean isFromSettings;
     private volatile boolean isDbWarm = false;
+    private volatile boolean isRestoringBackup = false;
+    private final CountDownLatch dbWarmLatch = new CountDownLatch(1);
 
-    private final List<GameType> enabledGames = new ArrayList<>(Arrays.asList(GameType.values()));
-    private GameType defaultGame = GameType.GENSHIN;
+    private final List<GameType> enabledGames = new ArrayList<>();
+    private GameType defaultGame = null;
     private boolean notificationsEnabled = true;
-    private int alarmHour = 12;
+    private int alarmHour = 21;
     private int alarmMinute = 0;
+
+    private WelcomeViewHolder welcomeViewHolder;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> finishOnboarding());
+
+    private final ActivityResultLauncher<String[]> backupPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    restoreFromBackup(uri);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         isFromSettings = getIntent().getBooleanExtra(EXTRA_FROM_SETTINGS, false);
         if (!isFromSettings) {
-            ru.menshovanton.gachapoint.data.db.AppDatabase.getExecutor().execute(() -> {
+            AppDatabase.getExecutor().execute(() -> {
                 try {
-                    ru.menshovanton.gachapoint.data.db.AppDatabase db =
-                            ru.menshovanton.gachapoint.data.db.AppDatabase.getInstance(getApplicationContext());
+                    AppDatabase db = AppDatabase.getInstance(getApplicationContext());
                     db.getOpenHelper().getWritableDatabase();
-                    ru.menshovanton.gachapoint.calendar.Calendar calendar =
-                            new ru.menshovanton.gachapoint.calendar.Calendar(getApplicationContext());
-                    calendar.ensureYearInitialized(java.time.LocalDate.now().getYear(), null);
+                    Calendar calendar = new Calendar(getApplicationContext());
+                    calendar.ensureYearInitialized(LocalDate.now().getYear(), null);
                 } catch (Throwable t) {
-                    ru.menshovanton.gachapoint.data.local.AppLogger.e("OnboardingActivity", "DB warm-up error", t);
+                    AppLogger.e("OnboardingActivity", "DB warm-up error", t);
                 } finally {
                     isDbWarm = true;
+                    dbWarmLatch.countDown();
                 }
             });
         } else {
             isDbWarm = true;
+            dbWarmLatch.countDown();
         }
 
         Preferences preferences = new Preferences(this);
@@ -143,6 +159,11 @@ public class OnboardingActivity extends AppCompatActivity {
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
+                if (position == 2 && enabledGames.isEmpty()) {
+                    viewPager.setCurrentItem(1, true);
+                    UiMessageHelper.show(findViewById(R.id.cl_onboarding), R.string.onboarding_games_error_select);
+                    return;
+                }
                 updateNavigationState(position);
             }
         });
@@ -166,6 +187,10 @@ public class OnboardingActivity extends AppCompatActivity {
         btnNext.setOnClickListener(v -> {
             HapticHelper.performClickHaptic(this, v);
             int current = viewPager.getCurrentItem();
+            if (current == 1 && enabledGames.isEmpty()) {
+                UiMessageHelper.show(findViewById(R.id.cl_onboarding), R.string.onboarding_games_error_select);
+                return;
+            }
             if (current < 2) {
                 viewPager.setCurrentItem(current + 1, true);
             } else {
@@ -193,19 +218,58 @@ public class OnboardingActivity extends AppCompatActivity {
         animateDot(dot1, position == 1);
         animateDot(dot2, position == 2);
 
+        btnSkip.setVisibility(View.GONE);
+
         if (position == 0) {
             btnBack.setVisibility(View.INVISIBLE);
-            btnSkip.setVisibility(View.GONE);
             btnNext.setText(R.string.onboarding_btn_start);
+            setNextButtonEnabled(!isRestoringBackup);
         } else if (position == 1) {
             btnBack.setVisibility(View.VISIBLE);
-            btnSkip.setVisibility(View.VISIBLE);
             btnNext.setText(R.string.onboarding_btn_next);
+            setNextButtonEnabled(!enabledGames.isEmpty());
         } else {
             btnBack.setVisibility(View.VISIBLE);
-            btnSkip.setVisibility(View.GONE);
             btnNext.setText(R.string.onboarding_btn_finish);
+            setNextButtonEnabled(true);
         }
+    }
+
+    private void setNextButtonEnabled(boolean enabled) {
+        btnNext.setEnabled(enabled);
+        btnNext.setAlpha(enabled ? 1.0f : 0.5f);
+    }
+
+    private void restoreFromBackup(Uri uri) {
+        isRestoringBackup = true;
+        setNextButtonEnabled(false);
+        if (welcomeViewHolder != null) {
+            welcomeViewHolder.setRestoringState(true);
+        }
+
+        DatabaseImporter.importDatabase(this, uri, new DatabaseImporter.ImportCallback() {
+            @Override
+            public void onSuccess() {
+                if (isFinishing() || isDestroyed()) return;
+                new Preferences(OnboardingActivity.this).setOnboardingCompleted(true);
+                Toast.makeText(OnboardingActivity.this, R.string.db_import_successful, Toast.LENGTH_SHORT).show();
+                launchMainActivity();
+            }
+
+            @Override
+            public void onError(Exception e) {
+                if (isFinishing() || isDestroyed()) return;
+                isRestoringBackup = false;
+                if (viewPager.getCurrentItem() == 0) {
+                    setNextButtonEnabled(true);
+                }
+                if (welcomeViewHolder != null) {
+                    welcomeViewHolder.setRestoringState(false);
+                }
+                String error = e.getLocalizedMessage() != null ? e.getLocalizedMessage() : getString(R.string.db_import_failed);
+                UiMessageHelper.show(findViewById(R.id.cl_onboarding), error);
+            }
+        });
     }
 
     private void animateDot(View dot, boolean isActive) {
@@ -238,9 +302,22 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void finishOnboarding() {
+        List<GameType> orderedGames = new ArrayList<>();
+        for (GameType game : GameType.values()) {
+            if (enabledGames.contains(game)) {
+                orderedGames.add(game);
+            }
+        }
+        if (orderedGames.isEmpty()) {
+            orderedGames.add(GameType.GENSHIN);
+        }
+        GameType resolvedDefault = (defaultGame != null && orderedGames.contains(defaultGame))
+                ? defaultGame
+                : orderedGames.get(0);
+
         Preferences preferences = new Preferences(this);
-        preferences.setEnabledGames(enabledGames);
-        preferences.setDefaultGame(defaultGame);
+        preferences.setEnabledGames(orderedGames);
+        preferences.setDefaultGame(resolvedDefault);
         preferences.saveBooleanPreference(Preferences.ALLOW_NOTIFICATIONS, notificationsEnabled);
         preferences.saveIntPreference(Preferences.ALARM_HOURS, alarmHour);
         preferences.saveIntPreference(Preferences.ALARM_MINUTES, alarmMinute);
@@ -259,11 +336,16 @@ public class OnboardingActivity extends AppCompatActivity {
         }
 
         if (!isDbWarm) {
-            btnNext.setEnabled(false);
+            setNextButtonEnabled(false);
             btnNext.setText(R.string.onboarding_btn_loading);
-            ru.menshovanton.gachapoint.data.db.AppDatabase.getExecutor().execute(() -> {
-                ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(this::launchMainActivity);
-            });
+            new Thread(() -> {
+                try {
+                    dbWarmLatch.await();
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                AppDatabase.postToMain(this::launchMainActivity);
+            }).start();
         } else {
             launchMainActivity();
         }
@@ -295,7 +377,8 @@ public class OnboardingActivity extends AppCompatActivity {
             LayoutInflater inflater = LayoutInflater.from(parent.getContext());
             if (viewType == 0) {
                 View view = inflater.inflate(R.layout.item_onboarding_welcome, parent, false);
-                return new WelcomeViewHolder(view);
+                welcomeViewHolder = new WelcomeViewHolder(view);
+                return welcomeViewHolder;
             } else if (viewType == 1) {
                 View view = inflater.inflate(R.layout.item_onboarding_games, parent, false);
                 return new GamesViewHolder(view);
@@ -318,39 +401,28 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private class WelcomeViewHolder extends RecyclerView.ViewHolder {
-        private final View cardWebsite;
-        private final View cardTelegram;
-        private final View cardTiktok;
-        private final View cardGithub;
+        private final MaterialCardView cardRestoreBackup;
+        private final TextView tvRestoreAction;
 
         WelcomeViewHolder(@NonNull View itemView) {
             super(itemView);
-            cardWebsite = itemView.findViewById(R.id.mcv_community_website);
-            cardTelegram = itemView.findViewById(R.id.mcv_community_telegram);
-            cardTiktok = itemView.findViewById(R.id.mcv_community_tiktok);
-            cardGithub = itemView.findViewById(R.id.mcv_community_github);
+            cardRestoreBackup = itemView.findViewById(R.id.mcv_restore_backup);
+            tvRestoreAction = itemView.findViewById(R.id.tv_restore_action);
         }
 
         void bind() {
-            cardWebsite.setOnClickListener(v -> {
+            setRestoringState(isRestoringBackup);
+            cardRestoreBackup.setOnClickListener(v -> {
+                if (isRestoringBackup) return;
                 HapticHelper.performClickHaptic(itemView.getContext(), v);
-                ChromeCustomTabsHelper.openUrl(itemView.getContext(), getString(R.string.website_url));
+                backupPickerLauncher.launch(new String[]{"*/*"});
             });
+        }
 
-            cardTelegram.setOnClickListener(v -> {
-                HapticHelper.performClickHaptic(itemView.getContext(), v);
-                ChromeCustomTabsHelper.openUrl(itemView.getContext(), getString(R.string.telegram_url));
-            });
-
-            cardTiktok.setOnClickListener(v -> {
-                HapticHelper.performClickHaptic(itemView.getContext(), v);
-                ChromeCustomTabsHelper.openUrl(itemView.getContext(), getString(R.string.tiktok_url));
-            });
-
-            cardGithub.setOnClickListener(v -> {
-                HapticHelper.performClickHaptic(itemView.getContext(), v);
-                ChromeCustomTabsHelper.openUrl(itemView.getContext(), getString(R.string.github_url));
-            });
+        void setRestoringState(boolean restoring) {
+            cardRestoreBackup.setEnabled(!restoring);
+            cardRestoreBackup.setAlpha(restoring ? 0.6f : 1.0f);
+            tvRestoreAction.setText(restoring ? R.string.onboarding_restore_loading : R.string.onboarding_restore_backup_action);
         }
     }
 
@@ -370,16 +442,18 @@ public class OnboardingActivity extends AppCompatActivity {
         private final ImageView ivCheckZzz;
         private final ImageView ivCheckHi3;
 
-        private final ImageButton btnStarGenshin;
-        private final ImageButton btnStarHsr;
-        private final ImageButton btnStarZzz;
-        private final ImageButton btnStarHi3;
+        private final View llPrimaryGameSection;
+        private final MaterialCardView mcvPrimaryGenshin;
+        private final MaterialCardView mcvPrimaryHsr;
+        private final MaterialCardView mcvPrimaryZzz;
+        private final MaterialCardView mcvPrimaryHi3;
 
-        private final TextView tvBadgeGenshin;
-        private final TextView tvBadgeHsr;
-        private final TextView tvBadgeZzz;
-        private final TextView tvBadgeHi3;
-        private final TextView tvGamesError;
+        private final TextView tvPrimaryGenshin;
+        private final TextView tvPrimaryHsr;
+        private final TextView tvPrimaryZzz;
+        private final TextView tvPrimaryHi3;
+
+        private final TextView tvGamesFeedback;
 
         GamesViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -398,113 +472,152 @@ public class OnboardingActivity extends AppCompatActivity {
             ivCheckZzz = itemView.findViewById(R.id.iv_check_zzz);
             ivCheckHi3 = itemView.findViewById(R.id.iv_check_hi3);
 
-            btnStarGenshin = itemView.findViewById(R.id.btn_star_genshin);
-            btnStarHsr = itemView.findViewById(R.id.btn_star_hsr);
-            btnStarZzz = itemView.findViewById(R.id.btn_star_zzz);
-            btnStarHi3 = itemView.findViewById(R.id.btn_star_hi3);
+            llPrimaryGameSection = itemView.findViewById(R.id.ll_primary_game_section);
+            mcvPrimaryGenshin = itemView.findViewById(R.id.mcv_primary_genshin);
+            mcvPrimaryHsr = itemView.findViewById(R.id.mcv_primary_hsr);
+            mcvPrimaryZzz = itemView.findViewById(R.id.mcv_primary_zzz);
+            mcvPrimaryHi3 = itemView.findViewById(R.id.mcv_primary_hi3);
 
-            tvBadgeGenshin = itemView.findViewById(R.id.tv_default_badge_genshin);
-            tvBadgeHsr = itemView.findViewById(R.id.tv_default_badge_hsr);
-            tvBadgeZzz = itemView.findViewById(R.id.tv_default_badge_zzz);
-            tvBadgeHi3 = itemView.findViewById(R.id.tv_default_badge_hi3);
-            tvGamesError = itemView.findViewById(R.id.tv_games_error);
+            tvPrimaryGenshin = itemView.findViewById(R.id.tv_primary_genshin);
+            tvPrimaryHsr = itemView.findViewById(R.id.tv_primary_hsr);
+            tvPrimaryZzz = itemView.findViewById(R.id.tv_primary_zzz);
+            tvPrimaryHi3 = itemView.findViewById(R.id.tv_primary_hi3);
+
+            tvGamesFeedback = itemView.findViewById(R.id.tv_games_feedback);
         }
 
         void bind() {
-            setupGameRow(GameType.GENSHIN, cardGenshin, mcvCheckGenshin, btnStarGenshin);
-            setupGameRow(GameType.HSR, cardHsr, mcvCheckHsr, btnStarHsr);
-            setupGameRow(GameType.ZZZ, cardZzz, mcvCheckZzz, btnStarZzz);
-            setupGameRow(GameType.HI3, cardHi3, mcvCheckHi3, btnStarHi3);
+            cardGenshin.setOnClickListener(v -> toggleGame(GameType.GENSHIN, v));
+            cardHsr.setOnClickListener(v -> toggleGame(GameType.HSR, v));
+            cardZzz.setOnClickListener(v -> toggleGame(GameType.ZZZ, v));
+            cardHi3.setOnClickListener(v -> toggleGame(GameType.HI3, v));
+
+            mcvPrimaryGenshin.setOnClickListener(v -> selectDefaultGame(GameType.GENSHIN, v));
+            mcvPrimaryHsr.setOnClickListener(v -> selectDefaultGame(GameType.HSR, v));
+            mcvPrimaryZzz.setOnClickListener(v -> selectDefaultGame(GameType.ZZZ, v));
+            mcvPrimaryHi3.setOnClickListener(v -> selectDefaultGame(GameType.HI3, v));
+
             updateAllGamesUI();
         }
 
-        private void setupGameRow(GameType game, MaterialCardView card, MaterialCardView mcvCheck, ImageButton btnStar) {
-            card.setOnClickListener(v -> toggleGame(game));
-            mcvCheck.setOnClickListener(v -> toggleGame(game));
-
-            btnStar.setOnClickListener(v -> {
-                HapticHelper.performClickHaptic(itemView.getContext(), v);
-                defaultGame = game;
-                if (!enabledGames.contains(game)) {
-                    enabledGames.add(game);
-                }
-                updateAllGamesUI();
-            });
-        }
-
-        private void toggleGame(GameType game) {
-            boolean isCurrentlyEnabled = enabledGames.contains(game);
-            if (isCurrentlyEnabled && enabledGames.size() <= 1) {
-                if (tvGamesError != null) {
-                    tvGamesError.setVisibility(View.VISIBLE);
-                }
-                UiMessageHelper.shake(getCardForGame(game));
-                return;
-            }
-
-            if (tvGamesError != null) {
-                tvGamesError.setVisibility(View.GONE);
-            }
-
-            HapticHelper.performClickHaptic(itemView.getContext(), itemView);
-
-            if (isCurrentlyEnabled) {
+        private void toggleGame(GameType game, View clickedView) {
+            HapticHelper.performClickHaptic(itemView.getContext(), clickedView);
+            if (enabledGames.contains(game)) {
                 enabledGames.remove(game);
-                if (defaultGame == game && !enabledGames.isEmpty()) {
-                    defaultGame = enabledGames.get(0);
+                if (defaultGame == game) {
+                    defaultGame = enabledGames.isEmpty() ? null : enabledGames.get(0);
                 }
             } else {
                 enabledGames.add(game);
+                if (defaultGame == null) {
+                    defaultGame = game;
+                }
             }
+            updateAllGamesUI();
+            if (viewPager.getCurrentItem() == 1) {
+                setNextButtonEnabled(!enabledGames.isEmpty());
+            }
+        }
+
+        private void selectDefaultGame(GameType game, View clickedView) {
+            if (!enabledGames.contains(game)) return;
+            HapticHelper.performClickHaptic(itemView.getContext(), clickedView);
+            defaultGame = game;
             updateAllGamesUI();
         }
 
         private void updateAllGamesUI() {
-            updateSingleGame(GameType.GENSHIN, cardGenshin, mcvCheckGenshin, ivCheckGenshin, btnStarGenshin, tvBadgeGenshin);
-            updateSingleGame(GameType.HSR, cardHsr, mcvCheckHsr, ivCheckHsr, btnStarHsr, tvBadgeHsr);
-            updateSingleGame(GameType.ZZZ, cardZzz, mcvCheckZzz, ivCheckZzz, btnStarZzz, tvBadgeZzz);
-            updateSingleGame(GameType.HI3, cardHi3, mcvCheckHi3, ivCheckHi3, btnStarHi3, tvBadgeHi3);
-            if (tvGamesError != null && enabledGames.size() > 1) {
-                tvGamesError.setVisibility(View.GONE);
-            }
+            updateSingleGameCard(GameType.GENSHIN, cardGenshin, mcvCheckGenshin, ivCheckGenshin);
+            updateSingleGameCard(GameType.HSR, cardHsr, mcvCheckHsr, ivCheckHsr);
+            updateSingleGameCard(GameType.ZZZ, cardZzz, mcvCheckZzz, ivCheckZzz);
+            updateSingleGameCard(GameType.HI3, cardHi3, mcvCheckHi3, ivCheckHi3);
+
+            llPrimaryGameSection.setVisibility(enabledGames.size() >= 2 ? View.VISIBLE : View.GONE);
+            updatePrimaryPill(GameType.GENSHIN, mcvPrimaryGenshin, tvPrimaryGenshin);
+            updatePrimaryPill(GameType.HSR, mcvPrimaryHsr, tvPrimaryHsr);
+            updatePrimaryPill(GameType.ZZZ, mcvPrimaryZzz, tvPrimaryZzz);
+            updatePrimaryPill(GameType.HI3, mcvPrimaryHi3, tvPrimaryHi3);
+
+            updateFeedbackText();
         }
 
-        private View getCardForGame(GameType game) {
-            switch (game) {
-                case HSR:
-                    return cardHsr;
-                case ZZZ:
-                    return cardZzz;
-                case HI3:
-                    return cardHi3;
-                case GENSHIN:
-                default:
-                    return cardGenshin;
-            }
-        }
-
-        private void updateSingleGame(GameType game, MaterialCardView card, MaterialCardView mcvCheck, ImageView ivCheck, ImageButton btnStar, TextView tvBadge) {
+        private void updateSingleGameCard(GameType game, MaterialCardView card, MaterialCardView mcvCheck, ImageView ivCheck) {
             Context context = itemView.getContext();
             boolean isEnabled = enabledGames.contains(game);
-            boolean isDefault = (defaultGame == game);
+            float density = context.getResources().getDisplayMetrics().density;
 
-            card.setAlpha(isEnabled ? 1.0f : 0.55f);
+            card.setAlpha(isEnabled ? 1.0f : 0.72f);
+            card.animate()
+                    .scaleX(isEnabled ? 1.0f : 0.97f)
+                    .scaleY(isEnabled ? 1.0f : 0.97f)
+                    .setDuration(140)
+                    .start();
+
             if (isEnabled) {
-                card.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
+                card.setStrokeColor(ContextCompat.getColor(context, R.color.check));
+                card.setStrokeWidth((int) (2f * density));
                 mcvCheck.setCardBackgroundColor(ContextCompat.getColor(context, R.color.check));
                 mcvCheck.setStrokeWidth(0);
                 ivCheck.setVisibility(View.VISIBLE);
             } else {
-                card.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
+                card.setStrokeColor(ContextCompat.getColor(context, R.color.card_stroke));
+                card.setStrokeWidth((int) (1f * density));
                 mcvCheck.setCardBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent));
                 mcvCheck.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
-                mcvCheck.setStrokeWidth((int) (1.5f * context.getResources().getDisplayMetrics().density));
+                mcvCheck.setStrokeWidth((int) (1.5f * density));
                 ivCheck.setVisibility(View.INVISIBLE);
             }
+        }
 
-            tvBadge.setVisibility(isDefault ? View.VISIBLE : View.GONE);
-            int starTint = ContextCompat.getColor(context, isDefault ? R.color.check : R.color.text_secondary);
-            btnStar.setColorFilter(starTint);
+        private void updatePrimaryPill(GameType game, MaterialCardView card, TextView tvTitle) {
+            if (!enabledGames.contains(game)) {
+                card.setVisibility(View.GONE);
+                return;
+            }
+            card.setVisibility(View.VISIBLE);
+            Context context = itemView.getContext();
+            boolean isSelected = (defaultGame == game);
+            if (isSelected) {
+                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.accent));
+                card.setStrokeWidth(0);
+                tvTitle.setTextColor(ContextCompat.getColor(context, R.color.white));
+            } else {
+                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_bg));
+                card.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
+                card.setStrokeWidth((int) context.getResources().getDisplayMetrics().density);
+                tvTitle.setTextColor(ContextCompat.getColor(context, R.color.text));
+            }
+        }
+
+        private void updateFeedbackText() {
+            Context context = itemView.getContext();
+            if (enabledGames.isEmpty()) {
+                tvGamesFeedback.setText(R.string.onboarding_games_feedback_empty);
+                tvGamesFeedback.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            } else if (enabledGames.size() == 1) {
+                GameType sole = enabledGames.get(0);
+                tvGamesFeedback.setText(context.getString(R.string.onboarding_games_feedback_single, getGameTitle(sole)));
+                tvGamesFeedback.setTextColor(ContextCompat.getColor(context, R.color.check));
+            } else {
+                GameType primary = defaultGame != null ? defaultGame : enabledGames.get(0);
+                tvGamesFeedback.setText(context.getString(R.string.onboarding_games_feedback_multi, enabledGames.size(), getGameTitle(primary)));
+                tvGamesFeedback.setTextColor(ContextCompat.getColor(context, R.color.check));
+            }
+        }
+
+        private String getGameTitle(GameType game) {
+            if (game == null) return "";
+            switch (game) {
+                case HSR:
+                    return getString(R.string.hsr);
+                case ZZZ:
+                    return getString(R.string.zzz);
+                case HI3:
+                    return getString(R.string.hi3);
+                case GENSHIN:
+                default:
+                    return getString(R.string.genshin);
+            }
         }
     }
 
@@ -516,16 +629,16 @@ public class OnboardingActivity extends AppCompatActivity {
         private final TextView tvSelectedMinute;
 
         private final MaterialCardView mcvPreset09;
-        private final MaterialCardView mcvPreset12;
-        private final MaterialCardView mcvPreset19;
+        private final MaterialCardView mcvPreset13;
+        private final MaterialCardView mcvPreset18;
         private final MaterialCardView mcvPreset21;
 
         private final TextView tvTime09;
         private final TextView tvPeriod09;
-        private final TextView tvTime12;
-        private final TextView tvPeriod12;
-        private final TextView tvTime19;
-        private final TextView tvPeriod19;
+        private final TextView tvTime13;
+        private final TextView tvPeriod13;
+        private final TextView tvTime18;
+        private final TextView tvPeriod18;
         private final TextView tvTime21;
         private final TextView tvPeriod21;
 
@@ -538,16 +651,16 @@ public class OnboardingActivity extends AppCompatActivity {
             tvSelectedMinute = itemView.findViewById(R.id.tv_selected_minute);
 
             mcvPreset09 = itemView.findViewById(R.id.mcv_preset_09);
-            mcvPreset12 = itemView.findViewById(R.id.mcv_preset_12);
-            mcvPreset19 = itemView.findViewById(R.id.mcv_preset_19);
+            mcvPreset13 = itemView.findViewById(R.id.mcv_preset_13);
+            mcvPreset18 = itemView.findViewById(R.id.mcv_preset_18);
             mcvPreset21 = itemView.findViewById(R.id.mcv_preset_21);
 
             tvTime09 = itemView.findViewById(R.id.tv_preset_time_09);
             tvPeriod09 = itemView.findViewById(R.id.tv_preset_period_09);
-            tvTime12 = itemView.findViewById(R.id.tv_preset_time_12);
-            tvPeriod12 = itemView.findViewById(R.id.tv_preset_period_12);
-            tvTime19 = itemView.findViewById(R.id.tv_preset_time_19);
-            tvPeriod19 = itemView.findViewById(R.id.tv_preset_period_19);
+            tvTime13 = itemView.findViewById(R.id.tv_preset_time_13);
+            tvPeriod13 = itemView.findViewById(R.id.tv_preset_period_13);
+            tvTime18 = itemView.findViewById(R.id.tv_preset_time_18);
+            tvPeriod18 = itemView.findViewById(R.id.tv_preset_period_18);
             tvTime21 = itemView.findViewById(R.id.tv_preset_time_21);
             tvPeriod21 = itemView.findViewById(R.id.tv_preset_period_21);
         }
@@ -570,8 +683,8 @@ public class OnboardingActivity extends AppCompatActivity {
             });
 
             mcvPreset09.setOnClickListener(v -> setPresetTime(9, v));
-            mcvPreset12.setOnClickListener(v -> setPresetTime(12, v));
-            mcvPreset19.setOnClickListener(v -> setPresetTime(19, v));
+            mcvPreset13.setOnClickListener(v -> setPresetTime(13, v));
+            mcvPreset18.setOnClickListener(v -> setPresetTime(18, v));
             mcvPreset21.setOnClickListener(v -> setPresetTime(21, v));
 
             updateTimeDisplay();
@@ -589,8 +702,8 @@ public class OnboardingActivity extends AppCompatActivity {
             NumberCountAnimator.animate(tvSelectedMinute, alarmMinute, val -> String.format(Locale.US, "%02d", val));
 
             applyPresetStyle(mcvPreset09, tvTime09, tvPeriod09, alarmHour == 9 && alarmMinute == 0);
-            applyPresetStyle(mcvPreset12, tvTime12, tvPeriod12, alarmHour == 12 && alarmMinute == 0);
-            applyPresetStyle(mcvPreset19, tvTime19, tvPeriod19, alarmHour == 19 && alarmMinute == 0);
+            applyPresetStyle(mcvPreset13, tvTime13, tvPeriod13, alarmHour == 13 && alarmMinute == 0);
+            applyPresetStyle(mcvPreset18, tvTime18, tvPeriod18, alarmHour == 18 && alarmMinute == 0);
             applyPresetStyle(mcvPreset21, tvTime21, tvPeriod21, alarmHour == 21 && alarmMinute == 0);
         }
 

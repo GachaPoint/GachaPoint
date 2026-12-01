@@ -41,473 +41,480 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_games_header" />
 
-        <TextView
-            android:id="@+id/tv_games_hint"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:fontFamily="sans-serif"
-            android:text="@string/onboarding_games_primary_hint"
-            android:textColor="@color/check"
-            android:textSize="12sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_games_subtitle" />
-
         <LinearLayout
-            android:id="@+id/ll_games_container"
+            android:id="@+id/ll_games_grid"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:orientation="vertical"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv_games_hint">
+            app:layout_constraintTop_toBottomOf="@+id/tv_games_subtitle">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/mcv_game_genshin"
-                style="@style/Widget.GachaPoint.Card"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardCornerRadius="14dp">
+                android:layout_marginBottom="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/mcv_game_genshin"
+                    style="@style/Widget.GachaPoint.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="148dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp">
 
-                    <ImageView
-                        android:id="@+id/iv_icon_genshin"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/icon_primogem"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp">
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="8dp"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btn_star_genshin"
-                        app:layout_constraintStart_toEndOf="@+id/iv_icon_genshin"
-                        app:layout_constraintTop_toTopOf="parent">
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/mcv_check_genshin"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:cardBackgroundColor="@android:color/transparent"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:strokeColor="@color/pull_row_stroke"
+                            app:strokeWidth="1.5dp">
+
+                            <ImageView
+                                android:id="@+id/iv_check_genshin"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/icon_check"
+                                android:visibility="invisible"
+                                app:tint="@color/white" />
+
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <ImageView
+                            android:id="@+id/iv_icon_genshin"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/icon_primogem"
+                            app:layout_constraintBottom_toTopOf="@+id/tv_title_genshin"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintVertical_chainStyle="packed" />
 
                         <TextView
                             android:id="@+id/tv_title_genshin"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:text="@string/genshin"
                             android:textColor="@color/text"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/iv_icon_genshin" />
 
-                        <TextView
-                            android:id="@+id/tv_default_badge_genshin"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:background="@drawable/pill_background"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:text="@string/games_default_tag"
-                            android:textColor="@color/check"
-                            android:textSize="11sp"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <ImageButton
-                        android:id="@+id/btn_star_genshin"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/games_make_default"
-                        android:padding="7dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_star_rounded"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/mcv_check_genshin"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:tint="@color/text_secondary" />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/mcv_game_hsr"
+                    style="@style/Widget.GachaPoint.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="148dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp">
 
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/mcv_check_genshin"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        app:cardBackgroundColor="@color/check"
-                        app:cardCornerRadius="13dp"
-                        app:cardElevation="0dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:strokeColor="@color/pull_row_stroke"
-                        app:strokeWidth="0dp">
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/mcv_check_hsr"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:cardBackgroundColor="@android:color/transparent"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:strokeColor="@color/pull_row_stroke"
+                            app:strokeWidth="1.5dp">
+
+                            <ImageView
+                                android:id="@+id/iv_check_hsr"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/icon_check"
+                                android:visibility="invisible"
+                                app:tint="@color/white" />
+
+                        </com.google.android.material.card.MaterialCardView>
 
                         <ImageView
-                            android:id="@+id/iv_check_genshin"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="center"
+                            android:id="@+id/iv_icon_hsr"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/icon_check"
-                            app:tint="@color/white" />
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/mcv_game_hsr"
-                style="@style/Widget.GachaPoint.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardCornerRadius="14dp">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <ImageView
-                        android:id="@+id/iv_icon_hsr"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/icon_stellar_jade"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="8dp"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btn_star_hsr"
-                        app:layout_constraintStart_toEndOf="@+id/iv_icon_hsr"
-                        app:layout_constraintTop_toTopOf="parent">
+                            android:src="@drawable/icon_stellar_jade"
+                            app:layout_constraintBottom_toTopOf="@+id/tv_title_hsr"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintVertical_chainStyle="packed" />
 
                         <TextView
                             android:id="@+id/tv_title_hsr"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:text="@string/hsr"
                             android:textColor="@color/text"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/iv_icon_hsr" />
 
-                        <TextView
-                            android:id="@+id/tv_default_badge_hsr"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:background="@drawable/pill_background"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:text="@string/games_default_tag"
-                            android:textColor="@color/check"
-                            android:textSize="11sp"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <ImageButton
-                        android:id="@+id/btn_star_hsr"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/games_make_default"
-                        android:padding="7dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_star_rounded"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/mcv_check_hsr"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:tint="@color/text_secondary" />
+            </LinearLayout>
 
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/mcv_check_hsr"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        app:cardBackgroundColor="@color/check"
-                        app:cardCornerRadius="13dp"
-                        app:cardElevation="0dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:strokeColor="@color/pull_row_stroke"
-                        app:strokeWidth="0dp">
-
-                        <ImageView
-                            android:id="@+id/iv_check_hsr"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/icon_check"
-                            app:tint="@color/white" />
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/mcv_game_zzz"
-                style="@style/Widget.GachaPoint.Card"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardCornerRadius="14dp">
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/mcv_game_zzz"
+                    style="@style/Widget.GachaPoint.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="148dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp">
 
-                    <ImageView
-                        android:id="@+id/iv_icon_zzz"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/icon_polychrome"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp">
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="8dp"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btn_star_zzz"
-                        app:layout_constraintStart_toEndOf="@+id/iv_icon_zzz"
-                        app:layout_constraintTop_toTopOf="parent">
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/mcv_check_zzz"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:cardBackgroundColor="@android:color/transparent"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:strokeColor="@color/pull_row_stroke"
+                            app:strokeWidth="1.5dp">
+
+                            <ImageView
+                                android:id="@+id/iv_check_zzz"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/icon_check"
+                                android:visibility="invisible"
+                                app:tint="@color/white" />
+
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <ImageView
+                            android:id="@+id/iv_icon_zzz"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/icon_polychrome"
+                            app:layout_constraintBottom_toTopOf="@+id/tv_title_zzz"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintVertical_chainStyle="packed" />
 
                         <TextView
                             android:id="@+id/tv_title_zzz"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:text="@string/zzz"
                             android:textColor="@color/text"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/iv_icon_zzz" />
 
-                        <TextView
-                            android:id="@+id/tv_default_badge_zzz"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:background="@drawable/pill_background"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:text="@string/games_default_tag"
-                            android:textColor="@color/check"
-                            android:textSize="11sp"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <ImageButton
-                        android:id="@+id/btn_star_zzz"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/games_make_default"
-                        android:padding="7dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_star_rounded"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/mcv_check_zzz"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:tint="@color/text_secondary" />
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/mcv_game_hi3"
+                    style="@style/Widget.GachaPoint.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="148dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp">
 
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/mcv_check_zzz"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        app:cardBackgroundColor="@color/check"
-                        app:cardCornerRadius="13dp"
-                        app:cardElevation="0dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:strokeColor="@color/pull_row_stroke"
-                        app:strokeWidth="0dp">
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/mcv_check_hi3"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:cardBackgroundColor="@android:color/transparent"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:strokeColor="@color/pull_row_stroke"
+                            app:strokeWidth="1.5dp">
+
+                            <ImageView
+                                android:id="@+id/iv_check_hi3"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/icon_check"
+                                android:visibility="invisible"
+                                app:tint="@color/white" />
+
+                        </com.google.android.material.card.MaterialCardView>
 
                         <ImageView
-                            android:id="@+id/iv_check_zzz"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="center"
+                            android:id="@+id/iv_icon_hi3"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/icon_check"
-                            app:tint="@color/white" />
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/mcv_game_hi3"
-                style="@style/Widget.GachaPoint.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardCornerRadius="14dp">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <ImageView
-                        android:id="@+id/iv_icon_hi3"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/icon_hi3_crystal"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="8dp"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btn_star_hi3"
-                        app:layout_constraintStart_toEndOf="@+id/iv_icon_hi3"
-                        app:layout_constraintTop_toTopOf="parent">
+                            android:src="@drawable/icon_hi3_crystal"
+                            app:layout_constraintBottom_toTopOf="@+id/tv_title_hi3"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintVertical_chainStyle="packed" />
 
                         <TextView
                             android:id="@+id/tv_title_hi3"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:text="@string/hi3"
                             android:textColor="@color/text"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/iv_icon_hi3" />
 
-                        <TextView
-                            android:id="@+id/tv_default_badge_hi3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:background="@drawable/pill_background"
-                            android:fontFamily="sans-serif-medium"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:text="@string/games_default_tag"
-                            android:textColor="@color/check"
-                            android:textSize="11sp"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <ImageButton
-                        android:id="@+id/btn_star_hi3"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/games_make_default"
-                        android:padding="7dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/icon_star_rounded"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/mcv_check_hi3"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:tint="@color/text_secondary" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_primary_game_section"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/ll_games_grid"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/tv_primary_game_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/onboarding_games_primary_title"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/mcv_check_hi3"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        app:cardBackgroundColor="@color/check"
-                        app:cardCornerRadius="13dp"
+                        android:id="@+id/mcv_primary_genshin"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/pull_row_bg"
+                        app:cardCornerRadius="12dp"
                         app:cardElevation="0dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
                         app:strokeColor="@color/pull_row_stroke"
-                        app:strokeWidth="0dp">
+                        app:strokeWidth="1dp">
 
-                        <ImageView
-                            android:id="@+id/iv_check_hi3"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/icon_check"
-                            app:tint="@color/white" />
+                        <TextView
+                            android:id="@+id/tv_primary_genshin"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/genshin"
+                            android:textColor="@color/text"
+                            android:textSize="13sp" />
 
                     </com.google.android.material.card.MaterialCardView>
 
-                </androidx.constraintlayout.widget.ConstraintLayout>
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/mcv_primary_hsr"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/pull_row_bg"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp">
 
-            </com.google.android.material.card.MaterialCardView>
+                        <TextView
+                            android:id="@+id/tv_primary_hsr"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/hsr"
+                            android:textColor="@color/text"
+                            android:textSize="13sp" />
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/mcv_primary_zzz"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/pull_row_bg"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp">
+
+                        <TextView
+                            android:id="@+id/tv_primary_zzz"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/zzz"
+                            android:textColor="@color/text"
+                            android:textSize="13sp" />
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/mcv_primary_hi3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="@color/pull_row_bg"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp">
+
+                        <TextView
+                            android:id="@+id/tv_primary_hi3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:text="@string/hi3"
+                            android:textColor="@color/text"
+                            android:textSize="13sp" />
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+
+            </HorizontalScrollView>
 
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_games_error"
+            android:id="@+id/tv_games_feedback"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="16dp"
             android:fontFamily="sans-serif"
-            android:text="@string/onboarding_games_error_select"
-            android:textColor="@color/missed"
+            android:gravity="center"
+            android:text="@string/onboarding_games_feedback_empty"
+            android:textColor="@color/text_secondary"
             android:textSize="13sp"
-            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/ll_games_container"
-            tools:visibility="visible" />
+            app:layout_constraintTop_toBottomOf="@+id/ll_primary_game_section"
+            app:layout_constraintVertical_bias="1.0" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
