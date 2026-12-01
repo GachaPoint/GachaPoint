@@ -135,6 +135,7 @@ public class JournalView extends Fragment {
     private GameType lastLoadedGameType = null;
     private boolean isPityUpdatePending = false;
     private boolean isFirstLaunch = true;
+    private int appBarVerticalOffset = 0;
 
     public JournalView() {}
 
@@ -225,15 +226,19 @@ public class JournalView extends Fragment {
         }
 
         if (appbarLayout != null && emptyView != null) {
+            appBarVerticalOffset = 0;
             appbarLayout.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                     updateEmptyStateBottomOffset());
-            appbarLayout.addOnOffsetChangedListener((appBar, verticalOffset) -> updateEmptyStateBottomOffset());
+            appbarLayout.addOnOffsetChangedListener((appBar, verticalOffset) -> {
+                appBarVerticalOffset = verticalOffset;
+                updateEmptyStateBottomOffset();
+            });
         }
     }
 
     private void updateEmptyStateBottomOffset() {
         if (emptyView == null || appbarLayout == null) return;
-        int bottomOffset = Math.max(0, appbarLayout.getBottom());
+        int bottomOffset = Math.max(0, appbarLayout.getTotalScrollRange() + appBarVerticalOffset);
         if (emptyView.getPaddingBottom() != bottomOffset) {
             emptyView.setPadding(0, 0, 0, bottomOffset);
         }

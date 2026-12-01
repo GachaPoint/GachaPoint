@@ -480,6 +480,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/genshin_font"
+                        android:gravity="center"
                         android:text="@string/tracker_sub_empty_title"
                         android:textColor="@color/text"
                         android:textSize="15sp"

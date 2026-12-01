@@ -379,22 +379,26 @@
         tools:listitem="@layout/item_pull"
         tools:visibility="visible" />
 
-    <FrameLayout
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/ll_empty_state"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
         android:visibility="gone"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:visibility="visible">
 
         <LinearLayout
             android:id="@+id/ll_empty_content"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginHorizontal="28dp"
             android:gravity="center"
             android:orientation="vertical"
+            android:paddingHorizontal="28dp"
+            android:paddingVertical="16dp"
             tools:ignore="UselessParent">
 
             <ImageView
@@ -410,6 +414,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:fontFamily="@font/genshin_font"
+                android:gravity="center"
                 android:text="@string/empty_journal_title"
                 android:textColor="@color/text"
                 android:textSize="17sp"
@@ -475,7 +480,7 @@
 
         </LinearLayout>
 
-    </FrameLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/btn_scroll_top"

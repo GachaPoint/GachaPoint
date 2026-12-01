@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -55,6 +56,8 @@ public class BannersView extends Fragment {
     private ImageButton btnClearSearch;
     private ImageButton btnBannersFilter;
     private View emptySearchState;
+    private AppBarLayout appbarLayout;
+    private int appBarVerticalOffset = 0;
     private TextView tvEmptyTitle;
     private TextView tvEmptyDesc;
     private MaterialButton btnEmptyReset;
@@ -111,6 +114,16 @@ public class BannersView extends Fragment {
         btnClearSearch = root.findViewById(R.id.btn_clear_banners_search);
         btnBannersFilter = root.findViewById(R.id.btn_banners_filter);
         emptySearchState = root.findViewById(R.id.ll_empty_search);
+        appbarLayout = root.findViewById(R.id.appbar_banners);
+        if (appbarLayout != null && emptySearchState != null) {
+            appBarVerticalOffset = 0;
+            appbarLayout.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                    updateEmptyStateBottomOffset());
+            appbarLayout.addOnOffsetChangedListener((appBar, verticalOffset) -> {
+                appBarVerticalOffset = verticalOffset;
+                updateEmptyStateBottomOffset();
+            });
+        }
         tvEmptyTitle = root.findViewById(R.id.tv_empty_search_title);
         tvEmptyDesc = root.findViewById(R.id.tv_empty_search_desc);
         btnEmptyReset = root.findViewById(R.id.btn_empty_banners_reset);
@@ -227,6 +240,14 @@ public class BannersView extends Fragment {
         super.onResume();
         updateOfflineNotice();
         updatePillsVisibility();
+    }
+
+    private void updateEmptyStateBottomOffset() {
+        if (emptySearchState == null || appbarLayout == null) return;
+        int bottomOffset = Math.max(0, appbarLayout.getTotalScrollRange() + appBarVerticalOffset);
+        if (emptySearchState.getPaddingBottom() != bottomOffset) {
+            emptySearchState.setPadding(0, 0, 0, bottomOffset);
+        }
     }
 
     private void updateEmptyState() {
@@ -561,6 +582,7 @@ public class BannersView extends Fragment {
         btnClearSearch = null;
         btnBannersFilter = null;
         emptySearchState = null;
+        appbarLayout = null;
         tvEmptyTitle = null;
         tvEmptyDesc = null;
         btnEmptyReset = null;

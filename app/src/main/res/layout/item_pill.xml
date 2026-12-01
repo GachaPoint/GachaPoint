@@ -11,8 +11,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/pill_background"
+        android:gravity="center"
+        android:minHeight="36dp"
         android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
+        android:paddingVertical="6dp"
         android:textColor="@color/white"
         android:textSize="14sp" />
 

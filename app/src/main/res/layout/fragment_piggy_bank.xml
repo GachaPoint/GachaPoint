@@ -81,10 +81,11 @@
             <LinearLayout
                 android:id="@+id/ll_piggy_bank_empty"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
+                android:layout_height="wrap_content"
                 android:layout_marginHorizontal="28dp"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingVertical="16dp"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
