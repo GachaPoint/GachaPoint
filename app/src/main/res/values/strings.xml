@@ -825,7 +825,7 @@
 
     <string name="help_feature_promocodes_title">Promo Codes &amp; Rewards</string>
     <string name="help_feature_promocodes_summary">Auto-sync, stream codes, and quick copy</string>
-    <string name="help_feature_promocodes_detail">• GachaPoint automatically syncs active promo codes from the open community repository.\n\n• Stream codes: temporary codes announced during official version update livestreams are marked with a purple «Stream» badge and expire within ~28 hours.\n\n• Tap a promo code to copy it to clipboard, or tap the external link icon to jump directly to the official redemption site.\n\n• Three-dots menu: mark codes as redeemed or expired, or share them with friends.</string>
+    <string name="help_feature_promocodes_detail">• GachaPoint automatically syncs active promo codes from the open GachaPoint-Data repository.\n\n• Stream codes: temporary codes announced during official version update livestreams are marked with a purple «Stream» badge and expire within ~28 hours.\n\n• Tap a promo code to copy it to clipboard, or tap the external link icon to jump directly to the official redemption site.\n\n• Three-dots menu: mark codes as redeemed or expired, or share them with friends.</string>
 
     <string name="help_feature_banners_title">Banners &amp; Chronicle Schedule</string>
     <string name="help_feature_banners_summary">Phases, countdown timers, and rerun analytics</string>
