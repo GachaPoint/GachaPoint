@@ -508,6 +508,8 @@
     <string name="notification_banner_active_text">%1$s — испытайте удачу!</string>
     <string name="notification_hot_code_title">Горящий промокод (%1$s): %2$s</string>
     <string name="notification_hot_code_desc">Истекает менее чем через 24 часа! Заберите награды.</string>
+    <string name="notification_hot_codes_summary_title">Горящие промокоды (%1$s): %2$d</string>
+    <string name="notification_hot_codes_summary_desc">Истекают менее чем через 24 часа: %s</string>
     <string name="drop_type_character">Персонаж</string>
     <string name="drop_type_weapon">Оружие</string>
     <string name="banners_title">Хроника и баннеры</string>
@@ -790,8 +792,8 @@
     <string name="help_feature_banners_detail">• Вкладка «Расписание»: показывает текущие, анонсированные и прошедшие баннеры с точными таймерами обратного отсчета.\n\n• Трекер реранов: помогает отслеживать, сколько дней прошло с последнего появления персонажа в баннере, и прогнозировать будущие молитвы.\n\n• Нажатие на карточку баннера показывает состав 5★ и 4★ персонажей и оружия.</string>
 
     <string name="help_faq_sources_title">Источники данных и дисклеймер</string>
-    <string name="help_faq_sources_summary">Открытые вики, официальные анонсы и фанатский статус</string>
-    <string name="help_faq_sources_detail">• Информация о промокодах, расписании баннеров и предметах каталога автоматически собирается из открытых общедоступных источников: Fandom MediaWiki, HoYoWiki и официальных постов HoYoverse.\n\n• Все права на игровые ассеты, имена персонажей и изображения принадлежат COGNOSPHERE PTE. LTD. и miHoYo Co., Ltd.\n\n• GachaPoint — независимое некоммерческое фанатское приложение, не связанное с HoYoverse и не одобренное правообладателями.</string>
+    <string name="help_faq_sources_summary">Официальные анонсы, HoYoWiki, проверка данных и фанатский статус</string>
+    <string name="help_faq_sources_detail">• Информация о промокодах, расписании баннеров и каталоге предметов поступает из открытого репозитория GachaPoint-Data с приоритетом официальных объявлений HoYoverse, HoYoLAB и HoYoWiki и многоступенчатой проверкой.\n\n• Все права на игровые ассеты, имена персонажей и изображения принадлежат COGNOSPHERE PTE. LTD. и miHoYo Co., Ltd.\n\n• GachaPoint — независимое некоммерческое фанатское приложение, не связанное с HoYoverse и не одобренное правообладателями.</string>
 
     <!-- Express Onboarding -->
     <string name="onboarding_welcome_title">Твой компаньон по гачам</string>
@@ -866,7 +868,7 @@
     <string name="settings_reset_confirm_btn">Сбросить всё</string>
     <string name="settings_reset_success_toast">Данные приложения сброшены.</string>
     <string name="about_sources_title">Источники данных и автоматизация</string>
-    <string name="about_sources_desc">Промокоды, расписания баннеров и каталог предметов синхронизируются через открытый CI/CD-пайплайн. Публикуются только записи, подтверждённые официальными объявлениями и новостями HoYoverse / HoYoLAB, проверенными API (Ennead API) или ручной проверкой в игре; неподтверждённые данные из сообщества (Fandom MediaWiki и др.) остаются в карантине.\n\nПриложение никогда не запрашивает логины, пароли или приватные токены.</string>
+    <string name="about_sources_desc">Промокоды, расписания баннеров и каталог предметов обновляются через независимые CI/CD-пайплайны репозитория GachaPoint-Data с приоритетом официальных источников HoYoverse, HoYoLAB и HoYoWiki и многоступенчатой проверкой. Неподтверждённые находки из сообщества остаются в карантине до официального подтверждения или проверки в игре.\n\nПриложение никогда не запрашивает логины, пароли или приватные токены.</string>
     <string name="about_data_repo_title">GachaPoint Data</string>
     <string name="about_data_repo_desc">Открытый репозиторий данных и автоматизации</string>
     <string name="settings_notif_perm_disabled_title">Уведомления отключены в системе</string>

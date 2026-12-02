@@ -27,7 +27,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import ru.menshovanton.gachapoint.R;
@@ -162,6 +165,7 @@ public class DataSyncWorker extends Worker {
 
         List<PromoCode> allCodes = repo.getPromoCodes(null, false);
         Instant now = Instant.now();
+        Map<GameType, List<PromoCode>> expiringByGame = new LinkedHashMap<>();
 
         for (PromoCode code : allCodes) {
             if (!code.isActive() || code.isRedeemed() || code.isExpiredByUser() || code.isPermanent()) {
@@ -181,18 +185,30 @@ public class DataSyncWorker extends Worker {
             try {
                 Instant expiry = Instant.parse(expiresAtStr);
                 Duration diff = Duration.between(now, expiry);
-                long hours = diff.toHours();
 
-                if (!diff.isNegative() && !diff.isZero() && hours <= 24) {
+                if (!diff.isNegative() && !diff.isZero() && diff.toHours() < 24) {
                     String notifyKey = "notified_expiring_" + code.getId();
                     if (!prefs.getStringPreference(notifyKey, "").equals(expiresAtStr)) {
-                        if (hasNotificationPermission(context)) {
-                            showCodeNotification(context, code, false);
-                            prefs.saveStringPreference(notifyKey, expiresAtStr);
-                        }
+                        expiringByGame.computeIfAbsent(game, k -> new ArrayList<>()).add(code);
                     }
                 }
             } catch (Exception ignored) {}
+        }
+
+        if (!expiringByGame.isEmpty() && hasNotificationPermission(context)) {
+            for (Map.Entry<GameType, List<PromoCode>> entry : expiringByGame.entrySet()) {
+                List<PromoCode> codes = entry.getValue();
+                if (codes.size() == 1) {
+                    showCodeNotification(context, codes.get(0), false);
+                } else {
+                    showExpiringCodesSummaryNotification(context, entry.getKey(), codes);
+                }
+                for (PromoCode c : codes) {
+                    if (c.getExpiresAt() != null) {
+                        prefs.saveStringPreference("notified_expiring_" + c.getId(), c.getExpiresAt());
+                    }
+                }
+            }
         }
     }
 
@@ -299,6 +315,52 @@ public class DataSyncWorker extends Worker {
 
         if (hasNotificationPermission(context)) {
             NotificationManagerCompat.from(context).notify(code.getId().hashCode(), builder.build());
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private static void showExpiringCodesSummaryNotification(
+            Context context,
+            GameType game,
+            List<PromoCode> codes
+    ) {
+        String gameTitle = context.getString(game.getDisplayNameResId());
+        StringBuilder codeNames = new StringBuilder();
+        for (int i = 0; i < codes.size(); i++) {
+            if (i > 0) {
+                codeNames.append(", ");
+            }
+            codeNames.append(codes.get(i).getCode());
+        }
+
+        Intent intent = new Intent(context, MainActivityView.class);
+        intent.putExtra("navigate_to", "promocodes");
+        intent.putExtra("game_type", game.getId());
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        int notifId = ("hot_summary_" + game.name()).hashCode();
+        PendingIntent pi = PendingIntent.getActivity(
+                context,
+                notifId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        String title = context.getString(R.string.notification_hot_codes_summary_title, gameTitle, codes.size());
+        String content = context.getString(R.string.notification_hot_codes_summary_desc, codeNames.toString());
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, PromocodeSyncTask.CHANNEL_PROMOCODES)
+                .setSmallIcon(R.drawable.icon_notification)
+                .setContentTitle(title)
+                .setContentText(content)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(content))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .setGroup(NOTIFICATION_GROUP_PROMOS);
+
+        if (hasNotificationPermission(context)) {
+            NotificationManagerCompat.from(context).notify(notifId, builder.build());
         }
     }
 

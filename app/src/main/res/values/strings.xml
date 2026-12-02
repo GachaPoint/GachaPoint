@@ -530,6 +530,8 @@
     <string name="notification_banner_active_text">%1$s — try your luck!</string>
     <string name="notification_hot_code_title">Expiring Promo Code (%1$s): %2$s</string>
     <string name="notification_hot_code_desc">Expires in less than 24 hours! Tap to redeem your rewards.</string>
+    <string name="notification_hot_codes_summary_title" tools:ignore="PluralsCandidate">Expiring Promo Codes (%1$s): %2$d</string>
+    <string name="notification_hot_codes_summary_desc">Expire in less than 24 hours: %s</string>
     <string name="drop_type_character">Character</string>
     <string name="drop_type_weapon">Weapon</string>
     <string name="banners_title">Banners &amp; Chronicle</string>
@@ -830,8 +832,8 @@
     <string name="help_feature_banners_detail">• Schedule tab: displays active, upcoming, and completed event banners across all supported games with exact countdown timers.\n\n• Rerun Tracker: helps you calculate how many days have elapsed since a character\'s last banner to better predict upcoming reruns.\n\n• Tapping a banner card opens the list of 5★ and 4★ featured characters and weapons.</string>
 
     <string name="help_faq_sources_title">Data Sources &amp; Fan Disclaimer</string>
-    <string name="help_faq_sources_summary">Public wikis, official community posts, and open repository</string>
-    <string name="help_faq_sources_detail">• Promo codes, banner schedules, and item catalog entries are aggregated automatically from publicly available resources: Fandom MediaWiki, HoYoWiki, and official HoYoverse community announcements.\n\n• All game assets, character names, and icons are copyright of COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd.\n\n• GachaPoint is an independent, non-commercial fan application and is not affiliated with or endorsed by HoYoverse.</string>
+    <string name="help_faq_sources_summary">Official announcements, HoYoWiki, verified data hub, and fan status</string>
+    <string name="help_faq_sources_detail">• Promo codes, banner schedules, and item catalog entries are synchronized via the open GachaPoint-Data repository using official HoYoverse, HoYoLAB, and HoYoWiki sources with multi-stage verification.\n\n• All game assets, character names, and icons are copyright of COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd.\n\n• GachaPoint is an independent, non-commercial fan application and is not affiliated with or endorsed by HoYoverse.</string>
 
     <!-- URLs -->
     <string name="github_url" translatable="false">https://github.com/GachaPoint/GachaPoint</string>
@@ -844,7 +846,7 @@
 
     <!-- About Sources -->
     <string name="about_sources_title">Data Sources &amp; Automation</string>
-    <string name="about_sources_desc" formatted="false">Promo codes, banner schedules, and item catalog entries are synchronized via an open CI/CD pipeline. Only records verified by official HoYoverse / HoYoLAB announcements and news feeds, trusted APIs (e.g. Ennead API), or manual in-game checks are published; unverified community leads (such as Fandom MediaWiki) remain quarantined.\n\nNo game credentials or private tokens are ever required.</string>
+    <string name="about_sources_desc" formatted="false">Promo codes, banner schedules, and item catalog entries are updated via independent GachaPoint-Data CI/CD pipelines prioritizing official HoYoverse, HoYoLAB, and HoYoWiki sources with multi-stage verification. Unconfirmed community leads remain quarantined until verified officially or in-game.\n\nNo game credentials or private tokens are ever required.</string>
     <string name="about_data_repo_title">GachaPoint Data</string>
     <string name="about_data_repo_desc">Open data &amp; automation repository</string>
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01T14:13:46Z",
+  "updated_at": "2026-12-02T07:39:35Z",
   "codes": [
     {
       "id": "ennead_0_qyjwqvri39be",
@@ -19,7 +19,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -40,7 +40,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -61,7 +61,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -81,7 +81,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -102,7 +102,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -123,7 +123,7 @@
       "is_active": true,
       "verification_status": "verified",
       "expiry_confidence": "unknown",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api",
       "checked_note": "",
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes"
@@ -145,7 +145,7 @@
       "expires_at": null,
       "verification_status": "verified",
       "expiry_confidence": "unknown",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api",
       "checked_note": "",
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes"
@@ -167,7 +167,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/genshin/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -188,7 +188,7 @@
       "is_active": true,
       "verification_status": "verified",
       "expiry_confidence": "unknown",
-      "verified_at": "2026-12-01T14:12:05Z",
+      "verified_at": "2026-12-02T06:02:09Z",
       "source_type": "community",
       "checked_note": "",
       "source_url": "https://genshin-impact.fandom.com/wiki/Promotional_Code"
@@ -227,7 +227,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/starrail/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -259,10 +259,12 @@
       "status": "PERMANENT",
       "is_stream": false,
       "is_active": true,
-      "rewards_description_ru": "60 Звёздного нефрита",
-      "rewards_description_en": "60 Stellar Jade",
+      "rewards_description_ru": "60 Звёздного нефрита, 1 Топливо, 1 Героическая переменная",
+      "rewards_description_en": "60 Stellar Jade, 1 Fuel, 1 Heroic Variable",
       "reward_types": [
-        "JADE"
+        "JADE",
+        "MATERIAL",
+        "ITEM"
       ],
       "created_at": "2026-12-01T05:55:12Z",
       "expires_at": null,
@@ -270,7 +272,7 @@
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/starrail/codes",
       "source_type": "trusted_api",
-      "verified_at": "2026-12-01T14:12:09Z"
+      "verified_at": "2026-12-02T06:02:11Z"
     },
     {
       "id": "hsr_farewell",
@@ -279,18 +281,16 @@
       "status": "PERMANENT",
       "is_stream": false,
       "is_active": true,
-      "rewards_description_ru": "60 Звёздного нефрита",
-      "rewards_description_en": "60 Stellar Jade",
+      "rewards_description_ru": "60 Звёздного нефрита, 1 Топливо",
+      "rewards_description_en": "60 Stellar Jade, 1 Fuel",
       "reward_types": [
-        "JADE"
+        "JADE",
+        "MATERIAL"
       ],
       "created_at": "2025-04-10T12:00:00Z",
       "expires_at": null,
-      "verification_status": "verified",
-      "expiry_confidence": "unknown",
-      "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
-      "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verification_status": "legacy",
+      "expiry_confidence": "official"
     },
     {
       "id": "hsr_ifyouarereadingthis",
@@ -299,18 +299,16 @@
       "status": "PERMANENT",
       "is_stream": false,
       "is_active": true,
-      "rewards_description_ru": "60 Звёздного нефрита",
-      "rewards_description_en": "60 Stellar Jade",
+      "rewards_description_ru": "60 Звёздного нефрита, 1 Топливо",
+      "rewards_description_en": "60 Stellar Jade, 1 Fuel",
       "reward_types": [
-        "JADE"
+        "JADE",
+        "MATERIAL"
       ],
       "created_at": "2025-01-16T12:00:00Z",
       "expires_at": null,
-      "verification_status": "verified",
-      "expiry_confidence": "unknown",
-      "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
-      "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verification_status": "legacy",
+      "expiry_confidence": "official"
     },
     {
       "id": "hsr_omega",
@@ -319,10 +317,11 @@
       "status": "PERMANENT",
       "is_stream": false,
       "is_active": true,
-      "rewards_description_ru": "60 Звёздного нефрита",
-      "rewards_description_en": "60 Stellar Jade",
+      "rewards_description_ru": "60 Звёздного нефрита, 1 Топливо",
+      "rewards_description_en": "60 Stellar Jade, 1 Fuel",
       "reward_types": [
-        "JADE"
+        "JADE",
+        "MATERIAL"
       ],
       "created_at": "2026-12-01T05:55:12Z",
       "expires_at": null,
@@ -330,7 +329,7 @@
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/starrail/codes",
       "source_type": "trusted_api",
-      "verified_at": "2026-12-01T14:12:09Z"
+      "verified_at": "2026-12-02T06:02:11Z"
     },
     {
       "id": "hsr_starrailgift",
@@ -352,7 +351,47 @@
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/starrail/codes",
       "source_type": "trusted_api",
-      "verified_at": "2026-12-01T14:12:09Z"
+      "verified_at": "2026-12-02T06:02:11Z"
+    },
+    {
+      "id": "scraped_2_agentvrelease34",
+      "game_type": 2,
+      "code": "AGENTVRELEASE34",
+      "rewards_description_ru": "30 Полихромов",
+      "rewards_description_en": "30 Polychromes",
+      "reward_types": [
+        "POLYCHROME"
+      ],
+      "status": "ACTIVE",
+      "expires_at": null,
+      "expiry_confidence": "unknown",
+      "created_at": "2026-12-01T12:00:00Z",
+      "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code",
+      "source_type": "community",
+      "verification_status": "verified",
+      "verified_at": "2026-12-02T06:02:10Z",
+      "is_stream": false,
+      "is_active": true
+    },
+    {
+      "id": "scraped_2_3bringer1202",
+      "game_type": 2,
+      "code": "3BRINGER1202",
+      "rewards_description_ru": "120 Полихромов",
+      "rewards_description_en": "120 Polychromes",
+      "reward_types": [
+        "POLYCHROME"
+      ],
+      "status": "ACTIVE",
+      "expires_at": "2026-12-02T23:59:59Z",
+      "expiry_confidence": "official",
+      "created_at": "2026-12-01T12:00:00Z",
+      "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
+      "source_type": "trusted_api",
+      "verification_status": "verified",
+      "verified_at": "2026-12-02T06:02:11Z",
+      "is_stream": false,
+      "is_active": true
     },
     {
       "id": "scraped_2_inkshift34",
@@ -371,7 +410,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -392,7 +431,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -413,7 +452,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -434,7 +473,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -454,7 +493,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true,
       "source_id": "167509"
@@ -473,13 +512,13 @@
         "DENNY"
       ],
       "created_at": "2026-12-01T05:55:12Z",
-      "expires_at": null,
+      "expires_at": "2026-12-02T23:59:59Z",
       "verification_status": "verified",
-      "expiry_confidence": "unknown",
-      "verified_at": "2026-12-01T14:12:09Z",
-      "source_type": "trusted_api",
+      "expiry_confidence": "official",
+      "verified_at": "2026-12-02T06:02:10Z",
+      "source_type": "community",
       "checked_note": "",
-      "source_url": "https://api.ennead.cc/mihoyo/zenless/codes"
+      "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
     },
     {
       "id": "zzz_levelup33",
@@ -495,13 +534,13 @@
         "DENNY"
       ],
       "created_at": "2026-12-01T05:55:12Z",
-      "expires_at": null,
+      "expires_at": "2026-12-02T23:59:59Z",
       "verification_status": "verified",
-      "expiry_confidence": "unknown",
-      "verified_at": "2026-12-01T14:12:09Z",
-      "source_type": "trusted_api",
+      "expiry_confidence": "official",
+      "verified_at": "2026-12-02T06:02:10Z",
+      "source_type": "community",
       "checked_note": "",
-      "source_url": "https://api.ennead.cc/mihoyo/zenless/codes"
+      "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
     },
     {
       "id": "zzz_hollowrun33",
@@ -517,13 +556,13 @@
         "DENNY"
       ],
       "created_at": "2026-12-01T05:55:12Z",
-      "expires_at": null,
+      "expires_at": "2026-12-02T23:59:59Z",
       "verification_status": "verified",
-      "expiry_confidence": "unknown",
-      "verified_at": "2026-12-01T14:12:09Z",
-      "source_type": "trusted_api",
+      "expiry_confidence": "official",
+      "verified_at": "2026-12-02T06:02:10Z",
+      "source_type": "community",
       "checked_note": "",
-      "source_url": "https://api.ennead.cc/mihoyo/zenless/codes"
+      "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code"
     },
     {
       "id": "zzz_zenlessgift",
@@ -544,7 +583,7 @@
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/zenless/codes",
       "source_type": "trusted_api",
-      "verified_at": "2026-12-01T14:12:09Z"
+      "verified_at": "2026-12-02T06:02:11Z"
     },
     {
       "id": "scraped_3_zbl0w0qi8t",
@@ -562,7 +601,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -583,7 +622,7 @@
       "verification_status": "verified",
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api"
     },
     {
@@ -603,7 +642,7 @@
       "verification_status": "verified",
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api"
     },
     {
@@ -613,7 +652,7 @@
       "status": "ACTIVE",
       "is_stream": false,
       "is_active": true,
-      "rewards_description_ru": "4 HOHO Vacation Tickets",
+      "rewards_description_ru": "4 Билета отпуска ХОХО",
       "rewards_description_en": "4 HOHO Vacation Tickets",
       "reward_types": [
         "ITEM"
@@ -623,7 +662,7 @@
       "verification_status": "verified",
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api"
     },
     {
@@ -643,7 +682,7 @@
       "verification_status": "verified",
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api"
     },
     {
@@ -653,17 +692,17 @@
       "status": "ACTIVE",
       "is_stream": false,
       "is_active": true,
-      "rewards_description_ru": "1 Stamina Potion",
+      "rewards_description_ru": "1 Зелье выносливости",
       "rewards_description_en": "1 Stamina Potion",
       "reward_types": [
-        "ITEM"
+        "MATERIAL"
       ],
       "created_at": "2026-12-01T05:55:12Z",
       "expires_at": null,
       "verification_status": "verified",
       "expiry_confidence": "unknown",
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "trusted_api"
     },
     {
@@ -682,7 +721,7 @@
       "source_url": "https://api.ennead.cc/mihoyo/honkai/codes",
       "source_type": "trusted_api",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": true
     },
@@ -722,7 +761,7 @@
       "is_stream": false,
       "is_active": false,
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:05Z",
+      "verified_at": "2026-12-02T06:02:09Z",
       "source_type": "community",
       "checked_note": ""
     },
@@ -744,7 +783,7 @@
       "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:08Z",
+      "verified_at": "2026-12-02T06:02:10Z",
       "is_stream": false,
       "is_active": false
     },
@@ -787,7 +826,7 @@
       "verification_status": "verified",
       "expiry_confidence": "official",
       "source_url": "https://x.com/HonkaiImpact3rd/status/2116485335395824087",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "community"
     },
     {
@@ -808,7 +847,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_nevergonnagive",
@@ -829,7 +868,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_nevergonnamake",
@@ -850,7 +889,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "zzz_sunbringer",
@@ -870,7 +909,7 @@
       "expiry_confidence": "official",
       "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:08Z"
+      "verified_at": "2026-12-02T06:02:10Z"
     },
     {
       "id": "genshin_hourofruin",
@@ -951,7 +990,7 @@
       "verification_status": "verified",
       "expiry_confidence": "official",
       "source_url": "https://x.com/HonkaiImpact3rd/status/2113948619799699693",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "community"
     },
     {
@@ -991,7 +1030,7 @@
       "source_url": "https://honkaiimpact3.fandom.com/wiki/Exchange_Rewards",
       "source_type": "community",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "is_stream": false,
       "is_active": false
     },
@@ -1034,7 +1073,7 @@
       "verification_status": "verified",
       "expiry_confidence": "official",
       "source_url": "https://x.com/HonkaiImpact3rd/status/2111774290169278510",
-      "verified_at": "2026-12-01T14:12:09Z",
+      "verified_at": "2026-12-02T06:02:11Z",
       "source_type": "community"
     },
     {
@@ -1097,7 +1136,7 @@
       "source_id": "166644",
       "source_type": "community",
       "verification_status": "verified",
-      "verified_at": "2026-12-01T14:12:08Z",
+      "verified_at": "2026-12-02T06:02:10Z",
       "expiry_confidence": "official"
     },
     {
@@ -1314,7 +1353,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_7s4ad2x35ne3",
@@ -1335,7 +1374,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_ka5sv3fjm7wx",
@@ -1356,7 +1395,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "genshin_2bj64qrz7rt8",
@@ -1377,7 +1416,7 @@
       "expiry_confidence": "estimated",
       "source_url": "https://genshin-impact.fandom.com/wiki/Promotional_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:05Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "zzz_zzz2year",
@@ -1395,7 +1434,7 @@
       "expires_at": "2026-09-08T23:59:59Z",
       "verification_status": "verified",
       "expiry_confidence": "official",
-      "verified_at": "2026-12-01T14:12:08Z",
+      "verified_at": "2026-12-02T06:02:10Z",
       "source_type": "community",
       "checked_note": "",
       "source_url": "https://x.com/ZZZ_EN/status/2078328912094929015"
@@ -1435,7 +1474,7 @@
       "expires_at": "2026-08-16T23:59:59Z",
       "verification_status": "verified",
       "expiry_confidence": "official",
-      "verified_at": "2026-12-01T14:12:06Z",
+      "verified_at": "2026-12-02T06:02:09Z",
       "source_type": "community",
       "checked_note": "",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code"
@@ -1458,7 +1497,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "scraped_1_lsj9jarpzh33",
@@ -1479,7 +1518,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "scraped_1_2tkrkar6yg2x",
@@ -1500,7 +1539,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_bestcoffeeever",
@@ -1518,7 +1557,7 @@
       "expires_at": "2026-07-24T23:59:59Z",
       "verification_status": "verified",
       "expiry_confidence": "official",
-      "verified_at": "2026-12-01T14:12:06Z",
+      "verified_at": "2026-12-02T06:02:09Z",
       "source_type": "community",
       "checked_note": "",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code"
@@ -1539,7 +1578,7 @@
       "expires_at": "2026-07-24T23:59:59Z",
       "verification_status": "verified",
       "expiry_confidence": "official",
-      "verified_at": "2026-12-01T14:12:06Z",
+      "verified_at": "2026-12-02T06:02:09Z",
       "source_type": "community",
       "checked_note": "",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code"
@@ -1564,7 +1603,7 @@
       "expiry_confidence": "official",
       "source_url": "https://zenless-zone-zero.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:08Z"
+      "verified_at": "2026-12-02T06:02:10Z"
     },
     {
       "id": "scraped_1_xtj9mv38dl3x",
@@ -1584,7 +1623,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "scraped_1_ht3qmcj9u4jb",
@@ -1605,7 +1644,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "scraped_1_wak84u29vlyp",
@@ -1626,7 +1665,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "genshin_fbjcmysalgp5",
@@ -1665,7 +1704,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_yt295d38dleb",
@@ -1686,7 +1725,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_eb395cj8v5xf",
@@ -1706,7 +1745,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "hsr_silverwolflv999",
@@ -1726,7 +1765,7 @@
       "expiry_confidence": "official",
       "source_url": "https://x.com/honkaistarrail/status/2046835044547719437?s=20",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "scraped_3_cheerscaptain",
@@ -1746,7 +1785,7 @@
       "verification_status": "verified",
       "expiry_confidence": "official",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:09Z"
+      "verified_at": "2026-12-02T06:02:11Z"
     },
     {
       "id": "scraped_1_happy3rdanniv",
@@ -1766,7 +1805,7 @@
       "expiry_confidence": "official",
       "source_url": "https://honkai-star-rail.fandom.com/wiki/Redemption_Code",
       "source_type": "community",
-      "verified_at": "2026-12-01T14:12:06Z"
+      "verified_at": "2026-12-02T06:02:09Z"
     },
     {
       "id": "zzz_catchaboo",

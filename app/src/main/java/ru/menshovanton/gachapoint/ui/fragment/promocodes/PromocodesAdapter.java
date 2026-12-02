@@ -175,13 +175,18 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
         }
 
         String status = code.getStatus();
+        long remainingHours = code.getRemainingHours();
         if ("STREAM".equalsIgnoreCase(status) || code.isStream()) {
-            long remainingHours = code.getRemainingHours();
             if (remainingHours > 0 && remainingHours <= 24) {
                 holder.tvStatusBadge.setText(context.getString(R.string.promocode_status_stream_burning, (int) remainingHours));
             } else {
                 holder.tvStatusBadge.setText(R.string.promocode_status_stream);
             }
+            holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
+            holder.cardStatusBadge.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_gold_bg)));
+            holder.cardStatusBadge.setVisibility(View.VISIBLE);
+        } else if (!code.isPermanent() && remainingHours >= 0 && remainingHours < 24) {
+            holder.tvStatusBadge.setText(context.getString(R.string.promocode_status_stream_burning, (int) Math.max(1, remainingHours)));
             holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
             holder.cardStatusBadge.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_gold_bg)));
             holder.cardStatusBadge.setVisibility(View.VISIBLE);
