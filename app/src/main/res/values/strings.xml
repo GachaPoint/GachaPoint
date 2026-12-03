@@ -955,6 +955,8 @@
     <string name="whats_new_subtitle">Updates in GachaPoint %s</string>
     <string name="whats_new_community_section">Community &amp; Support</string>
     <string name="whats_new_btn_close">Got it</string>
+    <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
+    <string name="whats_new_full_changelog">Full update history</string>
     <string name="whats_new_item_onboarding_title">Refreshed Quick Start</string>
     <string name="whats_new_item_onboarding_desc">Redesigned the welcome flow with a compact game grid and instant backup restore right from the start.</string>
     <string name="whats_new_item_sub_restore_title">Subscription Restore</string>

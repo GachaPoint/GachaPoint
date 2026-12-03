@@ -904,6 +904,7 @@
     <string name="whats_new_subtitle">Обновление GachaPoint %s</string>
     <string name="whats_new_community_section">Сообщество и поддержка</string>
     <string name="whats_new_btn_close">Понятно</string>
+    <string name="whats_new_full_changelog">Полная история обновлений</string>
     <string name="whats_new_item_onboarding_title">Удобный быстрый старт</string>
     <string name="whats_new_item_onboarding_desc">Обновили экран знакомства: теперь можно выбрать игры в компактной сетке и сразу восстановить свой бэкап.</string>
     <string name="whats_new_item_sub_restore_title">Восстановление подписки</string>

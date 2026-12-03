@@ -145,6 +145,12 @@ public final class WhatsNewSheetDialog {
             populateEntries(context, inflater, entriesContainer);
         }
 
+        View rowFullChangelog = sheetView.findViewById(R.id.row_whats_new_full_changelog);
+        if (rowFullChangelog != null) {
+            rowFullChangelog.setOnClickListener(v ->
+                    ChromeCustomTabsHelper.openUrl(context, context.getString(R.string.changelog_url)));
+        }
+
         View rowTelegram = sheetView.findViewById(R.id.row_whats_new_telegram);
         if (rowTelegram != null) {
             rowTelegram.setOnClickListener(v ->
