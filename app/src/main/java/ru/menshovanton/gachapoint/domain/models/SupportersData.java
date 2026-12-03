@@ -2,13 +2,18 @@ package ru.menshovanton.gachapoint.domain.models;
 
 import androidx.annotation.NonNull;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.Collections;
 import java.util.List;
 
 public class SupportersData {
 
+    @SerializedName("legendary")
     private List<SupporterItem> legendary;
+    @SerializedName("epic")
     private List<SupporterItem> epic;
+    @SerializedName("supporter")
     private List<SupporterItem> supporter;
 
     public SupportersData() {}

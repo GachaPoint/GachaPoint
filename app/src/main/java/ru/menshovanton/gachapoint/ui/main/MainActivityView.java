@@ -356,15 +356,19 @@ public class MainActivityView extends AppCompatActivity {
     }
 
     public GameType getSubType() {
-        return viewModel.getSubType();
+        return viewModel != null ? viewModel.getSubType() : GameType.GENSHIN;
     }
 
     public void setSubType(GameType value) {
-        viewModel.setSubType(value);
+        if (viewModel != null) {
+            viewModel.setSubType(value);
+        }
     }
 
     public void setSubType(int code) {
-        viewModel.setSubType(code);
+        if (viewModel != null) {
+            viewModel.setSubType(code);
+        }
     }
 
     public void restartApp() {

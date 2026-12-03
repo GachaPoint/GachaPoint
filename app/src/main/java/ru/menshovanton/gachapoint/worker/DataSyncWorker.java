@@ -97,6 +97,9 @@ public class DataSyncWorker extends Worker {
             return Result.success();
         } catch (Exception e) {
             AppLogger.e("DataSyncWorker", "Error during background sync work", e);
+            if (getRunAttemptCount() >= 3) {
+                return Result.failure();
+            }
             return Result.retry();
         }
     }
@@ -227,6 +230,9 @@ public class DataSyncWorker extends Worker {
 
             for (BannerScheduleItem banner : banners) {
                 String bannerId = banner.getId();
+                if (bannerId == null || bannerId.isEmpty()) {
+                    continue;
+                }
                 LocalDate start = null;
                 LocalDate end = null;
                 try {

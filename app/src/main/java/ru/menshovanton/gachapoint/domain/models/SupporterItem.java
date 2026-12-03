@@ -3,11 +3,15 @@ package ru.menshovanton.gachapoint.domain.models;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.Objects;
 
 public class SupporterItem {
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("comment")
     private String comment;
 
     public SupporterItem() {}

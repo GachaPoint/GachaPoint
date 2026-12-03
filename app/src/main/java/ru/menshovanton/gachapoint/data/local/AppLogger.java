@@ -37,11 +37,16 @@ public final class AppLogger {
 
     private AppLogger() {}
 
-    public static synchronized void init(Context context) {
+    public static void init(Context context) {
         if (context == null) return;
         if (appContext == null) {
             appContext = context.getApplicationContext();
         }
+        LOG_EXECUTOR.execute(AppLogger::ensureInitialized);
+    }
+
+    private static synchronized void ensureInitialized() {
+        if (appContext == null) return;
         if (logFile == null) {
             File logsDir = new File(appContext.getCacheDir(), LOG_DIR_NAME);
             if (!logsDir.exists()) {
@@ -97,7 +102,7 @@ public final class AppLogger {
         LOG_EXECUTOR.execute(() -> {
             try {
                 if (logFile == null && appContext != null) {
-                    init(appContext);
+                    ensureInitialized();
                 }
                 if (logFile == null) return;
 
@@ -189,7 +194,10 @@ public final class AppLogger {
     }
 
     public static File getLogFile(Context context) {
-        init(context);
+        if (context != null && appContext == null) {
+            appContext = context.getApplicationContext();
+        }
+        ensureInitialized();
         if (logFile != null && (!logFile.exists() || logFile.length() == 0)) {
             writeSessionHeader();
         }

@@ -187,20 +187,22 @@ public class PromocodesView extends Fragment {
     }
 
     private void updatePillsBadges() {
+        android.content.Context ctx = getContext();
+        if (ctx == null) return;
+        android.content.Context appContext = ctx.getApplicationContext();
+        java.util.List<GameType> enabledGames = getEnabledGames();
         ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
-            if (getContext() == null) return;
             ru.menshovanton.gachapoint.data.repository.PromocodeRepository repo =
-                    ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(requireContext());
+                    ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(appContext);
             java.util.Set<GameType> badgeGames = new java.util.HashSet<>();
-            for (GameType g : getEnabledGames()) {
+            for (GameType g : enabledGames) {
                 if (repo.getUnviewedPromoCodesCount(g) > 0) {
                     badgeGames.add(g);
                 }
             }
             ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(() -> {
-                if (pillsAdapter != null) {
-                    pillsAdapter.setBadgeGames(badgeGames);
-                }
+                if (!isAdded() || pillsAdapter == null) return;
+                pillsAdapter.setBadgeGames(badgeGames);
             });
         });
     }
