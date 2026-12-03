@@ -913,6 +913,6 @@
     <string name="whats_new_item_promos_desc">Коды, до конца которых осталось меньше суток, получили заметный бейдж &lt;24ч и приходят в одном аккуратном уведомлении.</string>
     <string name="whats_new_item_ui_title">Порядок в меню и справке</string>
     <string name="whats_new_item_ui_desc">Переработали меню «Ещё», сделали форму обратной связи удобной шторкой и упростили разделы «Справка» и «О приложении».</string>
-    <string name="whats_new_item_perf_title">Плавнее и быстрее</string>
-    <string name="whats_new_item_perf_desc">Ускорили запуск и загрузку данных, улучшили выравнивание на Главной и обновили базы промокодов и баннеров.</string>
+    <string name="whats_new_item_perf_title">Быстрее, легче и стабильнее</string>
+    <string name="whats_new_item_perf_desc">Уменьшили размер приложения и потребление памяти, ускорили запуск, исправили редкие вылеты и улучшили работу в офлайне.</string>
 </resources>

@@ -80,10 +80,23 @@
 - UI & Theme Polish: refined the light theme palette and card glow gradients, unified game carousel alignment, improved empty states and offline notices, and refreshed layouts across Feedback, Help, Piggy Bank, and Settings.
 
 # v0.3.3
-- Onboarding & Backup Restore: redesigned the welcome screen with core feature highlights and quick `.db` backup restoration, switched game selection to a 2×2 grid with primary game pills, updated default reminder time to 21:00, and synchronized database warm-up.
-- Tracker & Subscriptions: added an active subscription restoration flow by remaining days and dynamic calculation of `subDaysRemaining` in `CalendarRepository.getDay()`.
-- Promo Codes & Notifications: added a `<24h` badge for soon-to-expire non-permanent codes, grouped expiring promo alerts per game into a single summary notification in `DataSyncWorker`, and prevented list clearing when tapping the active game pill.
-- Menu, Feedback & Screens: reorganized Menu sections with a Coming Soon bottom sheet, moved the feedback form into a modal bottom sheet, simplified Help and About screens, decluttered Banners, and added official website links across the app.
-- What's New Sheet: added a "What's New" modal bottom sheet triggered automatically after app updates and by tapping the version badge on the Home screen.
-- Performance & UI Polish: moved repository warm-up and periodic sync scheduling off the main thread, eliminated redundant JSON DOM parsing and N+1 calendar queries, disabled `includeFontPadding` globally, replaced remaining `Toast` calls, and fixed home quick-action icon alignment, empty states, and filter chip spacing.
-- Data & Build: updated organization links to `GachaPoint`, bumped AGP to 9.5.3, and synced bundled assets (`banners_schedule.json`, `weapon_banners.json`, `game_catalog.json`, `promocodes.json`) including ZZZ 3.4 data.
+### Added
+- **What's New Sheet**: added a "What's New" modal bottom sheet triggered automatically after app updates (skipping fresh onboarding) and by tapping the version badge on the Home screen, with a direct link to the full update history on the website.
+- **Active Subscription Restore**: added a flow to restore an active subscription by entering remaining days, including past-day handling and optional Piggy Bank spent-gems offset.
+- **Expiring Promo Code Alerts**: added a `<24h` countdown badge for non-permanent promo codes expiring within 24 hours and grouped expiring promo alerts per game into a single summary notification in `DataSyncWorker`.
+- **Coming Soon & Official Website Links**: added a Coming Soon bottom sheet in the More menu, a Knowledge Base card on the Help screen, a Data Sources bottom sheet on the About screen, and official website links across the app.
+
+### Changed
+- **Onboarding Redesign**: updated the welcome screen with three core feature highlights and quick `.db` backup restoration, switched game selection to a 2×2 grid with primary game pills, moved default reminder time to 21:00, and synchronized database warm-up.
+- **Menu, Help, About & Feedback**: reorganized More menu sections, moved the feedback form into a modal bottom sheet, simplified Help and About layouts (extracting the Developer card), decluttered the Banners screen with game-specific labels, and replaced remaining `Toast` calls with hybrid feedback patterns.
+- **Build, Backup & Data Sync**: updated organization links to `GachaPoint`, bumped AGP to 9.5.3, configured `backup_rules.xml` and `data_extraction_rules.xml`, and synced bundled offline JSON assets (`banners_schedule.json`, `weapon_banners.json`, `game_catalog.json`, `promocodes.json`), including ZZZ 3.4 data.
+
+### Fixed
+- **Tracker & Promocodes**: computed `subDaysRemaining` dynamically in `CalendarRepository.getDay()` from active subscription chains and prevented clearing the promo code list when tapping the already selected game pill in `PromocodesView`.
+- **Stability & Worker Guards**: fixed potential context race in `PromocodesView`, guarded null ViewModel in `MainActivityView`, capped `DataSyncWorker` retries to 3 attempts, and guarded null banner IDs.
+- **UI & Layout**: disabled `includeFontPadding` globally via theme `textViewStyle`, removed excess vertical spacing between filter chips, and fixed Home quick-action icon alignment, empty state placeholders, and game pill settings button alignment.
+
+### Optimization
+- **R8 & APK Size**: enabled R8 code minification (`isMinifyEnabled`) and resource shrinking (`isShrinkResources`) for release builds, disabled unused `viewBinding`, added Gson `@SerializedName` / ProGuard rules, and converted large PNG/JPG drawable assets to WebP.
+- **Cold Start & Main-Thread Offloading**: moved repository warm-up, WorkManager periodic scheduling, and `AppLogger` file initialization off the main thread, and removed duplicate `updatePromocodesBadge()` call in `MainActivityView.onCreate()`.
+- **JSON & Database Queries**: eliminated redundant full JSON DOM parsing on validated disk cache and HTTP 304 responses, added in-memory caching in `PromocodeRepository`, replaced regex `cleanKey()` in `CatalogRepository`, precomputed patch `epochDay` ranges in `BannerScheduleRepository`, and batched calendar DB queries (`getGameStatusesInYearRange()` and transactional batch updates).

@@ -598,7 +598,7 @@
     <string name="menu_feature_in_dev">This feature is currently under development!</string>
 
     <!-- About Screen -->
-    <string name="about_version_badge" translatable="false">v0.3.2 • Offline &amp; Open Source</string>
+    <string name="about_version_badge" translatable="false">v0.3.3 • Offline &amp; Open Source</string>
     <string name="about_section_project">About Project</string>
     <string name="about_section_links">Links &amp; Community</string>
     <!-- Donation Screen -->
@@ -965,6 +965,6 @@
     <string name="whats_new_item_promos_desc">Codes expiring within 24 hours now show a &lt;24h badge and are grouped into a single clean notification.</string>
     <string name="whats_new_item_ui_title">Cleaner Menu &amp; Help</string>
     <string name="whats_new_item_ui_desc">Reorganized the More menu, moved feedback into a handy bottom sheet, and simplified the Help and About screens.</string>
-    <string name="whats_new_item_perf_title">Faster &amp; Smoother</string>
-    <string name="whats_new_item_perf_desc">Sped up startup and data loading, refined Home screen alignment, and synced the latest promo codes and banners.</string>
+    <string name="whats_new_item_perf_title">Faster, Lighter &amp; More Stable</string>
+    <string name="whats_new_item_perf_desc">Reduced app size and memory usage, sped up cold launch, fixed rare crashes, and improved offline data and backup reliability.</string>
 </resources>
