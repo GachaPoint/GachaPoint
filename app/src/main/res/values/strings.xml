@@ -2,7 +2,7 @@
 
     <!-- General & Navigation -->
     <string name="app_name" translatable="false">GachaPoint</string>
-    <string name="app_version" translatable="false">v0.3.2</string>
+    <string name="app_version" translatable="false">v0.3.3</string>
     <string name="description">Open-source companion for tracking daily subscriptions, wish history, and banner savings.</string>
     <string name="copyright_info">© 2024–2026 Menshov Anton • Apache-2.0\n\nAll trademarks and assets of supported games belong to COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd. Independent fan-made project, not affiliated with the publishers.</string>
     <string name="nav_home">Home</string>
@@ -951,4 +951,18 @@
     <string name="banners_empty_reset_filter">Reset filters</string>
     <string name="promocode_copied_short">Copied</string>
     <string name="action_undo">Undo</string>
+    <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_subtitle">Updates in GachaPoint %s</string>
+    <string name="whats_new_community_section">Community &amp; Support</string>
+    <string name="whats_new_btn_close">Got it</string>
+    <string name="whats_new_item_onboarding_title">Refreshed Quick Start</string>
+    <string name="whats_new_item_onboarding_desc">Redesigned the welcome flow with a compact game grid and instant backup restore right from the start.</string>
+    <string name="whats_new_item_sub_restore_title">Subscription Restore</string>
+    <string name="whats_new_item_sub_restore_desc">Enter the remaining days of your active pass, and the tracker will restore your current period automatically.</string>
+    <string name="whats_new_item_promos_title">Expiring Promo Alerts</string>
+    <string name="whats_new_item_promos_desc">Codes expiring within 24 hours now show a &lt;24h badge and are grouped into a single clean notification.</string>
+    <string name="whats_new_item_ui_title">Cleaner Menu &amp; Help</string>
+    <string name="whats_new_item_ui_desc">Reorganized the More menu, moved feedback into a handy bottom sheet, and simplified the Help and About screens.</string>
+    <string name="whats_new_item_perf_title">Faster &amp; Smoother</string>
+    <string name="whats_new_item_perf_desc">Sped up startup and data loading, refined Home screen alignment, and synced the latest promo codes and banners.</string>
 </resources>

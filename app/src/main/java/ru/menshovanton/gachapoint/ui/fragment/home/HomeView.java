@@ -41,6 +41,7 @@ import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.Statistic;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
+import ru.menshovanton.gachapoint.ui.common.WhatsNewSheetDialog;
 import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
@@ -52,6 +53,8 @@ public class HomeView extends Fragment {
     private MainActivityView mainActivityView;
     private HomeViewModel viewModel;
 
+    private MaterialCardView cardAppVersion;
+    private TextView tvAppVersion;
     private MaterialCardView mcvCustomizeWidgets;
     private RecyclerView rvGameTypes;
     private PillsAdapter pillsAdapter;
@@ -120,6 +123,7 @@ public class HomeView extends Fragment {
 
         observeViewModel();
         setupClickListeners();
+        showWhatsNewIfNeeded(view);
 
         return view;
     }
@@ -128,6 +132,8 @@ public class HomeView extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         mainActivityView = null;
+        cardAppVersion = null;
+        tvAppVersion = null;
         mcvCustomizeWidgets = null;
         rvGameTypes = null;
         pillsAdapter = null;
@@ -168,6 +174,11 @@ public class HomeView extends Fragment {
     }
 
     private void initViews(View view) {
+        cardAppVersion = view.findViewById(R.id.card_app_version);
+        tvAppVersion = view.findViewById(R.id.tv_app_version);
+        if (tvAppVersion != null) {
+            tvAppVersion.setText(WhatsNewSheetDialog.getCurrentVersionLabel(view.getContext()));
+        }
         mcvCustomizeWidgets = view.findViewById(R.id.mcv_customize_widgets);
         llWidgetsContainer = view.findViewById(R.id.ll_widgets_container);
 
@@ -270,6 +281,29 @@ public class HomeView extends Fragment {
             mcvPity.setOnClickListener(v -> {
                 triggerVibration();
                 navigateToJournal();
+            });
+        }
+
+        if (cardAppVersion != null) {
+            cardAppVersion.setOnClickListener(v -> {
+                triggerVibration();
+                WhatsNewSheetDialog.show(requireContext());
+            });
+        }
+    }
+
+    private void showWhatsNewIfNeeded(@NonNull View view) {
+        Context context = getContext();
+        if (context == null) return;
+        Preferences preferences = new Preferences(context);
+        if (!preferences.isOnboardingCompleted()) return;
+        long currentVersionCode = WhatsNewSheetDialog.getCurrentVersionCode(context);
+        if (currentVersionCode > 0 && preferences.getLastSeenVersionCode() < currentVersionCode) {
+            preferences.setLastSeenVersionCode(currentVersionCode);
+            view.post(() -> {
+                if (isAdded() && getContext() != null) {
+                    WhatsNewSheetDialog.show(requireContext());
+                }
             });
         }
     }

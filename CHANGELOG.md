@@ -78,3 +78,12 @@
 - Tracker & Piggy Bank: pruned expired subscriptions from chains to allow replenishment up to the limit, resolved subscription overlaps and disappearing entries, fixed past-date recalculation, and prevented spent gem remainders from reappearing on sync.
 - Database & Performance: upgraded to Room schema v6 with optimized queries and faster startup synchronization across Home, Calendar, Journal, and Promo Codes.
 - UI & Theme Polish: refined the light theme palette and card glow gradients, unified game carousel alignment, improved empty states and offline notices, and refreshed layouts across Feedback, Help, Piggy Bank, and Settings.
+
+# v0.3.3
+- Onboarding & Backup Restore: redesigned the welcome screen with core feature highlights and quick `.db` backup restoration, switched game selection to a 2×2 grid with primary game pills, updated default reminder time to 21:00, and synchronized database warm-up.
+- Tracker & Subscriptions: added an active subscription restoration flow by remaining days and dynamic calculation of `subDaysRemaining` in `CalendarRepository.getDay()`.
+- Promo Codes & Notifications: added a `<24h` badge for soon-to-expire non-permanent codes, grouped expiring promo alerts per game into a single summary notification in `DataSyncWorker`, and prevented list clearing when tapping the active game pill.
+- Menu, Feedback & Screens: reorganized Menu sections with a Coming Soon bottom sheet, moved the feedback form into a modal bottom sheet, simplified Help and About screens, decluttered Banners, and added official website links across the app.
+- What's New Sheet: added a "What's New" modal bottom sheet triggered automatically after app updates and by tapping the version badge on the Home screen.
+- Performance & UI Polish: moved repository warm-up and periodic sync scheduling off the main thread, eliminated redundant JSON DOM parsing and N+1 calendar queries, disabled `includeFontPadding` globally, replaced remaining `Toast` calls, and fixed home quick-action icon alignment, empty states, and filter chip spacing.
+- Data & Build: updated organization links to `GachaPoint`, bumped AGP to 9.5.3, and synced bundled assets (`banners_schedule.json`, `weapon_banners.json`, `game_catalog.json`, `promocodes.json`) including ZZZ 3.4 data.

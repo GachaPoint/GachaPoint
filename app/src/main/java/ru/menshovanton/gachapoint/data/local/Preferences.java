@@ -449,6 +449,15 @@ public class Preferences {
     }
 
     public static final String ONBOARDING_COMPLETED = "onboarding_completed";
+    public static final String LAST_SEEN_VERSION_CODE = "last_seen_version_code";
+
+    public long getLastSeenVersionCode() {
+        return settings.getLong(LAST_SEEN_VERSION_CODE, -1L);
+    }
+
+    public void setLastSeenVersionCode(long versionCode) {
+        settings.edit().putLong(LAST_SEEN_VERSION_CODE, versionCode).apply();
+    }
 
     public boolean isOnboardingCompleted() {
         if (!settings.contains(ONBOARDING_COMPLETED)) {
@@ -479,6 +488,7 @@ public class Preferences {
         boolean notifPromos = isNotifyPromocodesEnabled();
         boolean notifBanners = isNotifyBannersEnabled();
         boolean onboardingDone = isOnboardingCompleted();
+        long lastSeenVersionCode = getLastSeenVersionCode();
 
         settings.edit().clear().apply();
 
@@ -497,6 +507,9 @@ public class Preferences {
         setNotifyPromocodesEnabled(notifPromos);
         setNotifyBannersEnabled(notifBanners);
         setOnboardingCompleted(onboardingDone);
+        if (lastSeenVersionCode >= 0) {
+            setLastSeenVersionCode(lastSeenVersionCode);
+        }
         saveBooleanPreference(KEY_LEGACY_DATA_SYNCED, true);
         saveBooleanPreference(KEY_HI3_DEFAULT_ADDED, true);
         saveBooleanPreference("savings_migrated_to_db", true);

@@ -900,4 +900,18 @@
     <string name="banners_empty_reset_filter">Сбросить фильтры</string>
     <string name="promocode_copied_short">Скопировано</string>
     <string name="action_undo">Отменить</string>
+    <string name="whats_new_title">Что нового</string>
+    <string name="whats_new_subtitle">Обновление GachaPoint %s</string>
+    <string name="whats_new_community_section">Сообщество и поддержка</string>
+    <string name="whats_new_btn_close">Понятно</string>
+    <string name="whats_new_item_onboarding_title">Удобный быстрый старт</string>
+    <string name="whats_new_item_onboarding_desc">Обновили экран знакомства: теперь можно выбрать игры в компактной сетке и сразу восстановить свой бэкап.</string>
+    <string name="whats_new_item_sub_restore_title">Восстановление подписки</string>
+    <string name="whats_new_item_sub_restore_desc">Укажите, сколько дней Луны или пропуска уже осталось — трекер сам восстановит активный период.</string>
+    <string name="whats_new_item_promos_title">Промокоды не сгорят</string>
+    <string name="whats_new_item_promos_desc">Коды, до конца которых осталось меньше суток, получили заметный бейдж &lt;24ч и приходят в одном аккуратном уведомлении.</string>
+    <string name="whats_new_item_ui_title">Порядок в меню и справке</string>
+    <string name="whats_new_item_ui_desc">Переработали меню «Ещё», сделали форму обратной связи удобной шторкой и упростили разделы «Справка» и «О приложении».</string>
+    <string name="whats_new_item_perf_title">Плавнее и быстрее</string>
+    <string name="whats_new_item_perf_desc">Ускорили запуск и загрузку данных, улучшили выравнивание на Главной и обновили базы промокодов и баннеров.</string>
 </resources>

@@ -251,7 +251,12 @@ public class OnboardingActivity extends AppCompatActivity {
             @Override
             public void onSuccess() {
                 if (isFinishing() || isDestroyed()) return;
-                new Preferences(OnboardingActivity.this).setOnboardingCompleted(true);
+                Preferences prefs = new Preferences(OnboardingActivity.this);
+                prefs.setOnboardingCompleted(true);
+                long versionCode = ru.menshovanton.gachapoint.ui.common.WhatsNewSheetDialog.getCurrentVersionCode(OnboardingActivity.this);
+                if (versionCode > 0) {
+                    prefs.setLastSeenVersionCode(versionCode);
+                }
                 Toast.makeText(OnboardingActivity.this, R.string.db_import_successful, Toast.LENGTH_SHORT).show();
                 launchMainActivity();
             }
@@ -329,6 +334,10 @@ public class OnboardingActivity extends AppCompatActivity {
         }
 
         preferences.setOnboardingCompleted(true);
+        long versionCode = ru.menshovanton.gachapoint.ui.common.WhatsNewSheetDialog.getCurrentVersionCode(this);
+        if (versionCode > 0) {
+            preferences.setLastSeenVersionCode(versionCode);
+        }
 
         if (isFromSettings) {
             finish();
