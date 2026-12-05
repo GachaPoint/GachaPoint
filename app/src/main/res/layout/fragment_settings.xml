@@ -115,7 +115,7 @@
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_games_config_title"
@@ -169,7 +169,7 @@
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_default_game_title"
@@ -264,7 +264,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:paddingHorizontal="16dp"
-                        android:paddingVertical="12dp"
+                        android:paddingVertical="@dimen/card_inner_padding"
                         android:visibility="gone"
                         tools:visibility="visible">
 
@@ -346,7 +346,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_notif_title"
@@ -399,7 +399,7 @@
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_time_header"
@@ -440,7 +440,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_notif_subs_title"
@@ -492,7 +492,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_notif_dailies_title"
@@ -544,7 +544,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_notif_promos_title"
@@ -596,7 +596,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_notif_banners_title"
@@ -650,7 +650,7 @@
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_channels_title"
@@ -752,7 +752,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_theme_label"
@@ -811,7 +811,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_lang_label"
@@ -870,7 +870,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_vibro_title"
@@ -925,7 +925,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_home_widgets_title"
@@ -981,7 +981,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="12dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_onboarding_title"
@@ -1084,7 +1084,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_backup_title"
@@ -1136,7 +1136,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_import_title"
@@ -1189,7 +1189,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_cache_title"
@@ -1242,7 +1242,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="20dp"
-                        android:paddingVertical="10dp">
+                        android:paddingVertical="@dimen/card_inner_padding">
 
                         <TextView
                             android:id="@+id/tv_reset_title"
