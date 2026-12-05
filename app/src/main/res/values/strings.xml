@@ -604,22 +604,27 @@
     <!-- Donation Screen -->
     <string name="nav_donation">Support &amp; Hall of Fame</string>
     <string name="donation_screen_title">Support Project</string>
-    <string name="donation_hero_title">GachaPoint Independence</string>
-    <string name="donation_hero_desc" formatted="false">GachaPoint is built as a fair and independent community tool: 100% free, offline-first, no accounts, and no annoying ads.\n\nDonations are completely voluntary. They help cover infrastructure costs (promo codes &amp; banner schedule sync) and motivate future development.</string>
-    <string name="donation_section_tiers">Boosty Support Tiers</string>
-    <string name="donation_tier_3_title">3★ Supporter • 99 ₽ / mo</string>
-    <string name="donation_tier_3_desc">Name in the Hall of Fame and extra gacha luck</string>
-    <string name="donation_tier_4_title">4★ Epic • 299 ₽ / mo</string>
-    <string name="donation_tier_4_desc">Highlighted name in the Hall of Fame + mention in release changelogs</string>
-    <string name="donation_tier_5_title">5★ Legendary • 449 ₽ / mo</string>
-    <string name="donation_tier_5_desc">Top position in the Hall of Fame + early beta test access</string>
+    <string name="donation_hero_title">Support GachaPoint</string>
+    <string name="donation_hero_desc">Free, open-source, and ad-free. Donations directly support the developer and help ship updates faster.</string>
+    <string name="donation_btn_donate">Send a One-Time Tip</string>
+    <string name="donation_donate_hint">Include your nickname in the tip comment to join the Hall of Fame</string>
+    <string name="donation_section_tiers">Boosty Subscriptions</string>
+    <string name="donation_tier_3_title">3-Star Contribution</string>
+    <string name="donation_tier_3_price">99 ₽/mo</string>
+    <string name="donation_tier_3_desc">Name in the in-app Hall of Fame and extra banner luck</string>
+    <string name="donation_tier_4_title">Epic</string>
+    <string name="donation_tier_4_price">299 ₽/mo</string>
+    <string name="donation_tier_4_desc">Highlighted name in the Hall of Fame + shoutout in major releases</string>
+    <string name="donation_tier_5_title">Legendary Pity</string>
+    <string name="donation_tier_5_price">449 ₽/mo</string>
+    <string name="donation_tier_5_desc">Top spot in the Hall of Fame + credit on the website and GitHub README</string>
     <string name="donation_section_hall_of_fame">Hall of Fame</string>
     <string name="donation_tier_5_header">5★ Legendary Guarantors</string>
     <string name="donation_tier_4_header">4★ Epic Supporters</string>
     <string name="donation_tier_3_header">3★ Supporters</string>
     <string name="donation_hall_of_fame_empty_title">Hall of Fame will be here</string>
     <string name="donation_hall_of_fame_empty_desc">Names of our 5★, 4★, and 3★ Boosty supporters will appear here in upcoming updates.</string>
-    <string name="donation_btn_boosty">Support on Boosty</string>
+    <string name="donation_btn_boosty">Open Boosty Profile</string>
     <string name="about_website_title">Official Website</string>
     <string name="about_website_desc" translatable="false">gachapoint.github.io</string>
     <string name="a11y_btn_website">Open official website</string>
@@ -840,6 +845,10 @@
     <string name="data_repo_url" translatable="false">https://github.com/GachaPoint/GachaPoint-Data</string>
     <string name="tiktok_url" translatable="false">https://www.tiktok.com/@gachapoint_official</string>
     <string name="boosty_url" translatable="false">https://boosty.to/menshovanton</string>
+    <string name="boosty_donate_url" translatable="false">https://boosty.to/menshovanton/donate</string>
+    <string name="boosty_tier_3_url" translatable="false">https://boosty.to/menshovanton/purchase/4161741</string>
+    <string name="boosty_tier_4_url" translatable="false">https://boosty.to/menshovanton/purchase/4161743</string>
+    <string name="boosty_tier_5_url" translatable="false">https://boosty.to/menshovanton/purchase/4161744</string>
     <string name="telegram_url" translatable="false">https://t.me/GachaPoint_official</string>
     <string name="website_url" translatable="false">https://gachapoint.github.io</string>
     <string name="kb_url" translatable="false">https://gachapoint.github.io/kb</string>

@@ -26,6 +26,7 @@ public class DonationView extends Fragment {
 
     private DonationViewModel viewModel;
     private ImageButton btnBack;
+    private MaterialButton btnOneTimeDonate;
     private MaterialButton btnOpenBoosty;
     private View clTier3;
     private View clTier4;
@@ -52,6 +53,7 @@ public class DonationView extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_donation, container, false);
         btnBack = view.findViewById(R.id.btn_back);
+        btnOneTimeDonate = view.findViewById(R.id.btn_one_time_donate);
         btnOpenBoosty = view.findViewById(R.id.btn_open_boosty);
         clTier3 = view.findViewById(R.id.cl_tier_3);
         clTier4 = view.findViewById(R.id.cl_tier_4);
@@ -79,23 +81,18 @@ public class DonationView extends Fragment {
 
         btnBack.setOnClickListener(v -> viewModel.onBackClicked());
 
-        View.OnClickListener openBoostyListener = v ->
-                ChromeCustomTabsHelper.openUrl(requireContext(), getString(R.string.boosty_url));
-
-        if (btnOpenBoosty != null) {
-            btnOpenBoosty.setOnClickListener(openBoostyListener);
-        }
-        if (clTier3 != null) {
-            clTier3.setOnClickListener(openBoostyListener);
-        }
-        if (clTier4 != null) {
-            clTier4.setOnClickListener(openBoostyListener);
-        }
-        if (clTier5 != null) {
-            clTier5.setOnClickListener(openBoostyListener);
-        }
+        bindUrlClick(btnOneTimeDonate, R.string.boosty_donate_url);
+        bindUrlClick(clTier3, R.string.boosty_tier_3_url);
+        bindUrlClick(clTier4, R.string.boosty_tier_4_url);
+        bindUrlClick(clTier5, R.string.boosty_tier_5_url);
+        bindUrlClick(btnOpenBoosty, R.string.boosty_url);
 
         observeViewModel();
+    }
+
+    private void bindUrlClick(@Nullable View target, int urlResId) {
+        if (target == null) return;
+        target.setOnClickListener(v -> ChromeCustomTabsHelper.openUrl(requireContext(), getString(urlResId)));
     }
 
     private void observeViewModel() {
@@ -183,6 +180,7 @@ public class DonationView extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         btnBack = null;
+        btnOneTimeDonate = null;
         btnOpenBoosty = null;
         clTier3 = null;
         clTier4 = null;
