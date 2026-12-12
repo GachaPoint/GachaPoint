@@ -66,6 +66,8 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
                     ? R.string.banner_type_hsr_chronicled
                     : R.string.banner_type_genshin_chronicled;
             holder.tvVersionTitle.setText(cleanVersion + " — " + context.getString(chronicledRes));
+        } else if (banner.isCollab()) {
+            holder.tvVersionTitle.setText(cleanVersion + " — " + context.getString(R.string.banner_type_collab));
         } else if (banner.isWeapon()) {
             holder.tvVersionTitle.setText(context.getString(R.string.banners_version_phase_format, cleanVersion, banner.getPhase())
                     + " • " + weaponTypeLabel);

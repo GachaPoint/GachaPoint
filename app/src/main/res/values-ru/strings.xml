@@ -234,6 +234,7 @@
     <string name="banner_type_hsr_std">Звездный прыжок</string>
     <string name="banner_type_hsr_novice">Отправной прыжок</string>
     <string name="banner_type_hsr_chronicled">Резонансный прыжок</string>
+    <string name="banner_type_collab">Коллаборация</string>
     <string name="banner_type_zzz_event">Эксклюзивный поиск</string>
     <string name="banner_type_zzz_weapon">Поиск амплификатора</string>
     <string name="banner_type_zzz_std">Стандартный поиск</string>
@@ -729,6 +730,8 @@
     <string name="future_date_warning_title">Будущая дата</string>
     <string name="future_date_action_confirm_message">Вы меняете отметку на день в будущем (%1$s). Вы уверены?</string>
     <string name="future_sub_confirm_message">Подписка начнется с даты в будущем (%1$s). Вы действительно хотите оформить ее с этой даты, а не с сегодняшней?</string>
+    <string name="past_sub_warning_title">Прошедшая подписка</string>
+    <string name="past_sub_confirm_message">Эта подписка полностью в прошлом (%1$s – %2$s) и уже истекла. Она не станет активной сегодня, а удалить её через кнопку «Удалить подписку» не получится. Всё равно добавить?</string>
     <string name="future_selection_confirm_message">Среди выбранных дней есть даты в будущем. Применить изменения ко всем выбранным дням?</string>
     <string name="future_date_badge">День в будущем</string>
 
@@ -910,14 +913,8 @@
     <string name="whats_new_community_section">Сообщество и поддержка</string>
     <string name="whats_new_btn_close">Понятно</string>
     <string name="whats_new_full_changelog">Полная история обновлений</string>
-    <string name="whats_new_item_onboarding_title">Удобный быстрый старт</string>
-    <string name="whats_new_item_onboarding_desc">Обновили экран знакомства: теперь можно выбрать игры в компактной сетке и сразу восстановить свой бэкап.</string>
-    <string name="whats_new_item_sub_restore_title">Восстановление подписки</string>
-    <string name="whats_new_item_sub_restore_desc">Укажите, сколько дней Луны или пропуска уже осталось — трекер сам восстановит активный период.</string>
-    <string name="whats_new_item_promos_title">Промокоды не сгорят</string>
-    <string name="whats_new_item_promos_desc">Коды, до конца которых осталось меньше суток, получили заметный бейдж &lt;24ч и приходят в одном аккуратном уведомлении.</string>
-    <string name="whats_new_item_ui_title">Порядок в меню и справке</string>
-    <string name="whats_new_item_ui_desc">Переработали меню «Ещё», сделали форму обратной связи удобной шторкой и упростили разделы «Справка» и «О приложении».</string>
-    <string name="whats_new_item_perf_title">Быстрее, легче и стабильнее</string>
-    <string name="whats_new_item_perf_desc">Уменьшили размер приложения и потребление памяти, ускорили запуск, исправили редкие вылеты и улучшили работу в офлайне.</string>
+    <string name="whats_new_item_support_title">Обновлённый экран поддержки</string>
+    <string name="whats_new_item_support_desc">Упростили поддержку проекта через Boosty: добавили кнопку разового доната и обновили карточки уровней подписки.</string>
+    <string name="whats_new_item_ui_title">Аккуратная вёрстка и отступы</string>
+    <string name="whats_new_item_ui_desc">Увеличили отступы прокрутки в Журнале и Статистике, чтобы плавающие кнопки не перекрывали контент, и выровняли элементы в Настройках, Копилке и на Главной.</string>
 </resources>

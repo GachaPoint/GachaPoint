@@ -2,7 +2,7 @@
 
     <!-- General & Navigation -->
     <string name="app_name" translatable="false">GachaPoint</string>
-    <string name="app_version" translatable="false">v0.3.3</string>
+    <string name="app_version" translatable="false">v0.3.4</string>
     <string name="description">Open-source companion for tracking daily subscriptions, wish history, and banner savings.</string>
     <string name="copyright_info">© 2024–2026 Menshov Anton • Apache-2.0\n\nAll trademarks and assets of supported games belong to COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd. Independent fan-made project, not affiliated with the publishers.</string>
     <string name="nav_home">Home</string>
@@ -242,6 +242,7 @@
     <string name="banner_type_hsr_std">Stellar Warp</string>
     <string name="banner_type_hsr_novice">Departure Warp</string>
     <string name="banner_type_hsr_chronicled">Focused Warp</string>
+    <string name="banner_type_collab">Collaboration</string>
     <string name="banner_type_zzz_event">Exciting Channel</string>
     <string name="banner_type_zzz_weapon">W-Engine Channel</string>
     <string name="banner_type_zzz_std">Stable Channel</string>
@@ -598,7 +599,7 @@
     <string name="menu_feature_in_dev">This feature is currently under development!</string>
 
     <!-- About Screen -->
-    <string name="about_version_badge" translatable="false">v0.3.3 • Offline &amp; Open Source</string>
+    <string name="about_version_badge" translatable="false">v0.3.4 • Offline &amp; Open Source</string>
     <string name="about_section_project">About Project</string>
     <string name="about_section_links">Links &amp; Community</string>
     <!-- Donation Screen -->
@@ -769,6 +770,8 @@
     <string name="future_date_warning_title">Future Date</string>
     <string name="future_date_action_confirm_message">You are changing status for a future date (%1$s). Are you sure?</string>
     <string name="future_sub_confirm_message">The subscription will start on a future date (%1$s). Are you sure you want to start from this date instead of today?</string>
+    <string name="past_sub_warning_title">Expired Subscription</string>
+    <string name="past_sub_confirm_message">This subscription is completely in the past (%1$s – %2$s) and has already expired. It will not become active today, and you will not be able to delete it with the Delete subscription button. Add it anyway?</string>
     <string name="future_selection_confirm_message">Some of the selected dates are in the future. Are you sure you want to apply changes to them?</string>
     <string name="future_date_badge">Future date</string>
 
@@ -966,14 +969,8 @@
     <string name="whats_new_btn_close">Got it</string>
     <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
     <string name="whats_new_full_changelog">Full update history</string>
-    <string name="whats_new_item_onboarding_title">Refreshed Quick Start</string>
-    <string name="whats_new_item_onboarding_desc">Redesigned the welcome flow with a compact game grid and instant backup restore right from the start.</string>
-    <string name="whats_new_item_sub_restore_title">Subscription Restore</string>
-    <string name="whats_new_item_sub_restore_desc">Enter the remaining days of your active pass, and the tracker will restore your current period automatically.</string>
-    <string name="whats_new_item_promos_title">Expiring Promo Alerts</string>
-    <string name="whats_new_item_promos_desc">Codes expiring within 24 hours now show a &lt;24h badge and are grouped into a single clean notification.</string>
-    <string name="whats_new_item_ui_title">Cleaner Menu &amp; Help</string>
-    <string name="whats_new_item_ui_desc">Reorganized the More menu, moved feedback into a handy bottom sheet, and simplified the Help and About screens.</string>
-    <string name="whats_new_item_perf_title">Faster, Lighter &amp; More Stable</string>
-    <string name="whats_new_item_perf_desc">Reduced app size and memory usage, sped up cold launch, fixed rare crashes, and improved offline data and backup reliability.</string>
+    <string name="whats_new_item_support_title">Refreshed Support Screen</string>
+    <string name="whats_new_item_support_desc">Simplified project support via Boosty with a one-time tip button and updated subscription tier cards.</string>
+    <string name="whats_new_item_ui_title">Polished Layout &amp; Spacing</string>
+    <string name="whats_new_item_ui_desc">Increased scroll clearance in Journal and Statistics so floating buttons no longer overlap content, and aligned items in Settings, Piggy Bank, and Home.</string>
 </resources>
