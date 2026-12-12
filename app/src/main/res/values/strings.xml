@@ -969,6 +969,10 @@
     <string name="whats_new_btn_close">Got it</string>
     <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
     <string name="whats_new_full_changelog">Full update history</string>
+    <string name="whats_new_item_banners_title">Collab Banners &amp; Accurate Reruns</string>
+    <string name="whats_new_item_banners_desc">Added a dedicated Collaboration label for collab banners and excluded future banners from rerun history calculations.</string>
+    <string name="whats_new_item_tracker_title">Past Subscription Warning</string>
+    <string name="whats_new_item_tracker_desc">Tracker now warns before saving a backdated subscription that has already expired.</string>
     <string name="whats_new_item_support_title">Refreshed Support Screen</string>
     <string name="whats_new_item_support_desc">Simplified project support via Boosty with a one-time tip button and updated subscription tier cards.</string>
     <string name="whats_new_item_ui_title">Polished Layout &amp; Spacing</string>

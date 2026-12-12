@@ -55,39 +55,32 @@ public final class WhatsNewSheetDialog {
 
     private static final List<Entry> CURRENT_RELEASE_ENTRIES = Arrays.asList(
             new Entry(
-                    R.drawable.icon_sparkle,
-                    R.color.badge_blue_bg,
-                    R.color.check,
-                    R.string.whats_new_item_onboarding_title,
-                    R.string.whats_new_item_onboarding_desc
+                    R.drawable.icon_star_rounded,
+                    R.color.badge_green_bg,
+                    R.color.checked,
+                    R.string.whats_new_item_banners_title,
+                    R.string.whats_new_item_banners_desc
             ),
             new Entry(
                     R.drawable.icon_subscription,
+                    R.color.badge_blue_bg,
+                    R.color.check,
+                    R.string.whats_new_item_tracker_title,
+                    R.string.whats_new_item_tracker_desc
+            ),
+            new Entry(
+                    R.drawable.icon_heart,
                     R.color.badge_gold_bg,
                     R.color.rare_legendary,
-                    R.string.whats_new_item_sub_restore_title,
-                    R.string.whats_new_item_sub_restore_desc
+                    R.string.whats_new_item_support_title,
+                    R.string.whats_new_item_support_desc
             ),
             new Entry(
-                    R.drawable.icon_promocode,
-                    R.color.badge_green_bg,
-                    R.color.checked,
-                    R.string.whats_new_item_promos_title,
-                    R.string.whats_new_item_promos_desc
-            ),
-            new Entry(
-                    R.drawable.icon_menu,
+                    R.drawable.icon_palette,
                     R.color.badge_blue_bg,
                     R.color.check,
                     R.string.whats_new_item_ui_title,
                     R.string.whats_new_item_ui_desc
-            ),
-            new Entry(
-                    R.drawable.icon_star_rounded,
-                    R.color.badge_gold_bg,
-                    R.color.rare_legendary,
-                    R.string.whats_new_item_perf_title,
-                    R.string.whats_new_item_perf_desc
             )
     );
 

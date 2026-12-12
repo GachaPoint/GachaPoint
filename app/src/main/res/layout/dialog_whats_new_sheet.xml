@@ -69,7 +69,7 @@
                     android:layout_marginTop="2dp"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
-                    tools:text="Обновление GachaPoint v0.3.3" />
+                    tools:text="Обновление GachaPoint v0.3.4" />
 
             </LinearLayout>
 
@@ -91,7 +91,7 @@
                     android:textColor="@color/check"
                     android:textSize="11sp"
                     android:textStyle="bold"
-                    tools:text="v0.3.3" />
+                    tools:text="v0.3.4" />
 
             </com.google.android.material.card.MaterialCardView>
 

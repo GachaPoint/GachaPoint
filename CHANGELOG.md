@@ -100,3 +100,16 @@
 - **R8 & APK Size**: enabled R8 code minification (`isMinifyEnabled`) and resource shrinking (`isShrinkResources`) for release builds, disabled unused `viewBinding`, added Gson `@SerializedName` / ProGuard rules, and converted large PNG/JPG drawable assets to WebP.
 - **Cold Start & Main-Thread Offloading**: moved repository warm-up, WorkManager periodic scheduling, and `AppLogger` file initialization off the main thread, and removed duplicate `updatePromocodesBadge()` call in `MainActivityView.onCreate()`.
 - **JSON & Database Queries**: eliminated redundant full JSON DOM parsing on validated disk cache and HTTP 304 responses, added in-memory caching in `PromocodeRepository`, replaced regex `cleanKey()` in `CatalogRepository`, precomputed patch `epochDay` ranges in `BannerScheduleRepository`, and batched calendar DB queries (`getGameStatusesInYearRange()` and transactional batch updates).
+
+# v0.3.4
+### Added
+- **Collaboration Banner Label**: added `isCollab()` in `BannerScheduleItem` and formatted `COLLAB` banners with a dedicated `Collaboration` label without a phase number in `BannersScheduleAdapter` and `BannerPickerAdapter`.
+- **Past Subscription Warning**: added a confirmation dialog in `TrackerView` when adding a backdated subscription that has already expired before today, warning that it cannot be removed via the delete button.
+
+### Changed
+- **Support Screen Redesign**: replaced the boxed hero card with a centered hero section featuring a primary one-time Boosty tip button, moved Boosty subscription prices into right-aligned badges, updated tier descriptions, and wired direct Boosty links in `DonationView`.
+- **Offline Data Sync**: updated bundled offline JSON assets (`banners_schedule.json`, `game_catalog.json`, `promocodes.json`).
+
+### Fixed
+- **Rerun History Calculation**: excluded announced/not-yet-started future banners from `BannerScheduleRepository.getDaysSinceLastRerun()` and `calculateCharacterRerunHistory()` (including the fallback branch), and added unit tests in `BannerScheduleRepositoryTest`.
+- **UI & Layout Spacing**: increased Settings card row vertical padding to `@dimen/card_inner_padding` (`16dp`), increased bottom scroll clearance in Statistics (`96dp`) and Journal (`160dp`) to prevent floating buttons from overlapping content, anchored game pill carousels below wrapped headers in Statistics and Piggy Bank, and vertically centered the widget customization button label on Home.
