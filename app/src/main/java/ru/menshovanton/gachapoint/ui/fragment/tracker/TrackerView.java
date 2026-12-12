@@ -1245,13 +1245,22 @@ public class TrackerView extends Fragment {
 
         if (btnConfirm != null) {
             btnConfirm.setOnClickListener(v -> {
-                if (effectiveStartDate.isAfter(LocalDate.now())) {
+                LocalDate today = LocalDate.now();
+                LocalDate endDate = effectiveStartDate.plusDays((long) selectedCount[0] * currentGame.getSubscriptionDurationDays() - 1);
+                boolean isFutureStart = effectiveStartDate.isAfter(today);
+                boolean isExpiredPast = endDate.isBefore(today);
+
+                if (isFutureStart || isExpiredPast) {
                     Locale locale = LocaleList.getDefault().get(0);
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMMM yyyy", locale);
-                    String dateFormatted = effectiveStartDate.format(formatter);
+                    int titleRes = isFutureStart ? R.string.future_date_warning_title : R.string.past_sub_warning_title;
+                    String message = isFutureStart
+                            ? getString(R.string.future_sub_confirm_message, effectiveStartDate.format(formatter))
+                            : getString(R.string.past_sub_confirm_message, effectiveStartDate.format(formatter), endDate.format(formatter));
+
                     new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                            .setTitle(R.string.future_date_warning_title)
-                            .setMessage(getString(R.string.future_sub_confirm_message, dateFormatted))
+                            .setTitle(titleRes)
+                            .setMessage(message)
                             .setPositiveButton(R.string.ok_button, (d, w) -> {
                                 dialog.dismiss();
                                 viewModel.addSubscriptionChain(selectedCount[0], effectiveStartDate);
