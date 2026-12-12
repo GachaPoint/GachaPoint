@@ -348,6 +348,15 @@ public class BannerScheduleRepository {
         return false;
     }
 
+    private static boolean isFutureBanner(@NonNull BannerScheduleItem banner, @NonNull LocalDate today) {
+        try {
+            LocalDate start = LocalDate.parse(banner.getStartDate(), DateTimeFormatter.ISO_LOCAL_DATE);
+            return today.isBefore(start);
+        } catch (Exception e) {
+            return "ANNOUNCED".equalsIgnoreCase(banner.getStatus());
+        }
+    }
+
     public synchronized int getDaysSinceLastRerun(@Nullable GameType gameType, @NonNull String characterName) {
         if (gameType == null) return -1;
         List<BannerScheduleItem> banners = bannerCache.get(gameType.getId());
@@ -357,6 +366,9 @@ public class BannerScheduleRepository {
         LocalDate latestEnd = null;
 
         for (BannerScheduleItem banner : banners) {
+            if (isFutureBanner(banner, today)) {
+                continue;
+            }
             if (listContainsName(banner.getFeaturedFiveStars(), characterName)
                     || listContainsName(banner.getFeaturedFiveStarsRu(), characterName)
                     || listContainsName(banner.getFeaturedFiveStarsEn(), characterName)) {
@@ -383,8 +395,16 @@ public class BannerScheduleRepository {
         if (gameType == null) return Collections.emptyList();
         List<BannerScheduleItem> banners = bannerCache.get(gameType.getId());
         if (banners == null) return Collections.emptyList();
+        return calculateCharacterRerunHistory(gameType, banners, catalogItems, LocalDate.now());
+    }
 
-        LocalDate today = LocalDate.now();
+    @NonNull
+    static List<ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo> calculateCharacterRerunHistory(
+            @NonNull GameType gameType,
+            @NonNull List<BannerScheduleItem> banners,
+            @NonNull List<ru.menshovanton.gachapoint.domain.models.CatalogItem> catalogItems,
+            @NonNull LocalDate today
+    ) {
         List<ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo> result = new ArrayList<>();
 
         for (ru.menshovanton.gachapoint.domain.models.CatalogItem item : catalogItems) {
@@ -397,6 +417,9 @@ public class BannerScheduleRepository {
             String latestVersion = null;
 
             for (BannerScheduleItem banner : banners) {
+                if (isFutureBanner(banner, today)) {
+                    continue;
+                }
                 boolean matches = listContainsName(banner.getFeaturedFiveStars(), charName)
                         || listContainsName(banner.getFeaturedFiveStars(), item.getNameRu())
                         || listContainsName(banner.getFeaturedFiveStars(), item.getNameEn())
@@ -435,6 +458,9 @@ public class BannerScheduleRepository {
             Map<String, String> charNamesRu = new HashMap<>();
             Map<String, String> charNamesEn = new HashMap<>();
             for (BannerScheduleItem b : banners) {
+                if (isFutureBanner(b, today)) {
+                    continue;
+                }
                 LocalDate bEnd = null;
                 try {
                     bEnd = LocalDate.parse(b.getEndDate(), DateTimeFormatter.ISO_LOCAL_DATE);
