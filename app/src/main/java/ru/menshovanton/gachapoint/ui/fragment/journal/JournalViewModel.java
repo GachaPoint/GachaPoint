@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -367,15 +368,64 @@ public class JournalViewModel extends AndroidViewModel {
         );
     }
 
+    public static class BatchDropSpec {
+        public final String dropName;
+        public final String dropRare;
+        public final boolean isFiveStar;
+        public final PityStatus pityStatus;
+        public final int positionInBatch;
+
+        public BatchDropSpec(String dropName, String dropRare, boolean isFiveStar, PityStatus pityStatus, int positionInBatch) {
+            this.dropName = dropName;
+            this.dropRare = dropRare;
+            this.isFiveStar = isFiveStar;
+            this.pityStatus = pityStatus != null ? pityStatus : PityStatus.NONE;
+            this.positionInBatch = positionInBatch;
+        }
+    }
+
+    public void saveBatchPulls(@NonNull LocalDate selectedDate, int totalPulls, @NonNull List<BatchDropSpec> rareDrops) {
+        int safeTotal = Math.max(1, Math.max(totalPulls, rareDrops.size()));
+        String dateForDb = selectedDate.toString();
+        String bannerType = getCurrentBannerType();
+        String threeStar = Rarity.COMMON.getDisplayRank(currentGameType, getApplication());
+        String defaultContent = getApplication().getString(R.string.default_pull_content);
+
+        Pull[] slots = new Pull[safeTotal];
+        for (BatchDropSpec drop : rareDrops) {
+            int idx = Math.max(0, Math.min(safeTotal - 1, drop.positionInBatch - 1));
+            if (slots[idx] != null) {
+                for (int fallback = safeTotal - 1; fallback >= 0; fallback--) {
+                    if (slots[fallback] == null) {
+                        idx = fallback;
+                        break;
+                    }
+                }
+            }
+            String finalName = TextUtils.isEmpty(drop.dropName) ? defaultContent : drop.dropName;
+            slots[idx] = new Pull(0, drop.dropRare, finalName, dateForDb, bannerType, drop.isFiveStar, drop.pityStatus);
+        }
+
+        for (int i = 0; i < safeTotal; i++) {
+            if (slots[i] == null) {
+                slots[i] = new Pull(0, threeStar, defaultContent, dateForDb, bannerType, false, PityStatus.NONE);
+            }
+        }
+
+        databaseRepository.addPullsBatch(
+                currentGameType,
+                bannerType,
+                Arrays.asList(slots),
+                () -> refreshData(false)
+        );
+    }
+
     public void saveWishFromUi(@Nullable Pull wishToEdit, @NonNull LocalDate selectedDate,
                                @Nullable String dropType, @NonNull String dropRare,
-                               @NonNull PityStatus pityStatus, boolean isBatch) {
+                               @NonNull PityStatus pityStatus) {
 
         String finalDropType = TextUtils.isEmpty(dropType) ? getApplication().getString(R.string.default_pull_content) : dropType;
         String dateForDb = selectedDate.toString();
-
-        String threeStar = getApplication().getString(R.string.three_star);
-        String defaultContent = getApplication().getString(R.string.default_pull_content);
 
         boolean isResetPity = (RareType.from(dropRare, getApplication()) == RareType.LEGENDARY);
 
@@ -395,32 +445,17 @@ public class JournalViewModel extends AndroidViewModel {
                     () -> refreshData(false)
             );
         } else {
-            if (isBatch) {
-                databaseRepository.addTenPullBatch(
-                        dateForDb,
-                        defaultContent,
-                        threeStar,
-                        finalDropType,
-                        dropRare,
-                        currentGameType,
-                        getCurrentBannerType(),
-                        isResetPity,
-                        pityStatus,
-                        () -> refreshData(false)
-                );
-            } else {
-                databaseRepository.addPulls(
-                        dateForDb,
-                        finalDropType,
-                        dropRare,
-                        1,
-                        currentGameType,
-                        getCurrentBannerType(),
-                        isResetPity,
-                        pityStatus,
-                        () -> refreshData(false)
-                );
-            }
+            databaseRepository.addPulls(
+                    dateForDb,
+                    finalDropType,
+                    dropRare,
+                    1,
+                    currentGameType,
+                    getCurrentBannerType(),
+                    isResetPity,
+                    pityStatus,
+                    () -> refreshData(false)
+            );
         }
     }
 

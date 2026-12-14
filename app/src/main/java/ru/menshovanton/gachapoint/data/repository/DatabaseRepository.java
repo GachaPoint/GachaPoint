@@ -142,22 +142,35 @@ public class DatabaseRepository {
         }, onComplete);
     }
 
-    public void addTenPullBatch(String dateTime, String defaultContent, String threeStar,
-                                String finalDropType, String dropRare, GameType gameType,
-                                String bannerType, boolean isResetPity, PityStatus pityStatus, Runnable onComplete) {
+    public void addPullsBatch(GameType gameType, String bannerType, List<Pull> orderedPulls, Runnable onComplete) {
+        if (orderedPulls == null || orderedPulls.isEmpty()) {
+            if (onComplete != null) onComplete.run();
+            return;
+        }
         executeAsyncSafe(() -> {
-            int gameCode = gameType != null ? gameType.getCode() : GameType.GENSHIN.getCode();
-            String statusStr = pityStatus != null ? pityStatus.name() : "NONE";
-            Long maxOrder = getDb().pullDao().getMaxOrderIndex(gameCode, bannerType);
-            long baseOrder = (maxOrder != null && maxOrder > 0) ? maxOrder : System.currentTimeMillis();
-            List<PullEntity> entities = new ArrayList<>(10);
-            for (int i = 0; i < 9; i++) {
-                long pullOrder = baseOrder + i + 1;
-                entities.add(new PullEntity(gameCode, dateTime, threeStar, defaultContent, bannerType, false, "NONE", pullOrder));
-            }
-            long lastPullOrder = baseOrder + 10;
-            entities.add(new PullEntity(gameCode, dateTime, dropRare, finalDropType, bannerType, isResetPity, statusStr, lastPullOrder));
-            getDb().pullDao().insertAll(entities);
+            AppDatabase db = getDb();
+            db.runInTransaction(() -> {
+                int gameCode = gameType != null ? gameType.getCode() : GameType.GENSHIN.getCode();
+                Long maxOrder = db.pullDao().getMaxOrderIndex(gameCode, bannerType);
+                long baseOrder = (maxOrder != null && maxOrder > 0) ? maxOrder : System.currentTimeMillis();
+                List<PullEntity> entities = new ArrayList<>(orderedPulls.size());
+                for (int i = 0; i < orderedPulls.size(); i++) {
+                    Pull pull = orderedPulls.get(i);
+                    String statusStr = pull.getPityStatus() != null ? pull.getPityStatus().name() : "NONE";
+                    long pullOrder = baseOrder + i + 1;
+                    entities.add(new PullEntity(
+                            gameCode,
+                            pull.getDateTime(),
+                            pull.getDropRare(),
+                            pull.getDropType(),
+                            bannerType,
+                            pull.isResetPity(),
+                            statusStr,
+                            pullOrder
+                    ));
+                }
+                db.pullDao().insertAll(entities);
+            });
         }, onComplete);
     }
 

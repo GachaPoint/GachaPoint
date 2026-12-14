@@ -2,12 +2,14 @@ package ru.menshovanton.gachapoint.ui.fragment.journal;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
@@ -19,23 +21,35 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
+import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
+import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.Pull;
+import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 
-public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHolder> {
+public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    public static final int VIEW_TYPE_HEADER = 0;
+    public static final int VIEW_TYPE_COMMON = 1;
+    public static final int VIEW_TYPE_RARE = 2;
 
     private static final String PAYLOAD_SELECTION = "payload_selection";
     private static final DateTimeFormatter DB_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
     private static final DateTimeFormatter DISPLAY_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
+    private final Context appContext;
     private OnItemClickListener listener;
     private OnItemLongClickListener longClickListener;
     private OnSelectionChangedListener selectionChangedListener;
@@ -43,14 +57,37 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
 
     private boolean isSelectionMode = false;
     private final Set<Integer> selectedPullIds = new HashSet<>();
-    private final List<Pull> items = new ArrayList<>();
-    private ru.menshovanton.gachapoint.domain.enums.GameType currentGameType = ru.menshovanton.gachapoint.domain.enums.GameType.GENSHIN;
+    private final List<ListItem> items = new ArrayList<>();
+    private GameType currentGameType = GameType.GENSHIN;
 
-    @SuppressLint("NotifyDataSetChanged")
-    public void setCurrentGameType(ru.menshovanton.gachapoint.domain.enums.GameType gameType) {
-        if (gameType != null && this.currentGameType != gameType) {
-            this.currentGameType = gameType;
-            notifyDataSetChanged();
+    private static class ListItem {
+        final int viewType;
+        final String headerKey;
+        final String headerTitle;
+        final boolean isFirstHeader;
+        final Pull pull;
+        final RareType rareType;
+        boolean isFirstInGroup;
+        boolean isLastInGroup;
+
+        ListItem(String headerKey, String headerTitle, boolean isFirstHeader) {
+            this.viewType = VIEW_TYPE_HEADER;
+            this.headerKey = headerKey;
+            this.headerTitle = headerTitle;
+            this.isFirstHeader = isFirstHeader;
+            this.pull = null;
+            this.rareType = RareType.DEFAULT;
+        }
+
+        ListItem(Pull pull, RareType rareType) {
+            this.viewType = (rareType == RareType.LEGENDARY || rareType == RareType.EPIC)
+                    ? VIEW_TYPE_RARE
+                    : VIEW_TYPE_COMMON;
+            this.headerKey = null;
+            this.headerTitle = null;
+            this.isFirstHeader = false;
+            this.pull = pull;
+            this.rareType = rareType;
         }
     }
 
@@ -70,7 +107,16 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
         void onStartDrag(RecyclerView.ViewHolder viewHolder);
     }
 
-    public PullsAdapter() {
+    public PullsAdapter(@NonNull Context context) {
+        this.appContext = context.getApplicationContext();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    public void setCurrentGameType(GameType gameType) {
+        if (gameType != null && this.currentGameType != gameType) {
+            this.currentGameType = gameType;
+            notifyDataSetChanged();
+        }
     }
 
     public void setOnItemClickListener(OnItemClickListener listener) {
@@ -89,18 +135,20 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
         this.dragListener = dragListener;
     }
 
-    public void submitList(List<Pull> newItems) {
-        submitList(newItems, null);
+    public void submitList(List<Pull> newPulls) {
+        submitList(newPulls, null);
     }
 
-    public void submitList(List<Pull> newItems, Runnable commitCallback) {
-        if (newItems == null) {
+    public void submitList(List<Pull> newPulls, Runnable commitCallback) {
+        if (newPulls == null) {
             int count = items.size();
             items.clear();
             notifyItemRangeRemoved(0, count);
             if (commitCallback != null) commitCallback.run();
             return;
         }
+
+        List<ListItem> newItems = buildGroupedItems(newPulls);
 
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
@@ -115,19 +163,40 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return items.get(oldItemPosition).getId() == newItems.get(newItemPosition).getId();
+                ListItem oldItem = items.get(oldItemPosition);
+                ListItem newItem = newItems.get(newItemPosition);
+                if (oldItem.viewType != newItem.viewType) {
+                    return false;
+                }
+                if (oldItem.viewType == VIEW_TYPE_HEADER) {
+                    return Objects.equals(oldItem.headerKey, newItem.headerKey);
+                }
+                return oldItem.pull != null && newItem.pull != null
+                        && oldItem.pull.getId() == newItem.pull.getId();
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                Pull oldItem = items.get(oldItemPosition);
-                Pull newItem = newItems.get(newItemPosition);
-                return oldItem.getPityNumber() == newItem.getPityNumber()
-                        && oldItem.getPity4StarNumber() == newItem.getPity4StarNumber()
-                        && Objects.equals(oldItem.getPityStatus(), newItem.getPityStatus())
-                        && Objects.equals(oldItem.getDropRare(), newItem.getDropRare())
-                        && Objects.equals(oldItem.getDropType(), newItem.getDropType())
-                        && Objects.equals(oldItem.getDateTime(), newItem.getDateTime());
+                ListItem oldItem = items.get(oldItemPosition);
+                ListItem newItem = newItems.get(newItemPosition);
+                if (oldItem.viewType == VIEW_TYPE_HEADER) {
+                    return oldItem.isFirstHeader == newItem.isFirstHeader
+                            && Objects.equals(oldItem.headerTitle, newItem.headerTitle);
+                }
+                Pull oldPull = oldItem.pull;
+                Pull newPull = newItem.pull;
+                if (oldPull == null || newPull == null) {
+                    return false;
+                }
+                return oldItem.rareType == newItem.rareType
+                        && oldItem.isFirstInGroup == newItem.isFirstInGroup
+                        && oldItem.isLastInGroup == newItem.isLastInGroup
+                        && oldPull.getPityNumber() == newPull.getPityNumber()
+                        && oldPull.getPity4StarNumber() == newPull.getPity4StarNumber()
+                        && Objects.equals(oldPull.getPityStatus(), newPull.getPityStatus())
+                        && Objects.equals(oldPull.getDropRare(), newPull.getDropRare())
+                        && Objects.equals(oldPull.getDropType(), newPull.getDropType())
+                        && Objects.equals(oldPull.getDateTime(), newPull.getDateTime());
             }
         });
 
@@ -140,9 +209,76 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
         }
     }
 
+    private List<ListItem> buildGroupedItems(@NonNull List<Pull> pulls) {
+        List<ListItem> result = new ArrayList<>();
+        BannerScheduleRepository scheduleRepo = BannerScheduleRepository.getInstance(appContext);
+        Map<String, Integer> headerOccurrences = new HashMap<>();
+        String lastGroupSignature = null;
+
+        for (Pull pull : pulls) {
+            if (pull == null) continue;
+            String rawDate = pull.getDateTime() != null ? pull.getDateTime().trim() : "";
+            String formattedDate = formatDisplayDate(rawDate);
+            String patch = !rawDate.isEmpty() ? scheduleRepo.getPatchForDate(currentGameType, rawDate) : null;
+            String cleanPatch = patch != null ? patch.trim() : "";
+            String groupSignature = formattedDate + "|" + cleanPatch;
+
+            if (!groupSignature.equals(lastGroupSignature)) {
+                lastGroupSignature = groupSignature;
+                int occurrence = headerOccurrences.getOrDefault(groupSignature, 0);
+                headerOccurrences.put(groupSignature, occurrence + 1);
+                String headerKey = groupSignature + "#" + occurrence;
+                String headerTitle;
+                if (!formattedDate.isEmpty() && !cleanPatch.isEmpty()) {
+                    headerTitle = formattedDate + " · " + cleanPatch;
+                } else if (!formattedDate.isEmpty()) {
+                    headerTitle = formattedDate;
+                } else {
+                    headerTitle = cleanPatch;
+                }
+                if (!headerTitle.isEmpty()) {
+                    result.add(new ListItem(headerKey, headerTitle, result.isEmpty()));
+                }
+            }
+
+            RareType rareType = RareType.from(pull.getDropRare(), currentGameType, appContext);
+            result.add(new ListItem(pull, rareType));
+        }
+
+        for (int i = 0; i < result.size(); i++) {
+            ListItem item = result.get(i);
+            if (item.viewType == VIEW_TYPE_COMMON) {
+                item.isFirstInGroup = (i == 0 || result.get(i - 1).viewType != VIEW_TYPE_COMMON);
+                item.isLastInGroup = (i == result.size() - 1 || result.get(i + 1).viewType != VIEW_TYPE_COMMON);
+            }
+        }
+
+        return result;
+    }
+
+    private String formatDisplayDate(String rawDate) {
+        if (rawDate == null || rawDate.isEmpty()) {
+            return "";
+        }
+        try {
+            LocalDate parsedDate = LocalDate.parse(rawDate, DB_FORMATTER);
+            return parsedDate.format(DISPLAY_FORMATTER);
+        } catch (Exception e) {
+            return rawDate;
+        }
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        if (position >= 0 && position < items.size()) {
+            return items.get(position).viewType;
+        }
+        return VIEW_TYPE_COMMON;
+    }
+
     public Pull getItem(int position) {
         if (position >= 0 && position < items.size()) {
-            return items.get(position);
+            return items.get(position).pull;
         }
         return null;
     }
@@ -152,12 +288,24 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
         return items.size();
     }
 
-    public List<Pull> getCurrentList() {
-        return new ArrayList<>(items);
+    public int getPullsCount() {
+        int count = 0;
+        for (ListItem item : items) {
+            if (item.viewType != VIEW_TYPE_HEADER && item.pull != null) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public List<Pull> getCurrentPullsList() {
-        return new ArrayList<>(items);
+        List<Pull> pulls = new ArrayList<>();
+        for (ListItem item : items) {
+            if (item.viewType != VIEW_TYPE_HEADER && item.pull != null) {
+                pulls.add(item.pull);
+            }
+        }
+        return pulls;
     }
 
     public void onItemMove(int fromPosition, int toPosition) {
@@ -217,9 +365,10 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
 
     public void selectAll() {
         selectedPullIds.clear();
-        List<Pull> currentList = getCurrentList();
-        for (Pull pull : currentList) {
-            selectedPullIds.add(pull.getId());
+        for (ListItem item : items) {
+            if (item.viewType != VIEW_TYPE_HEADER && item.pull != null) {
+                selectedPullIds.add(item.pull.getId());
+            }
         }
         notifyItemRangeChanged(0, getItemCount(), PAYLOAD_SELECTION);
         notifySelectionChanged();
@@ -233,9 +382,9 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
     }
 
     private int findPositionByPullId(int pullId) {
-        List<Pull> currentList = getCurrentList();
-        for (int i = 0; i < currentList.size(); i++) {
-            if (currentList.get(i).getId() == pullId) {
+        for (int i = 0; i < items.size(); i++) {
+            ListItem item = items.get(i);
+            if (item.viewType != VIEW_TYPE_HEADER && item.pull != null && item.pull.getId() == pullId) {
                 return i;
             }
         }
@@ -250,21 +399,34 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
 
     @NonNull
     @Override
-    public PullsViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_pull, parent, false);
-        return new PullsViewHolder(view);
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (viewType == VIEW_TYPE_HEADER) {
+            View view = inflater.inflate(R.layout.item_pull_date_header, parent, false);
+            return new HeaderViewHolder(view);
+        }
+        if (viewType == VIEW_TYPE_COMMON) {
+            View view = inflater.inflate(R.layout.item_pull_common, parent, false);
+            return new CommonPullViewHolder(view);
+        }
+        View view = inflater.inflate(R.layout.item_pull, parent, false);
+        return new RarePullViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull PullsViewHolder holder, int position, @NonNull List<Object> payloads) {
-        if (!payloads.isEmpty() && payloads.contains("PAYLOAD_SELECTION") && payloads.size() == 1) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (!payloads.isEmpty() && payloads.contains(PAYLOAD_SELECTION) && payloads.size() == 1) {
             int pos = holder.getBindingAdapterPosition();
             if (pos != RecyclerView.NO_POSITION) {
                 Pull pull = getItem(pos);
                 if (pull != null) {
-                    applySelectionAndStyling(holder, pull, holder.itemView.getContext());
-                    return;
+                    if (holder instanceof RarePullViewHolder) {
+                        applyRareSelectionAndStyling((RarePullViewHolder) holder, pull, holder.itemView.getContext());
+                        return;
+                    } else if (holder instanceof CommonPullViewHolder) {
+                        applyCommonSelectionAndStyling((CommonPullViewHolder) holder, pull, holder.itemView.getContext());
+                        return;
+                    }
                 }
             }
         }
@@ -273,92 +435,83 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
-    public void onBindViewHolder(@NonNull PullsViewHolder holder, int position) {
-        Pull pull = getItem(position);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        ListItem item = items.get(position);
+        if (holder instanceof HeaderViewHolder) {
+            HeaderViewHolder headerHolder = (HeaderViewHolder) holder;
+            headerHolder.tvHeader.setText(item.headerTitle);
+            float density = headerHolder.itemView.getResources().getDisplayMetrics().density;
+            int topPx = Math.round((item.isFirstHeader ? 8f : 16f) * density);
+            int bottomPx = Math.round(6f * density);
+            int horizPx = Math.round(4f * density);
+            headerHolder.rootView.setPadding(horizPx, topPx, horizPx, bottomPx);
+            return;
+        }
+
+        Pull pull = item.pull;
+        if (pull == null) return;
         Context context = holder.itemView.getContext();
 
-        holder.dropRare.setText(pull.getDropRare());
-        holder.dropType.setText(pull.getDropType());
+        if (holder instanceof CommonPullViewHolder) {
+            CommonPullViewHolder commonHolder = (CommonPullViewHolder) holder;
+            commonHolder.dropRare.setText(pull.getDropRare());
+            commonHolder.dropType.setText(pull.getDropType());
+            commonHolder.tvPityBadge.setText(String.valueOf(pull.getPityNumber()));
 
-        RareType rare = RareType.from(pull.getDropRare(), currentGameType, context);
-        if (holder.cardAvatar != null) {
-            if (rare == RareType.LEGENDARY || rare == RareType.EPIC) {
-                holder.cardAvatar.setVisibility(View.VISIBLE);
-                String name = pull.getDropType() != null ? pull.getDropType().trim() : "";
-                String letter = !name.isEmpty() ? String.valueOf(name.charAt(0)).toUpperCase(Locale.ROOT) : "•";
-                if (holder.tvAvatarLetter != null) {
-                    holder.tvAvatarLetter.setText(letter);
-                }
+            float radiusPx = 14f * context.getResources().getDisplayMetrics().density;
+            float topRadius = item.isFirstInGroup ? radiusPx : 0f;
+            float bottomRadius = item.isLastInGroup ? radiusPx : 0f;
+            commonHolder.cardView.setShapeAppearanceModel(
+                    commonHolder.cardView.getShapeAppearanceModel().toBuilder()
+                            .setTopLeftCornerSize(topRadius)
+                            .setTopRightCornerSize(topRadius)
+                            .setBottomLeftCornerSize(bottomRadius)
+                            .setBottomRightCornerSize(bottomRadius)
+                            .build()
+            );
+            commonHolder.divider.setVisibility(item.isLastInGroup ? View.GONE : View.VISIBLE);
 
-                if (rare == RareType.LEGENDARY) {
-                    holder.cardAvatar.setCardBackgroundColor(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_gold_bg)));
-                    holder.cardAvatar.setStrokeColor(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.rare_legendary)));
-                    if (holder.tvAvatarLetter != null) {
-                        holder.tvAvatarLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
-                    }
-                } else {
-                    holder.cardAvatar.setCardBackgroundColor(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_purple_bg)));
-                    holder.cardAvatar.setStrokeColor(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.rare_epic)));
-                    if (holder.tvAvatarLetter != null) {
-                        holder.tvAvatarLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
-                    }
-                }
+            applyCommonSelectionAndStyling(commonHolder, pull, context);
+            bindDragAndClicks(commonHolder.cardView, commonHolder.ivDragHandle, commonHolder, context);
+        } else if (holder instanceof RarePullViewHolder) {
+            RarePullViewHolder rareHolder = (RarePullViewHolder) holder;
+            rareHolder.dropRare.setText(pull.getDropRare());
+            rareHolder.dropType.setText(pull.getDropType());
 
-                ru.menshovanton.gachapoint.domain.models.CatalogItem catalogItem =
-                        ru.menshovanton.gachapoint.data.repository.CatalogRepository.getInstance(context)
-                                .findItemByName(currentGameType, name);
-                String iconUrl = (catalogItem != null) ? catalogItem.getIconUrl() : null;
+            RareType rare = item.rareType;
+            String name = pull.getDropType() != null ? pull.getDropType().trim() : "";
+            String letter = !name.isEmpty() ? String.valueOf(name.charAt(0)).toUpperCase(Locale.ROOT) : "•";
+            rareHolder.tvAvatarLetter.setText(letter);
 
-                ru.menshovanton.gachapoint.ui.common.AvatarImageLoader.loadAvatar(
-                        context,
-                        iconUrl,
-                        name,
-                        holder.ivPullAvatar,
-                        holder.tvAvatarLetter
-                );
+            if (rare == RareType.LEGENDARY) {
+                rareHolder.cardAvatar.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_gold_bg)));
+                rareHolder.cardAvatar.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.rare_legendary)));
+                rareHolder.tvAvatarLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
             } else {
-                holder.cardAvatar.setVisibility(View.GONE);
+                rareHolder.cardAvatar.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_purple_bg)));
+                rareHolder.cardAvatar.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.rare_epic)));
+                rareHolder.tvAvatarLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
             }
+
+            CatalogItem catalogItem = CatalogRepository.getInstance(context).findItemByName(currentGameType, name);
+            String iconUrl = (catalogItem != null) ? catalogItem.getIconUrl() : null;
+            AvatarImageLoader.loadAvatar(context, iconUrl, name, rareHolder.ivPullAvatar, rareHolder.tvAvatarLetter);
+
+            applyRareSelectionAndStyling(rareHolder, pull, context);
+            bindDragAndClicks(rareHolder.cardView, rareHolder.ivDragHandle, rareHolder, context);
         }
+    }
 
-        String rawDate = pull.getDateTime();
-        if (rawDate != null) {
-            try {
-                LocalDate parsedDate = LocalDate.parse(rawDate, DB_FORMATTER);
-                holder.date.setText(parsedDate.format(DISPLAY_FORMATTER));
-            } catch (Exception e) {
-                holder.date.setText(rawDate);
-            }
-
-            if (holder.tvPullPatch != null) {
-                String patch = ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository.getInstance(context)
-                        .getPatchForDate(currentGameType, rawDate);
-                if (patch != null && !patch.isEmpty()) {
-                    holder.tvPullPatch.setText(patch);
-                    holder.tvPullPatch.setVisibility(View.VISIBLE);
-                } else {
-                    holder.tvPullPatch.setVisibility(View.GONE);
-                }
-            }
-        } else {
-            holder.date.setText("");
-            if (holder.tvPullPatch != null) {
-                holder.tvPullPatch.setVisibility(View.GONE);
-            }
-        }
-
-        applySelectionAndStyling(holder, pull, context);
-
-        holder.ivDragHandle.setOnTouchListener((v, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                if (dragListener != null) {
-                    dragListener.onStartDrag(holder);
-                }
+    @SuppressLint("ClickableViewAccessibility")
+    private void bindDragAndClicks(View clickTarget, ImageView dragHandle, RecyclerView.ViewHolder holder, Context context) {
+        dragHandle.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && dragListener != null) {
+                dragListener.onStartDrag(holder);
             }
             return false;
         });
 
-        holder.cardView.setOnClickListener(v -> {
+        clickTarget.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos == RecyclerView.NO_POSITION) return;
             Pull currentPull = getItem(pos);
@@ -370,7 +523,7 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
             }
         });
 
-        holder.cardView.setOnLongClickListener(v -> {
+        clickTarget.setOnLongClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos == RecyclerView.NO_POSITION) return false;
             Pull currentPull = getItem(pos);
@@ -386,15 +539,21 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
         });
     }
 
-    private void applySelectionAndStyling(@NonNull PullsViewHolder holder, Pull pull, Context context) {
+    private void applyCommonSelectionAndStyling(@NonNull CommonPullViewHolder holder, Pull pull, Context context) {
+        boolean isSelected = isSelectionMode && selectedPullIds.contains(pull.getId());
+        holder.ivDragHandle.setVisibility(isSelectionMode ? View.VISIBLE : View.GONE);
+        if (isSelected) {
+            holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_selected_bg));
+        } else {
+            holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.card_bg));
+        }
+    }
+
+    private void applyRareSelectionAndStyling(@NonNull RarePullViewHolder holder, Pull pull, Context context) {
         RareType rareType = RareType.from(pull.getDropRare(), currentGameType, context);
         boolean isSelected = isSelectionMode && selectedPullIds.contains(pull.getId());
 
-        if (isSelectionMode) {
-            holder.ivDragHandle.setVisibility(View.VISIBLE);
-        } else {
-            holder.ivDragHandle.setVisibility(View.GONE);
-        }
+        holder.ivDragHandle.setVisibility(isSelectionMode ? View.VISIBLE : View.GONE);
 
         if (isSelected) {
             holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_selected_bg));
@@ -430,7 +589,7 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
             } else {
                 holder.tvOutcome.setVisibility(View.GONE);
             }
-        } else if (rareType == RareType.EPIC) {
+        } else {
             if (!isSelected) {
                 holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.badge_purple_bg));
                 holder.cardView.setStrokeColor(ContextCompat.getColor(context, R.color.rare_epic));
@@ -442,36 +601,52 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
             holder.dropRare.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
             holder.dropType.setTextColor(ContextCompat.getColor(context, R.color.text));
             holder.tvOutcome.setVisibility(View.GONE);
-        } else {
-            if (!isSelected) {
-                holder.cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_bg));
-                holder.cardView.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
-            }
-            holder.badgeCard.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_pity_badge_bg));
-            holder.tvPityBadge.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-            holder.tvPityBadge.setText(String.valueOf(pull.getPityNumber()));
-
-            holder.dropRare.setTextColor(ContextCompat.getColor(context, R.color.check));
-            holder.dropType.setTextColor(ContextCompat.getColor(context, R.color.text));
-            holder.tvOutcome.setVisibility(View.GONE);
         }
     }
 
-    public static class PullsViewHolder extends RecyclerView.ViewHolder {
-        MaterialCardView cardView;
-        MaterialCardView badgeCard;
-        TextView tvPityBadge;
-        MaterialCardView cardAvatar;
-        ImageView ivPullAvatar;
-        TextView tvAvatarLetter;
-        TextView dropRare;
-        TextView dropType;
-        TextView tvOutcome;
-        TextView date;
-        TextView tvPullPatch;
-        ImageView ivDragHandle;
+    public static class HeaderViewHolder extends RecyclerView.ViewHolder {
+        final View rootView;
+        final TextView tvHeader;
 
-        public PullsViewHolder(@NonNull View itemView) {
+        public HeaderViewHolder(@NonNull View itemView) {
+            super(itemView);
+            rootView = itemView.findViewById(R.id.ll_pull_header_root);
+            tvHeader = itemView.findViewById(R.id.tv_pull_group_header);
+        }
+    }
+
+    public static class CommonPullViewHolder extends RecyclerView.ViewHolder {
+        final MaterialCardView cardView;
+        final TextView tvPityBadge;
+        final TextView dropRare;
+        final TextView dropType;
+        final ImageView ivDragHandle;
+        final View divider;
+
+        public CommonPullViewHolder(@NonNull View itemView) {
+            super(itemView);
+            cardView = itemView.findViewById(R.id.card_pull_common);
+            tvPityBadge = itemView.findViewById(R.id.tv_pity_badge);
+            dropRare = itemView.findViewById(R.id.dropRare);
+            dropType = itemView.findViewById(R.id.dropType);
+            ivDragHandle = itemView.findViewById(R.id.iv_drag_handle);
+            divider = itemView.findViewById(R.id.view_common_divider);
+        }
+    }
+
+    public static class RarePullViewHolder extends RecyclerView.ViewHolder {
+        final MaterialCardView cardView;
+        final MaterialCardView badgeCard;
+        final TextView tvPityBadge;
+        final MaterialCardView cardAvatar;
+        final ImageView ivPullAvatar;
+        final TextView tvAvatarLetter;
+        final TextView dropRare;
+        final TextView dropType;
+        final TextView tvOutcome;
+        final ImageView ivDragHandle;
+
+        public RarePullViewHolder(@NonNull View itemView) {
             super(itemView);
             cardView = itemView.findViewById(R.id.card_pull);
             badgeCard = itemView.findViewById(R.id.badge_pity_count);
@@ -482,8 +657,6 @@ public class PullsAdapter extends RecyclerView.Adapter<PullsAdapter.PullsViewHol
             dropRare = itemView.findViewById(R.id.dropRare);
             dropType = itemView.findViewById(R.id.dropType);
             tvOutcome = itemView.findViewById(R.id.tv_pull_outcome);
-            date = itemView.findViewById(R.id.date);
-            tvPullPatch = itemView.findViewById(R.id.tv_pull_patch);
             ivDragHandle = itemView.findViewById(R.id.iv_drag_handle);
         }
     }

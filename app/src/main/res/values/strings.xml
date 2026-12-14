@@ -264,6 +264,9 @@
     <string name="pity_a_rank_title">A-Rank Guarantee</string>
     <string name="pity_status_fifty_fifty">50/50 Chance</string>
     <string name="pity_status_guaranteed_badge" formatted="false">100% Guaranteed</string>
+    <string name="pity_status_fifty_fifty_short" formatted="false">50/50</string>
+    <string name="pity_status_guaranteed_short">Guaranteed</string>
+    <string name="sticky_pity_counter_format">%1$s %2$d/%3$d</string>
     <string name="pity_pull_at" tools:ignore="PluralsCandidate">%d pull</string>
     <string name="dialog_select_drop_outcome">Drop result:</string>
     <string name="selected_count">Selected: %d</string>
@@ -554,6 +557,11 @@
     <string name="search_no_results_desc">Try checking your spelling or use another search query</string>
     <string name="search_clear">Clear search</string>
     <string name="a11y_btn_clear_search">Clear search query</string>
+    <string name="a11y_btn_search">Search</string>
+    <string name="a11y_btn_close_search">Close search</string>
+    <string name="a11y_btn_select_banner">Select banner</string>
+    <string name="a11y_btn_import_export">Import and export</string>
+    <string name="journal_import_export_coming_soon">Import and export coming soon</string>
     <string name="a11y_btn_filter">Filters</string>
 
     <string name="banners_filter_section_type">Banner type</string>
@@ -977,4 +985,18 @@
     <string name="whats_new_item_support_desc">Simplified project support via Boosty with a one-time tip button and updated subscription tier cards.</string>
     <string name="whats_new_item_ui_title">Polished Layout &amp; Spacing</string>
     <string name="whats_new_item_ui_desc">Increased scroll clearance in Journal and Statistics so floating buttons no longer overlap content, and aligned items in Settings, Piggy Bank, and Home.</string>
+    <string name="batch_add_pulls_title">Add pulls</string>
+    <string name="batch_pulls_count_label">Pulls count</string>
+    <string name="batch_rare_drops_label">Dropped rarities</string>
+    <string name="batch_add_rarity_format">+ %1$s</string>
+    <string name="batch_picker_title_format">Select %1$s</string>
+    <string name="batch_custom_name_apply">Add</string>
+    <string name="batch_position_format">#%1$d</string>
+    <string name="batch_summary_total_label">Total:</string>
+    <string name="batch_save_title_format">Add %1$s</string>
+    <string name="batch_drop_count_format">%1$d× %2$s</string>
+    <plurals name="batch_pulls_word">
+        <item quantity="one">%d pull</item>
+        <item quantity="other">%d pulls</item>
+    </plurals>
 </resources>

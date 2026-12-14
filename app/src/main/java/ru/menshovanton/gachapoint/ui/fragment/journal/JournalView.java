@@ -19,8 +19,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
-import android.widget.AutoCompleteTextView;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import androidx.appcompat.widget.ListPopupWindow;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.HashSet;
@@ -98,13 +99,19 @@ public class JournalView extends Fragment {
     private FloatingActionButton btnAdd;
     private FloatingActionButton btnScrollTop;
     private RecyclerView.OnScrollListener scrollListener;
-    private View tilBannerSelector;
+    private View llHeaderRow;
+    private ImageButton btnJournalSearch;
+    private View viewFilterDot;
+    private View llBannerHeaderRow;
+    private View llBannerSelector;
+    private TextView tvBannerSelector;
+    private ImageButton btnJournalImportExport;
+    private ListPopupWindow bannerListPopup;
     private View llSelectionBar;
     private TextView tvSelectionCount;
     private ImageButton btnCancelSelection;
     private ImageButton btnSelectAll;
     private ImageButton btnDeleteSelected;
-    private AutoCompleteTextView bannerSelector;
     private RecyclerView recyclerView;
     private View emptyView;
     private View emptyContentView;
@@ -113,6 +120,10 @@ public class JournalView extends Fragment {
     private EditText etSearch;
     private ImageButton btnClearSearch;
     private ImageButton btnJournalFilter;
+    private View llStickyPityBar;
+    private TextView tvStickyBannerName;
+    private TextView tvStickyPity5Star;
+    private TextView tvStickyPity4Star;
     private View llEmptyActions;
     private TextWatcher searchTextWatcher;
     private TextView tvEmptyTitle;
@@ -135,6 +146,7 @@ public class JournalView extends Fragment {
     private GameType lastLoadedGameType = null;
     private boolean isPityUpdatePending = false;
     private boolean isFirstLaunch = true;
+    private boolean isSearchExpanded = false;
     private int appBarVerticalOffset = 0;
 
     public JournalView() {}
@@ -157,21 +169,30 @@ public class JournalView extends Fragment {
 
         appbarLayout = view.findViewById(R.id.appbar_journal);
         cardBannerDashboard = view.findViewById(R.id.card_banner_dashboard);
+        llHeaderRow = view.findViewById(R.id.ll_journal_header_row);
+        btnJournalSearch = view.findViewById(R.id.btn_journal_search);
+        viewFilterDot = view.findViewById(R.id.view_filter_dot);
         cardSearch = view.findViewById(R.id.card_journal_search);
         etSearch = view.findViewById(R.id.et_journal_search);
         btnClearSearch = view.findViewById(R.id.btn_clear_journal_search);
         btnJournalFilter = view.findViewById(R.id.btn_journal_filter);
+        llStickyPityBar = view.findViewById(R.id.ll_sticky_pity_bar);
+        tvStickyBannerName = view.findViewById(R.id.tv_sticky_banner_name);
+        tvStickyPity5Star = view.findViewById(R.id.tv_sticky_pity_5star);
+        tvStickyPity4Star = view.findViewById(R.id.tv_sticky_pity_4star);
         llEmptyActions = view.findViewById(R.id.ll_empty_actions);
         rvGameTypes = view.findViewById(R.id.rv_game_types);
         btnAdd = view.findViewById(R.id.btn_add);
         btnScrollTop = view.findViewById(R.id.btn_scroll_top);
-        tilBannerSelector = view.findViewById(R.id.til_banner_selector);
+        llBannerHeaderRow = view.findViewById(R.id.ll_banner_header_row);
+        llBannerSelector = view.findViewById(R.id.ll_banner_selector);
+        tvBannerSelector = view.findViewById(R.id.tv_banner_selector);
+        btnJournalImportExport = view.findViewById(R.id.btn_journal_import_export);
         llSelectionBar = view.findViewById(R.id.ll_selection_bar);
         tvSelectionCount = view.findViewById(R.id.tv_selection_count);
         btnCancelSelection = view.findViewById(R.id.btn_cancel_selection);
         btnSelectAll = view.findViewById(R.id.btn_select_all);
         btnDeleteSelected = view.findViewById(R.id.btn_delete_selected);
-        bannerSelector = view.findViewById(R.id.mac_banner_selector);
         recyclerView = view.findViewById(R.id.rv_pulls_list);
         emptyView = view.findViewById(R.id.ll_empty_state);
         emptyContentView = view.findViewById(R.id.ll_empty_content);
@@ -208,7 +229,7 @@ public class JournalView extends Fragment {
         setupFilters();
         observeViewModel();
 
-        btnAdd.setOnClickListener(this::showMoreMenu);
+        btnAdd.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1));
         btnScrollTop.setOnClickListener(v -> scrollToTop());
 
         if (cardBannerDashboard != null) {
@@ -222,16 +243,33 @@ public class JournalView extends Fragment {
             btnEmptyAddOne.setOnClickListener(v -> viewModel.saveOneWish());
         }
         if (btnEmptyAddTen != null) {
-            btnEmptyAddTen.setOnClickListener(v -> showWishDialog(null, getString(R.string.four_star), true));
+            btnEmptyAddTen.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 10));
         }
 
-        if (appbarLayout != null && emptyView != null) {
+        if (btnJournalImportExport != null) {
+            btnJournalImportExport.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                openImportExportSheet();
+            });
+        }
+
+        if (llStickyPityBar != null) {
+            llStickyPityBar.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                scrollToTop();
+            });
+        }
+
+        if (appbarLayout != null) {
             appBarVerticalOffset = 0;
-            appbarLayout.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                    updateEmptyStateBottomOffset());
+            appbarLayout.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                updateEmptyStateBottomOffset();
+                updateStickyPityBarVisibility();
+            });
             appbarLayout.addOnOffsetChangedListener((appBar, verticalOffset) -> {
                 appBarVerticalOffset = verticalOffset;
                 updateEmptyStateBottomOffset();
+                updateStickyPityBarVisibility();
             });
         }
     }
@@ -241,6 +279,41 @@ public class JournalView extends Fragment {
         int bottomOffset = Math.max(0, appbarLayout.getTotalScrollRange() + appBarVerticalOffset);
         if (emptyView.getPaddingBottom() != bottomOffset) {
             emptyView.setPadding(0, 0, 0, bottomOffset);
+        }
+    }
+
+    private void updateStickyPityBarVisibility() {
+        if (llStickyPityBar == null || appbarLayout == null) return;
+        int totalRange = appbarLayout.getTotalScrollRange();
+        boolean listVisible = recyclerView != null && recyclerView.getVisibility() == View.VISIBLE;
+        if (totalRange <= 0 || !listVisible) {
+            llStickyPityBar.setAlpha(0f);
+            llStickyPityBar.setClickable(false);
+            llStickyPityBar.setFocusable(false);
+            if (llStickyPityBar.getVisibility() != View.GONE) {
+                llStickyPityBar.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        float progress = Math.min(1f, Math.max(0f, Math.abs(appBarVerticalOffset) / (float) totalRange));
+        float barAlpha = Math.max(0f, Math.min(1f, (progress - 0.72f) / 0.28f));
+
+        if (barAlpha > 0.01f) {
+            if (llStickyPityBar.getVisibility() != View.VISIBLE) {
+                llStickyPityBar.setVisibility(View.VISIBLE);
+            }
+            llStickyPityBar.setAlpha(barAlpha);
+            boolean interactive = barAlpha > 0.5f;
+            llStickyPityBar.setClickable(interactive);
+            llStickyPityBar.setFocusable(interactive);
+        } else {
+            llStickyPityBar.setAlpha(0f);
+            llStickyPityBar.setClickable(false);
+            llStickyPityBar.setFocusable(false);
+            if (llStickyPityBar.getVisibility() != View.GONE) {
+                llStickyPityBar.setVisibility(View.GONE);
+            }
         }
     }
 
@@ -272,6 +345,7 @@ public class JournalView extends Fragment {
                     if (etSearch != null) {
                         etSearch.setText("");
                     }
+                    closeSearchBar(false);
                     viewModel.setGameType(selectedGame);
                     updateBannerSelector(selectedGame);
                     CarouselAnimator.alignPositionToStart(rvGameTypes, position, true);
@@ -342,13 +416,18 @@ public class JournalView extends Fragment {
         });
     }
 
+    private void openImportExportSheet() {
+        if (getContext() == null) return;
+        android.widget.Toast.makeText(requireContext(), R.string.journal_import_export_coming_soon, android.widget.Toast.LENGTH_SHORT).show();
+    }
+
     private void updateSelectionUi(int selectedCount) {
         if (selectedCount > 0) {
             if (llSelectionBar.getVisibility() != View.VISIBLE) {
-                tilBannerSelector.animate().cancel();
+                llBannerHeaderRow.animate().cancel();
                 llSelectionBar.animate().cancel();
-                tilBannerSelector.animate().alpha(0f).setDuration(150).withEndAction(() -> {
-                    tilBannerSelector.setVisibility(View.GONE);
+                llBannerHeaderRow.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                    llBannerHeaderRow.setVisibility(View.GONE);
                     llSelectionBar.setAlpha(0f);
                     llSelectionBar.setVisibility(View.VISIBLE);
                     llSelectionBar.animate().alpha(1f).setDuration(150).start();
@@ -358,18 +437,18 @@ public class JournalView extends Fragment {
             tvSelectionCount.setText(getString(R.string.selected_count, selectedCount));
         } else {
             if (llSelectionBar.getVisibility() == View.VISIBLE) {
-                tilBannerSelector.animate().cancel();
+                llBannerHeaderRow.animate().cancel();
                 llSelectionBar.animate().cancel();
                 llSelectionBar.animate().alpha(0f).setDuration(150).withEndAction(() -> {
                     llSelectionBar.setVisibility(View.GONE);
-                    tilBannerSelector.setAlpha(0f);
-                    tilBannerSelector.setVisibility(View.VISIBLE);
-                    tilBannerSelector.animate().alpha(1f).setDuration(150).start();
+                    llBannerHeaderRow.setAlpha(0f);
+                    llBannerHeaderRow.setVisibility(View.VISIBLE);
+                    llBannerHeaderRow.animate().alpha(1f).setDuration(150).start();
                 }).start();
                 btnAdd.show();
             } else {
-                tilBannerSelector.setVisibility(View.VISIBLE);
-                tilBannerSelector.setAlpha(1f);
+                llBannerHeaderRow.setVisibility(View.VISIBLE);
+                llBannerHeaderRow.setAlpha(1f);
                 llSelectionBar.setVisibility(View.GONE);
                 btnAdd.show();
             }
@@ -377,6 +456,13 @@ public class JournalView extends Fragment {
     }
 
     private void setupSearch() {
+        if (btnJournalSearch != null) {
+            btnJournalSearch.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                openSearchBar();
+            });
+        }
+
         if (etSearch == null) return;
         searchTextWatcher = new TextWatcher() {
             @Override
@@ -384,9 +470,6 @@ public class JournalView extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int count, int after) {
-                if (btnClearSearch != null) {
-                    btnClearSearch.setVisibility(s != null && s.length() > 0 ? View.VISIBLE : View.GONE);
-                }
                 if (pullsAdapter != null && pullsAdapter.isSelectionMode()) {
                     pullsAdapter.clearSelection();
                 }
@@ -403,9 +486,69 @@ public class JournalView extends Fragment {
         if (btnClearSearch != null) {
             btnClearSearch.setOnClickListener(v -> {
                 HapticHelper.performClickHaptic(requireContext(), v);
-                etSearch.setText("");
+                if (etSearch.getText() != null && etSearch.getText().length() > 0) {
+                    etSearch.setText("");
+                } else {
+                    closeSearchBar(true);
+                }
             });
         }
+    }
+
+    private void openSearchBar() {
+        if (cardSearch == null || llHeaderRow == null || isSearchExpanded) return;
+        isSearchExpanded = true;
+        llHeaderRow.animate().cancel();
+        cardSearch.animate().cancel();
+        llHeaderRow.animate().alpha(0f).setDuration(140).withEndAction(() -> {
+            if (llHeaderRow == null || cardSearch == null) return;
+            llHeaderRow.setVisibility(View.GONE);
+            cardSearch.setAlpha(0f);
+            cardSearch.setVisibility(View.VISIBLE);
+            cardSearch.animate().alpha(1f).setDuration(160).withEndAction(() -> {
+                if (etSearch != null) {
+                    etSearch.requestFocus();
+                    Context ctx = getContext();
+                    if (ctx != null) {
+                        InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+                        if (imm != null) {
+                            imm.showSoftInput(etSearch, InputMethodManager.SHOW_IMPLICIT);
+                        }
+                    }
+                }
+            }).start();
+        }).start();
+    }
+
+    private void closeSearchBar(boolean animate) {
+        if (cardSearch == null || llHeaderRow == null || !isSearchExpanded) return;
+        isSearchExpanded = false;
+        if (etSearch != null) {
+            etSearch.clearFocus();
+            Context ctx = getContext();
+            if (ctx != null) {
+                InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) {
+                    imm.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
+                }
+            }
+        }
+        llHeaderRow.animate().cancel();
+        cardSearch.animate().cancel();
+        if (!animate) {
+            cardSearch.setVisibility(View.GONE);
+            cardSearch.setAlpha(1f);
+            llHeaderRow.setVisibility(View.VISIBLE);
+            llHeaderRow.setAlpha(1f);
+            return;
+        }
+        cardSearch.animate().alpha(0f).setDuration(140).withEndAction(() -> {
+            if (cardSearch == null || llHeaderRow == null) return;
+            cardSearch.setVisibility(View.GONE);
+            llHeaderRow.setAlpha(0f);
+            llHeaderRow.setVisibility(View.VISIBLE);
+            llHeaderRow.animate().alpha(1f).setDuration(160).start();
+        }).start();
     }
 
     private void setupFilters() {
@@ -423,6 +566,9 @@ public class JournalView extends Fragment {
         boolean active = viewModel.isFilterActive();
         int tintColor = ContextCompat.getColor(requireContext(), active ? R.color.check : R.color.text_secondary);
         btnJournalFilter.setImageTintList(ColorStateList.valueOf(tintColor));
+        if (viewFilterDot != null) {
+            viewFilterDot.setVisibility(active ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void showFilterBottomSheet() {
@@ -574,7 +720,7 @@ public class JournalView extends Fragment {
                 android.view.animation.AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_animation_fall_down);
         recyclerView.setLayoutAnimation(animationController);
 
-        pullsAdapter = new PullsAdapter();
+        pullsAdapter = new PullsAdapter(requireContext());
         pullsAdapter.setOnItemClickListener(this::showPullDetailsDialog);
         pullsAdapter.setOnItemLongClickListener(pull -> {
             triggerHapticFeedback();
@@ -597,6 +743,9 @@ public class JournalView extends Fragment {
 
             @Override
             public int getMovementFlags(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
+                if (vh.getItemViewType() == PullsAdapter.VIEW_TYPE_HEADER) {
+                    return 0;
+                }
                 if (pullsAdapter.isSelectionMode() && (viewModel == null || (viewModel.getSearchQuery().isEmpty() && !viewModel.isFilterActive()))) {
                     return makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
                 }
@@ -737,10 +886,10 @@ public class JournalView extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (bannerSelector != null) {
-            bannerSelector.dismissDropDown();
-            bannerSelector.setAdapter(null);
-            bannerSelector = null;
+        if (bannerListPopup != null) {
+            bannerListPopup.dismiss();
+            bannerListPopup.setAdapter(null);
+            bannerListPopup = null;
         }
         if (recyclerView != null) {
             if (scrollListener != null) {
@@ -759,9 +908,19 @@ public class JournalView extends Fragment {
         gameTypesLayoutManager = null;
         appbarLayout = null;
         cardBannerDashboard = null;
+        llHeaderRow = null;
+        btnJournalSearch = null;
+        viewFilterDot = null;
+        llStickyPityBar = null;
+        tvStickyBannerName = null;
+        tvStickyPity5Star = null;
+        tvStickyPity4Star = null;
         btnAdd = null;
         btnScrollTop = null;
-        tilBannerSelector = null;
+        llBannerHeaderRow = null;
+        llBannerSelector = null;
+        tvBannerSelector = null;
+        btnJournalImportExport = null;
         llSelectionBar = null;
         tvSelectionCount = null;
         btnCancelSelection = null;
@@ -795,18 +954,37 @@ public class JournalView extends Fragment {
         lastLoadedBannerKey = null;
         lastLoadedGameType = null;
         isPityUpdatePending = false;
+        isSearchExpanded = false;
         super.onDestroyView();
     }
 
     private void setupBannerSelector() {
+        bannerListPopup = new ListPopupWindow(requireContext());
+        bannerListPopup.setAnchorView(llBannerSelector);
+        bannerListPopup.setModal(true);
+        bannerListPopup.setVerticalOffset((int) (4 * getResources().getDisplayMetrics().density));
+        bannerListPopup.setBackgroundDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_popup));
+
         updateBannerSelector(viewModel.getCurrentGameType());
 
-        bannerSelector.setOnItemClickListener((parent, itemView, position, id) -> {
-            if (bannerSelector.getAdapter() instanceof NoFilterArrayAdapter) {
-                ((NoFilterArrayAdapter<?>) bannerSelector.getAdapter()).setSelectedPosition(position);
-            }
+        if (llBannerSelector != null) {
+            llBannerSelector.setOnClickListener(v -> {
+                if (bannerListPopup == null) return;
+                HapticHelper.performClickHaptic(requireContext(), v);
+                int popupWidth = cardBannerDashboard != null && cardBannerDashboard.getWidth() > 0
+                        ? cardBannerDashboard.getWidth() - (int) (28 * getResources().getDisplayMetrics().density)
+                        : (int) (240 * getResources().getDisplayMetrics().density);
+                bannerListPopup.setWidth(Math.max(popupWidth, (int) (220 * getResources().getDisplayMetrics().density)));
+                bannerListPopup.show();
+            });
+        }
+
+        bannerListPopup.setOnItemClickListener((parent, itemView, position, id) -> {
             String selectedLabel = (String) parent.getItemAtPosition(position);
             String bannerKey = viewModel.getCurrentGameType().getBannerKeyByLabel(requireContext(), selectedLabel);
+            if (tvBannerSelector != null) {
+                tvBannerSelector.setText(selectedLabel);
+            }
             if (appbarLayout != null) {
                 appbarLayout.setExpanded(true, true);
             }
@@ -816,12 +994,25 @@ public class JournalView extends Fragment {
             if (etSearch != null) {
                 etSearch.setText("");
             }
+            closeSearchBar(false);
             viewModel.setBannerType(bannerKey);
+            updateBannerSelectorAdapterSelection(selectedLabel);
             updateDashboardLimits();
             updateFilterButtonTint();
-            bannerSelector.dismissDropDown();
-            bannerSelector.clearFocus();
+            bannerListPopup.dismiss();
         });
+    }
+
+    private void updateBannerSelectorAdapterSelection(String selectedLabel) {
+        if (getContext() == null || bannerListPopup == null) return;
+        List<BannerInfo> banners = viewModel.getCurrentGameType().getBanners();
+        List<String> bannerLabels = new ArrayList<>(banners.size());
+        for (BannerInfo banner : banners) {
+            bannerLabels.add(getString(banner.getLabelResId()));
+        }
+        NoFilterArrayAdapter<String> adapter = new NoFilterArrayAdapter<>(requireContext(), R.layout.item_dropdown_option, bannerLabels);
+        adapter.setSelectedItem(selectedLabel);
+        bannerListPopup.setAdapter(adapter);
     }
 
     private void updateBannerSelector(GameType gameType) {
@@ -835,9 +1026,12 @@ public class JournalView extends Fragment {
         String currentKey = viewModel.getCurrentBannerType();
         String currentLabel = gameType.getBannerLabel(requireContext(), currentKey);
         adapter.setSelectedItem(currentLabel);
-        bannerSelector.setAdapter(adapter);
-
-        bannerSelector.setText(currentLabel, false);
+        if (bannerListPopup != null) {
+            bannerListPopup.setAdapter(adapter);
+        }
+        if (tvBannerSelector != null) {
+            tvBannerSelector.setText(currentLabel);
+        }
         updateDashboardLimits();
         updateEmptyState(gameType);
         updateFilterButtonTint();
@@ -878,15 +1072,16 @@ public class JournalView extends Fragment {
 
     @SuppressLint("SetTextI18n")
     private void updatePityTexts() {
+        if (getContext() == null) return;
         BannerInfo bannerInfo = viewModel.getCurrentBannerInfo();
         GameType gameType = viewModel.getCurrentGameType();
+        String rank5 = Rarity.LEGENDARY.getDisplayRank(gameType, requireContext());
+        String rank4 = Rarity.EPIC.getDisplayRank(gameType, requireContext());
         if (tvLabel5Star != null) {
-            boolean usesRanks = (gameType == GameType.ZZZ || gameType == GameType.HI3);
-            tvLabel5Star.setText(usesRanks ? R.string.pity_s_rank_title : R.string.pity_5star_title);
+            tvLabel5Star.setText(rank5);
         }
         if (tvLabel4Star != null) {
-            boolean usesRanks = (gameType == GameType.ZZZ || gameType == GameType.HI3);
-            tvLabel4Star.setText(usesRanks ? R.string.pity_a_rank_title : R.string.pity_4star_title);
+            tvLabel4Star.setText(rank4);
         }
 
         int max5 = bannerInfo != null ? bannerInfo.getMaxPity5Star() : 90;
@@ -906,22 +1101,44 @@ public class JournalView extends Fragment {
             NumberCountAnimator.animateProgress(progressPity4Star, Math.min(val4, max4), max4);
         }
 
+        if (tvStickyBannerName != null) {
+            tvStickyBannerName.setText(getShortBannerLabel(gameType, viewModel.getCurrentBannerType()));
+        }
+        if (tvStickyPity5Star != null) {
+            tvStickyPity5Star.setText(getString(R.string.sticky_pity_counter_format, rank5, val5, max5));
+        }
+        if (tvStickyPity4Star != null) {
+            tvStickyPity4Star.setText(getString(R.string.sticky_pity_counter_format, rank4, val4, max4));
+        }
+
         boolean has5050 = bannerInfo != null && bannerInfo.hasFiftyFifty();
         if (has5050) {
             badgePityStatus.setVisibility(View.VISIBLE);
             Boolean isGuaranteed = viewModel.getIsGuaranteedLiveData().getValue();
             if (Boolean.TRUE.equals(isGuaranteed)) {
-                tvPityStatusBadge.setText(R.string.pity_status_guaranteed_badge);
+                tvPityStatusBadge.setText(R.string.pity_status_guaranteed_short);
                 badgePityStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.badge_green_bg));
                 tvPityStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.checked));
             } else {
-                tvPityStatusBadge.setText(R.string.pity_status_fifty_fifty);
+                tvPityStatusBadge.setText(R.string.pity_status_fifty_fifty_short);
                 badgePityStatus.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.badge_gold_bg));
                 tvPityStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.rare_legendary));
             }
         } else {
             badgePityStatus.setVisibility(View.GONE);
         }
+    }
+
+    private String getShortBannerLabel(GameType gameType, String bannerKey) {
+        String label = gameType.getBannerLabel(requireContext(), bannerKey);
+        String trimmed = label.trim();
+        if (trimmed.endsWith(" баннер")) {
+            return trimmed.substring(0, trimmed.length() - " баннер".length()).trim();
+        }
+        if (trimmed.toLowerCase(Locale.ROOT).endsWith(" banner")) {
+            return trimmed.substring(0, trimmed.length() - " banner".length()).trim();
+        }
+        return trimmed;
     }
 
     private void observeViewModel() {
@@ -958,8 +1175,11 @@ public class JournalView extends Fragment {
             boolean hasAnyWishes = viewModel.hasWishes();
             boolean isFilteredEmpty = isEmpty && hasAnyWishes;
 
-            if (cardSearch != null) {
-                cardSearch.setVisibility(hasAnyWishes ? View.VISIBLE : View.GONE);
+            if (btnJournalSearch != null) {
+                btnJournalSearch.setVisibility(hasAnyWishes ? View.VISIBLE : View.GONE);
+            }
+            if (!hasAnyWishes && isSearchExpanded && (etSearch == null || etSearch.getText().length() == 0)) {
+                closeSearchBar(false);
             }
 
             String currentBannerKey = viewModel.getCurrentBannerType();
@@ -968,7 +1188,7 @@ public class JournalView extends Fragment {
             boolean gameChanged = (lastLoadedGameType != null && lastLoadedGameType != currentGameType);
             lastLoadedBannerKey = currentBannerKey;
             lastLoadedGameType = currentGameType;
-            int previousSize = pullsAdapter.getItemCount();
+            int previousSize = pullsAdapter.getPullsCount();
 
             pullsAdapter.setCurrentGameType(viewModel.getCurrentGameType());
 
@@ -1031,6 +1251,7 @@ public class JournalView extends Fragment {
                         }
                     });
                 }
+                updateStickyPityBarVisibility();
             });
         });
 
@@ -1040,15 +1261,15 @@ public class JournalView extends Fragment {
 
         viewModel.getCurrentBannerTypeLiveData().observe(getViewLifecycleOwner(), bannerKey -> {
             String label = viewModel.getCurrentGameType().getBannerLabel(requireContext(), bannerKey);
-            bannerSelector.setText(label, false);
-            if (bannerSelector.getAdapter() instanceof NoFilterArrayAdapter) {
-                ((NoFilterArrayAdapter<?>) bannerSelector.getAdapter()).setSelectedItem(label);
+            if (tvBannerSelector != null) {
+                tvBannerSelector.setText(label);
             }
+            updateBannerSelectorAdapterSelection(label);
             updateDashboardLimits();
         });
 
         viewModel.getOpenDialogEvent().observe(getViewLifecycleOwner(), unused ->
-                showWishDialog(null, getString(R.string.four_star), false)
+                BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1)
         );
     }
 
@@ -1108,32 +1329,6 @@ public class JournalView extends Fragment {
                         }
                     }
                 });
-    }
-
-    private void showMoreMenu(View view) {
-        if (mainActivityView == null) return;
-
-        mainActivityView.showWishCounterMenu(new MainActivityView.OnWishCounterMenuClickListener() {
-            @Override
-            public void onAddOneAttempt() {
-                viewModel.saveOneWish();
-            }
-
-            @Override
-            public void onAddTenAttempts() {
-                showWishDialog(null, getString(R.string.four_star), true);
-            }
-
-            @Override
-            public void onAddFiveStarDrop() {
-                showWishDialog(null, getString(R.string.five_star), false);
-            }
-
-            @Override
-            public void onAddFourStarDrop() {
-                showWishDialog(null, getString(R.string.four_star), false);
-            }
-        });
     }
 
     @SuppressLint("SetTextI18n")
@@ -1207,11 +1402,23 @@ public class JournalView extends Fragment {
             tvPity.setText(String.format(getString(R.string.pity_pull_at), pull.getPityNumber()));
         }
 
-        String letter = !name.isEmpty() ? String.valueOf(name.charAt(0)).toUpperCase(java.util.Locale.ROOT) : "•";
-        tvLetter.setText(letter);
         CatalogItem catalogItem = CatalogRepository.getInstance(context).findItemByName(currentGameType, name);
-        String iconUrl = (catalogItem != null) ? catalogItem.getIconUrl() : null;
-        AvatarImageLoader.loadAvatar(context, iconUrl, name, ivAvatar, tvLetter);
+        String iconUrl = (catalogItem != null && catalogItem.getIconUrl() != null) ? catalogItem.getIconUrl().trim() : null;
+        boolean showAvatar = (rareType == RareType.LEGENDARY || rareType == RareType.EPIC)
+                && iconUrl != null && !iconUrl.isEmpty();
+        if (showAvatar) {
+            cardAvatar.setVisibility(View.VISIBLE);
+            String letter = !name.isEmpty() ? String.valueOf(name.charAt(0)).toUpperCase(java.util.Locale.ROOT) : "•";
+            tvLetter.setText(letter);
+            AvatarImageLoader.loadAvatar(context, iconUrl, name, ivAvatar, tvLetter);
+        } else {
+            cardAvatar.setVisibility(View.GONE);
+            if (tvName.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tvName.getLayoutParams();
+                lp.topMargin = 0;
+                tvName.setLayoutParams(lp);
+            }
+        }
 
         BannerInfo bannerInfo = currentGameType.getBannerInfo(pull.getBannerType());
         boolean bannerHas5050 = bannerInfo != null && bannerInfo.hasFiftyFifty();
@@ -1264,7 +1471,7 @@ public class JournalView extends Fragment {
 
         btnEdit.setOnClickListener(v -> {
             dialog.dismiss();
-            showWishDialog(pull, null, false);
+            showWishDialog(pull);
         });
 
         btnDuplicate.setOnClickListener(v -> {
@@ -1299,7 +1506,7 @@ public class JournalView extends Fragment {
     }
 
     @SuppressLint("SetTextI18n")
-    private void showWishDialog(@Nullable Pull wishToEdit, @Nullable String defaultRarity, boolean isBatch) {
+    private void showWishDialog(@Nullable Pull wishToEdit) {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
         @SuppressLint("InflateParams") View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_pull_record, null);
         dialog.setContentView(dialogView);
@@ -1767,9 +1974,9 @@ public class JournalView extends Fragment {
             btnSave.setText(getString(R.string.add_pull));
             selectedDate[0] = LocalDate.now();
 
-            if (getString(R.string.five_star).equalsIgnoreCase(defaultRarity)) {
+            if (getString(R.string.five_star).equalsIgnoreCase(null)) {
                 toggleRarity.check(R.id.btn_rare_5);
-            } else if (getString(R.string.four_star).equalsIgnoreCase(defaultRarity)) {
+            } else if (getString(R.string.four_star).equalsIgnoreCase(null)) {
                 toggleRarity.check(R.id.btn_rare_4);
             } else {
                 toggleRarity.check(R.id.btn_rare_3);
@@ -1920,8 +2127,7 @@ public class JournalView extends Fragment {
                     selectedDate[0],
                     dropType,
                     dropRare,
-                    selectedPityStatus,
-                    isBatch
+                    selectedPityStatus
             );
             dialog.dismiss();
         });

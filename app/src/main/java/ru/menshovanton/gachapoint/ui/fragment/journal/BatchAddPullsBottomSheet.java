@@ -1,0 +1,1232 @@
+package ru.menshovanton.gachapoint.ui.fragment.journal;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.fragment.app.FragmentManager;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.transition.ChangeBounds;
+import androidx.transition.Fade;
+import androidx.transition.TransitionManager;
+import androidx.transition.TransitionSet;
+
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.slider.Slider;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
+import ru.menshovanton.gachapoint.domain.enums.BannerType;
+import ru.menshovanton.gachapoint.domain.enums.GameType;
+import ru.menshovanton.gachapoint.domain.enums.PityStatus;
+import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.models.BannerInfo;
+import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
+import ru.menshovanton.gachapoint.domain.models.CatalogItem;
+import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
+import ru.menshovanton.gachapoint.ui.common.HapticHelper;
+
+public class BatchAddPullsBottomSheet {
+
+    private static final int MAX_PULLS_COUNT = 9999;
+    private static final int[] PRESET_COUNTS = {1, 10, 50, 100};
+
+    private static class RareDropEntry {
+        String name;
+        @Nullable String iconUrl;
+        boolean isFiveStar;
+        PityStatus pityStatus;
+        int positionInBatch;
+    }
+
+    private final Context context;
+    private final FragmentManager fragmentManager;
+    private final JournalViewModel viewModel;
+    private final GameType gameType;
+    private final BannerType resolvedBannerType;
+    private final boolean bannerHas5050;
+    private final boolean isCharacterBanner;
+    private final boolean isWeaponBanner;
+    private final boolean isStandardBanner;
+    private final CatalogRepository catalogRepo;
+    private final List<CatalogItem> catalogItems;
+    private final DateTimeFormatter displayFormatter;
+    private final DateTimeFormatter dbFormatter;
+
+    private BottomSheetDialog dialog;
+    private View dialogView;
+    private View llMainView;
+    private View llPickerView;
+
+    private TextView tvDate;
+    private MaterialButton btnCountMinus;
+    private EditText etCountCustom;
+    private MaterialButton btnCountPlus;
+    private final MaterialCardView[] presetChips = new MaterialCardView[PRESET_COUNTS.length];
+    private final TextView[] presetLabels = new TextView[PRESET_COUNTS.length];
+    private LinearLayout llRareDropsList;
+    private LinearLayout llSummaryPills;
+    private MaterialButton btnSave;
+
+    private TextView tvPickerTitle;
+    private LinearLayout llPickerChips;
+    private View llPickerCustomContainer;
+    private ImageView ivPickerCustomChevron;
+    private MaterialAutoCompleteTextView etPickerCustomName;
+    private View llPickerCatalogMatchInfo;
+    private ImageView ivPickerMatchAvatar;
+    private TextView tvPickerMatchLetter;
+    private TextView tvPickerMatchInfo;
+
+    private LocalDate selectedDate = LocalDate.now();
+    private BannerScheduleItem selectedBannerSchedule;
+    private int totalPulls;
+    private int expandedDropIndex = -1;
+    private boolean isProgrammaticCountUpdate = false;
+    private boolean pickerIsFiveStar = true;
+    private final List<RareDropEntry> rareDrops = new ArrayList<>();
+
+    private BatchAddPullsBottomSheet(@NonNull Context context,
+                                     @NonNull FragmentManager fragmentManager,
+                                     @NonNull JournalViewModel viewModel,
+                                     int initialCount) {
+        this.context = context;
+        this.fragmentManager = fragmentManager;
+        this.viewModel = viewModel;
+        this.gameType = viewModel.getCurrentGameType();
+        BannerInfo bannerInfo = this.gameType.getBannerInfo(viewModel.getCurrentBannerType());
+        this.resolvedBannerType = bannerInfo != null ? bannerInfo.getType() : BannerType.EVENT;
+        this.bannerHas5050 = bannerInfo != null && bannerInfo.hasFiftyFifty();
+        this.isCharacterBanner = resolvedBannerType == BannerType.EVENT;
+        this.isWeaponBanner = resolvedBannerType == BannerType.WEAPON;
+        this.isStandardBanner = resolvedBannerType == BannerType.STANDARD
+                || resolvedBannerType == BannerType.BEGINNER;
+        this.catalogRepo = CatalogRepository.getInstance(context);
+        this.catalogItems = catalogRepo.getItemsForGame(this.gameType);
+        this.displayFormatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.getDefault());
+        this.dbFormatter = DateTimeFormatter.ISO_LOCAL_DATE;
+        this.totalPulls = Math.max(1, Math.min(MAX_PULLS_COUNT, initialCount));
+    }
+
+    public static void show(@NonNull Context context,
+                            @NonNull FragmentManager fragmentManager,
+                            @NonNull JournalViewModel viewModel,
+                            int initialCount) {
+        new BatchAddPullsBottomSheet(context, fragmentManager, viewModel, initialCount).showInternal();
+    }
+
+    @SuppressLint("InflateParams")
+    private void showInternal() {
+        dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_batch_add_pulls, null);
+        dialog.setContentView(dialogView);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
+        dialog.setOnShowListener(d -> {
+            BottomSheetDialog bsd = (BottomSheetDialog) d;
+            FrameLayout bottomSheet = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+            }
+        });
+
+        bindViews();
+        setupDateSection();
+        setupCountSection();
+        setupRareDropButtons();
+        setupPickerView();
+        setupSaveButton();
+
+        syncCountUi();
+        renderRareDropsList();
+        updateSaveButtonText();
+
+        dialog.show();
+    }
+
+    private void bindViews() {
+        llMainView = dialogView.findViewById(R.id.ll_batch_main_view);
+        llPickerView = dialogView.findViewById(R.id.ll_batch_picker_view);
+
+        ImageButton btnClose = dialogView.findViewById(R.id.btn_batch_close);
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        tvDate = dialogView.findViewById(R.id.tv_batch_date);
+        btnCountMinus = dialogView.findViewById(R.id.btn_count_minus);
+        etCountCustom = dialogView.findViewById(R.id.et_count_custom);
+        btnCountPlus = dialogView.findViewById(R.id.btn_count_plus);
+
+        presetChips[0] = dialogView.findViewById(R.id.chip_preset_1);
+        presetChips[1] = dialogView.findViewById(R.id.chip_preset_10);
+        presetChips[2] = dialogView.findViewById(R.id.chip_preset_50);
+        presetChips[3] = dialogView.findViewById(R.id.chip_preset_100);
+        presetLabels[0] = dialogView.findViewById(R.id.tv_preset_1);
+        presetLabels[1] = dialogView.findViewById(R.id.tv_preset_10);
+        presetLabels[2] = dialogView.findViewById(R.id.tv_preset_50);
+        presetLabels[3] = dialogView.findViewById(R.id.tv_preset_100);
+
+        llRareDropsList = dialogView.findViewById(R.id.ll_rare_drops_list);
+        llSummaryPills = dialogView.findViewById(R.id.ll_batch_summary_pills);
+        btnSave = dialogView.findViewById(R.id.btn_batch_save);
+
+        tvPickerTitle = dialogView.findViewById(R.id.tv_picker_title);
+        llPickerChips = dialogView.findViewById(R.id.ll_picker_chips);
+        llPickerCustomContainer = dialogView.findViewById(R.id.ll_picker_custom_input_container);
+        ivPickerCustomChevron = dialogView.findViewById(R.id.iv_picker_custom_chevron);
+        etPickerCustomName = dialogView.findViewById(R.id.tiet_picker_drop_name);
+        llPickerCatalogMatchInfo = dialogView.findViewById(R.id.ll_picker_catalog_match_info);
+        ivPickerMatchAvatar = dialogView.findViewById(R.id.iv_picker_match_avatar);
+        tvPickerMatchLetter = dialogView.findViewById(R.id.tv_picker_match_letter);
+        tvPickerMatchInfo = dialogView.findViewById(R.id.tv_picker_match_info);
+    }
+
+    private void setupDateSection() {
+        tvDate.setText(selectedDate.format(displayFormatter));
+
+        View cardDate = dialogView.findViewById(R.id.card_batch_date);
+        cardDate.setOnClickListener(v -> {
+            long selectionEpochMilli = selectedDate
+                    .atStartOfDay(ZoneOffset.UTC)
+                    .toInstant()
+                    .toEpochMilli();
+
+            MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
+                    .setTitleText(context.getString(R.string.select_date))
+                    .setSelection(selectionEpochMilli)
+                    .setTheme(R.style.DatePicker_GachaPoint_MaterialCalendar)
+                    .build();
+
+            datePicker.addOnPositiveButtonClickListener(selection -> {
+                selectedDate = Instant.ofEpochMilli(selection)
+                        .atZone(ZoneId.of("UTC"))
+                        .toLocalDate();
+                tvDate.setText(selectedDate.format(displayFormatter));
+            });
+
+            datePicker.show(fragmentManager, "BATCH_DATE_PICKER");
+        });
+
+        MaterialButton btnCopyPrevDate = dialogView.findViewById(R.id.btn_batch_copy_prev_date);
+        boolean hasLatestPull = viewModel.getLatestPullDate() != null;
+        btnCopyPrevDate.setEnabled(hasLatestPull);
+        btnCopyPrevDate.setAlpha(hasLatestPull ? 1f : 0.45f);
+        btnCopyPrevDate.setOnClickListener(v -> {
+            LocalDate prevDate = viewModel.getLatestPullDate();
+            if (prevDate != null) {
+                selectedDate = prevDate;
+                tvDate.setText(selectedDate.format(displayFormatter));
+                HapticHelper.performClickHaptic(context, btnCopyPrevDate);
+            }
+        });
+
+        MaterialButton btnPickBannerDate = dialogView.findViewById(R.id.btn_batch_pick_banner_date);
+        BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(context);
+        boolean hasBanners = !bannerRepo.getBanners(gameType, resolvedBannerType).isEmpty()
+                || !bannerRepo.getBanners(gameType).isEmpty();
+        btnPickBannerDate.setEnabled(hasBanners);
+        btnPickBannerDate.setAlpha(hasBanners ? 1f : 0.45f);
+        btnPickBannerDate.setOnClickListener(v -> showBannerDatePickerDialog());
+    }
+
+    private void showBannerDatePickerDialog() {
+        BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(context);
+        List<BannerScheduleItem> banners = bannerRepo.getBanners(gameType, resolvedBannerType);
+        if (banners.isEmpty()) {
+            banners = bannerRepo.getBanners(gameType);
+        }
+        if (banners.isEmpty()) {
+            return;
+        }
+
+        BottomSheetDialog pickerDialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(context).inflate(R.layout.dialog_banner_picker, null);
+        pickerDialog.setContentView(sheetView);
+
+        RecyclerView rvBanners = sheetView.findViewById(R.id.rv_banner_picker);
+        ImageButton btnClose = sheetView.findViewById(R.id.btn_picker_close);
+        if (btnClose != null) btnClose.setOnClickListener(v -> pickerDialog.dismiss());
+
+        BannerPickerAdapter adapter = createAdapter(pickerDialog, banners);
+        rvBanners.setAdapter(adapter);
+
+        pickerDialog.show();
+    }
+
+    @NonNull
+    private BannerPickerAdapter createAdapter(BottomSheetDialog pickerDialog, List<BannerScheduleItem> banners) {
+        BannerPickerAdapter adapter = new BannerPickerAdapter(gameType, chosen -> {
+            selectedBannerSchedule = chosen;
+            try {
+                LocalDate start = LocalDate.parse(chosen.getStartDate(), dbFormatter);
+                LocalDate end = LocalDate.parse(chosen.getEndDate(), dbFormatter);
+                LocalDate now = LocalDate.now();
+                if (!now.isBefore(start) && !now.isAfter(end)) {
+                    selectedDate = now;
+                } else {
+                    selectedDate = start;
+                }
+            } catch (Exception e) {
+                selectedDate = LocalDate.now();
+            }
+            tvDate.setText(selectedDate.format(displayFormatter));
+            pickerDialog.dismiss();
+        });
+        adapter.setItems(banners);
+        return adapter;
+    }
+
+    private void setupCountSection() {
+        for (int i = 0; i < PRESET_COUNTS.length; i++) {
+            final int preset = PRESET_COUNTS[i];
+            presetChips[i].setOnClickListener(v -> {
+                applyTotalPulls(preset, true);
+                HapticHelper.performClickHaptic(context, v);
+            });
+        }
+
+        btnCountMinus.setOnClickListener(v -> {
+            int minAllowed = Math.max(1, rareDrops.size());
+            if (totalPulls > minAllowed) {
+                applyTotalPulls(totalPulls - 1, true);
+                HapticHelper.performClickHaptic(context, btnCountMinus);
+            }
+        });
+
+        btnCountPlus.setOnClickListener(v -> {
+            if (totalPulls < MAX_PULLS_COUNT) {
+                applyTotalPulls(totalPulls + 1, true);
+                HapticHelper.performClickHaptic(context, btnCountPlus);
+            }
+        });
+
+        etCountCustom.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (isProgrammaticCountUpdate) return;
+                String raw = s != null ? s.toString().trim() : "";
+                if (raw.isEmpty()) return;
+                try {
+                    int parsed = Integer.parseInt(raw);
+                    int minAllowed = Math.max(1, rareDrops.size());
+                    int clamped = Math.max(minAllowed, Math.min(MAX_PULLS_COUNT, parsed));
+                    if (clamped != totalPulls) {
+                        applyTotalPulls(clamped, false);
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+        });
+
+        etCountCustom.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) {
+                int minAllowed = Math.max(1, rareDrops.size());
+                if (totalPulls < minAllowed) {
+                    totalPulls = minAllowed;
+                }
+                syncCountUi();
+            }
+        });
+    }
+
+    private void applyTotalPulls(int newCount, boolean updateEditText) {
+        int minAllowed = Math.max(1, rareDrops.size());
+        totalPulls = Math.max(minAllowed, Math.min(MAX_PULLS_COUNT, newCount));
+        if (totalPulls == 1) {
+            expandedDropIndex = -1;
+        }
+        normalizeDropPositions();
+        if (updateEditText) {
+            updateCustomEditText(totalPulls);
+        }
+        updateStepperButtons();
+        updatePresetChipsState();
+        renderRareDropsList();
+        updateSaveButtonText();
+    }
+
+    private void syncCountUi() {
+        updateCustomEditText(totalPulls);
+        updateStepperButtons();
+        updatePresetChipsState();
+    }
+
+    private void updatePresetChipsState() {
+        int activeBg = ContextCompat.getColor(context, R.color.badge_blue_bg);
+        int activeStroke = ContextCompat.getColor(context, R.color.check);
+        int normalBg = ContextCompat.getColor(context, R.color.pull_row_bg);
+        int normalStroke = ContextCompat.getColor(context, R.color.pull_row_stroke);
+        int normalText = ContextCompat.getColor(context, R.color.text);
+
+        for (int i = 0; i < PRESET_COUNTS.length; i++) {
+            boolean isActive = totalPulls == PRESET_COUNTS[i];
+            presetChips[i].setCardBackgroundColor(ColorStateList.valueOf(isActive ? activeBg : normalBg));
+            presetChips[i].setStrokeColor(ColorStateList.valueOf(isActive ? activeStroke : normalStroke));
+            presetLabels[i].setTextColor(isActive ? activeStroke : normalText);
+        }
+    }
+
+    private void updateCustomEditText(int value) {
+        isProgrammaticCountUpdate = true;
+        String text = String.valueOf(value);
+        if (!text.equals(etCountCustom.getText().toString())) {
+            etCountCustom.setText(text);
+            etCountCustom.setSelection(text.length());
+        }
+        isProgrammaticCountUpdate = false;
+    }
+
+    private void updateStepperButtons() {
+        int minAllowed = Math.max(1, rareDrops.size());
+        boolean canMinus = totalPulls > minAllowed;
+        btnCountMinus.setEnabled(canMinus);
+        btnCountMinus.setAlpha(canMinus ? 1f : 0.45f);
+        boolean canPlus = totalPulls < MAX_PULLS_COUNT;
+        btnCountPlus.setEnabled(canPlus);
+        btnCountPlus.setAlpha(canPlus ? 1f : 0.45f);
+    }
+
+    private void setupRareDropButtons() {
+        MaterialButton btnFive = dialogView.findViewById(R.id.btn_add_five_star);
+        MaterialButton btnFour = dialogView.findViewById(R.id.btn_add_four_star);
+
+        String fiveLabel = Rarity.LEGENDARY.getDisplayRank(gameType, context);
+        String fourLabel = Rarity.EPIC.getDisplayRank(gameType, context);
+
+        btnFive.setText(context.getString(R.string.batch_add_rarity_format, fiveLabel));
+        btnFive.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
+        btnFour.setText(context.getString(R.string.batch_add_rarity_format, fourLabel));
+        btnFour.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
+
+        btnFive.setOnClickListener(v -> openItemPicker(true));
+        btnFour.setOnClickListener(v -> openItemPicker(false));
+    }
+
+    private void setupPickerView() {
+        ImageButton btnBack = dialogView.findViewById(R.id.btn_picker_back);
+        ImageButton btnClose = dialogView.findViewById(R.id.btn_picker_close);
+        View btnToggleCustom = dialogView.findViewById(R.id.btn_picker_toggle_custom_name);
+        MaterialButton btnConfirmCustom = dialogView.findViewById(R.id.btn_picker_confirm_custom);
+
+        btnBack.setOnClickListener(v -> closeItemPicker());
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        int dropDownHeight = (int) (200 * context.getResources().getDisplayMetrics().density);
+        etPickerCustomName.setDropDownHeight(dropDownHeight);
+
+        CatalogAutoCompleteAdapter autoAdapter = new CatalogAutoCompleteAdapter(context, catalogItems);
+        etPickerCustomName.setAdapter(autoAdapter);
+        etPickerCustomName.setOnItemClickListener((parent, view, position, id) -> {
+            CatalogItem selectedItem = autoAdapter.getItem(position);
+            if (selectedItem != null) {
+                String resolvedName = selectedItem.getName(context);
+                etPickerCustomName.setText(resolvedName, false);
+                updatePickerCatalogMatch();
+                HapticHelper.performClickHaptic(context, etPickerCustomName);
+            }
+        });
+
+        etPickerCustomName.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                updatePickerCatalogMatch();
+            }
+        });
+
+        etPickerCustomName.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                confirmCustomPickerEntry();
+                return true;
+            }
+            return false;
+        });
+
+        btnConfirmCustom.setOnClickListener(v -> confirmCustomPickerEntry());
+
+        btnToggleCustom.setOnClickListener(v -> {
+            boolean isVis = llPickerCustomContainer.getVisibility() == View.VISIBLE;
+            beginSheetTransition();
+            llPickerCustomContainer.setVisibility(isVis ? View.GONE : View.VISIBLE);
+            ivPickerCustomChevron.animate().rotation(isVis ? 0f : 180f).setDuration(260).start();
+            if (!isVis) {
+                etPickerCustomName.requestFocus();
+            }
+        });
+    }
+
+    private void openItemPicker(boolean isFiveStar) {
+        this.pickerIsFiveStar = isFiveStar;
+        String rarityRank = (isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC).getDisplayRank(gameType, context);
+        tvPickerTitle.setText(context.getString(R.string.batch_picker_title_format, rarityRank));
+
+        etPickerCustomName.setText("", false);
+        llPickerCustomContainer.setVisibility(View.GONE);
+        ivPickerCustomChevron.setRotation(0f);
+        llPickerCatalogMatchInfo.setVisibility(View.GONE);
+
+        populatePickerChips(isFiveStar);
+
+        beginSheetTransition();
+        llMainView.setVisibility(View.GONE);
+        llPickerView.setVisibility(View.VISIBLE);
+    }
+
+    private void closeItemPicker() {
+        beginSheetTransition();
+        llPickerView.setVisibility(View.GONE);
+        llMainView.setVisibility(View.VISIBLE);
+    }
+
+    private void confirmCustomPickerEntry() {
+        String rawName = etPickerCustomName.getText() != null ? etPickerCustomName.getText().toString().trim() : "";
+        if (rawName.isEmpty()) {
+            rawName = context.getString(R.string.default_pull_content);
+        }
+        CatalogItem matched = catalogRepo.findItemByName(gameType, rawName);
+        String finalName = matched != null ? matched.getName(context) : rawName;
+        String iconUrl = matched != null ? matched.getIconUrl() : null;
+        addRareDropToCart(finalName, iconUrl, pickerIsFiveStar);
+        closeItemPicker();
+    }
+
+    private void updatePickerCatalogMatch() {
+        String currentText = etPickerCustomName.getText() != null ? etPickerCustomName.getText().toString().trim() : "";
+        if (currentText.isEmpty()) {
+            llPickerCatalogMatchInfo.setVisibility(View.GONE);
+            return;
+        }
+        CatalogItem matched = catalogRepo.findItemByName(gameType, currentText);
+        llPickerCatalogMatchInfo.setVisibility(View.VISIBLE);
+        if (matched != null) {
+            String rRank = matched.isFiveStar()
+                    ? context.getString(R.string.five_star)
+                    : (matched.isFourStar() ? context.getString(R.string.four_star) : context.getString(R.string.three_star));
+            tvPickerMatchInfo.setText(String.format(context.getString(R.string.journal_catalog_matched), matched.getName(context) + " (" + rRank + ")"));
+            tvPickerMatchInfo.setTextColor(ContextCompat.getColor(context, R.color.check));
+            String letter = !matched.getName(context).isEmpty()
+                    ? String.valueOf(matched.getName(context).charAt(0)).toUpperCase(Locale.ROOT)
+                    : "•";
+            tvPickerMatchLetter.setText(letter);
+            AvatarImageLoader.loadAvatar(context, matched.getIconUrl(), matched.getName(context), ivPickerMatchAvatar, tvPickerMatchLetter);
+        } else {
+            tvPickerMatchInfo.setText(R.string.journal_custom_name_hint);
+            tvPickerMatchInfo.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            ivPickerMatchAvatar.setVisibility(View.GONE);
+            tvPickerMatchLetter.setVisibility(View.VISIBLE);
+            tvPickerMatchLetter.setText("?");
+        }
+    }
+
+    private void populatePickerChips(boolean isFive) {
+        llPickerChips.removeAllViews();
+
+        BannerScheduleItem activeBanner = resolveBannerForDate(selectedDate);
+        List<String> featuredFives = (activeBanner != null && !isStandardBanner) ? activeBanner.getFeaturedFiveStars(context) : Collections.emptyList();
+        List<String> featuredFours = (activeBanner != null && !isStandardBanner) ? activeBanner.getFeaturedFourStars(context) : Collections.emptyList();
+
+        List<CatalogItem> filtered = new ArrayList<>();
+        List<CatalogItem> priorityList = new ArrayList<>();
+        List<CatalogItem> others = new ArrayList<>();
+        Set<String> addedNames = new HashSet<>();
+
+        if (isFive) {
+            for (String featName : featuredFives) {
+                CatalogItem featItem = catalogRepo.findItemByName(gameType, featName);
+                if (featItem != null && featItem.isFiveStar() && addedNames.add(featItem.getName())) {
+                    priorityList.add(featItem);
+                }
+            }
+            List<CatalogItem> otherChars = new ArrayList<>();
+            List<CatalogItem> otherNonChars = new ArrayList<>();
+            for (CatalogItem item : catalogItems) {
+                if (item.isFiveStar() && item.isStandard()) {
+                    if (isCharacterBanner && !item.getType().equalsIgnoreCase("CHARACTER")) continue;
+                    if (isWeaponBanner && !item.getType().equalsIgnoreCase("WEAPON")) continue;
+                    if (addedNames.add(item.getName())) {
+                        if (item.getType().equalsIgnoreCase("CHARACTER")) {
+                            otherChars.add(item);
+                        } else {
+                            otherNonChars.add(item);
+                        }
+                    }
+                }
+            }
+            if (isWeaponBanner) {
+                others.addAll(otherNonChars);
+                others.addAll(otherChars);
+            } else {
+                others.addAll(otherChars);
+                others.addAll(otherNonChars);
+            }
+        } else {
+            for (String fourName : featuredFours) {
+                CatalogItem fourItem = catalogRepo.findItemByName(gameType, fourName);
+                if (fourItem != null && fourItem.isFourStar() && addedNames.add(fourItem.getName())) {
+                    priorityList.add(fourItem);
+                }
+            }
+            if (priorityList.isEmpty() || isStandardBanner) {
+                List<CatalogItem> otherChars = new ArrayList<>();
+                List<CatalogItem> otherNonChars = new ArrayList<>();
+                for (CatalogItem item : catalogItems) {
+                    if (item.isFourStar() && item.isStandard() && addedNames.add(item.getName())) {
+                        if (item.getType().equalsIgnoreCase("CHARACTER")) {
+                            otherChars.add(item);
+                        } else {
+                            otherNonChars.add(item);
+                        }
+                    }
+                }
+                if (isWeaponBanner) {
+                    others.addAll(otherNonChars);
+                    others.addAll(otherChars);
+                } else {
+                    others.addAll(otherChars);
+                    others.addAll(otherNonChars);
+                }
+            }
+        }
+
+        filtered.addAll(priorityList);
+        filtered.addAll(others);
+
+        for (CatalogItem item : filtered) {
+            View chipView = LayoutInflater.from(context).inflate(R.layout.item_drop_chip, llPickerChips, false);
+            MaterialCardView cardChip = chipView.findViewById(R.id.card_chip);
+            TextView tvName = chipView.findViewById(R.id.tv_chip_name);
+            TextView tvLetter = chipView.findViewById(R.id.tv_chip_letter);
+            ImageView ivAvatar = chipView.findViewById(R.id.iv_chip_avatar);
+
+            String itemName = item.getName(context);
+            tvName.setText(itemName);
+            AvatarImageLoader.loadAvatar(context, item.getIconUrl(), itemName, ivAvatar, tvLetter);
+
+            cardChip.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, cardChip);
+                addRareDropToCart(itemName, item.getIconUrl(), isFive);
+                closeItemPicker();
+            });
+
+            llPickerChips.addView(chipView);
+        }
+    }
+
+    @Nullable
+    private BannerScheduleItem resolveBannerForDate(LocalDate date) {
+        if (isStandardBanner
+                || resolvedBannerType == BannerType.BANGBOO
+                || resolvedBannerType == BannerType.SPECIAL) {
+            return null;
+        }
+        if (selectedBannerSchedule != null) {
+            try {
+                LocalDate start = LocalDate.parse(selectedBannerSchedule.getStartDate(), dbFormatter);
+                LocalDate end = LocalDate.parse(selectedBannerSchedule.getEndDate(), dbFormatter);
+                if (!date.isBefore(start) && !date.isAfter(end)) {
+                    return selectedBannerSchedule;
+                }
+            } catch (Exception ignored) {}
+        }
+        BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(context);
+        BannerScheduleItem b = bannerRepo.getBannerForDate(gameType, resolvedBannerType, date);
+        return b != null ? b : bannerRepo.getCurrentBanner(gameType, resolvedBannerType);
+    }
+
+    private void addRareDropToCart(@NonNull String name, @Nullable String iconUrl, boolean isFiveStar) {
+        int newSize = rareDrops.size() + 1;
+        if (newSize > totalPulls) {
+            totalPulls = Math.min(MAX_PULLS_COUNT, newSize);
+            syncCountUi();
+        }
+
+        int pos = findNextFreePosition();
+        PityStatus defaultStatus = isFiveStar ? computeDefaultPityStatus(name, pos) : PityStatus.NONE;
+
+        RareDropEntry entry = new RareDropEntry();
+        entry.name = name;
+        entry.iconUrl = iconUrl;
+        entry.isFiveStar = isFiveStar;
+        entry.pityStatus = defaultStatus;
+        entry.positionInBatch = pos;
+        rareDrops.add(entry);
+
+        updateStepperButtons();
+        renderRareDropsList();
+        updateSaveButtonText();
+    }
+
+    private int findNextFreePosition() {
+        Set<Integer> used = new HashSet<>();
+        for (RareDropEntry entry : rareDrops) {
+            used.add(entry.positionInBatch);
+        }
+        for (int pos = totalPulls; pos >= 1; pos--) {
+            if (!used.contains(pos)) {
+                return pos;
+            }
+        }
+        return 1;
+    }
+
+    private void normalizeDropPositions() {
+        Set<Integer> used = new HashSet<>();
+        List<RareDropEntry> needReassign = new ArrayList<>();
+        for (RareDropEntry entry : rareDrops) {
+            if (entry.positionInBatch >= 1 && entry.positionInBatch <= totalPulls && !used.contains(entry.positionInBatch)) {
+                used.add(entry.positionInBatch);
+            } else {
+                needReassign.add(entry);
+            }
+        }
+        for (RareDropEntry entry : needReassign) {
+            for (int pos = totalPulls; pos >= 1; pos--) {
+                if (!used.contains(pos)) {
+                    entry.positionInBatch = pos;
+                    used.add(pos);
+                    break;
+                }
+            }
+        }
+    }
+
+    private PityStatus computeDefaultPityStatus(@NonNull String dropName, int newPosition) {
+        if (!bannerHas5050) {
+            return PityStatus.NONE;
+        }
+        boolean expectsGuaranteed = Boolean.TRUE.equals(viewModel.getIsGuaranteedLiveData().getValue());
+        List<RareDropEntry> sortedFiveStars = new ArrayList<>();
+        for (RareDropEntry entry : rareDrops) {
+            if (entry.isFiveStar && entry.positionInBatch < newPosition) {
+                sortedFiveStars.add(entry);
+            }
+        }
+        sortedFiveStars.sort(Comparator.comparingInt(e -> e.positionInBatch));
+        for (RareDropEntry prior : sortedFiveStars) {
+            if (prior.pityStatus == PityStatus.LOSS_50_50) {
+                expectsGuaranteed = true;
+            } else if (prior.pityStatus == PityStatus.WIN_50_50 || prior.pityStatus == PityStatus.GUARANTEED) {
+                expectsGuaranteed = false;
+            }
+        }
+
+        CatalogItem item = catalogRepo.findItemByName(gameType, dropName);
+        if (item != null && item.isFiveStar()) {
+            if (item.isStandard()) {
+                return PityStatus.LOSS_50_50;
+            }
+            return expectsGuaranteed ? PityStatus.GUARANTEED : PityStatus.WIN_50_50;
+        }
+
+        BannerScheduleItem activeBanner = resolveBannerForDate(selectedDate);
+        List<String> featuredFives = (activeBanner != null && !isStandardBanner)
+                ? activeBanner.getFeaturedFiveStars(context)
+                : Collections.emptyList();
+        boolean isFeatured = false;
+        for (String feat : featuredFives) {
+            if (feat != null && (feat.trim().equalsIgnoreCase(dropName)
+                    || CatalogRepository.cleanKey(feat).equals(CatalogRepository.cleanKey(dropName)))) {
+                isFeatured = true;
+                break;
+            }
+        }
+        boolean isStd = catalogRepo.isStandardFiveStar(gameType, dropName);
+
+        if (isStd) {
+            return PityStatus.LOSS_50_50;
+        }
+        if (isFeatured) {
+            return expectsGuaranteed ? PityStatus.GUARANTEED : PityStatus.WIN_50_50;
+        }
+        if (!featuredFives.isEmpty() && !dropName.isEmpty()) {
+            return PityStatus.LOSS_50_50;
+        }
+        return expectsGuaranteed ? PityStatus.GUARANTEED : PityStatus.WIN_50_50;
+    }
+
+    private void renderRareDropsList() {
+        if (rareDrops.isEmpty()) {
+            expandedDropIndex = -1;
+            llRareDropsList.setVisibility(View.GONE);
+            llRareDropsList.removeAllViews();
+            return;
+        }
+
+        if (expandedDropIndex >= rareDrops.size()) {
+            expandedDropIndex = -1;
+        }
+
+        llRareDropsList.setVisibility(View.VISIBLE);
+        llRareDropsList.removeAllViews();
+
+        for (int i = 0; i < rareDrops.size(); i++) {
+            RareDropEntry entry = rareDrops.get(i);
+            View row = LayoutInflater.from(context).inflate(R.layout.item_batch_rare_drop, llRareDropsList, false);
+
+            ImageView ivAvatar = row.findViewById(R.id.iv_drop_avatar);
+            TextView tvLetter = row.findViewById(R.id.tv_drop_letter);
+            TextView tvName = row.findViewById(R.id.tv_drop_name);
+            TextView tvRarity = row.findViewById(R.id.tv_drop_rarity);
+            MaterialCardView badgePity = row.findViewById(R.id.badge_drop_pity_status);
+            TextView tvPity = row.findViewById(R.id.tv_drop_pity_status);
+            MaterialCardView badgePos = row.findViewById(R.id.badge_drop_position);
+            TextView tvPos = row.findViewById(R.id.tv_drop_position);
+            ImageButton btnRemove = row.findViewById(R.id.btn_remove_drop);
+            View llPickerContainer = row.findViewById(R.id.ll_position_picker_container);
+
+            tvName.setText(entry.name);
+            AvatarImageLoader.loadAvatar(context, entry.iconUrl, entry.name, ivAvatar, tvLetter);
+
+            Rarity rarityEnum = entry.isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC;
+            tvRarity.setText(rarityEnum.getDisplayRank(gameType, context));
+            tvRarity.setTextColor(ContextCompat.getColor(context, entry.isFiveStar ? R.color.rare_legendary : R.color.rare_epic));
+
+            if (entry.isFiveStar && bannerHas5050) {
+                badgePity.setVisibility(View.VISIBLE);
+                applyPityBadgeStyle(badgePity, tvPity, entry.pityStatus);
+                badgePity.setOnClickListener(v -> {
+                    entry.pityStatus = nextPityStatus(entry.pityStatus);
+                    applyPityBadgeStyle(badgePity, tvPity, entry.pityStatus);
+                    HapticHelper.performClickHaptic(context, badgePity);
+                });
+            } else {
+                badgePity.setVisibility(View.GONE);
+            }
+
+            final int index = i;
+            if (totalPulls > 1) {
+                badgePos.setVisibility(View.VISIBLE);
+                tvPos.setText(context.getString(R.string.batch_position_format, entry.positionInBatch));
+                boolean isExpanded = (expandedDropIndex == index);
+                badgePos.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(
+                        context, isExpanded ? R.color.badge_blue_bg : R.color.pull_pity_badge_bg)));
+                tvPos.setTextColor(ContextCompat.getColor(
+                        context, isExpanded ? R.color.check : R.color.text_secondary));
+
+                badgePos.setOnClickListener(v -> {
+                    beginSheetTransition();
+                    expandedDropIndex = (expandedDropIndex == index) ? -1 : index;
+                    HapticHelper.performClickHaptic(context, badgePos);
+                    renderRareDropsList();
+                });
+
+                if (isExpanded) {
+                    llPickerContainer.setVisibility(View.VISIBLE);
+                    setupInlinePositionPicker(row, entry, tvPos);
+                } else {
+                    llPickerContainer.setVisibility(View.GONE);
+                }
+            } else {
+                badgePos.setVisibility(View.GONE);
+                llPickerContainer.setVisibility(View.GONE);
+            }
+
+            btnRemove.setOnClickListener(v -> {
+                beginSheetTransition();
+                rareDrops.remove(index);
+                if (expandedDropIndex == index) {
+                    expandedDropIndex = -1;
+                } else if (expandedDropIndex > index) {
+                    expandedDropIndex--;
+                }
+                updateStepperButtons();
+                renderRareDropsList();
+                updateSaveButtonText();
+            });
+
+            llRareDropsList.addView(row);
+        }
+    }
+
+    private void setupInlinePositionPicker(@NonNull View row, @NonNull RareDropEntry target, @NonNull TextView tvPosBadge) {
+        View llGrid = row.findViewById(R.id.ll_position_grid);
+        View llSliderContainer = row.findViewById(R.id.ll_position_slider_container);
+
+        if (totalPulls <= 10) {
+            llGrid.setVisibility(View.VISIBLE);
+            llSliderContainer.setVisibility(View.GONE);
+            populatePositionGrid(row, target);
+        } else {
+            llGrid.setVisibility(View.GONE);
+            llSliderContainer.setVisibility(View.VISIBLE);
+            setupPositionSliderAndStepper(row, target, tvPosBadge);
+        }
+    }
+
+    private void populatePositionGrid(@NonNull View row, @NonNull RareDropEntry target) {
+        LinearLayout row1 = row.findViewById(R.id.ll_pos_row_1);
+        LinearLayout row2 = row.findViewById(R.id.ll_pos_row_2);
+        row1.removeAllViews();
+        row2.removeAllViews();
+        row2.setVisibility(totalPulls > 5 ? View.VISIBLE : View.GONE);
+
+        int activeBg = ContextCompat.getColor(context, R.color.badge_blue_bg);
+        int activeStroke = ContextCompat.getColor(context, R.color.check);
+        int occupiedBg = ContextCompat.getColor(context, R.color.pull_pity_badge_bg);
+        int occupiedStroke = ContextCompat.getColor(context, R.color.pull_row_stroke);
+        int normalBg = ContextCompat.getColor(context, R.color.pull_row_bg);
+        int normalStroke = ContextCompat.getColor(context, R.color.pull_row_stroke);
+        int normalText = ContextCompat.getColor(context, R.color.text);
+        int secondaryText = ContextCompat.getColor(context, R.color.text_secondary);
+
+        float density = context.getResources().getDisplayMetrics().density;
+        int heightPx = (int) (34 * density);
+        int gapPx = (int) (6 * density);
+        int radiusPx = (int) (10 * density);
+
+        int row1Count = Math.min(5, totalPulls);
+        for (int pos = 1; pos <= totalPulls; pos++) {
+            LinearLayout parentRow = pos <= 5 ? row1 : row2;
+            int colIndex = pos <= 5 ? pos - 1 : pos - 6;
+            int rowSize = pos <= 5 ? row1Count : 5;
+
+            MaterialCardView cell = new MaterialCardView(context);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, heightPx, 1f);
+            if (colIndex < rowSize - 1) {
+                lp.setMarginEnd(gapPx);
+            }
+            cell.setLayoutParams(lp);
+            cell.setRadius(radiusPx);
+            cell.setCardElevation(0f);
+            cell.setStrokeWidth((int) density);
+            cell.setClickable(true);
+            cell.setFocusable(true);
+
+            RareDropEntry occupant = findDropAtPosition(pos);
+            boolean isCurrent = pos == target.positionInBatch;
+            boolean isOccupiedByOther = occupant != null && occupant != target;
+
+            cell.setCardBackgroundColor(ColorStateList.valueOf(
+                    isCurrent ? activeBg : (isOccupiedByOther ? occupiedBg : normalBg)));
+            cell.setStrokeColor(ColorStateList.valueOf(
+                    isCurrent ? activeStroke : (isOccupiedByOther ? occupiedStroke : normalStroke)));
+
+            TextView tv = new TextView(context);
+            tv.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            tv.setGravity(Gravity.CENTER);
+            tv.setText(String.valueOf(pos));
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            tv.setTypeface(tvPosTypeface(), android.graphics.Typeface.BOLD);
+            tv.setIncludeFontPadding(false);
+            tv.setTextColor(isCurrent ? activeStroke : (isOccupiedByOther ? secondaryText : normalText));
+            cell.addView(tv);
+
+            final int chosenPos = pos;
+            cell.setOnClickListener(v -> {
+                swapTargetPosition(target, chosenPos);
+                HapticHelper.performClickHaptic(context, cell);
+                renderRareDropsList();
+            });
+
+            parentRow.addView(cell);
+        }
+
+        if (totalPulls > 5 && totalPulls < 10) {
+            for (int empty = totalPulls + 1; empty <= 10; empty++) {
+                View spacer = new View(context);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, heightPx, 1f);
+                if (empty < 10) {
+                    lp.setMarginEnd(gapPx);
+                }
+                spacer.setLayoutParams(lp);
+                row2.addView(spacer);
+            }
+        }
+    }
+
+    private android.graphics.Typeface tvPosTypeface() {
+        return tvDate != null ? tvDate.getTypeface() : null;
+    }
+
+    private void setupPositionSliderAndStepper(@NonNull View row, @NonNull RareDropEntry target, @NonNull TextView tvPosBadge) {
+        Slider slider = row.findViewById(R.id.slider_position);
+        MaterialButton btnMinus = row.findViewById(R.id.btn_pos_minus);
+        EditText etPos = row.findViewById(R.id.et_pos_custom);
+        MaterialButton btnPlus = row.findViewById(R.id.btn_pos_plus);
+
+        final boolean[] isProgrammatic = {true};
+        slider.setValueFrom(1f);
+        slider.setValueTo((float) totalPulls);
+        slider.setValue((float) Math.max(1, Math.min(totalPulls, target.positionInBatch)));
+        etPos.setText(String.valueOf(target.positionInBatch));
+        isProgrammatic[0] = false;
+
+        Runnable updateButtonsState = () -> {
+            int pos = target.positionInBatch;
+            btnMinus.setEnabled(pos > 1);
+            btnMinus.setAlpha(pos > 1 ? 1f : 0.45f);
+            btnPlus.setEnabled(pos < totalPulls);
+            btnPlus.setAlpha(pos < totalPulls ? 1f : 0.45f);
+        };
+        updateButtonsState.run();
+
+        slider.addOnChangeListener((s, value, fromUser) -> {
+            if (!fromUser || isProgrammatic[0]) return;
+            int pos = Math.max(1, Math.min(totalPulls, Math.round(value)));
+            tvPosBadge.setText(context.getString(R.string.batch_position_format, pos));
+            isProgrammatic[0] = true;
+            etPos.setText(String.valueOf(pos));
+            etPos.setSelection(etPos.getText().length());
+            isProgrammatic[0] = false;
+        });
+
+        slider.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
+            @Override
+            public void onStartTrackingTouch(@NonNull Slider s) {}
+
+            @Override
+            public void onStopTrackingTouch(@NonNull Slider s) {
+                int chosenPos = Math.max(1, Math.min(totalPulls, Math.round(s.getValue())));
+                if (chosenPos != target.positionInBatch) {
+                    swapTargetPosition(target, chosenPos);
+                    renderRareDropsList();
+                }
+            }
+        });
+
+        btnMinus.setOnClickListener(v -> {
+            if (target.positionInBatch > 1) {
+                swapTargetPosition(target, target.positionInBatch - 1);
+                HapticHelper.performClickHaptic(context, btnMinus);
+                renderRareDropsList();
+            }
+        });
+
+        btnPlus.setOnClickListener(v -> {
+            if (target.positionInBatch < totalPulls) {
+                swapTargetPosition(target, target.positionInBatch + 1);
+                HapticHelper.performClickHaptic(context, btnPlus);
+                renderRareDropsList();
+            }
+        });
+
+        etPos.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (isProgrammatic[0]) return;
+                String raw = s != null ? s.toString().trim() : "";
+                if (raw.isEmpty()) return;
+                try {
+                    int parsed = Integer.parseInt(raw);
+                    int clamped = Math.max(1, Math.min(totalPulls, parsed));
+                    if (clamped != target.positionInBatch) {
+                        swapTargetPosition(target, clamped);
+                        isProgrammatic[0] = true;
+                        slider.setValue((float) clamped);
+                        tvPosBadge.setText(context.getString(R.string.batch_position_format, clamped));
+                        isProgrammatic[0] = false;
+                        updateButtonsState.run();
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+        });
+
+        etPos.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                renderRareDropsList();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void swapTargetPosition(@NonNull RareDropEntry target, int chosenPos) {
+        int clamped = Math.max(1, Math.min(totalPulls, chosenPos));
+        RareDropEntry previousOccupant = findDropAtPosition(clamped);
+        if (previousOccupant != null && previousOccupant != target) {
+            previousOccupant.positionInBatch = target.positionInBatch;
+        }
+        target.positionInBatch = clamped;
+    }
+
+    @Nullable
+    private RareDropEntry findDropAtPosition(int position) {
+        for (RareDropEntry entry : rareDrops) {
+            if (entry.positionInBatch == position) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private void applyPityBadgeStyle(MaterialCardView badge, TextView tv, PityStatus status) {
+        int bgColor;
+        int textColor;
+        int labelRes;
+        if (status == PityStatus.LOSS_50_50) {
+            bgColor = R.color.badge_red_bg;
+            textColor = R.color.missed;
+            labelRes = R.string.pity_status_loss;
+        } else if (status == PityStatus.GUARANTEED) {
+            bgColor = R.color.badge_blue_bg;
+            textColor = R.color.check;
+            labelRes = R.string.pity_status_guaranteed;
+        } else {
+            bgColor = R.color.badge_green_bg;
+            textColor = R.color.checked;
+            labelRes = R.string.pity_status_win;
+        }
+        badge.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, bgColor)));
+        tv.setTextColor(ContextCompat.getColor(context, textColor));
+        tv.setText(labelRes);
+    }
+
+    private PityStatus nextPityStatus(PityStatus current) {
+        if (current == PityStatus.WIN_50_50) {
+            return PityStatus.LOSS_50_50;
+        }
+        if (current == PityStatus.LOSS_50_50) {
+            return PityStatus.GUARANTEED;
+        }
+        return PityStatus.WIN_50_50;
+    }
+
+    private void updateSaveButtonText() {
+        int fiveCount = 0;
+        int fourCount = 0;
+        for (RareDropEntry entry : rareDrops) {
+            if (entry.isFiveStar) {
+                fiveCount++;
+            } else {
+                fourCount++;
+            }
+        }
+        int threeCount = Math.max(0, totalPulls - fiveCount - fourCount);
+
+        String pullsWord = context.getResources().getQuantityString(R.plurals.batch_pulls_word, totalPulls, totalPulls);
+        btnSave.setText(context.getString(R.string.batch_save_title_format, pullsWord));
+
+        llSummaryPills.removeAllViews();
+        if (fiveCount > 0) {
+            String fiveLabel = Rarity.LEGENDARY.getDisplayRank(gameType, context);
+            addSummaryPill(
+                    context.getString(R.string.batch_drop_count_format, fiveCount, fiveLabel),
+                    ContextCompat.getColor(context, R.color.rare_legendary)
+            );
+        }
+        if (fourCount > 0) {
+            String fourLabel = Rarity.EPIC.getDisplayRank(gameType, context);
+            addSummaryPill(
+                    context.getString(R.string.batch_drop_count_format, fourCount, fourLabel),
+                    ContextCompat.getColor(context, R.color.rare_epic)
+            );
+        }
+        if (threeCount > 0) {
+            String threeLabel = Rarity.COMMON.getDisplayRank(gameType, context);
+            addSummaryPill(
+                    context.getString(R.string.batch_drop_count_format, threeCount, threeLabel),
+                    ContextCompat.getColor(context, R.color.check)
+            );
+        }
+    }
+
+    private void addSummaryPill(@NonNull String text, int accentColor) {
+        float density = context.getResources().getDisplayMetrics().density;
+        int padH = (int) (8 * density);
+        int padV = (int) (3 * density);
+        int gap = (int) (6 * density);
+
+        MaterialCardView pill = new MaterialCardView(context);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(gap);
+        pill.setLayoutParams(lp);
+        pill.setRadius(8 * density);
+        pill.setCardElevation(0f);
+        pill.setStrokeWidth(0);
+        pill.setCardBackgroundColor(ColorStateList.valueOf(ColorUtils.setAlphaComponent(accentColor, 31)));
+
+        TextView tv = new TextView(context);
+        tv.setPadding(padH, padV, padH, padV);
+        tv.setText(text);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        tv.setTypeface(tvPosTypeface(), android.graphics.Typeface.BOLD);
+        tv.setIncludeFontPadding(false);
+        tv.setTextColor(accentColor);
+        pill.addView(tv);
+
+        llSummaryPills.addView(pill);
+    }
+
+    private void setupSaveButton() {
+        btnSave.setOnClickListener(v -> {
+            List<JournalViewModel.BatchDropSpec> specs = new ArrayList<>(rareDrops.size());
+            for (RareDropEntry entry : rareDrops) {
+                String dropRare = (entry.isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC).getDisplayRank(gameType, context);
+                specs.add(new JournalViewModel.BatchDropSpec(
+                        entry.name,
+                        dropRare,
+                        entry.isFiveStar,
+                        entry.isFiveStar && bannerHas5050 ? entry.pityStatus : PityStatus.NONE,
+                        entry.positionInBatch
+                ));
+            }
+            viewModel.saveBatchPulls(selectedDate, totalPulls, specs);
+            dialog.dismiss();
+        });
+    }
+
+    private void beginSheetTransition() {
+        FrameLayout bottomSheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        ViewGroup transitionParent = bottomSheet != null ? bottomSheet : (dialogView instanceof ViewGroup ? (ViewGroup) dialogView : null);
+        if (transitionParent != null) {
+            TransitionSet set = new TransitionSet();
+            set.addTransition(new ChangeBounds());
+            set.addTransition(new Fade());
+            set.setDuration(220);
+            set.setInterpolator(new FastOutSlowInInterpolator());
+            TransitionManager.beginDelayedTransition(transitionParent, set);
+        }
+    }
+}

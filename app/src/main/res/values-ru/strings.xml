@@ -256,6 +256,9 @@
     <string name="pity_a_rank_title">Гарант A-ранга</string>
     <string name="pity_status_fifty_fifty">Шанс 50/50</string>
     <string name="pity_status_guaranteed_badge" formatted="false">Гарант 100%</string>
+    <string name="pity_status_fifty_fifty_short" formatted="false">50/50</string>
+    <string name="pity_status_guaranteed_short">Гарант</string>
+    <string name="sticky_pity_counter_format">%1$s %2$d/%3$d</string>
     <string name="pity_pull_at">%d-я крутка</string>
     <string name="dialog_select_drop_outcome">Результат дропа:</string>
     <string name="selected_count">Выбрано: %d</string>
@@ -532,6 +535,11 @@
     <string name="search_no_results_desc">Попробуйте изменить поисковый запрос</string>
     <string name="search_clear">Очистить поиск</string>
     <string name="a11y_btn_clear_search">Очистить поисковый запрос</string>
+    <string name="a11y_btn_search">Поиск</string>
+    <string name="a11y_btn_close_search">Закрыть поиск</string>
+    <string name="a11y_btn_select_banner">Выбрать баннер</string>
+    <string name="a11y_btn_import_export">Импорт и экспорт</string>
+    <string name="journal_import_export_coming_soon">Импорт и экспорт скоро появятся</string>
     <string name="a11y_btn_filter">Фильтры</string>
 
     <string name="banners_filter_section_type">Тип баннера</string>
@@ -921,4 +929,20 @@
     <string name="whats_new_item_support_desc">Упростили поддержку проекта через Boosty: добавили кнопку разового доната и обновили карточки уровней подписки.</string>
     <string name="whats_new_item_ui_title">Аккуратная вёрстка и отступы</string>
     <string name="whats_new_item_ui_desc">Увеличили отступы прокрутки в Журнале и Статистике, чтобы плавающие кнопки не перекрывали контент, и выровняли элементы в Настройках, Копилке и на Главной.</string>
+    <string name="batch_add_pulls_title">Добавить крутки</string>
+    <string name="batch_pulls_count_label">Количество круток</string>
+    <string name="batch_rare_drops_label">Выпавшие редкости</string>
+    <string name="batch_add_rarity_format">+ %1$s</string>
+    <string name="batch_picker_title_format">Выбрать %1$s</string>
+    <string name="batch_custom_name_apply">Добавить</string>
+    <string name="batch_position_format">#%1$d</string>
+    <string name="batch_summary_total_label">Итого:</string>
+    <string name="batch_save_title_format">Добавить %1$s</string>
+    <string name="batch_drop_count_format">%1$d× %2$s</string>
+    <plurals name="batch_pulls_word">
+        <item quantity="one">%d крутку</item>
+        <item quantity="few">%d крутки</item>
+        <item quantity="many">%d круток</item>
+        <item quantity="other">%d круток</item>
+    </plurals>
 </resources>

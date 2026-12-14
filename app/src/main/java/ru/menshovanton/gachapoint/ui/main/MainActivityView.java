@@ -311,25 +311,6 @@ public class MainActivityView extends AppCompatActivity {
         dialog.show();
     }
 
-    public interface OnWishCounterMenuClickListener {
-        void onAddOneAttempt();
-        void onAddTenAttempts();
-        void onAddFiveStarDrop();
-        void onAddFourStarDrop();
-    }
-
-    public void showWishCounterMenu(OnWishCounterMenuClickListener listener) {
-        final BottomSheetDialog dialog = new BottomSheetDialog(this, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-        dialog.setContentView(R.layout.wishes_counter_more_sheet);
-
-        setDialogClickListener(dialog, R.id.ll_add_one_attempt, listener::onAddOneAttempt);
-        setDialogClickListener(dialog, R.id.ll_add_ten_attempts, listener::onAddTenAttempts);
-        setDialogClickListener(dialog, R.id.ll_add_five_star_drop, listener::onAddFiveStarDrop);
-        setDialogClickListener(dialog, R.id.ll_add_four_start_drop, listener::onAddFourStarDrop);
-
-        dialog.show();
-    }
-
     private void setDialogClickListener(Dialog dialog, int viewId, Runnable action) {
         View view = dialog.findViewById(viewId);
         if (view != null) {

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingBottom="6dp">
+    android:paddingVertical="6dp">
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_pull"
@@ -42,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:minWidth="28dp"
+                    android:minWidth="32dp"
                     android:paddingHorizontal="6dp"
                     android:fontFamily="@font/genshin_font"
                     android:textColor="@color/text_secondary"
@@ -103,9 +103,10 @@
                 android:layout_marginEnd="8dp"
                 android:orientation="vertical"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/ll_date_container"
+                app:layout_constraintEnd_toStartOf="@+id/iv_drag_handle"
                 app:layout_constraintStart_toEndOf="@+id/dropRare"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_goneMarginEnd="0dp">
 
                 <TextView
                     android:id="@+id/dropType"
@@ -130,40 +131,6 @@
                     tools:textColor="@color/checked"
                     tools:visibility="visible"
                     tools:ignore="SmallSp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/ll_date_container"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="end"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/iv_drag_handle"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <TextView
-                    android:id="@+id/date"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/genshin_font"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
-                    tools:text="30.08.2026" />
-
-                <TextView
-                    android:id="@+id/tv_pull_patch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:fontFamily="@font/genshin_font"
-                    app:fontFamily="@font/genshin_font"
-                    android:textColor="@color/check"
-                    android:textSize="10sp"
-                    android:visibility="gone"
-                    tools:text="Патч 5.0"
-                    tools:visibility="visible" />
             </LinearLayout>
 
 

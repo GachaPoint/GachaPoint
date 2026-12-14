@@ -68,7 +68,8 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="16dp">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_details_avatar"
