@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,21 +15,22 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AutoCompleteTextView;
-import ru.menshovanton.gachapoint.ui.common.NoFilterArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.NumberPicker;
 import android.widget.RadioButton;
 import android.widget.TextView;
-import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.os.LocaleListCompat;
 import androidx.core.widget.CompoundButtonCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -39,59 +41,73 @@ import androidx.transition.TransitionManager;
 import androidx.transition.TransitionSet;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.Preferences;
-import ru.menshovanton.gachapoint.domain.enums.GameType;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.fragment.home.HomeWidgetsSheetDialog;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.main.MainActivityView;
+import ru.menshovanton.gachapoint.ui.onboarding.OnboardingActivity;
 
 public class SettingsView extends Fragment {
 
-    private Chip timeChip;
-    private View rowSelectTime;
-    private View rowNotificationChannels;
-    private View dividerNotificationChannels;
-    private View cardNotifPermissionWarning;
-    private View dividerPermWarning;
+    private interface OnSystemOptionChangedListener {
+        void onFollowSystem();
+        void onOptionSelected(int optionIndex);
+    }
+
+    private interface OnToggleChangedListener {
+        void onChanged(boolean isChecked);
+    }
+
+    private View rowGamesConfig;
+    private TextView tvGamesConfigDesc;
     private View rowHomeWidgets;
     private View rowPityGoal;
     private TextView tvPityGoalDesc;
+    private View rowThemeSelector;
+    private Chip chipThemeValue;
+    private View rowLangSelector;
+    private Chip chipLangValue;
+    private View rowVibro;
+    private MaterialSwitch vibrationSwitch;
     private View rowOnboarding;
-    private View rowConfigureGames;
-    private View rowDefaultGame;
-    private Chip chipDefaultGame;
 
-    private Button dbImportButton;
-    private Button dbExportButton;
-    private Button btnClearCache;
-    private TextView tvCacheDesc;
-    private ImageButton back;
-
+    private ViewGroup notificationCardContainer;
+    private View cardNotifPermissionWarning;
+    private View dividerPermWarning;
+    private View rowNotificationsMaster;
     private MaterialSwitch notificationsSwitch;
-    private MaterialSwitch switchNotifSubs;
-    private MaterialSwitch switchNotifDailies;
-    private MaterialSwitch switchNotifPromos;
-    private MaterialSwitch switchNotifBanners;
-    private View rowNotifSubs;
-    private View rowNotifDailies;
-    private View rowNotifPromos;
-    private View rowNotifBanners;
-    private Button btnResetData;
+    private View dividerSelectTime;
+    private View rowSelectTime;
+    private Chip timeChip;
+    private View dividerNotifTypes;
+    private View rowNotifTypes;
+    private TextView tvNotifTypesDesc;
+
+    private View rowExportDatabase;
+    private View rowImportDatabase;
+    private View rowClearCache;
+    private Chip chipCacheSize;
+    private View rowResetData;
+    private ImageButton back;
 
     private MainActivityView mainActivityView;
     private SettingsViewModel viewModel;
 
-    private AutoCompleteTextView themeSelector;
-    private AutoCompleteTextView languageSelector;
-
-    private MaterialSwitch vibrationSwitch;
+    private int currentThemeIndex = 0;
+    private int currentLangIndex = 0;
 
     private final ActivityResultLauncher<String> exportDbLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("*/*"), uri -> {
@@ -126,37 +142,38 @@ public class SettingsView extends Fragment {
         View view = inflater.inflate(R.layout.fragment_settings, container, false);
 
         mainActivityView = (MainActivityView) getActivity();
-        notificationsSwitch = view.findViewById(R.id.sm_notification_switch);
-        switchNotifSubs = view.findViewById(R.id.switch_notif_subs);
-        switchNotifDailies = view.findViewById(R.id.switch_notif_dailies);
-        switchNotifPromos = view.findViewById(R.id.switch_notif_promos);
-        switchNotifBanners = view.findViewById(R.id.switch_notif_banners);
-        rowNotifSubs = view.findViewById(R.id.row_notif_subs);
-        rowNotifDailies = view.findViewById(R.id.row_notif_dailies);
-        rowNotifPromos = view.findViewById(R.id.row_notif_promos);
-        rowNotifBanners = view.findViewById(R.id.row_notif_banners);
-        timeChip = view.findViewById(R.id.btn_time_chip);
-        rowSelectTime = view.findViewById(R.id.row_select_time);
-        rowNotificationChannels = view.findViewById(R.id.row_notification_channels);
-        dividerNotificationChannels = view.findViewById(R.id.divider_notification_channels);
-        cardNotifPermissionWarning = view.findViewById(R.id.card_notif_permission_warning);
-        dividerPermWarning = view.findViewById(R.id.divider_perm_warning);
+        back = view.findViewById(R.id.btn_back);
+
+        rowGamesConfig = view.findViewById(R.id.row_games_config);
+        tvGamesConfigDesc = view.findViewById(R.id.tv_games_config_desc);
         rowHomeWidgets = view.findViewById(R.id.row_home_widgets);
         rowPityGoal = view.findViewById(R.id.row_pity_goal);
         tvPityGoalDesc = view.findViewById(R.id.tv_pity_goal_desc);
-        rowOnboarding = view.findViewById(R.id.row_onboarding);
-        rowConfigureGames = view.findViewById(R.id.row_configure_games);
-        rowDefaultGame = view.findViewById(R.id.row_default_game);
-        chipDefaultGame = view.findViewById(R.id.chip_default_game);
-        dbImportButton = view.findViewById(R.id.btn_import_database);
-        dbExportButton = view.findViewById(R.id.btn_export_database);
-        btnClearCache = view.findViewById(R.id.btn_clear_cache);
-        btnResetData = view.findViewById(R.id.btn_reset_data);
-        tvCacheDesc = view.findViewById(R.id.tv_cache_desc);
-        back = view.findViewById(R.id.btn_back);
-        themeSelector = view.findViewById(R.id.mac_theme_selector);
-        languageSelector = view.findViewById(R.id.mac_lang_selector);
+        rowThemeSelector = view.findViewById(R.id.row_theme_selector);
+        chipThemeValue = view.findViewById(R.id.chip_theme_value);
+        rowLangSelector = view.findViewById(R.id.row_lang_selector);
+        chipLangValue = view.findViewById(R.id.chip_lang_value);
+        rowVibro = view.findViewById(R.id.row_vibro);
         vibrationSwitch = view.findViewById(R.id.sm_vibro_switch);
+        rowOnboarding = view.findViewById(R.id.row_onboarding);
+
+        notificationCardContainer = view.findViewById(R.id.mcv_notification_settings);
+        cardNotifPermissionWarning = view.findViewById(R.id.card_notif_permission_warning);
+        dividerPermWarning = view.findViewById(R.id.divider_perm_warning);
+        rowNotificationsMaster = view.findViewById(R.id.row_notifications_master);
+        notificationsSwitch = view.findViewById(R.id.sm_notification_switch);
+        dividerSelectTime = view.findViewById(R.id.divider_select_time);
+        rowSelectTime = view.findViewById(R.id.row_select_time);
+        timeChip = view.findViewById(R.id.btn_time_chip);
+        dividerNotifTypes = view.findViewById(R.id.divider_notif_types);
+        rowNotifTypes = view.findViewById(R.id.row_notif_types);
+        tvNotifTypesDesc = view.findViewById(R.id.tv_notif_types_desc);
+
+        rowExportDatabase = view.findViewById(R.id.row_export_database);
+        rowImportDatabase = view.findViewById(R.id.row_import_database);
+        rowClearCache = view.findViewById(R.id.row_clear_cache);
+        chipCacheSize = view.findViewById(R.id.chip_cache_size);
+        rowResetData = view.findViewById(R.id.row_reset_data);
 
         return view;
     }
@@ -165,413 +182,201 @@ public class SettingsView extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (themeSelector != null) {
-            themeSelector.dismissDropDown();
-            themeSelector.clearFocus();
-        }
-        if (languageSelector != null) {
-            languageSelector.dismissDropDown();
-            languageSelector.clearFocus();
-        }
-
         viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
 
         setupListeners();
-        setupThemesSelector();
-        setupLanguageSelector();
         observeViewModel();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        updateNotificationControlsState();
-    }
-
-    private void updateNotificationControlsState() {
-        if (getContext() == null) return;
-        boolean systemEnabled = androidx.core.app.NotificationManagerCompat.from(requireContext()).areNotificationsEnabled();
-        boolean appEnabled = Boolean.TRUE.equals(viewModel.getNotificationsEnabled().getValue());
-
-        if (cardNotifPermissionWarning != null) {
-            cardNotifPermissionWarning.setVisibility(systemEnabled ? View.GONE : View.VISIBLE);
-        }
-        if (dividerPermWarning != null) {
-            dividerPermWarning.setVisibility(systemEnabled ? View.GONE : View.VISIBLE);
-        }
-
-        if (notificationsSwitch != null) {
-            notificationsSwitch.setEnabled(systemEnabled);
-            notificationsSwitch.setAlpha(systemEnabled ? 1.0f : 0.4f);
-        }
-
-        boolean controlsEnabled = systemEnabled && appEnabled;
-        float alpha = controlsEnabled ? 1.0f : 0.4f;
-
-        if (rowSelectTime != null) {
-            rowSelectTime.setEnabled(controlsEnabled);
-            rowSelectTime.setAlpha(alpha);
-        }
-        if (timeChip != null) {
-            timeChip.setEnabled(controlsEnabled);
-        }
-
-        View[] rows = {rowNotifSubs, rowNotifDailies, rowNotifPromos, rowNotifBanners};
-        MaterialSwitch[] switches = {
-                switchNotifSubs, switchNotifDailies, switchNotifPromos, switchNotifBanners
-        };
-        for (View r : rows) {
-            if (r != null) {
-                r.setEnabled(controlsEnabled);
-                r.setAlpha(alpha);
-            }
-        }
-        for (MaterialSwitch s : switches) {
-            if (s != null) {
-                s.setEnabled(controlsEnabled);
-            }
-        }
-
-        if (rowNotificationChannels != null) {
-            rowNotificationChannels.setEnabled(systemEnabled);
-            rowNotificationChannels.setAlpha(systemEnabled ? 1.0f : 0.4f);
-        }
+        updateNotificationControlsState(false);
     }
 
     @Override
     public void onDestroyView() {
-        if (themeSelector != null) {
-            themeSelector.dismissDropDown();
-            themeSelector.setAdapter(null);
-            themeSelector = null;
-        }
-        if (languageSelector != null) {
-            languageSelector.dismissDropDown();
-            languageSelector.setAdapter(null);
-            languageSelector = null;
-        }
-        notificationsSwitch = null;
-        switchNotifSubs = null;
-        switchNotifDailies = null;
-        switchNotifPromos = null;
-        switchNotifBanners = null;
-        rowNotifSubs = null;
-        rowNotifDailies = null;
-        rowNotifPromos = null;
-        rowNotifBanners = null;
-        timeChip = null;
-        rowSelectTime = null;
-        rowNotificationChannels = null;
-        dividerNotificationChannels = null;
-        cardNotifPermissionWarning = null;
-        dividerPermWarning = null;
+        rowGamesConfig = null;
+        tvGamesConfigDesc = null;
         rowHomeWidgets = null;
         rowPityGoal = null;
         tvPityGoalDesc = null;
-        rowOnboarding = null;
-        rowConfigureGames = null;
-        rowDefaultGame = null;
-        chipDefaultGame = null;
-        dbImportButton = null;
-        dbExportButton = null;
-        btnClearCache = null;
-        btnResetData = null;
-        tvCacheDesc = null;
-        back = null;
+        rowThemeSelector = null;
+        chipThemeValue = null;
+        rowLangSelector = null;
+        chipLangValue = null;
+        rowVibro = null;
         vibrationSwitch = null;
+        rowOnboarding = null;
+
+        notificationCardContainer = null;
+        cardNotifPermissionWarning = null;
+        dividerPermWarning = null;
+        rowNotificationsMaster = null;
+        notificationsSwitch = null;
+        dividerSelectTime = null;
+        rowSelectTime = null;
+        timeChip = null;
+        dividerNotifTypes = null;
+        rowNotifTypes = null;
+        tvNotifTypesDesc = null;
+
+        rowExportDatabase = null;
+        rowImportDatabase = null;
+        rowClearCache = null;
+        chipCacheSize = null;
+        rowResetData = null;
+        back = null;
         mainActivityView = null;
         super.onDestroyView();
     }
 
     private void setupListeners() {
+        back.setOnClickListener(view -> viewModel.onBackToMenuClicked());
+
+        rowGamesConfig.setOnClickListener(v ->
+                GamesConfigBottomSheetDialog.show(requireContext(), () -> {
+                    if (mainActivityView != null) {
+                        mainActivityView.refreshGamesConfig();
+                    }
+                    viewModel.refreshDefaultGame();
+                }));
+
+        rowHomeWidgets.setOnClickListener(v ->
+                HomeWidgetsSheetDialog.show(requireContext(), null));
+
+        rowPityGoal.setOnClickListener(v -> showPityGoalDialog());
+
+        View.OnClickListener themeClickListener = v -> showThemePickerSheet();
+        rowThemeSelector.setOnClickListener(themeClickListener);
+        chipThemeValue.setOnClickListener(themeClickListener);
+
+        View.OnClickListener langClickListener = v -> showLanguagePickerSheet();
+        rowLangSelector.setOnClickListener(langClickListener);
+        chipLangValue.setOnClickListener(langClickListener);
+
         vibrationSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (buttonView.isPressed()) {
                 viewModel.onVibrationModeChanged(isChecked);
+            }
+        });
+        rowVibro.setOnClickListener(v -> {
+            if (vibrationSwitch.isEnabled()) {
+                vibrationSwitch.toggle();
+                viewModel.onVibrationModeChanged(vibrationSwitch.isChecked());
+            }
+        });
+
+        rowOnboarding.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), OnboardingActivity.class);
+            intent.putExtra(OnboardingActivity.EXTRA_FROM_SETTINGS, true);
+            startActivity(intent);
+        });
+
+        cardNotifPermissionWarning.setOnClickListener(v -> {
+            try {
+                Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName());
+                startActivity(intent);
+            } catch (Exception e) {
+                AppLogger.e("SettingsView", "Could not open system notification settings", e);
             }
         });
 
         notificationsSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (buttonView.isPressed()) {
                 viewModel.onNotificationsChanged(isChecked);
-                updateNotificationControlsState();
+                updateNotificationControlsState(true);
             }
         });
-
-        if (switchNotifSubs != null) {
-            switchNotifSubs.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (buttonView.isPressed()) {
-                    viewModel.onNotifySubscriptionsChanged(isChecked);
-                }
-            });
-        }
-        if (switchNotifDailies != null) {
-            switchNotifDailies.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (buttonView.isPressed()) {
-                    viewModel.onNotifyDailiesChanged(isChecked);
-                }
-            });
-        }
-        if (switchNotifPromos != null) {
-            switchNotifPromos.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (buttonView.isPressed()) {
-                    viewModel.onNotifyPromocodesChanged(isChecked);
-                }
-            });
-        }
-        if (switchNotifBanners != null) {
-            switchNotifBanners.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (buttonView.isPressed()) {
-                    viewModel.onNotifyBannersChanged(isChecked);
-                }
-            });
-        }
-
-        if (rowNotifSubs != null) {
-            rowNotifSubs.setOnClickListener(v -> {
-                if (switchNotifSubs != null && switchNotifSubs.isEnabled()) {
-                    switchNotifSubs.toggle();
-                    viewModel.onNotifySubscriptionsChanged(switchNotifSubs.isChecked());
-                }
-            });
-        }
-        if (rowNotifDailies != null) {
-            rowNotifDailies.setOnClickListener(v -> {
-                if (switchNotifDailies != null && switchNotifDailies.isEnabled()) {
-                    switchNotifDailies.toggle();
-                    viewModel.onNotifyDailiesChanged(switchNotifDailies.isChecked());
-                }
-            });
-        }
-        if (rowNotifPromos != null) {
-            rowNotifPromos.setOnClickListener(v -> {
-                if (switchNotifPromos != null && switchNotifPromos.isEnabled()) {
-                    switchNotifPromos.toggle();
-                    viewModel.onNotifyPromocodesChanged(switchNotifPromos.isChecked());
-                }
-            });
-        }
-        if (rowNotifBanners != null) {
-            rowNotifBanners.setOnClickListener(v -> {
-                if (switchNotifBanners != null && switchNotifBanners.isEnabled()) {
-                    switchNotifBanners.toggle();
-                    viewModel.onNotifyBannersChanged(switchNotifBanners.isChecked());
-                }
-            });
-        }
+        rowNotificationsMaster.setOnClickListener(v -> {
+            if (notificationsSwitch.isEnabled()) {
+                notificationsSwitch.toggle();
+                viewModel.onNotificationsChanged(notificationsSwitch.isChecked());
+                updateNotificationControlsState(true);
+            }
+        });
 
         View.OnClickListener timeClickListener = v -> showTimePicker();
-        if (timeChip != null) {
-            timeChip.setOnClickListener(timeClickListener);
-        }
-        if (rowSelectTime != null) {
-            rowSelectTime.setOnClickListener(timeClickListener);
-        }
+        timeChip.setOnClickListener(timeClickListener);
+        rowSelectTime.setOnClickListener(timeClickListener);
 
-        if (cardNotifPermissionWarning != null) {
-            cardNotifPermissionWarning.setOnClickListener(v -> {
-                try {
-                    Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName());
-                    startActivity(intent);
-                } catch (Exception e) {
-                    AppLogger.e("SettingsView", "Could not open system notification settings", e);
-                }
-            });
-        }
+        rowNotifTypes.setOnClickListener(v -> showNotificationTypesSheet());
 
-        if (rowNotificationChannels != null) {
-            rowNotificationChannels.setVisibility(View.VISIBLE);
-            rowNotificationChannels.setOnClickListener(v -> {
-                try {
-                    Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName());
-                    startActivity(intent);
-                } catch (Exception e) {
-                    AppLogger.e("SettingsView", "Could not open system notification settings", e);
-                }
-            });
-        }
-        if (dividerNotificationChannels != null) {
-            dividerNotificationChannels.setVisibility(View.VISIBLE);
-        } else {
-            if (rowNotificationChannels != null) rowNotificationChannels.setVisibility(View.GONE);
-            if (dividerNotificationChannels != null) dividerNotificationChannels.setVisibility(View.GONE);
-        }
-
-        if (rowHomeWidgets != null) {
-            rowHomeWidgets.setOnClickListener(v ->
-                    HomeWidgetsSheetDialog.show(requireContext(), null));
-        }
-
-        if (rowPityGoal != null) {
-            rowPityGoal.setOnClickListener(v -> showPityGoalDialog());
-        }
-        updatePityGoalDisplay();
-
-        if (rowOnboarding != null) {
-            rowOnboarding.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), ru.menshovanton.gachapoint.ui.onboarding.OnboardingActivity.class);
-                intent.putExtra(ru.menshovanton.gachapoint.ui.onboarding.OnboardingActivity.EXTRA_FROM_SETTINGS, true);
-                startActivity(intent);
-            });
-        }
-
-        View.OnClickListener openGamesConfigListener = v ->
-                GamesConfigBottomSheetDialog.show(requireContext(), () -> {
-                    if (mainActivityView != null) {
-                        mainActivityView.refreshGamesConfig();
-                    }
-                    updateDefaultGameDisplay();
-                });
-
-        if (rowConfigureGames != null) {
-            rowConfigureGames.setOnClickListener(openGamesConfigListener);
-        }
-        if (rowDefaultGame != null) {
-            rowDefaultGame.setOnClickListener(openGamesConfigListener);
-        }
-        if (chipDefaultGame != null) {
-            chipDefaultGame.setOnClickListener(openGamesConfigListener);
-        }
-        updateDefaultGameDisplay();
-
-        dbExportButton.setOnClickListener(v -> viewModel.onExportDatabaseClicked());
-        dbImportButton.setOnClickListener(v -> viewModel.onImportDatabaseClicked());
-        if (btnClearCache != null) {
-            btnClearCache.setOnClickListener(v -> showClearCacheDialog());
-        }
-        if (btnResetData != null) {
-            btnResetData.setOnClickListener(v -> showResetDataDialog());
-        }
-        back.setOnClickListener(view -> viewModel.onBackToMenuClicked());
+        rowExportDatabase.setOnClickListener(v -> viewModel.onExportDatabaseClicked());
+        rowImportDatabase.setOnClickListener(v -> viewModel.onImportDatabaseClicked());
+        rowClearCache.setOnClickListener(v -> showClearCacheDialog());
+        rowResetData.setOnClickListener(v -> showResetDataDialog());
     }
 
-    private void setupThemesSelector() {
-        String[] themes = new String[]{
-                getString(R.string.theme_default),
-                getString(R.string.theme_day),
-                getString(R.string.theme_night)
-        };
-
-        NoFilterArrayAdapter<String> adapter = new NoFilterArrayAdapter<>(requireContext(), R.layout.item_dropdown_option, themes);
-        themeSelector.setAdapter(adapter);
-
-        themeSelector.setOnItemClickListener((parent, view, position, id) -> {
-            if (themeSelector.getAdapter() instanceof NoFilterArrayAdapter) {
-                ((NoFilterArrayAdapter<?>) themeSelector.getAdapter()).setSelectedPosition(position);
-            }
-            themeSelector.dismissDropDown();
-            themeSelector.clearFocus();
-            themeSelector.post(() -> viewModel.onThemeSelected(position));
-        });
-    }
-
-    private void setupLanguageSelector() {
-        String[] languages = new String[]{
-                getString(R.string.lang_default),
-                getString(R.string.lang_eng),
-                getString(R.string.lang_ru)
-        };
-
-        NoFilterArrayAdapter<String> adapter = new NoFilterArrayAdapter<>(requireContext(), R.layout.item_dropdown_option, languages);
-        languageSelector.setAdapter(adapter);
-
-        languageSelector.setOnItemClickListener((parent, view, position, id) -> {
-            if (languageSelector.getAdapter() instanceof NoFilterArrayAdapter) {
-                ((NoFilterArrayAdapter<?>) languageSelector.getAdapter()).setSelectedPosition(position);
-            }
-            languageSelector.dismissDropDown();
-            languageSelector.clearFocus();
-            languageSelector.post(() -> viewModel.onLanguageSelected(position));
-        });
-    }
-
-    @SuppressLint("SetTextI18n")
     private void observeViewModel() {
+        viewModel.getDefaultGame().observe(getViewLifecycleOwner(), gameType -> {
+            if (gameType != null && tvGamesConfigDesc != null) {
+                tvGamesConfigDesc.setText(getString(
+                        R.string.settings_games_default_prefix,
+                        getString(gameType.getNameResId())
+                ));
+            }
+        });
+
+        viewModel.getPityGoalMode().observe(getViewLifecycleOwner(), unused -> updatePityGoalDisplay());
+        viewModel.getCustomCharPityGoal().observe(getViewLifecycleOwner(), unused -> updatePityGoalDisplay());
+        viewModel.getCustomWeaponPityGoal().observe(getViewLifecycleOwner(), unused -> updatePityGoalDisplay());
+
         viewModel.getSelectedTheme().observe(getViewLifecycleOwner(), mode -> {
             if (mode == null) return;
-
-            int index;
+            int[] themeRes = {R.string.theme_default, R.string.theme_day, R.string.theme_night};
             if (mode == AppCompatDelegate.MODE_NIGHT_NO) {
-                index = 1;
+                currentThemeIndex = 1;
             } else if (mode == AppCompatDelegate.MODE_NIGHT_YES) {
-                index = 2;
+                currentThemeIndex = 2;
             } else {
-                index = 0;
+                currentThemeIndex = 0;
             }
-
-            if (themeSelector.getAdapter() != null) {
-                themeSelector.setText(themeSelector.getAdapter().getItem(index).toString(), false);
-                if (themeSelector.getAdapter() instanceof NoFilterArrayAdapter) {
-                    ((NoFilterArrayAdapter<?>) themeSelector.getAdapter()).setSelectedPosition(index);
-                }
+            if (chipThemeValue != null) {
+                chipThemeValue.setText(themeRes[currentThemeIndex]);
             }
         });
 
         viewModel.getSelectedLanguage().observe(getViewLifecycleOwner(), langCode -> {
             if (langCode == null) return;
-
-            int index;
+            int[] langRes = {R.string.lang_default, R.string.lang_eng, R.string.lang_ru};
             switch (langCode) {
                 case "en":
-                    index = 1;
+                    currentLangIndex = 1;
                     break;
                 case "ru":
-                    index = 2;
+                    currentLangIndex = 2;
                     break;
                 case "sys":
                 default:
-                    index = 0;
+                    currentLangIndex = 0;
                     break;
             }
-
-            if (languageSelector.getAdapter() != null) {
-                languageSelector.setText(languageSelector.getAdapter().getItem(index).toString(), false);
-                if (languageSelector.getAdapter() instanceof NoFilterArrayAdapter) {
-                    ((NoFilterArrayAdapter<?>) languageSelector.getAdapter()).setSelectedPosition(index);
-                }
+            if (chipLangValue != null) {
+                chipLangValue.setText(langRes[currentLangIndex]);
             }
         });
 
         viewModel.getVibrationMode().observe(getViewLifecycleOwner(), mode -> {
-            if (mode != null) {
+            if (mode != null && vibrationSwitch != null) {
                 vibrationSwitch.setChecked(mode);
             }
         });
 
         viewModel.getNotificationsEnabled().observe(getViewLifecycleOwner(), enabled -> {
-            if (enabled != null) {
+            if (enabled != null && notificationsSwitch != null) {
                 notificationsSwitch.setChecked(enabled);
-                updateNotificationControlsState();
+                updateNotificationControlsState(false);
             }
         });
 
-        viewModel.getNotifySubscriptions().observe(getViewLifecycleOwner(), enabled -> {
-            if (enabled != null && switchNotifSubs != null) {
-                switchNotifSubs.setChecked(enabled);
-            }
-        });
-
-        viewModel.getNotifyDailies().observe(getViewLifecycleOwner(), enabled -> {
-            if (enabled != null && switchNotifDailies != null) {
-                switchNotifDailies.setChecked(enabled);
-            }
-        });
-
-        viewModel.getNotifyPromocodes().observe(getViewLifecycleOwner(), enabled -> {
-            if (enabled != null && switchNotifPromos != null) {
-                switchNotifPromos.setChecked(enabled);
-            }
-        });
-
-        viewModel.getNotifyBanners().observe(getViewLifecycleOwner(), enabled -> {
-            if (enabled != null && switchNotifBanners != null) {
-                switchNotifBanners.setChecked(enabled);
-            }
-        });
+        viewModel.getNotifySubscriptions().observe(getViewLifecycleOwner(), unused -> updateNotifTypesSummary());
+        viewModel.getNotifyDailies().observe(getViewLifecycleOwner(), unused -> updateNotifTypesSummary());
+        viewModel.getNotifyPromocodes().observe(getViewLifecycleOwner(), unused -> updateNotifTypesSummary());
+        viewModel.getNotifyBanners().observe(getViewLifecycleOwner(), unused -> updateNotifTypesSummary());
 
         viewModel.getAlarmHour().observe(getViewLifecycleOwner(), hour -> updateAlarmTimeDisplay());
-
         viewModel.getAlarmMinute().observe(getViewLifecycleOwner(), minute -> updateAlarmTimeDisplay());
 
         viewModel.getNavigateToMenuEvent().observe(getViewLifecycleOwner(), unused ->
@@ -592,10 +397,10 @@ public class SettingsView extends Fragment {
         viewModel.getImportErrorEvent().observe(getViewLifecycleOwner(), errorMessage -> {
             if (errorMessage != null && getContext() != null) {
                 new MaterialAlertDialogBuilder(requireContext(), R.style.Dialog_GachaPoint_AlertDialog)
-                    .setTitle(getString(R.string.db_import_failed))
-                    .setMessage(errorMessage)
-                    .setPositiveButton(getString(R.string.ok_button), (dialog, which) -> dialog.dismiss())
-                    .show();
+                        .setTitle(getString(R.string.db_import_failed))
+                        .setMessage(errorMessage)
+                        .setPositiveButton(getString(R.string.ok_button), (dialog, which) -> dialog.dismiss())
+                        .show();
             }
         });
 
@@ -606,10 +411,297 @@ public class SettingsView extends Fragment {
         });
 
         viewModel.getCacheSizeText().observe(getViewLifecycleOwner(), sizeText -> {
-            if (tvCacheDesc != null && sizeText != null) {
-                tvCacheDesc.setText(getString(R.string.settings_cache_desc) + " (" + sizeText + ")");
+            if (chipCacheSize != null && sizeText != null) {
+                chipCacheSize.setText(sizeText);
             }
         });
+    }
+
+    private void updateNotificationControlsState(boolean animate) {
+        if (getContext() == null) return;
+        boolean systemEnabled = NotificationManagerCompat.from(requireContext()).areNotificationsEnabled();
+        boolean appEnabled = Boolean.TRUE.equals(viewModel.getNotificationsEnabled().getValue());
+
+        if (cardNotifPermissionWarning != null) {
+            cardNotifPermissionWarning.setVisibility(systemEnabled ? View.GONE : View.VISIBLE);
+        }
+        if (dividerPermWarning != null) {
+            dividerPermWarning.setVisibility(systemEnabled ? View.GONE : View.VISIBLE);
+        }
+
+        if (notificationsSwitch != null) {
+            notificationsSwitch.setEnabled(systemEnabled);
+            notificationsSwitch.setAlpha(systemEnabled ? 1.0f : 0.4f);
+        }
+        if (rowNotificationsMaster != null) {
+            rowNotificationsMaster.setEnabled(systemEnabled);
+            rowNotificationsMaster.setAlpha(systemEnabled ? 1.0f : 0.4f);
+        }
+
+        int targetVisibility = appEnabled ? View.VISIBLE : View.GONE;
+        if (animate && notificationCardContainer != null && rowSelectTime != null
+                && rowSelectTime.getVisibility() != targetVisibility) {
+            TransitionSet transition = new TransitionSet()
+                    .addTransition(new ChangeBounds())
+                    .addTransition(new Fade())
+                    .setDuration(200);
+            TransitionManager.beginDelayedTransition(notificationCardContainer, transition);
+        }
+
+        if (dividerSelectTime != null) {
+            dividerSelectTime.setVisibility(targetVisibility);
+        }
+        if (rowSelectTime != null) {
+            rowSelectTime.setVisibility(targetVisibility);
+            rowSelectTime.setEnabled(systemEnabled);
+            rowSelectTime.setAlpha(systemEnabled ? 1.0f : 0.4f);
+        }
+        if (timeChip != null) {
+            timeChip.setEnabled(systemEnabled);
+        }
+        if (dividerNotifTypes != null) {
+            dividerNotifTypes.setVisibility(targetVisibility);
+        }
+        if (rowNotifTypes != null) {
+            rowNotifTypes.setVisibility(targetVisibility);
+            rowNotifTypes.setEnabled(systemEnabled);
+            rowNotifTypes.setAlpha(systemEnabled ? 1.0f : 0.4f);
+        }
+    }
+
+    private void updateNotifTypesSummary() {
+        if (tvNotifTypesDesc == null || getContext() == null) return;
+        List<String> active = new ArrayList<>();
+        if (Boolean.TRUE.equals(viewModel.getNotifySubscriptions().getValue())) {
+            active.add(getString(R.string.settings_notif_type_short_subs));
+        }
+        if (Boolean.TRUE.equals(viewModel.getNotifyDailies().getValue())) {
+            active.add(getString(R.string.settings_notif_type_short_dailies));
+        }
+        if (Boolean.TRUE.equals(viewModel.getNotifyPromocodes().getValue())) {
+            active.add(getString(R.string.settings_notif_type_short_promos));
+        }
+        if (Boolean.TRUE.equals(viewModel.getNotifyBanners().getValue())) {
+            active.add(getString(R.string.settings_notif_type_short_banners));
+        }
+
+        if (active.isEmpty()) {
+            tvNotifTypesDesc.setText(R.string.settings_notif_types_none);
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder(active.get(0));
+        Locale locale = Locale.getDefault();
+        for (int i = 1; i < active.size(); i++) {
+            sb.append(", ").append(active.get(i).toLowerCase(locale));
+        }
+        tvNotifTypesDesc.setText(sb.toString());
+    }
+
+    private void showThemePickerSheet() {
+        boolean followSystem = currentThemeIndex == 0;
+        int nightMask = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        int resolvedSystemIndex = (nightMask == Configuration.UI_MODE_NIGHT_YES) ? 1 : 0;
+        int initialOptionIndex = followSystem ? resolvedSystemIndex : (currentThemeIndex == 2 ? 1 : 0);
+
+        showSystemAwareOptionSheet(
+                R.string.ui_settings_theme,
+                R.string.settings_theme_follow_system,
+                new int[]{R.string.theme_day, R.string.theme_night},
+                followSystem,
+                initialOptionIndex,
+                resolvedSystemIndex,
+                new OnSystemOptionChangedListener() {
+                    @Override
+                    public void onFollowSystem() {
+                        viewModel.onThemeSelected(0);
+                    }
+
+                    @Override
+                    public void onOptionSelected(int optionIndex) {
+                        viewModel.onThemeSelected(optionIndex == 1 ? 2 : 1);
+                    }
+                }
+        );
+    }
+
+    private void showLanguagePickerSheet() {
+        boolean followSystem = currentLangIndex == 0;
+        Locale sysLocale = LocaleListCompat.getAdjustedDefault().get(0);
+        String sysLang = sysLocale != null ? sysLocale.getLanguage() : Locale.getDefault().getLanguage();
+        int resolvedSystemIndex = "ru".equals(sysLang) ? 0 : 1;
+        int initialOptionIndex = followSystem ? resolvedSystemIndex : (currentLangIndex == 2 ? 0 : 1);
+
+        showSystemAwareOptionSheet(
+                R.string.ui_settings_language,
+                R.string.settings_lang_follow_system,
+                new int[]{R.string.lang_ru, R.string.lang_eng},
+                followSystem,
+                initialOptionIndex,
+                resolvedSystemIndex,
+                new OnSystemOptionChangedListener() {
+                    @Override
+                    public void onFollowSystem() {
+                        viewModel.onLanguageSelected(0);
+                    }
+
+                    @Override
+                    public void onOptionSelected(int optionIndex) {
+                        viewModel.onLanguageSelected(optionIndex == 0 ? 2 : 1);
+                    }
+                }
+        );
+    }
+
+    private void showSystemAwareOptionSheet(@StringRes int titleRes,
+                                            @StringRes int followSystemRes,
+                                            @StringRes int[] optionRes,
+                                            boolean initialFollowSystem,
+                                            int initialOptionIndex,
+                                            int resolvedSystemIndex,
+                                            OnSystemOptionChangedListener listener) {
+        if (!isAdded() || getContext() == null || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
+            return;
+        }
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        @SuppressLint("InflateParams") View sheetView = getLayoutInflater().inflate(R.layout.dialog_option_picker_sheet, null);
+        dialog.setContentView(sheetView);
+
+        TextView tvTitle = sheetView.findViewById(R.id.tv_option_sheet_title);
+        tvTitle.setText(titleRes);
+
+        View rowFollowSystem = sheetView.findViewById(R.id.row_follow_system);
+        TextView tvFollowSystem = sheetView.findViewById(R.id.tv_follow_system_title);
+        MaterialSwitch switchFollowSystem = sheetView.findViewById(R.id.switch_follow_system);
+        View cardChoices = sheetView.findViewById(R.id.card_option_choices);
+
+        tvFollowSystem.setText(followSystemRes);
+        switchFollowSystem.setChecked(initialFollowSystem);
+        cardChoices.setAlpha(initialFollowSystem ? 0.6f : 1.0f);
+
+        View[] rows = {
+                sheetView.findViewById(R.id.row_option_0),
+                sheetView.findViewById(R.id.row_option_1)
+        };
+        RadioButton[] radios = {
+                sheetView.findViewById(R.id.rb_option_0),
+                sheetView.findViewById(R.id.rb_option_1)
+        };
+        TextView[] labels = {
+                sheetView.findViewById(R.id.tv_option_0),
+                sheetView.findViewById(R.id.tv_option_1)
+        };
+
+        final int[] currentSelectedOption = {initialOptionIndex};
+        ColorStateList radioTint = createRadioTint();
+        for (int i = 0; i < 2; i++) {
+            final int index = i;
+            CompoundButtonCompat.setButtonTintList(radios[i], radioTint);
+            radios[i].setChecked(i == initialOptionIndex);
+            labels[i].setText(optionRes[i]);
+            rows[i].setOnClickListener(v -> {
+                currentSelectedOption[0] = index;
+                if (switchFollowSystem.isChecked()) {
+                    switchFollowSystem.setChecked(false);
+                    cardChoices.setAlpha(1.0f);
+                }
+                for (int j = 0; j < 2; j++) {
+                    radios[j].setChecked(j == index);
+                }
+                listener.onOptionSelected(index);
+                dialog.dismiss();
+            });
+        }
+
+        Runnable applyFollowToggle = () -> {
+            boolean checked = switchFollowSystem.isChecked();
+            cardChoices.setAlpha(checked ? 0.6f : 1.0f);
+            if (checked) {
+                currentSelectedOption[0] = resolvedSystemIndex;
+                for (int j = 0; j < 2; j++) {
+                    radios[j].setChecked(j == resolvedSystemIndex);
+                }
+                listener.onFollowSystem();
+            } else {
+                listener.onOptionSelected(currentSelectedOption[0]);
+            }
+        };
+
+        switchFollowSystem.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (buttonView.isPressed()) {
+                applyFollowToggle.run();
+            }
+        });
+        rowFollowSystem.setOnClickListener(v -> {
+            switchFollowSystem.toggle();
+            applyFollowToggle.run();
+        });
+
+        dialog.show();
+    }
+
+    private void showNotificationTypesSheet() {
+        if (!isAdded() || getContext() == null || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
+            return;
+        }
+
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        @SuppressLint("InflateParams") View sheetView = getLayoutInflater().inflate(R.layout.dialog_notification_types_sheet, null);
+        dialog.setContentView(sheetView);
+
+        bindSheetSwitchRow(
+                sheetView.findViewById(R.id.row_sheet_notif_subs),
+                sheetView.findViewById(R.id.switch_sheet_notif_subs),
+                Boolean.TRUE.equals(viewModel.getNotifySubscriptions().getValue()),
+                checked -> viewModel.onNotifySubscriptionsChanged(checked)
+        );
+        bindSheetSwitchRow(
+                sheetView.findViewById(R.id.row_sheet_notif_dailies),
+                sheetView.findViewById(R.id.switch_sheet_notif_dailies),
+                Boolean.TRUE.equals(viewModel.getNotifyDailies().getValue()),
+                checked -> viewModel.onNotifyDailiesChanged(checked)
+        );
+        bindSheetSwitchRow(
+                sheetView.findViewById(R.id.row_sheet_notif_promos),
+                sheetView.findViewById(R.id.switch_sheet_notif_promos),
+                Boolean.TRUE.equals(viewModel.getNotifyPromocodes().getValue()),
+                checked -> viewModel.onNotifyPromocodesChanged(checked)
+        );
+        bindSheetSwitchRow(
+                sheetView.findViewById(R.id.row_sheet_notif_banners),
+                sheetView.findViewById(R.id.switch_sheet_notif_banners),
+                Boolean.TRUE.equals(viewModel.getNotifyBanners().getValue()),
+                checked -> viewModel.onNotifyBannersChanged(checked)
+        );
+
+        dialog.show();
+    }
+
+    private void bindSheetSwitchRow(View row, MaterialSwitch sw, boolean initialValue, OnToggleChangedListener listener) {
+        sw.setChecked(initialValue);
+        sw.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (buttonView.isPressed()) {
+                listener.onChanged(isChecked);
+            }
+        });
+        row.setOnClickListener(v -> {
+            sw.toggle();
+            listener.onChanged(sw.isChecked());
+        });
+    }
+
+    private ColorStateList createRadioTint() {
+        return new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{}
+                },
+                new int[]{
+                        ContextCompat.getColor(requireContext(), R.color.check),
+                        ContextCompat.getColor(requireContext(), R.color.text_secondary)
+                }
+        );
     }
 
     private void showClearCacheDialog() {
@@ -656,8 +748,8 @@ public class SettingsView extends Fragment {
         @SuppressLint("InflateParams") View sheetView = getLayoutInflater().inflate(R.layout.dialog_time_picker_sheet, null);
         bottomSheetDialog.setContentView(sheetView);
 
-        android.widget.NumberPicker npHours = sheetView.findViewById(R.id.np_hours);
-        android.widget.NumberPicker npMinutes = sheetView.findViewById(R.id.np_minutes);
+        NumberPicker npHours = sheetView.findViewById(R.id.np_hours);
+        NumberPicker npMinutes = sheetView.findViewById(R.id.np_minutes);
         Button btnSave = sheetView.findViewById(R.id.btn_save_time);
 
         npHours.setMinValue(0);
@@ -670,55 +762,112 @@ public class SettingsView extends Fragment {
 
         Integer currentHour = viewModel.getAlarmHour().getValue();
         Integer currentMinute = viewModel.getAlarmMinute().getValue();
-        npHours.setValue(currentHour != null ? currentHour : 12);
-        npMinutes.setValue(currentMinute != null ? currentMinute : 0);
+        int initHour = currentHour != null ? currentHour : 12;
+        int initMinute = currentMinute != null ? currentMinute : 0;
+        npHours.setValue(initHour);
+        npMinutes.setValue(initMinute);
 
         setupNumberPicker(npHours);
         setupNumberPicker(npMinutes);
 
+        MaterialCardView mcvPreset09 = sheetView.findViewById(R.id.mcv_preset_09);
+        MaterialCardView mcvPreset13 = sheetView.findViewById(R.id.mcv_preset_13);
+        MaterialCardView mcvPreset18 = sheetView.findViewById(R.id.mcv_preset_18);
+        MaterialCardView mcvPreset21 = sheetView.findViewById(R.id.mcv_preset_21);
+
+        TextView tvTime09 = sheetView.findViewById(R.id.tv_preset_time_09);
+        TextView tvTime13 = sheetView.findViewById(R.id.tv_preset_time_13);
+        TextView tvTime18 = sheetView.findViewById(R.id.tv_preset_time_18);
+        TextView tvTime21 = sheetView.findViewById(R.id.tv_preset_time_21);
+
+        TextView tvPeriod09 = sheetView.findViewById(R.id.tv_preset_period_09);
+        TextView tvPeriod13 = sheetView.findViewById(R.id.tv_preset_period_13);
+        TextView tvPeriod18 = sheetView.findViewById(R.id.tv_preset_period_18);
+        TextView tvPeriod21 = sheetView.findViewById(R.id.tv_preset_period_21);
+
+        Runnable syncPresets = () -> {
+            int h = npHours.getValue();
+            int m = npMinutes.getValue();
+            applyTimePresetStyle(mcvPreset09, tvTime09, tvPeriod09, h == 9 && m == 0);
+            applyTimePresetStyle(mcvPreset13, tvTime13, tvPeriod13, h == 13 && m == 0);
+            applyTimePresetStyle(mcvPreset18, tvTime18, tvPeriod18, h == 18 && m == 0);
+            applyTimePresetStyle(mcvPreset21, tvTime21, tvPeriod21, h == 21 && m == 0);
+        };
+        syncPresets.run();
+
+        int[] presetHours = {9, 13, 18, 21};
+        MaterialCardView[] presetCards = {mcvPreset09, mcvPreset13, mcvPreset18, mcvPreset21};
+        for (int i = 0; i < presetCards.length; i++) {
+            MaterialCardView card = presetCards[i];
+            if (card == null) continue;
+            final int targetHour = presetHours[i];
+            card.setOnClickListener(v -> {
+                npHours.setValue(targetHour);
+                npMinutes.setValue(0);
+                syncPresets.run();
+            });
+        }
+
+        npHours.setOnValueChangedListener((picker, oldVal, newVal) -> syncPresets.run());
+        npMinutes.setOnValueChangedListener((picker, oldVal, newVal) -> syncPresets.run());
+
         btnSave.setOnClickListener(v -> {
-            viewModel.onTimeSelected(npHours.getValue(), npMinutes.getValue());
+            viewModel.onAlarmTimeChanged(npHours.getValue(), npMinutes.getValue());
             bottomSheetDialog.dismiss();
         });
 
         bottomSheetDialog.show();
     }
 
-    private void setupNumberPicker(android.widget.NumberPicker np) {
+    private void applyTimePresetStyle(@Nullable MaterialCardView card,
+                                      @Nullable TextView tvTime,
+                                      @Nullable TextView tvPeriod,
+                                      boolean isSelected) {
+        if (card == null || tvTime == null || tvPeriod == null || getContext() == null) return;
+        Context context = requireContext();
+        if (isSelected) {
+            card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.accent));
+            card.setStrokeWidth(0);
+            tvTime.setTextColor(ContextCompat.getColor(context, R.color.white));
+            tvPeriod.setTextColor(ContextCompat.getColor(context, R.color.white));
+        } else {
+            card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_bg));
+            card.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
+            card.setStrokeWidth(1);
+            tvTime.setTextColor(ContextCompat.getColor(context, R.color.text));
+            tvPeriod.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+        }
+    }
+
+    private void setupNumberPicker(NumberPicker np) {
         if (getContext() == null) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             np.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 24, getResources().getDisplayMetrics()));
-            np.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text));
+            np.setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
             np.setSelectionDividerHeight(0);
         } else {
             for (int i = 0; i < np.getChildCount(); i++) {
                 View child = np.getChildAt(i);
                 if (child instanceof EditText) {
                     ((EditText) child).setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-                    ((EditText) child).setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text));
+                    ((EditText) child).setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
                 }
             }
         }
     }
 
-    private void updateDefaultGameDisplay() {
-        if (chipDefaultGame == null || getContext() == null) return;
-        Preferences preferences = new Preferences(requireContext());
-        GameType defaultGame = preferences.getDefaultGame();
-        chipDefaultGame.setText(getString(defaultGame.getNameResId()));
-    }
-
     private void updatePityGoalDisplay() {
         if (tvPityGoalDesc == null || getContext() == null) return;
-        Preferences preferences = new Preferences(requireContext());
-        String mode = preferences.getPityGoalMode();
+        String mode = viewModel.getPityGoalMode().getValue();
         if (Preferences.PITY_GOAL_MODE_SOFT.equals(mode)) {
             tvPityGoalDesc.setText(R.string.pity_goal_mode_soft);
         } else if (Preferences.PITY_GOAL_MODE_CUSTOM.equals(mode)) {
+            Integer charGoal = viewModel.getCustomCharPityGoal().getValue();
+            Integer weaponGoal = viewModel.getCustomWeaponPityGoal().getValue();
             tvPityGoalDesc.setText(getString(
                     R.string.pity_goal_summary_custom,
-                    preferences.getCustomCharPityGoal(),
-                    preferences.getCustomWeaponPityGoal()
+                    charGoal != null ? charGoal : Preferences.DEFAULT_CUSTOM_CHAR_PITY,
+                    weaponGoal != null ? weaponGoal : Preferences.DEFAULT_CUSTOM_WEAPON_PITY
             ));
         } else {
             tvPityGoalDesc.setText(R.string.pity_goal_mode_hard);
@@ -730,7 +879,6 @@ public class SettingsView extends Fragment {
             return;
         }
 
-        Preferences preferences = new Preferences(requireContext());
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
         @SuppressLint("InflateParams") View sheetView = getLayoutInflater().inflate(R.layout.dialog_pity_goal_sheet, null);
         dialog.setContentView(sheetView);
@@ -742,16 +890,7 @@ public class SettingsView extends Fragment {
         RadioButton rbSoft = sheetView.findViewById(R.id.rb_pity_mode_soft);
         RadioButton rbCustom = sheetView.findViewById(R.id.rb_pity_mode_custom);
 
-        ColorStateList radioTint = new ColorStateList(
-                new int[][]{
-                        new int[]{android.R.attr.state_checked},
-                        new int[]{}
-                },
-                new int[]{
-                        ContextCompat.getColor(requireContext(), R.color.check),
-                        ContextCompat.getColor(requireContext(), R.color.text_secondary)
-                }
-        );
+        ColorStateList radioTint = createRadioTint();
         CompoundButtonCompat.setButtonTintList(rbHard, radioTint);
         CompoundButtonCompat.setButtonTintList(rbSoft, radioTint);
         CompoundButtonCompat.setButtonTintList(rbCustom, radioTint);
@@ -767,10 +906,13 @@ public class SettingsView extends Fragment {
         Button btnWeaponPlus = sheetView.findViewById(R.id.btn_weapon_pity_plus);
         Button btnSave = sheetView.findViewById(R.id.btn_save_pity_goal);
 
-        etChar.setText(String.valueOf(preferences.getCustomCharPityGoal()));
-        etWeapon.setText(String.valueOf(preferences.getCustomWeaponPityGoal()));
+        Integer initialChar = viewModel.getCustomCharPityGoal().getValue();
+        Integer initialWeapon = viewModel.getCustomWeaponPityGoal().getValue();
+        etChar.setText(String.valueOf(initialChar != null ? initialChar : Preferences.DEFAULT_CUSTOM_CHAR_PITY));
+        etWeapon.setText(String.valueOf(initialWeapon != null ? initialWeapon : Preferences.DEFAULT_CUSTOM_WEAPON_PITY));
 
-        final String[] selectedMode = {preferences.getPityGoalMode()};
+        String initialMode = viewModel.getPityGoalMode().getValue();
+        final String[] selectedMode = {initialMode != null ? initialMode : Preferences.PITY_GOAL_MODE_HARD};
         Runnable updateSelectionUi = () -> {
             boolean isHard = Preferences.PITY_GOAL_MODE_HARD.equals(selectedMode[0]);
             boolean isSoft = Preferences.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]);
@@ -819,9 +961,11 @@ public class SettingsView extends Fragment {
                 Preferences.DEFAULT_CUSTOM_WEAPON_PITY, Preferences.MAX_CUSTOM_WEAPON_PITY);
 
         btnSave.setOnClickListener(v -> {
+            Integer charVal = null;
+            Integer weaponVal = null;
             if (Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0])) {
-                Integer charVal = parseValidPityInput(etChar.getText().toString().trim(), Preferences.MAX_CUSTOM_CHAR_PITY);
-                Integer weaponVal = parseValidPityInput(etWeapon.getText().toString().trim(), Preferences.MAX_CUSTOM_WEAPON_PITY);
+                charVal = parseValidPityInput(etChar.getText().toString().trim(), Preferences.MAX_CUSTOM_CHAR_PITY);
+                weaponVal = parseValidPityInput(etWeapon.getText().toString().trim(), Preferences.MAX_CUSTOM_WEAPON_PITY);
 
                 boolean valid = true;
                 if (charVal == null) {
@@ -843,13 +987,9 @@ public class SettingsView extends Fragment {
                 if (!valid) {
                     return;
                 }
-
-                preferences.setCustomCharPityGoal(charVal);
-                preferences.setCustomWeaponPityGoal(weaponVal);
             }
 
-            preferences.setPityGoalMode(selectedMode[0]);
-            updatePityGoalDisplay();
+            viewModel.savePityGoal(selectedMode[0], charVal, weaponVal);
             dialog.dismiss();
         });
 

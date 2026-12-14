@@ -30,6 +30,16 @@ public class HomeWidgetsSheetDialog {
         BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
         @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(context).inflate(R.layout.home_widgets_sheet, null);
         dialog.setContentView(sheetView);
+        dialog.setOnShowListener(d -> {
+            BottomSheetDialog bsd = (BottomSheetDialog) d;
+            android.widget.FrameLayout bottomSheet = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                com.google.android.material.bottomsheet.BottomSheetBehavior<android.widget.FrameLayout> behavior =
+                        com.google.android.material.bottomsheet.BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+            }
+        });
 
         Preferences preferences = new Preferences(context);
         RecyclerView rv = sheetView.findViewById(R.id.rv_widgets_reorder);

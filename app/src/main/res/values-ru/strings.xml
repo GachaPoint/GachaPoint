@@ -24,10 +24,22 @@
     <string name="developer_card_title">Разработчик</string>
 
     <!-- Home Screen & Widgets -->
-    <string name="widget_quick_actions">Быстрые действия</string>
-    <string name="widget_savings">Обзор накоплений</string>
-    <string name="widget_statistics">Статистика за месяц</string>
-    <string name="widget_pity">Гарант и баннеры</string>
+    <string name="widget_quick_actions">Дейлики и подписка</string>
+    <string name="widget_savings">Копилка</string>
+    <string name="widget_statistics">Доход за месяц</string>
+    <string name="widget_pity">Гарант</string>
+    <string name="widget_multi_checkin">Все игры сразу</string>
+    <string name="widget_current_banners">Текущие баннеры</string>
+    <string name="widget_promo_codes">Промокоды</string>
+    <string name="widget_daily_checklist">Мои задачи</string>
+    <string name="widget_quick_actions_desc">Отметка дейликов и подписки в один тап</string>
+    <string name="widget_savings_desc">Прогресс цели и прогноз по дням</string>
+    <string name="widget_statistics_desc">Гемы и крутки за месяц (показывается при активной подписке)</string>
+    <string name="widget_pity_desc">Счётчик 5★, статус гаранта и быстрая запись</string>
+    <string name="widget_multi_checkin_desc">Чек-ин сразу по всем играм в одном списке</string>
+    <string name="widget_current_banners_desc">Текущие 5★ баннеры и таймер до конца фазы</string>
+    <string name="widget_promo_codes_desc">Доступные промокоды и сумма наград</string>
+    <string name="widget_daily_checklist_desc">Свои ежедневные задачи с авто-сбросом</string>
     <string name="home_customize_widgets">Настройка виджетов</string>
     <string name="home_customize_widgets_desc">Включайте виджеты и перетаскивайте для смены порядка</string>
     <string name="home_reset_default">Сбросить по умолчанию</string>
@@ -39,10 +51,13 @@
     <string name="home_action_sub_claimed">Собрана</string>
     <string name="home_action_sub_claim">Забрать</string>
     <string name="home_action_sub_none">Нет подписки</string>
+    <string name="home_action_sub_claim_days_format">Забрать · %1$d дн.</string>
+    <string name="home_action_sub_claimed_days_format">Забрано · %1$d дн.</string>
     <string name="home_action_savings">Копилка</string>
     <string name="home_action_journal">Журнал</string>
     <string name="home_action_journal_desc">История круток</string>
     <string name="home_savings_in_currency">в эквиваленте гемов</string>
+    <string name="home_savings_forecast_days">~%1$d дн. до цели</string>
     <string name="home_savings_goal_not_set">Цель накоплений не выбрана</string>
     <string name="home_savings_set_goal_btn">Поставить цель</string>
     <string name="home_pity_record_hint"> • Нажмите для записи</string>
@@ -53,6 +68,42 @@
     <string name="home_pity_until_5star">До 5★: %1$d</string>
     <string name="home_pity_guaranteed_badge" formatted="false">100% гарант</string>
     <string name="home_pity_fifty_fifty_badge">50 / 50</string>
+    <string name="home_pity_quick_add">Быстро добавить крутки</string>
+    <string name="home_multi_checkin_hide_inactive">С подпиской</string>
+    <string name="home_multi_checkin_show_all">Все игры</string>
+    <string name="home_multi_checkin_daily_short">Дейлики</string>
+    <string name="home_multi_checkin_sub_short">Подписка</string>
+    <plurals name="home_sub_days_plural">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дней</item>
+    </plurals>
+    <string name="home_multi_checkin_empty">Нет игр с активными отметками</string>
+    <string name="home_banners_time_left">Осталось %1$d дн. %2$d ч.</string>
+    <string name="home_banners_phase_format">v%1$s • Фаза %2$d</string>
+    <string name="home_banners_empty">Нет данных о текущей фазе баннеров</string>
+    <plurals name="home_promocodes_active_count">
+        <item quantity="one">%1$d активный</item>
+        <item quantity="few">%1$d активных</item>
+        <item quantity="many">%1$d активных</item>
+        <item quantity="other">%1$d активных</item>
+    </plurals>
+    <plurals name="home_pulls_plural">
+        <item quantity="one">%1$d крутка</item>
+        <item quantity="few">%1$d крутки</item>
+        <item quantity="many">%1$d круток</item>
+        <item quantity="other">%1$d круток</item>
+    </plurals>
+    <string name="home_promocodes_count_currency">%1$s • +%2$s %3$s</string>
+    <string name="home_promocodes_count_currency_pulls">%1$s • +%2$s %3$s (≈ %4$s)</string>
+    <string name="home_promocodes_empty">Нет активных промокодов</string>
+    <string name="home_checklist_add_hint">Новая задача...</string>
+    <string name="home_checklist_add_btn">Добавить</string>
+    <string name="home_checklist_empty">Добавьте до 5 ежедневных задач</string>
+    <string name="home_checklist_limit_format">%1$d / %2$d</string>
+    <string name="home_checklist_default_1">Слить смолу / энергию</string>
+    <string name="home_checklist_default_2">Забрать экспедиции</string>
 
     <!-- Tracker / Calendar Screen -->
     <string name="calendar_mon">Пн</string>
@@ -327,8 +378,6 @@
     <string name="theme_day">День</string>
     <string name="theme_night">Ночь</string>
     <string name="theme_default">Системная</string>
-    <string name="lang_ru">Русский</string>
-    <string name="lang_eng">Английский</string>
     <string name="lang_default">Язык системы</string>
     <string name="notifications_settings_title">Уведомления</string>
     <string name="notifications_settings_reminder">Напоминания</string>
@@ -958,4 +1007,20 @@
     <string name="pity_goal_summary_custom">Своя: %1$d / %2$d</string>
     <string name="pity_goal_error_range">Введите число от 1 до %1$d</string>
     <string name="pity_goal_save">Сохранить</string>
+    <string name="settings_section_general">Основные</string>
+    <string name="settings_section_data">Данные</string>
+    <string name="settings_games_config_title">Игры и порядок</string>
+    <string name="settings_games_default_prefix">Основная: %s</string>
+    <string name="settings_notif_types_title">Типы уведомлений</string>
+    <string name="settings_notif_types_sheet_desc">Выберите категории, для которых приходят напоминания</string>
+    <string name="settings_notif_types_none">Не выбраны</string>
+    <string name="settings_notif_type_short_subs">Подписки</string>
+    <string name="settings_notif_type_short_dailies">Дейлики</string>
+    <string name="settings_notif_type_short_promos">Промокоды</string>
+    <string name="settings_notif_type_short_banners">Баннеры</string>
+    <string name="settings_backup_title">Резервная копия</string>
+    <string name="settings_restore_title">Восстановление</string>
+    <string name="settings_restore_desc">Загрузить данные из файла резервной копии</string>
+    <string name="settings_theme_follow_system">Следовать теме системы</string>
+    <string name="settings_lang_follow_system">Использовать язык системы</string>
 </resources>

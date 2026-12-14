@@ -100,7 +100,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
+                        android:layout_marginBottom="10dp"
                         android:fontFamily="@font/genshin_font"
                         android:text="@string/widget_quick_actions"
                         android:textColor="@color/text"
@@ -117,23 +117,28 @@
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/btn_quick_daily"
-                            style="@style/Widget.GachaPoint.Card"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginEnd="6dp"
                             android:clickable="true"
-                            android:focusable="true">
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            app:cardBackgroundColor="@color/card_background_light"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:padding="12dp">
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="10dp">
 
                                 <ImageView
                                     android:id="@+id/iv_quick_daily_icon"
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
                                     android:contentDescription="@string/a11y_daily_icon"
                                     android:src="@drawable/icon_daily_task"
                                     app:tint="@color/check"
@@ -146,10 +151,12 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="6dp"
+                                    android:ellipsize="end"
                                     android:fontFamily="@font/genshin_font"
+                                    android:maxLines="1"
                                     android:text="@string/home_action_daily"
                                     android:textColor="@color/text"
-                                    android:textSize="14sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold"
                                     app:layout_constraintStart_toEndOf="@+id/iv_quick_daily_icon"
                                     app:layout_constraintEnd_toEndOf="parent"
@@ -159,11 +166,13 @@
                                     android:id="@+id/tv_quick_daily_status"
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
+                                    android:layout_marginTop="4dp"
+                                    android:ellipsize="end"
                                     android:fontFamily="@font/genshin_font"
+                                    android:maxLines="1"
                                     android:text="@string/home_action_daily_todo"
                                     android:textColor="@color/check"
-                                    android:textSize="13sp"
+                                    android:textSize="12sp"
                                     android:textStyle="bold"
                                     app:layout_constraintStart_toStartOf="parent"
                                     app:layout_constraintEnd_toEndOf="parent"
@@ -175,23 +184,28 @@
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/btn_quick_sub"
-                            style="@style/Widget.GachaPoint.Card"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="6dp"
                             android:clickable="true"
-                            android:focusable="true">
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            app:cardBackgroundColor="@color/card_background_light"
+                            app:cardCornerRadius="14dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:padding="12dp">
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="10dp">
 
                                 <ImageView
                                     android:id="@+id/iv_quick_sub_icon"
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
                                     android:contentDescription="@string/a11y_subscription_icon"
                                     android:src="@drawable/icon_subscription"
                                     app:tint="@color/check"
@@ -204,10 +218,12 @@
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="6dp"
+                                    android:ellipsize="end"
                                     android:fontFamily="@font/genshin_font"
+                                    android:maxLines="1"
                                     android:text="@string/home_action_sub"
                                     android:textColor="@color/text"
-                                    android:textSize="14sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold"
                                     app:layout_constraintStart_toEndOf="@+id/iv_quick_sub_icon"
                                     app:layout_constraintEnd_toEndOf="parent"
@@ -217,133 +233,17 @@
                                     android:id="@+id/tv_quick_sub_status"
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
+                                    android:layout_marginTop="4dp"
+                                    android:ellipsize="end"
                                     android:fontFamily="@font/genshin_font"
+                                    android:maxLines="1"
                                     android:text="@string/home_action_sub_claim"
                                     android:textColor="@color/check"
-                                    android:textSize="13sp"
+                                    android:textSize="12sp"
                                     android:textStyle="bold"
                                     app:layout_constraintStart_toStartOf="parent"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintTop_toBottomOf="@+id/tv_quick_sub_title" />
-
-                            </androidx.constraintlayout.widget.ConstraintLayout>
-
-                        </com.google.android.material.card.MaterialCardView>
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/btn_quick_savings"
-                            style="@style/Widget.GachaPoint.Card"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="6dp"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <androidx.constraintlayout.widget.ConstraintLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:padding="12dp">
-
-                                <ImageView
-                                    android:id="@+id/iv_quick_savings_icon"
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:contentDescription="@null"
-                                    android:src="@drawable/icon_piggy_bank"
-                                    app:tint="@color/check"
-                                    app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="@+id/tv_quick_savings_title"
-                                    app:layout_constraintBottom_toBottomOf="@+id/tv_quick_savings_title" />
-
-                                <TextView
-                                    android:id="@+id/tv_quick_savings_title"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:text="@string/home_action_savings"
-                                    android:textColor="@color/text"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold"
-                                    app:layout_constraintStart_toEndOf="@+id/iv_quick_savings_icon"
-                                    app:layout_constraintEnd_toEndOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
-
-                                <TextView
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:text="@string/goal_edit_button"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="12sp"
-                                    app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintEnd_toEndOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/tv_quick_savings_title" />
-
-                            </androidx.constraintlayout.widget.ConstraintLayout>
-
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/btn_quick_journal"
-                            style="@style/Widget.GachaPoint.Card"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="6dp"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <androidx.constraintlayout.widget.ConstraintLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:padding="12dp">
-
-                                <ImageView
-                                    android:id="@+id/iv_quick_journal_icon"
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:contentDescription="@null"
-                                    android:src="@drawable/icon_journal"
-                                    app:tint="@color/check"
-                                    app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="@+id/tv_quick_journal_title"
-                                    app:layout_constraintBottom_toBottomOf="@+id/tv_quick_journal_title" />
-
-                                <TextView
-                                    android:id="@+id/tv_quick_journal_title"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:text="@string/home_action_journal"
-                                    android:textColor="@color/text"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold"
-                                    app:layout_constraintStart_toEndOf="@+id/iv_quick_journal_icon"
-                                    app:layout_constraintEnd_toEndOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
-
-                                <TextView
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:text="@string/home_action_journal_desc"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="12sp"
-                                    app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintEnd_toEndOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/tv_quick_journal_title" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -492,14 +392,38 @@
                         android:max="100"
                         android:progress="0" />
 
-                    <TextView
-                        android:id="@+id/tv_savings_currency"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        tools:text="≈ 7,200 камней истока" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_savings_currency"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            tools:text="≈ 7,200 камней истока" />
+
+                        <TextView
+                            android:id="@+id/tv_savings_forecast"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:textColor="@color/check"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:text="~12 дн. до цели"
+                            tools:visibility="visible" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
@@ -566,48 +490,6 @@
                             app:layout_constraintBottom_toBottomOf="parent" />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_stat_subs_info"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp"
-                            android:background="@drawable/pill_background"
-                            android:backgroundTint="@color/badge_blue_bg"
-                            android:fontFamily="@font/genshin_font"
-                            android:gravity="center"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="5dp"
-                            android:textColor="@color/check"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            tools:text="Подписка: 18 дн." />
-
-                        <TextView
-                            android:id="@+id/tv_stat_dailies_info"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="4dp"
-                            android:background="@drawable/pill_background"
-                            android:backgroundTint="@color/badge_green_bg"
-                            android:fontFamily="@font/genshin_font"
-                            android:gravity="center"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="5dp"
-                            android:textColor="@color/checked"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            tools:text="Дейлики: 12 / 31" />
-
-                    </LinearLayout>
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -805,6 +687,22 @@
                             android:textSize="@dimen/text_size_section_title"
                             android:textStyle="bold"
                             app:layout_constraintStart_toEndOf="@+id/iv_pity_header_icon"
+                            app:layout_constraintEnd_toStartOf="@+id/btn_pity_quick_add"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <ImageView
+                            android:id="@+id/btn_pity_quick_add"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:contentDescription="@string/home_pity_quick_add"
+                            android:focusable="true"
+                            android:padding="6dp"
+                            android:src="@drawable/icon_plus"
+                            app:tint="@color/text_secondary"
                             app:layout_constraintEnd_toStartOf="@+id/iv_pity_arrow"
                             app:layout_constraintTop_toTopOf="parent"
                             app:layout_constraintBottom_toBottomOf="parent" />
@@ -826,7 +724,7 @@
                         android:id="@+id/tv_pity_banner_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="4dp"
                         android:text="@string/home_pity_event"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
@@ -834,7 +732,7 @@
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp">
+                        android:layout_marginTop="6dp">
 
                         <TextView
                             android:id="@+id/tv_pity_5star_counter"
@@ -847,11 +745,6 @@
                             android:textColor="@color/text"
                             android:textSize="22sp"
                             android:textStyle="bold"
-                            app:autoSizeMaxTextSize="22sp"
-                            app:autoSizeMinTextSize="16sp"
-                            app:autoSizeStepGranularity="1sp"
-                            app:autoSizeTextType="uniform"
-                            app:layout_constrainedWidth="true"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toStartOf="@+id/iv_pity_star"
                             app:layout_constraintHorizontal_bias="0.0"
@@ -905,7 +798,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:max="90"
-                        android:progress="0" />
+                        android:progress="0"
+                        app:indicatorColor="@color/rare_legendary" />
 
                     <TextView
                         android:id="@+id/tv_pity_until_5star"
@@ -915,6 +809,473 @@
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         tools:text="До 5★: 56 круток" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/mcv_widget_multi_checkin"
+                style="@style/Widget.GachaPoint.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/card_margin_horizontal"
+                android:layout_marginTop="@dimen/card_margin_vertical"
+                android:visibility="gone"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_inner_padding">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp">
+
+                        <ImageView
+                            android:id="@+id/iv_multi_checkin_header_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/icon_check"
+                            app:tint="@color/check"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_multi_checkin_header"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:text="@string/widget_multi_checkin"
+                            android:textColor="@color/text"
+                            android:textSize="@dimen/text_size_section_title"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/iv_multi_checkin_header_icon"
+                            app:layout_constraintEnd_toStartOf="@+id/tv_multi_checkin_filter"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_multi_checkin_filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/pill_background"
+                            android:backgroundTint="@color/card_background_light"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/genshin_font"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="@string/home_multi_checkin_show_all"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <LinearLayout
+                        android:id="@+id/ll_multi_checkin_rows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/tv_multi_checkin_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingVertical="6dp"
+                        android:text="@string/home_multi_checkin_empty"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/mcv_widget_current_banners"
+                style="@style/Widget.GachaPoint.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/card_margin_horizontal"
+                android:layout_marginTop="@dimen/card_margin_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_inner_padding">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:id="@+id/iv_banners_header_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/icon_star_rounded"
+                            app:tint="@color/rare_legendary"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_banners_widget_header"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:text="@string/widget_current_banners"
+                            android:textColor="@color/text"
+                            android:textSize="@dimen/text_size_section_title"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/iv_banners_header_icon"
+                            app:layout_constraintEnd_toStartOf="@+id/tv_banners_phase"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_banners_phase"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/pill_background"
+                            android:backgroundTint="@color/badge_gold_bg"
+                            android:fontFamily="@font/genshin_font"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
+                            android:textColor="@color/rare_legendary"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            app:layout_constraintEnd_toStartOf="@+id/iv_banners_arrow"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            tools:text="v5.5 • Фаза 1"
+                            tools:visibility="visible" />
+
+                        <ImageView
+                            android:id="@+id/iv_banners_arrow"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/icon_right_arrow"
+                            app:tint="@color/text_secondary"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <LinearLayout
+                        android:id="@+id/ll_banners_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/ll_banners_avatars"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_banners_names"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:fontFamily="@font/genshin_font"
+                                android:maxLines="1"
+                                android:textColor="@color/text"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                tools:text="Вареса, Сянь Юнь" />
+
+                            <TextView
+                                android:id="@+id/tv_banners_timer"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/checked"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                tools:text="Осталось 12 дн. 4 ч." />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_banners_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/home_banners_empty"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/mcv_widget_promo_codes"
+                style="@style/Widget.GachaPoint.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/card_margin_horizontal"
+                android:layout_marginTop="@dimen/card_margin_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_inner_padding">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:id="@+id/iv_promocodes_header_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/icon_promocode"
+                            app:tint="@color/check"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_promocodes_widget_header"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:text="@string/widget_promo_codes"
+                            android:textColor="@color/text"
+                            android:textSize="@dimen/text_size_section_title"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/iv_promocodes_header_icon"
+                            app:layout_constraintEnd_toStartOf="@+id/iv_promocodes_arrow"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <ImageView
+                            android:id="@+id/iv_promocodes_arrow"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/icon_right_arrow"
+                            app:tint="@color/text_secondary"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/iv_promocodes_gem"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginEnd="6dp"
+                            android:contentDescription="@null"
+                            app:srcCompat="@drawable/icon_primogem" />
+
+                        <TextView
+                            android:id="@+id/tv_promocodes_summary"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/genshin_font"
+                            android:textColor="@color/text"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            tools:text="3 активных • +180" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/mcv_widget_daily_checklist"
+                style="@style/Widget.GachaPoint.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/card_margin_horizontal"
+                android:layout_marginTop="@dimen/card_margin_vertical"
+                android:visibility="gone"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_inner_padding">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp">
+
+                        <ImageView
+                            android:id="@+id/iv_checklist_header_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/icon_calendar"
+                            app:tint="@color/check"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_checklist_header"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:text="@string/widget_daily_checklist"
+                            android:textColor="@color/text"
+                            android:textSize="@dimen/text_size_section_title"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@+id/iv_checklist_header_icon"
+                            app:layout_constraintEnd_toStartOf="@+id/tv_checklist_count"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tv_checklist_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/pill_background"
+                            android:backgroundTint="@color/badge_blue_bg"
+                            android:fontFamily="@font/genshin_font"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
+                            android:textColor="@color/check"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            tools:text="2 / 5" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <LinearLayout
+                        android:id="@+id/ll_checklist_items"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/tv_checklist_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingVertical="4dp"
+                        android:text="@string/home_checklist_empty"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_checklist_add_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/et_checklist_new"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/pill_background"
+                            android:backgroundTint="@color/card_background_light"
+                            android:hint="@string/home_checklist_add_hint"
+                            android:imeOptions="actionDone"
+                            android:importantForAutofill="no"
+                            android:inputType="textCapSentences"
+                            android:maxLength="60"
+                            android:maxLines="1"
+                            android:paddingHorizontal="12dp"
+                            android:textColor="@color/text"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btn_checklist_add"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="8dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            app:cardBackgroundColor="@color/badge_blue_bg"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/home_checklist_add_btn"
+                                android:src="@drawable/icon_plus"
+                                app:tint="@color/text" />
+
+                        </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
 
                 </LinearLayout>
 

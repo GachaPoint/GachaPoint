@@ -26,6 +26,7 @@ import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.event.SingleLiveEvent;
 import ru.menshovanton.gachapoint.worker.NotificationScheduler;
 
@@ -36,6 +37,10 @@ public class SettingsViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> selectedTheme = new MutableLiveData<>();
     private final MutableLiveData<String> selectedLanguage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> vibrationMode = new MutableLiveData<>();
+    private final MutableLiveData<GameType> defaultGame = new MutableLiveData<>();
+    private final MutableLiveData<String> pityGoalMode = new MutableLiveData<>();
+    private final MutableLiveData<Integer> customCharPityGoal = new MutableLiveData<>();
+    private final MutableLiveData<Integer> customWeaponPityGoal = new MutableLiveData<>();
 
     private final MutableLiveData<Boolean> notificationsEnabled = new MutableLiveData<>();
     private final MutableLiveData<Boolean> notifySubscriptions = new MutableLiveData<>();
@@ -70,6 +75,22 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> getVibrationMode() {
         return vibrationMode;
+    }
+
+    public LiveData<GameType> getDefaultGame() {
+        return defaultGame;
+    }
+
+    public LiveData<String> getPityGoalMode() {
+        return pityGoalMode;
+    }
+
+    public LiveData<Integer> getCustomCharPityGoal() {
+        return customCharPityGoal;
+    }
+
+    public LiveData<Integer> getCustomWeaponPityGoal() {
+        return customWeaponPityGoal;
     }
 
     public LiveData<Boolean> getNotificationsEnabled() {
@@ -137,6 +158,27 @@ public class SettingsViewModel extends AndroidViewModel {
         selectedTheme.setValue(preferences.getIntPreference(Preferences.APP_THEME));
         selectedLanguage.setValue(preferences.getStringPreference(Preferences.APP_LANGUAGE, "sys"));
         vibrationMode.setValue(preferences.getBooleanPreference(Preferences.VIBRATION_MODE));
+        defaultGame.setValue(preferences.getDefaultGame());
+        pityGoalMode.setValue(preferences.getPityGoalMode());
+        customCharPityGoal.setValue(preferences.getCustomCharPityGoal());
+        customWeaponPityGoal.setValue(preferences.getCustomWeaponPityGoal());
+    }
+
+    public void refreshDefaultGame() {
+        defaultGame.setValue(preferences.getDefaultGame());
+    }
+
+    public void savePityGoal(String mode, Integer charGoal, Integer weaponGoal) {
+        if (charGoal != null) {
+            preferences.setCustomCharPityGoal(charGoal);
+            customCharPityGoal.setValue(charGoal);
+        }
+        if (weaponGoal != null) {
+            preferences.setCustomWeaponPityGoal(weaponGoal);
+            customWeaponPityGoal.setValue(weaponGoal);
+        }
+        preferences.setPityGoalMode(mode);
+        pityGoalMode.setValue(preferences.getPityGoalMode());
     }
 
     public void onThemeSelected(int position) {
@@ -206,10 +248,6 @@ public class SettingsViewModel extends AndroidViewModel {
         alarmMinute.setValue(minute);
         Context context = getApplication().getApplicationContext();
         NotificationScheduler.scheduleDailyNotification(context, true);
-    }
-
-    public void onTimeSelected(int hour, int minute) {
-        onAlarmTimeChanged(hour, minute);
     }
 
     public void onBackToMenuClicked() {

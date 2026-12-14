@@ -89,6 +89,16 @@ public final class NumberCountAnimator {
 
     private static final int PROGRESS_PRECISION = 1000;
 
+    private static class PendingProgressAnimation {
+        final int targetProgress;
+        final int max;
+
+        PendingProgressAnimation(int targetProgress, int max) {
+            this.targetProgress = targetProgress;
+            this.max = max;
+        }
+    }
+
     private static class ProgressAnimationState {
         ValueAnimator animator;
         int targetProgress;
@@ -113,6 +123,7 @@ public final class NumberCountAnimator {
 
     public static void setProgressImmediate(@Nullable ProgressBar progressBar, int targetProgress, int max) {
         if (progressBar == null) return;
+        progressBar.setTag(R.id.tag_progress_animator_pending, null);
         ensurePrecisionMax(progressBar);
 
         ProgressAnimationState state = (ProgressAnimationState) progressBar.getTag(R.id.tag_progress_animator);
@@ -153,10 +164,16 @@ public final class NumberCountAnimator {
         if (progressBar.getTag(R.id.tag_progress_animator_listener) == null) {
             android.view.View.OnAttachStateChangeListener listener = new android.view.View.OnAttachStateChangeListener() {
                 @Override
-                public void onViewAttachedToWindow(@NonNull android.view.View v) {}
+                public void onViewAttachedToWindow(@NonNull android.view.View v) {
+                    ProgressAnimationState s = (ProgressAnimationState) v.getTag(R.id.tag_progress_animator);
+                    if (s != null && s.currentProgress != s.targetProgress
+                            && (s.animator == null || !s.animator.isRunning())) {
+                        startProgressAnimation((ProgressBar) v, s, s.currentProgress, s.targetProgress);
+                    }
+                }
 
                 @Override
-                public void onViewDetachedFromWindow(android.view.View v) {
+                public void onViewDetachedFromWindow(@NonNull android.view.View v) {
                     ProgressAnimationState s = (ProgressAnimationState) v.getTag(R.id.tag_progress_animator);
                     if (s != null && s.animator != null && s.animator.isRunning()) {
                         s.animator.cancel();
@@ -170,15 +187,26 @@ public final class NumberCountAnimator {
         ProgressAnimationState state = (ProgressAnimationState) progressBar.getTag(R.id.tag_progress_animator);
 
         if (!progressBar.isAttachedToWindow()) {
-            if (progressBar instanceof com.google.android.material.progressindicator.LinearProgressIndicator) {
-                ((com.google.android.material.progressindicator.LinearProgressIndicator) progressBar).setProgressCompat(scaledTarget, false);
-            } else {
-                progressBar.setProgress(scaledTarget);
+            boolean hasPending = progressBar.getTag(R.id.tag_progress_animator_pending) != null;
+            progressBar.setTag(R.id.tag_progress_animator_pending, new PendingProgressAnimation(targetProgress, max));
+            if (!hasPending) {
+                progressBar.post(() -> {
+                    Object pendingObj = progressBar.getTag(R.id.tag_progress_animator_pending);
+                    progressBar.setTag(R.id.tag_progress_animator_pending, null);
+                    if (pendingObj instanceof PendingProgressAnimation) {
+                        PendingProgressAnimation pending = (PendingProgressAnimation) pendingObj;
+                        if (progressBar.isAttachedToWindow()) {
+                            animateProgress(progressBar, pending.targetProgress, pending.max);
+                        } else {
+                            setProgressImmediate(progressBar, pending.targetProgress, pending.max);
+                        }
+                    }
+                });
             }
-            state = new ProgressAnimationState(scaledTarget, scaledTarget);
-            progressBar.setTag(R.id.tag_progress_animator, state);
             return;
         }
+
+        progressBar.setTag(R.id.tag_progress_animator_pending, null);
 
         int startProgress;
         if (state != null && state.animator != null && state.animator.isRunning()) {
@@ -199,18 +227,24 @@ public final class NumberCountAnimator {
             return;
         }
 
+        startProgressAnimation(progressBar, state, startProgress, scaledTarget);
+    }
+
+    private static void startProgressAnimation(@NonNull ProgressBar progressBar,
+                                               @NonNull ProgressAnimationState state,
+                                               int startProgress,
+                                               int scaledTarget) {
         long duration = calculateDuration(startProgress, scaledTarget);
         ValueAnimator animator = ValueAnimator.ofInt(startProgress, scaledTarget);
         animator.setDuration(duration);
         animator.setInterpolator(NATURAL_INTERPOLATOR);
-        ProgressAnimationState finalState = state;
         animator.addUpdateListener(anim -> {
             if (!progressBar.isAttachedToWindow()) {
                 anim.cancel();
                 return;
             }
             int val = (int) anim.getAnimatedValue();
-            finalState.currentProgress = val;
+            state.currentProgress = val;
             if (progressBar instanceof com.google.android.material.progressindicator.LinearProgressIndicator) {
                 ((com.google.android.material.progressindicator.LinearProgressIndicator) progressBar).setProgressCompat(val, false);
             } else {

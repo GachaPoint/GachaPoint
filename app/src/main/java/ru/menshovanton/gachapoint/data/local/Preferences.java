@@ -40,7 +40,12 @@ public class Preferences {
     private static final String SUFFIX_NEED_MIGRATION = " need migration";
 
     public static final String HOME_WIDGETS_CONFIG = "home_widgets_config";
-    public static final String DEFAULT_HOME_WIDGETS = "quick_actions:true,savings:true,statistics:true,pity:true";
+    public static final String DEFAULT_HOME_WIDGETS =
+            "quick_actions:true,savings:true,pity:true,current_banners:true,"
+                    + "promo_codes:true,statistics:true,daily_checklist:false,multi_checkin:false";
+    public static final String HOME_MULTI_CHECKIN_HIDE_INACTIVE = "home_multi_checkin_hide_inactive";
+    public static final String HOME_DAILY_CHECKLIST_ITEMS = "home_daily_checklist_items";
+    public static final String HOME_DAILY_CHECKLIST_DATE = "home_daily_checklist_date";
 
     public static final String KEY_LEGACY_DATA_SYNCED = "legacy_data_synced_v3";
     public static final String KEY_HI3_DEFAULT_ADDED = "hi3_default_added_v1";

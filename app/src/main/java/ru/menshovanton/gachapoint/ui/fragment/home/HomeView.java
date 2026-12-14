@@ -3,14 +3,20 @@ package ru.menshovanton.gachapoint.ui.fragment.home;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Paint;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -18,6 +24,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -36,15 +43,21 @@ import java.util.Map;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
+import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
+import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.Statistic;
+import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
+import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 import ru.menshovanton.gachapoint.ui.common.WhatsNewSheetDialog;
 import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
+import ru.menshovanton.gachapoint.ui.fragment.journal.BatchAddPullsBottomSheet;
+import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
-import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
 import ru.menshovanton.gachapoint.ui.main.MainActivityView;
 import ru.menshovanton.gachapoint.ui.main.PillsAdapter;
 
@@ -52,6 +65,9 @@ public class HomeView extends Fragment {
 
     private MainActivityView mainActivityView;
     private HomeViewModel viewModel;
+    private JournalViewModel journalViewModel;
+    private boolean hasPendingBatchAdd = false;
+    private boolean isStatisticsWidgetEnabled = false;
 
     private MaterialCardView cardAppVersion;
     private TextView tvAppVersion;
@@ -65,6 +81,10 @@ public class HomeView extends Fragment {
     private MaterialCardView mcvSavings;
     private MaterialCardView mcvStatistics;
     private MaterialCardView mcvPity;
+    private MaterialCardView mcvMultiCheckin;
+    private MaterialCardView mcvCurrentBanners;
+    private MaterialCardView mcvPromoCodes;
+    private MaterialCardView mcvDailyChecklist;
 
     private MaterialCardView btnQuickDaily;
     private ImageView ivQuickDailyIcon;
@@ -72,19 +92,16 @@ public class HomeView extends Fragment {
 
     private MaterialCardView btnQuickSub;
     private ImageView ivQuickSubIcon;
+    private TextView tvQuickSubTitle;
     private TextView tvQuickSubStatus;
-
-    private MaterialCardView btnQuickSavings;
-    private MaterialCardView btnQuickJournal;
 
     private TextView tvSavedCounter;
     private ImageView ivSavedPulls;
     private TextView tvSavedPercent;
     private LinearProgressIndicator pbSaveProgress;
     private TextView tvSavingsCurrency;
+    private TextView tvSavingsForecast;
 
-    private TextView tvStatSubsInfo;
-    private TextView tvStatDailiesInfo;
     private ImageView ivGem;
     private ImageView ivPull;
     private TextView tvReceivedGems, tvOmittedGems, tvUpcomingGems;
@@ -95,6 +112,28 @@ public class HomeView extends Fragment {
     private TextView tvPityGuaranteeBadge;
     private LinearProgressIndicator pbPityProgress;
     private TextView tvPityUntil5Star;
+    private ImageView btnPityQuickAdd;
+
+    private TextView tvMultiCheckinFilter;
+    private LinearLayout llMultiCheckinRows;
+    private TextView tvMultiCheckinEmpty;
+
+    private TextView tvBannersPhase;
+    private LinearLayout llBannersContent;
+    private LinearLayout llBannersAvatars;
+    private TextView tvBannersNames;
+    private TextView tvBannersTimer;
+    private TextView tvBannersEmpty;
+
+    private ImageView ivPromocodesGem;
+    private TextView tvPromocodesSummary;
+
+    private TextView tvChecklistCount;
+    private LinearLayout llChecklistItems;
+    private TextView tvChecklistEmpty;
+    private LinearLayout llChecklistAddRow;
+    private EditText etChecklistNew;
+    private MaterialCardView btnChecklistAdd;
 
     public HomeView() {}
 
@@ -117,9 +156,12 @@ public class HomeView extends Fragment {
         initGameTypePills(view);
 
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
+        journalViewModel = new ViewModelProvider(this).get(JournalViewModel.class);
         if (mainActivityView != null && mainActivityView.getSubType() != null) {
             viewModel.setGameType(mainActivityView.getSubType());
+            journalViewModel.setGameType(mainActivityView.getSubType());
         }
+        journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
 
         observeViewModel();
         setupClickListeners();
@@ -143,21 +185,23 @@ public class HomeView extends Fragment {
         mcvSavings = null;
         mcvStatistics = null;
         mcvPity = null;
+        mcvMultiCheckin = null;
+        mcvCurrentBanners = null;
+        mcvPromoCodes = null;
+        mcvDailyChecklist = null;
         btnQuickDaily = null;
         ivQuickDailyIcon = null;
         tvQuickDailyStatus = null;
         btnQuickSub = null;
         ivQuickSubIcon = null;
+        tvQuickSubTitle = null;
         tvQuickSubStatus = null;
-        btnQuickSavings = null;
-        btnQuickJournal = null;
         tvSavedCounter = null;
         ivSavedPulls = null;
         tvSavedPercent = null;
         pbSaveProgress = null;
         tvSavingsCurrency = null;
-        tvStatSubsInfo = null;
-        tvStatDailiesInfo = null;
+        tvSavingsForecast = null;
         ivGem = null;
         ivPull = null;
         tvReceivedGems = null;
@@ -171,6 +215,24 @@ public class HomeView extends Fragment {
         tvPityGuaranteeBadge = null;
         pbPityProgress = null;
         tvPityUntil5Star = null;
+        btnPityQuickAdd = null;
+        tvMultiCheckinFilter = null;
+        llMultiCheckinRows = null;
+        tvMultiCheckinEmpty = null;
+        tvBannersPhase = null;
+        llBannersContent = null;
+        llBannersAvatars = null;
+        tvBannersNames = null;
+        tvBannersTimer = null;
+        tvBannersEmpty = null;
+        ivPromocodesGem = null;
+        tvPromocodesSummary = null;
+        tvChecklistCount = null;
+        llChecklistItems = null;
+        tvChecklistEmpty = null;
+        llChecklistAddRow = null;
+        etChecklistNew = null;
+        btnChecklistAdd = null;
     }
 
     private void initViews(View view) {
@@ -186,6 +248,10 @@ public class HomeView extends Fragment {
         mcvSavings = view.findViewById(R.id.mcv_widget_savings);
         mcvStatistics = view.findViewById(R.id.mcv_widget_statistics);
         mcvPity = view.findViewById(R.id.mcv_widget_pity);
+        mcvMultiCheckin = view.findViewById(R.id.mcv_widget_multi_checkin);
+        mcvCurrentBanners = view.findViewById(R.id.mcv_widget_current_banners);
+        mcvPromoCodes = view.findViewById(R.id.mcv_widget_promo_codes);
+        mcvDailyChecklist = view.findViewById(R.id.mcv_widget_daily_checklist);
 
         btnQuickDaily = view.findViewById(R.id.btn_quick_daily);
         ivQuickDailyIcon = view.findViewById(R.id.iv_quick_daily_icon);
@@ -193,19 +259,16 @@ public class HomeView extends Fragment {
 
         btnQuickSub = view.findViewById(R.id.btn_quick_sub);
         ivQuickSubIcon = view.findViewById(R.id.iv_quick_sub_icon);
+        tvQuickSubTitle = view.findViewById(R.id.tv_quick_sub_title);
         tvQuickSubStatus = view.findViewById(R.id.tv_quick_sub_status);
-
-        btnQuickSavings = view.findViewById(R.id.btn_quick_savings);
-        btnQuickJournal = view.findViewById(R.id.btn_quick_journal);
 
         tvSavedCounter = view.findViewById(R.id.tv_saved_counter);
         ivSavedPulls = view.findViewById(R.id.iv_saved_pulls);
         tvSavedPercent = view.findViewById(R.id.tv_saved_percent);
         pbSaveProgress = view.findViewById(R.id.pb_save_progress);
         tvSavingsCurrency = view.findViewById(R.id.tv_savings_currency);
+        tvSavingsForecast = view.findViewById(R.id.tv_savings_forecast);
 
-        tvStatSubsInfo = view.findViewById(R.id.tv_stat_subs_info);
-        tvStatDailiesInfo = view.findViewById(R.id.tv_stat_dailies_info);
         ivGem = view.findViewById(R.id.iv_gem);
         ivPull = view.findViewById(R.id.iv_pull);
         tvReceivedGems = view.findViewById(R.id.tv_received_gems);
@@ -220,6 +283,28 @@ public class HomeView extends Fragment {
         tvPityGuaranteeBadge = view.findViewById(R.id.tv_pity_guarantee_badge);
         pbPityProgress = view.findViewById(R.id.pb_pity_progress);
         tvPityUntil5Star = view.findViewById(R.id.tv_pity_until_5star);
+        btnPityQuickAdd = view.findViewById(R.id.btn_pity_quick_add);
+
+        tvMultiCheckinFilter = view.findViewById(R.id.tv_multi_checkin_filter);
+        llMultiCheckinRows = view.findViewById(R.id.ll_multi_checkin_rows);
+        tvMultiCheckinEmpty = view.findViewById(R.id.tv_multi_checkin_empty);
+
+        tvBannersPhase = view.findViewById(R.id.tv_banners_phase);
+        llBannersContent = view.findViewById(R.id.ll_banners_content);
+        llBannersAvatars = view.findViewById(R.id.ll_banners_avatars);
+        tvBannersNames = view.findViewById(R.id.tv_banners_names);
+        tvBannersTimer = view.findViewById(R.id.tv_banners_timer);
+        tvBannersEmpty = view.findViewById(R.id.tv_banners_empty);
+
+        ivPromocodesGem = view.findViewById(R.id.iv_promocodes_gem);
+        tvPromocodesSummary = view.findViewById(R.id.tv_promocodes_summary);
+
+        tvChecklistCount = view.findViewById(R.id.tv_checklist_count);
+        llChecklistItems = view.findViewById(R.id.ll_checklist_items);
+        tvChecklistEmpty = view.findViewById(R.id.tv_checklist_empty);
+        llChecklistAddRow = view.findViewById(R.id.ll_checklist_add_row);
+        etChecklistNew = view.findViewById(R.id.et_checklist_new);
+        btnChecklistAdd = view.findViewById(R.id.btn_checklist_add);
     }
 
     private void setupClickListeners() {
@@ -249,20 +334,6 @@ public class HomeView extends Fragment {
             });
         }
 
-        if (btnQuickSavings != null) {
-            btnQuickSavings.setOnClickListener(v -> {
-                triggerVibration();
-                navigateToPiggyBank();
-            });
-        }
-
-        if (btnQuickJournal != null) {
-            btnQuickJournal.setOnClickListener(v -> {
-                triggerVibration();
-                navigateToJournal();
-            });
-        }
-
         if (mcvSavings != null) {
             mcvSavings.setOnClickListener(v -> {
                 triggerVibration();
@@ -284,11 +355,68 @@ public class HomeView extends Fragment {
             });
         }
 
+        if (btnPityQuickAdd != null) {
+            btnPityQuickAdd.setOnClickListener(v -> {
+                triggerVibration();
+                if (getContext() == null || journalViewModel == null) return;
+                GameType current = viewModel.getGameTypeLiveData().getValue();
+                if (current == null) current = GameType.GENSHIN;
+                journalViewModel.setGameType(current);
+                journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
+                hasPendingBatchAdd = true;
+                BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), journalViewModel, 1);
+            });
+        }
+
+        if (tvMultiCheckinFilter != null) {
+            tvMultiCheckinFilter.setOnClickListener(v -> {
+                triggerVibration();
+                viewModel.toggleMultiCheckinFilter();
+            });
+        }
+
+        if (mcvCurrentBanners != null) {
+            mcvCurrentBanners.setOnClickListener(v -> {
+                triggerVibration();
+                navigateToBanners();
+            });
+        }
+
+        if (mcvPromoCodes != null) {
+            mcvPromoCodes.setOnClickListener(v -> {
+                triggerVibration();
+                navigateToPromocodes();
+            });
+        }
+
+        if (btnChecklistAdd != null) {
+            btnChecklistAdd.setOnClickListener(v -> submitChecklistInput());
+        }
+        if (etChecklistNew != null) {
+            etChecklistNew.setOnEditorActionListener((v, actionId, event) -> {
+                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                    submitChecklistInput();
+                    return true;
+                }
+                return false;
+            });
+        }
+
         if (cardAppVersion != null) {
             cardAppVersion.setOnClickListener(v -> {
                 triggerVibration();
                 WhatsNewSheetDialog.show(requireContext());
             });
+        }
+    }
+
+    private void submitChecklistInput() {
+        if (etChecklistNew == null || viewModel == null) return;
+        String text = etChecklistNew.getText() != null ? etChecklistNew.getText().toString().trim() : "";
+        if (!text.isEmpty()) {
+            triggerVibration();
+            viewModel.addChecklistItem(text);
+            etChecklistNew.setText("");
         }
     }
 
@@ -311,6 +439,20 @@ public class HomeView extends Fragment {
     private void navigateToPiggyBank() {
         try {
             NavHostFragment.findNavController(this).navigate(R.id.action_home_to_piggy_bank);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void navigateToBanners() {
+        try {
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_banners);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void navigateToPromocodes() {
+        try {
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_promocodes);
         } catch (Exception ignored) {
         }
     }
@@ -421,13 +563,26 @@ public class HomeView extends Fragment {
         viewModel.getPityStateLiveData().observe(getViewLifecycleOwner(), this::updatePityUi);
 
         viewModel.getStatisticLiveData().observe(getViewLifecycleOwner(), this::updateStatisticsUi);
-        viewModel.getDailiesMonthProgressLiveData().observe(getViewLifecycleOwner(), this::updateDailiesMonthUi);
         viewModel.getSubDaysRemainingTodayLiveData().observe(getViewLifecycleOwner(), this::updateSubRemainingUi);
 
         viewModel.getIsDailyDoneTodayLiveData().observe(getViewLifecycleOwner(), this::updateDailyStatusUi);
         viewModel.getIsSubClaimedTodayLiveData().observe(getViewLifecycleOwner(), isClaimed -> updateSubClaimStatusUi());
 
         viewModel.getWidgetsConfigLiveData().observe(getViewLifecycleOwner(), this::applyWidgetsConfig);
+        viewModel.getMultiCheckinLiveData().observe(getViewLifecycleOwner(), list -> renderMultiCheckin());
+        viewModel.getMultiCheckinHideInactiveLiveData().observe(getViewLifecycleOwner(), hide -> renderMultiCheckin());
+        viewModel.getCurrentBannerLiveData().observe(getViewLifecycleOwner(), this::renderCurrentBanner);
+        viewModel.getPromoSummaryLiveData().observe(getViewLifecycleOwner(), this::renderPromoSummary);
+        viewModel.getDailyChecklistLiveData().observe(getViewLifecycleOwner(), this::renderDailyChecklist);
+
+        if (journalViewModel != null) {
+            journalViewModel.getWishesLiveData().observe(getViewLifecycleOwner(), wishes -> {
+                if (hasPendingBatchAdd) {
+                    hasPendingBatchAdd = false;
+                    viewModel.loadData();
+                }
+            });
+        }
     }
 
     private void applyWidgetsConfig(List<HomeWidgetItem> config) {
@@ -438,6 +593,10 @@ public class HomeView extends Fragment {
         widgetMap.put(HomeWidgetItem.Type.SAVINGS, mcvSavings);
         widgetMap.put(HomeWidgetItem.Type.STATISTICS, mcvStatistics);
         widgetMap.put(HomeWidgetItem.Type.PITY, mcvPity);
+        widgetMap.put(HomeWidgetItem.Type.MULTI_CHECKIN, mcvMultiCheckin);
+        widgetMap.put(HomeWidgetItem.Type.CURRENT_BANNERS, mcvCurrentBanners);
+        widgetMap.put(HomeWidgetItem.Type.PROMO_CODES, mcvPromoCodes);
+        widgetMap.put(HomeWidgetItem.Type.DAILY_CHECKLIST, mcvDailyChecklist);
 
         boolean needsRebuild = false;
         int visibleCount = 0;
@@ -466,17 +625,32 @@ public class HomeView extends Fragment {
 
         llWidgetsContainer.removeAllViews();
 
+        isStatisticsWidgetEnabled = false;
         for (HomeWidgetItem item : config) {
+            if (item.type == HomeWidgetItem.Type.STATISTICS) {
+                isStatisticsWidgetEnabled = item.isVisible;
+            }
             View widgetView = widgetMap.get(item.type);
             if (widgetView != null) {
                 if (item.isVisible) {
-                    widgetView.setVisibility(View.VISIBLE);
+                    if (item.type == HomeWidgetItem.Type.STATISTICS) {
+                        updateStatisticsVisibility();
+                    } else {
+                        widgetView.setVisibility(View.VISIBLE);
+                    }
                     llWidgetsContainer.addView(widgetView);
                 } else {
                     widgetView.setVisibility(View.GONE);
                 }
             }
         }
+    }
+
+    private void updateStatisticsVisibility() {
+        if (mcvStatistics == null || viewModel == null) return;
+        Integer remaining = viewModel.getSubDaysRemainingTodayLiveData().getValue();
+        boolean hasActiveSub = remaining != null && remaining > 0;
+        mcvStatistics.setVisibility(isStatisticsWidgetEnabled && hasActiveSub ? View.VISIBLE : View.GONE);
     }
 
     private void showWidgetsBottomSheet() {
@@ -513,18 +687,22 @@ public class HomeView extends Fragment {
         int checkColor = ContextCompat.getColor(requireContext(), R.color.check);
         int secondaryColor = ContextCompat.getColor(requireContext(), R.color.text_secondary);
 
+        if (tvQuickSubTitle != null) {
+            tvQuickSubTitle.setText(R.string.home_action_sub);
+        }
+
         if (remaining == null || remaining <= 0) {
             tvQuickSubStatus.setText(R.string.home_action_sub_none);
             tvQuickSubStatus.setTextColor(secondaryColor);
             ivQuickSubIcon.setImageResource(R.drawable.icon_subscription);
             ivQuickSubIcon.setImageTintList(ColorStateList.valueOf(secondaryColor));
         } else if (isClaimed != null && isClaimed) {
-            tvQuickSubStatus.setText(R.string.home_action_sub_claimed);
+            tvQuickSubStatus.setText(getString(R.string.home_action_sub_claimed_days_format, remaining));
             tvQuickSubStatus.setTextColor(checkedColor);
             ivQuickSubIcon.setImageResource(R.drawable.icon_check);
             ivQuickSubIcon.setImageTintList(ColorStateList.valueOf(checkedColor));
         } else {
-            tvQuickSubStatus.setText(R.string.home_action_sub_claim);
+            tvQuickSubStatus.setText(getString(R.string.home_action_sub_claim_days_format, remaining));
             tvQuickSubStatus.setTextColor(checkColor);
             ivQuickSubIcon.setImageResource(R.drawable.icon_subscription);
             ivQuickSubIcon.setImageTintList(ColorStateList.valueOf(checkColor));
@@ -533,17 +711,8 @@ public class HomeView extends Fragment {
 
     private void updateSubRemainingUi(Integer remaining) {
         updateSubClaimStatusUi();
-        if (tvStatSubsInfo == null) return;
-        if (remaining != null && remaining > 0) {
-            tvStatSubsInfo.setText(getString(R.string.home_stat_subs_remaining, remaining));
-        } else {
-            tvStatSubsInfo.setText(R.string.home_stat_subs_inactive);
-        }
-    }
-
-    private void updateDailiesMonthUi(int[] progress) {
-        if (tvStatDailiesInfo == null || progress == null || progress.length < 2) return;
-        tvStatDailiesInfo.setText(getString(R.string.home_stat_dailies_month, progress[0], progress[1]));
+        updateStatisticsVisibility();
+        updateSavingsForecast(viewModel != null ? viewModel.getSavingsStateLiveData().getValue() : null);
     }
 
     @SuppressLint("SetTextI18n")
@@ -581,6 +750,32 @@ public class HomeView extends Fragment {
                 return getString(R.string.savings_currency_approx_format, formatted, getString(R.string.home_savings_in_currency));
             });
         }
+        updateSavingsForecast(state);
+    }
+
+    private void updateSavingsForecast(@Nullable HomeViewModel.HomeSavingsState state) {
+        if (tvSavingsForecast == null || getContext() == null) return;
+        if (state == null || state.target <= 0 || state.progress >= state.target) {
+            tvSavingsForecast.setVisibility(View.GONE);
+            return;
+        }
+        GameType currentGame = viewModel != null ? viewModel.getGameTypeLiveData().getValue() : null;
+        if (currentGame == null) currentGame = GameType.GENSHIN;
+        int pullCost = currentGame.getPullCost();
+        int effectiveGems = state.totalGems > 0 ? state.totalGems : (state.progress * pullCost);
+        int remainingGems = Math.max(0, state.target * pullCost - effectiveGems);
+
+        Integer subDays = viewModel != null ? viewModel.getSubDaysRemainingTodayLiveData().getValue() : null;
+        boolean hasActiveSub = subDays != null && subDays > 0;
+        int dailyIncome = currentGame.getDailyReward() + (hasActiveSub ? currentGame.getCurrencyPerDay() : 0);
+
+        if (dailyIncome <= 0 || remainingGems <= 0) {
+            tvSavingsForecast.setVisibility(View.GONE);
+            return;
+        }
+        int days = (int) Math.ceil((double) remainingGems / dailyIncome);
+        tvSavingsForecast.setText(getString(R.string.home_savings_forecast_days, days));
+        tvSavingsForecast.setVisibility(View.VISIBLE);
     }
 
     private void updateStatisticsUi(Statistic statistic) {
@@ -603,19 +798,24 @@ public class HomeView extends Fragment {
         int m = state.maxPity > 0 ? state.maxPity : 90;
         boolean isGuar = state.isGuaranteed;
 
-        NumberCountAnimator.animateFraction(tvPity5StarCounter, p, m);
+        if (tvPity5StarCounter.isAttachedToWindow()) {
+            NumberCountAnimator.animateFraction(tvPity5StarCounter, p, m);
+        } else {
+            NumberCountAnimator.setImmediateFraction(tvPity5StarCounter, p, m);
+        }
         if (pbPityProgress != null) {
             NumberCountAnimator.animateProgress(pbPityProgress, p, m);
         }
 
         int until = Math.max(0, m - p);
         if (tvPityUntil5Star != null) {
-            if (p == 0) {
-                NumberCountAnimator.animate(tvPityUntil5Star, until, val ->
-                        getString(R.string.home_pity_until_5star, val) + getString(R.string.home_pity_record_hint));
+            NumberCountAnimator.Formatter untilFormatter = p == 0
+                    ? val -> getString(R.string.home_pity_until_5star, val) + getString(R.string.home_pity_record_hint)
+                    : val -> getString(R.string.home_pity_until_5star, val);
+            if (tvPityUntil5Star.isAttachedToWindow()) {
+                NumberCountAnimator.animate(tvPityUntil5Star, until, untilFormatter);
             } else {
-                NumberCountAnimator.animate(tvPityUntil5Star, until, val ->
-                        getString(R.string.home_pity_until_5star, val));
+                NumberCountAnimator.setImmediate(tvPityUntil5Star, until, untilFormatter);
             }
         }
 
@@ -642,6 +842,7 @@ public class HomeView extends Fragment {
         if (ivGem != null) ivGem.setImageResource(gameType.getCurrencyIconResId());
         if (ivPull != null) ivPull.setImageResource(gameType.getPullIconResId());
         if (ivSavedPulls != null) ivSavedPulls.setImageResource(gameType.getPullIconResId());
+        if (ivPromocodesGem != null) ivPromocodesGem.setImageResource(gameType.getCurrencyIconResId());
 
         if (tvPityBannerName != null && getContext() != null) {
             BannerInfo banner = gameType.getBannerInfo(BannerType.EVENT.getDbKey());
@@ -667,6 +868,331 @@ public class HomeView extends Fragment {
 
         if (vibrator != null && vibrator.hasVibrator()) {
             vibrator.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE));
+        }
+    }
+
+    private void renderMultiCheckin() {
+        Context context = getContext();
+        if (context == null || llMultiCheckinRows == null || tvMultiCheckinEmpty == null || viewModel == null) return;
+
+        boolean hideInactive = Boolean.TRUE.equals(viewModel.getMultiCheckinHideInactiveLiveData().getValue());
+        if (tvMultiCheckinFilter != null) {
+            tvMultiCheckinFilter.setText(hideInactive
+                    ? R.string.home_multi_checkin_hide_inactive
+                    : R.string.home_multi_checkin_show_all);
+        }
+
+        List<HomeViewModel.MultiCheckinGameState> states = viewModel.getMultiCheckinLiveData().getValue();
+        llMultiCheckinRows.removeAllViews();
+        if (states == null || states.isEmpty()) {
+            tvMultiCheckinEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        float density = context.getResources().getDisplayMetrics().density;
+        int checkedColor = ContextCompat.getColor(context, R.color.checked);
+        int checkColor = ContextCompat.getColor(context, R.color.check);
+        int textColor = ContextCompat.getColor(context, R.color.text);
+        int secondaryColor = ContextCompat.getColor(context, R.color.text_secondary);
+        int cardBgLight = ContextCompat.getColor(context, R.color.card_background_light);
+        int greenBg = ContextCompat.getColor(context, R.color.badge_green_bg);
+        int blueBg = ContextCompat.getColor(context, R.color.badge_blue_bg);
+
+        int shown = 0;
+        for (HomeViewModel.MultiCheckinGameState st : states) {
+            boolean hasSub = st.subDaysRemaining > 0;
+            if (hideInactive && !hasSub) {
+                continue;
+            }
+            shown++;
+
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowLp.topMargin = (int) (6 * density);
+            row.setLayoutParams(rowLp);
+
+            ImageView ivGame = new ImageView(context);
+            int iconSize = (int) (20 * density);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+            iconLp.setMarginEnd((int) (8 * density));
+            ivGame.setLayoutParams(iconLp);
+            ivGame.setImageResource(st.gameType.getCurrencyIconResId());
+            row.addView(ivGame);
+
+            TextView tvGame = new TextView(context);
+            LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            nameLp.setMarginEnd((int) (6 * density));
+            tvGame.setLayoutParams(nameLp);
+            tvGame.setText(st.gameType.getNameResId());
+            tvGame.setTextColor(textColor);
+            tvGame.setTextSize(13f);
+            tvGame.setMaxLines(1);
+            tvGame.setEllipsize(TextUtils.TruncateAt.END);
+            row.addView(tvGame);
+
+            TextView btnDaily = createCheckinPill(
+                    context,
+                    getString(R.string.home_multi_checkin_daily_short),
+                    st.isDailyDone ? checkedColor : checkColor,
+                    st.isDailyDone ? greenBg : cardBgLight,
+                    density
+            );
+            btnDaily.setOnClickListener(v -> {
+                triggerVibration();
+                viewModel.toggleMultiCheckinDaily(st.gameType, st.isDailyDone);
+            });
+            row.addView(btnDaily);
+
+            if (hasSub) {
+                TextView btnSub = createCheckinPill(
+                        context,
+                        context.getResources().getQuantityString(R.plurals.home_sub_days_plural, st.subDaysRemaining, st.subDaysRemaining),
+                        st.isSubClaimed ? checkedColor : checkColor,
+                        st.isSubClaimed ? greenBg : blueBg,
+                        density
+                );
+                LinearLayout.LayoutParams subLp = (LinearLayout.LayoutParams) btnSub.getLayoutParams();
+                subLp.setMarginStart((int) (6 * density));
+                btnSub.setLayoutParams(subLp);
+                btnSub.setOnClickListener(v -> {
+                    triggerVibration();
+                    viewModel.toggleMultiCheckinSub(st.gameType, st.isSubClaimed, st.subDaysRemaining);
+                });
+                row.addView(btnSub);
+            } else {
+                TextView tvNoSub = createCheckinPill(
+                        context,
+                        getString(R.string.home_action_sub_none),
+                        secondaryColor,
+                        cardBgLight,
+                        density
+                );
+                LinearLayout.LayoutParams subLp = (LinearLayout.LayoutParams) tvNoSub.getLayoutParams();
+                subLp.setMarginStart((int) (6 * density));
+                tvNoSub.setLayoutParams(subLp);
+                row.addView(tvNoSub);
+            }
+
+            llMultiCheckinRows.addView(row);
+        }
+
+        tvMultiCheckinEmpty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private TextView createCheckinPill(Context context, String label, int textColor, int bgColor, float density) {
+        TextView tv = new TextView(context);
+        tv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        tv.setBackgroundResource(R.drawable.pill_background);
+        tv.setBackgroundTintList(ColorStateList.valueOf(bgColor));
+        tv.setText(label);
+        tv.setTextColor(textColor);
+        tv.setTextSize(11f);
+        tv.setPadding((int) (10 * density), (int) (5 * density), (int) (10 * density), (int) (5 * density));
+        try {
+            tv.setTypeface(ResourcesCompat.getFont(context, R.font.genshin_font), android.graphics.Typeface.BOLD);
+        } catch (Exception ignored) {}
+        return tv;
+    }
+
+    private void renderCurrentBanner(@Nullable HomeViewModel.CurrentBannerState state) {
+        Context context = getContext();
+        if (context == null || llBannersContent == null || tvBannersEmpty == null || tvBannersPhase == null) return;
+
+        if (state == null || state.banner == null) {
+            llBannersContent.setVisibility(View.GONE);
+            tvBannersPhase.setVisibility(View.GONE);
+            tvBannersEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        BannerScheduleItem banner = state.banner;
+        llBannersContent.setVisibility(View.VISIBLE);
+        tvBannersEmpty.setVisibility(View.GONE);
+
+        String cleanVersion = banner.getVersion().replaceAll("^[vV]+", "");
+        tvBannersPhase.setText(getString(R.string.home_banners_phase_format, cleanVersion, banner.getPhase()));
+        tvBannersPhase.setVisibility(View.VISIBLE);
+
+        List<String> fiveStars = banner.getFeaturedFiveStars(context);
+        if (tvBannersNames != null) {
+            tvBannersNames.setText(fiveStars.isEmpty() ? "—" : TextUtils.join(", ", fiveStars));
+        }
+        if (tvBannersTimer != null) {
+            tvBannersTimer.setText(getString(R.string.home_banners_time_left, state.daysLeft, state.hoursLeft));
+        }
+
+        if (llBannersAvatars != null) {
+            llBannersAvatars.removeAllViews();
+            if (fiveStars.isEmpty()) {
+                llBannersAvatars.setVisibility(View.GONE);
+            } else {
+                llBannersAvatars.setVisibility(View.VISIBLE);
+                GameType gameType = viewModel != null && viewModel.getGameTypeLiveData().getValue() != null
+                        ? viewModel.getGameTypeLiveData().getValue()
+                        : GameType.GENSHIN;
+                CatalogRepository catalogRepo = CatalogRepository.getInstance(context);
+                float density = context.getResources().getDisplayMetrics().density;
+                int size = (int) (32 * density);
+                int margin = (int) (4 * density);
+                int strokeColor = ContextCompat.getColor(context, R.color.rare_legendary);
+                int bgColor = ContextCompat.getColor(context, R.color.badge_gold_bg);
+
+                int limit = Math.min(3, fiveStars.size());
+                for (int i = 0; i < limit; i++) {
+                    String name = fiveStars.get(i);
+                    CatalogItem item = catalogRepo.findItemByName(gameType, name);
+
+                    MaterialCardView card = new MaterialCardView(context);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+                    lp.setMarginEnd(margin);
+                    card.setLayoutParams(lp);
+                    card.setRadius(size / 2f);
+                    card.setCardElevation(0);
+                    card.setStrokeWidth((int) (1.5f * density));
+                    card.setStrokeColor(ColorStateList.valueOf(strokeColor));
+                    card.setCardBackgroundColor(ColorStateList.valueOf(bgColor));
+
+                    FrameLayout fl = new FrameLayout(context);
+                    fl.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+                    TextView tv = new TextView(context);
+                    tv.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    tv.setGravity(Gravity.CENTER);
+                    tv.setTextColor(strokeColor);
+                    tv.setTextSize(12f);
+
+                    ImageView iv = new ImageView(context);
+                    iv.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+                    fl.addView(tv);
+                    fl.addView(iv);
+                    card.addView(fl);
+
+                    AvatarImageLoader.loadAvatar(context, item != null ? item.getIconUrl() : null, name, iv, tv);
+                    llBannersAvatars.addView(card);
+                }
+            }
+        }
+    }
+
+    private void renderPromoSummary(@Nullable HomeViewModel.PromoSummaryState state) {
+        Context context = getContext();
+        if (context == null || tvPromocodesSummary == null || ivPromocodesGem == null) return;
+        if (state == null || state.activeCount <= 0) {
+            tvPromocodesSummary.setText(R.string.home_promocodes_empty);
+            ivPromocodesGem.setVisibility(View.GONE);
+            return;
+        }
+        String countText = context.getResources().getQuantityString(
+                R.plurals.home_promocodes_active_count, state.activeCount, state.activeCount);
+        if (state.totalGems > 0) {
+            ivPromocodesGem.setVisibility(View.VISIBLE);
+            GameType gameType = viewModel != null && viewModel.getGameTypeLiveData().getValue() != null
+                    ? viewModel.getGameTypeLiveData().getValue()
+                    : GameType.GENSHIN;
+            String formattedGems = NumberFormat.getIntegerInstance().format(state.totalGems);
+            String currencyName = getString(gameType.getCurrencyNameResId()).toLowerCase(java.util.Locale.getDefault());
+            int pullCost = gameType.getPullCost();
+            int pulls = pullCost > 0 ? state.totalGems / pullCost : 0;
+            if (pulls >= 1) {
+                String pullsText = context.getResources().getQuantityString(
+                        R.plurals.home_pulls_plural, pulls, pulls);
+                tvPromocodesSummary.setText(getString(
+                        R.string.home_promocodes_count_currency_pulls, countText, formattedGems, currencyName, pullsText));
+            } else {
+                tvPromocodesSummary.setText(getString(
+                        R.string.home_promocodes_count_currency, countText, formattedGems, currencyName));
+            }
+        } else {
+            ivPromocodesGem.setVisibility(View.GONE);
+            tvPromocodesSummary.setText(countText);
+        }
+    }
+
+    private void renderDailyChecklist(@Nullable List<HomeViewModel.DailyChecklistItem> items) {
+        Context context = getContext();
+        if (context == null || llChecklistItems == null || tvChecklistEmpty == null || tvChecklistCount == null) return;
+
+        int count = items != null ? items.size() : 0;
+        int doneCount = 0;
+        if (items != null) {
+            for (HomeViewModel.DailyChecklistItem item : items) {
+                if (item.checked) doneCount++;
+            }
+        }
+        tvChecklistCount.setText(getString(R.string.home_checklist_limit_format, doneCount, count));
+        if (llChecklistAddRow != null) {
+            llChecklistAddRow.setVisibility(count >= HomeViewModel.MAX_CHECKLIST_ITEMS ? View.GONE : View.VISIBLE);
+        }
+
+        llChecklistItems.removeAllViews();
+        if (items == null || items.isEmpty()) {
+            tvChecklistEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+        tvChecklistEmpty.setVisibility(View.GONE);
+
+        float density = context.getResources().getDisplayMetrics().density;
+        int checkColor = ContextCompat.getColor(context, R.color.check);
+        int textColor = ContextCompat.getColor(context, R.color.text);
+        int secondaryColor = ContextCompat.getColor(context, R.color.text_secondary);
+
+        for (HomeViewModel.DailyChecklistItem item : items) {
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowLp.topMargin = (int) (4 * density);
+            row.setLayoutParams(rowLp);
+            row.setPadding(0, (int) (4 * density), 0, (int) (4 * density));
+            row.setOnClickListener(v -> {
+                triggerVibration();
+                viewModel.toggleChecklistItem(item.id);
+            });
+
+            com.google.android.material.checkbox.MaterialCheckBox checkBox =
+                    new com.google.android.material.checkbox.MaterialCheckBox(context);
+            LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
+                    (int) (24 * density), (int) (24 * density));
+            cbLp.setMarginEnd((int) (10 * density));
+            checkBox.setLayoutParams(cbLp);
+            checkBox.setMinWidth(0);
+            checkBox.setMinHeight(0);
+            checkBox.setClickable(false);
+            checkBox.setFocusable(false);
+            checkBox.setChecked(item.checked);
+            checkBox.setButtonTintList(ColorStateList.valueOf(item.checked ? checkColor : secondaryColor));
+            row.addView(checkBox);
+
+            TextView tvTitle = new TextView(context);
+            tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            tvTitle.setText(item.title);
+            tvTitle.setTextSize(13f);
+            tvTitle.setTextColor(item.checked ? secondaryColor : textColor);
+            if (item.checked) {
+                tvTitle.setPaintFlags(tvTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+            row.addView(tvTitle);
+
+            TextView btnRemove = new TextView(context);
+            btnRemove.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            btnRemove.setText("×");
+            btnRemove.setTextColor(secondaryColor);
+            btnRemove.setTextSize(18f);
+            btnRemove.setPadding((int) (10 * density), 0, (int) (4 * density), 0);
+            btnRemove.setOnClickListener(v -> {
+                triggerVibration();
+                viewModel.removeChecklistItem(item.id);
+            });
+            row.addView(btnRemove);
+
+            llChecklistItems.addView(row);
         }
     }
 }

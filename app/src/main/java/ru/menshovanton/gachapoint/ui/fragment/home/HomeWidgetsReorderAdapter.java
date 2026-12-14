@@ -87,6 +87,7 @@ public class HomeWidgetsReorderAdapter extends RecyclerView.Adapter<HomeWidgetsR
         HomeWidgetItem item = items.get(position);
 
         holder.tvTitle.setText(item.type.titleResId);
+        holder.tvDesc.setText(item.type.descResId);
         holder.ivIcon.setImageResource(item.type.iconResId);
 
         holder.switchVisibility.setOnCheckedChangeListener(null);
@@ -117,6 +118,7 @@ public class HomeWidgetsReorderAdapter extends RecyclerView.Adapter<HomeWidgetsR
         public final ImageView ivDragHandle;
         public final ImageView ivIcon;
         public final TextView tvTitle;
+        public final TextView tvDesc;
         public final MaterialSwitch switchVisibility;
 
         public ViewHolder(@NonNull View itemView) {
@@ -124,6 +126,7 @@ public class HomeWidgetsReorderAdapter extends RecyclerView.Adapter<HomeWidgetsR
             ivDragHandle = itemView.findViewById(R.id.iv_drag_handle);
             ivIcon = itemView.findViewById(R.id.iv_widget_icon);
             tvTitle = itemView.findViewById(R.id.tv_widget_title);
+            tvDesc = itemView.findViewById(R.id.tv_widget_desc);
             switchVisibility = itemView.findViewById(R.id.switch_widget_visibility);
         }
     }
