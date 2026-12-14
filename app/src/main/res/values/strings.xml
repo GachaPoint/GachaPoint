@@ -547,6 +547,9 @@
     <string name="journal_outcome_auto_guaranteed">Outcome: Auto (Guaranteed)</string>
     <string name="journal_select_drop_chip">Select character or item</string>
     <string name="journal_custom_name">Edit name</string>
+    <string name="batch_picker_search_hint">Search or custom name...</string>
+    <string name="batch_picker_select_custom_format">Select "%1$s"</string>
+    <string name="batch_picker_event_badge">Event</string>
     <string name="journal_pull_details_title">Pull details</string>
     <string name="edit">Edit</string>
     <string name="action_duplicate">Duplicate</string>

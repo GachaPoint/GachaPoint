@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    android:paddingTop="8dp">
 
-    <LinearLayout
+    <View
+        android:layout_width="@dimen/sheet_drag_handle_width"
+        android:layout_height="@dimen/sheet_drag_handle_height"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/sheet_drag_handle" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/ll_batch_main_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="24dp">
-
-        <View
-            android:layout_width="@dimen/sheet_drag_handle_width"
-            android:layout_height="@dimen/sheet_drag_handle_height"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/sheet_drag_handle" />
+        android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/ll_batch_main_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -445,234 +445,134 @@
                 android:textSize="15sp"
                 tools:text="Добавить 10 круток" />
         </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/ll_batch_picker_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone"
+        tools:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/ll_batch_picker_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="gone">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_picker_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a11y_btn_back"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/icon_left_arrow"
+                app:tint="@color/text" />
+
+            <TextView
+                android:id="@+id/tv_picker_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/genshin_font"
+                android:includeFontPadding="false"
+                android:textColor="@color/text"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:text="Выбрать 5★" />
+
+            <ImageButton
+                android:id="@+id/btn_picker_close"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a11y_btn_close"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/icon_cross"
+                app:tint="@color/text" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="@color/pull_row_bg"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pull_row_stroke"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="6dp">
 
-                <ImageButton
-                    android:id="@+id/btn_picker_back"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/a11y_btn_back"
-                    android:padding="9dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/icon_left_arrow"
-                    app:tint="@color/text" />
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/icon_search"
+                    app:tint="@color/text_secondary" />
 
-                <TextView
-                    android:id="@+id/tv_picker_title"
+                <EditText
+                    android:id="@+id/et_picker_search"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
+                    android:background="@null"
                     android:fontFamily="@font/genshin_font"
-                    android:includeFontPadding="false"
+                    android:gravity="center_vertical"
+                    android:hint="@string/batch_picker_search_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapWords|textNoSuggestions"
+                    android:maxLines="1"
+                    android:singleLine="true"
                     android:textColor="@color/text"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    tools:text="Выбрать 5★" />
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="14sp" />
 
                 <ImageButton
-                    android:id="@+id/btn_picker_close"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:id="@+id/btn_picker_search_clear"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/a11y_btn_close"
-                    android:padding="10dp"
+                    android:padding="9dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/icon_cross"
-                    app:tint="@color/text" />
-            </LinearLayout>
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:clipToPadding="false"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/ll_picker_chips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btn_picker_toggle_custom_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@android:color/transparent"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="40dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="6dp">
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/icon_edit"
-                        app:tint="@color/check" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/genshin_font"
-                        android:text="@string/journal_custom_name"
-                        android:textColor="@color/check"
-                        android:textSize="12sp" />
-
-                    <ImageView
-                        android:id="@+id/iv_picker_custom_chevron"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/icon_chevron_down"
-                        app:tint="@color/check" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:id="@+id/ll_picker_custom_input_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/til_picker_drop_name"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:hint="@string/hint_input_content"
-                        android:theme="@style/ThemeOverlay.GachaPoint.DropdownMenu"
-                        app:boxCornerRadiusBottomEnd="14dp"
-                        app:boxCornerRadiusBottomStart="14dp"
-                        app:boxCornerRadiusTopEnd="14dp"
-                        app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/dropdown_stroke_color"
-                        app:startIconDrawable="@drawable/icon_edit"
-                        app:startIconTint="@color/check">
-
-                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                            android:id="@+id/tiet_picker_drop_name"
-                            android:layout_width="match_parent"
-                            android:layout_height="52dp"
-                            android:dropDownHeight="200dp"
-                            android:dropDownVerticalOffset="6dp"
-                            android:fontFamily="@font/genshin_font"
-                            android:gravity="center_vertical"
-                            android:imeOptions="actionDone"
-                            android:importantForAutofill="no"
-                            android:inputType="textCapWords|textNoSuggestions"
-                            android:maxLines="1"
-                            android:paddingHorizontal="16dp"
-                            android:popupBackground="@drawable/bg_dropdown_popup"
-                            android:textColor="@color/text"
-                            android:textSize="14sp" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_picker_confirm_custom"
-                        style="@style/Button.GachaPoint.Tonal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="52dp"
-                        android:layout_marginStart="8dp"
-                        android:minWidth="80dp"
-                        android:paddingHorizontal="14dp"
-                        android:text="@string/batch_custom_name_apply"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/ll_picker_catalog_match_info"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="4dp"
                     android:visibility="gone"
-                    tools:visibility="visible">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        app:cardCornerRadius="11dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/pull_row_stroke"
-                        app:strokeWidth="1dp">
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent">
-
-                            <TextView
-                                android:id="@+id/tv_picker_match_letter"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:fontFamily="@font/genshin_font"
-                                android:gravity="center"
-                                android:textColor="@color/text"
-                                android:textSize="10sp" />
-
-                            <ImageView
-                                android:id="@+id/iv_picker_match_avatar"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@null"
-                                android:scaleType="centerCrop" />
-                        </FrameLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <TextView
-                        android:id="@+id/tv_picker_match_info"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/genshin_font"
-                        android:textColor="@color/check"
-                        android:textSize="11sp"
-                        tools:text="В каталоге: Муалани (5★)" />
-                </LinearLayout>
+                    app:tint="@color/text_secondary"
+                    tools:visibility="visible" />
             </LinearLayout>
-        </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardCornerRadius="@dimen/card_corner_radius">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_picker_drops"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="true"
+                android:overScrollMode="ifContentScrolls"
+                tools:listitem="@layout/item_batch_picker_drop" />
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</LinearLayout>

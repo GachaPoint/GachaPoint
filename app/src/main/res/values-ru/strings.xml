@@ -529,6 +529,9 @@
     <string name="journal_outcome_auto_guaranteed">Исход: Авто (Гарант 100%)</string>
     <string name="journal_select_drop_chip">Выберите персонажа или предмет</string>
     <string name="journal_custom_name">Изменить имя</string>
+    <string name="batch_picker_search_hint">Поиск или своё имя...</string>
+    <string name="batch_picker_select_custom_format">Выбрать «%1$s»</string>
+    <string name="batch_picker_event_badge">Ивент</string>
     <string name="journal_pull_details_title">Детали крутки</string>
     <string name="edit">Изменить</string>
     <string name="action_duplicate">Копия</string>

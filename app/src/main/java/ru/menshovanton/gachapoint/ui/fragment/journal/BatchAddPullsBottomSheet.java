@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.FragmentManager;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.transition.ChangeBounds;
 import androidx.transition.Fade;
@@ -37,7 +38,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.slider.Slider;
-import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -107,15 +107,22 @@ public class BatchAddPullsBottomSheet {
     private LinearLayout llSummaryPills;
     private MaterialButton btnSave;
 
+    private static class PickerEntry {
+        final CatalogItem item;
+        final boolean isFeatured;
+
+        PickerEntry(@NonNull CatalogItem item, boolean isFeatured) {
+            this.item = item;
+            this.isFeatured = isFeatured;
+        }
+    }
+
     private TextView tvPickerTitle;
-    private LinearLayout llPickerChips;
-    private View llPickerCustomContainer;
-    private ImageView ivPickerCustomChevron;
-    private MaterialAutoCompleteTextView etPickerCustomName;
-    private View llPickerCatalogMatchInfo;
-    private ImageView ivPickerMatchAvatar;
-    private TextView tvPickerMatchLetter;
-    private TextView tvPickerMatchInfo;
+    private EditText etPickerSearch;
+    private ImageButton btnPickerSearchClear;
+    private RecyclerView rvPickerDrops;
+    private PickerDropAdapter pickerDropAdapter;
+    private final List<PickerEntry> allPickerEntries = new ArrayList<>();
 
     private LocalDate selectedDate = LocalDate.now();
     private BannerScheduleItem selectedBannerSchedule;
@@ -169,6 +176,8 @@ public class BatchAddPullsBottomSheet {
             FrameLayout bottomSheet = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
             if (bottomSheet != null) {
                 BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                int maxHeight = (int) (context.getResources().getDisplayMetrics().heightPixels * 0.8f);
+                behavior.setMaxHeight(maxHeight);
                 behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
                 behavior.setSkipCollapsed(true);
             }
@@ -214,14 +223,9 @@ public class BatchAddPullsBottomSheet {
         btnSave = dialogView.findViewById(R.id.btn_batch_save);
 
         tvPickerTitle = dialogView.findViewById(R.id.tv_picker_title);
-        llPickerChips = dialogView.findViewById(R.id.ll_picker_chips);
-        llPickerCustomContainer = dialogView.findViewById(R.id.ll_picker_custom_input_container);
-        ivPickerCustomChevron = dialogView.findViewById(R.id.iv_picker_custom_chevron);
-        etPickerCustomName = dialogView.findViewById(R.id.tiet_picker_drop_name);
-        llPickerCatalogMatchInfo = dialogView.findViewById(R.id.ll_picker_catalog_match_info);
-        ivPickerMatchAvatar = dialogView.findViewById(R.id.iv_picker_match_avatar);
-        tvPickerMatchLetter = dialogView.findViewById(R.id.tv_picker_match_letter);
-        tvPickerMatchInfo = dialogView.findViewById(R.id.tv_picker_match_info);
+        etPickerSearch = dialogView.findViewById(R.id.et_picker_search);
+        btnPickerSearchClear = dialogView.findViewById(R.id.btn_picker_search_clear);
+        rvPickerDrops = dialogView.findViewById(R.id.rv_picker_drops);
     }
 
     private void setupDateSection() {
@@ -450,55 +454,51 @@ public class BatchAddPullsBottomSheet {
     private void setupPickerView() {
         ImageButton btnBack = dialogView.findViewById(R.id.btn_picker_back);
         ImageButton btnClose = dialogView.findViewById(R.id.btn_picker_close);
-        View btnToggleCustom = dialogView.findViewById(R.id.btn_picker_toggle_custom_name);
-        MaterialButton btnConfirmCustom = dialogView.findViewById(R.id.btn_picker_confirm_custom);
 
         btnBack.setOnClickListener(v -> closeItemPicker());
         btnClose.setOnClickListener(v -> dialog.dismiss());
 
-        int dropDownHeight = (int) (200 * context.getResources().getDisplayMetrics().density);
-        etPickerCustomName.setDropDownHeight(dropDownHeight);
+        rvPickerDrops.setLayoutManager(new LinearLayoutManager(context));
+        pickerDropAdapter = new PickerDropAdapter(context, new PickerDropAdapter.OnDropClickListener() {
+            @Override
+            public void onItemClick(@NonNull CatalogItem item, boolean isFive) {
+                addRareDropToCart(item.getName(context), item.getIconUrl(), isFive);
+                closeItemPicker();
+            }
 
-        CatalogAutoCompleteAdapter autoAdapter = new CatalogAutoCompleteAdapter(context, catalogItems);
-        etPickerCustomName.setAdapter(autoAdapter);
-        etPickerCustomName.setOnItemClickListener((parent, view, position, id) -> {
-            CatalogItem selectedItem = autoAdapter.getItem(position);
-            if (selectedItem != null) {
-                String resolvedName = selectedItem.getName(context);
-                etPickerCustomName.setText(resolvedName, false);
-                updatePickerCatalogMatch();
-                HapticHelper.performClickHaptic(context, etPickerCustomName);
+            @Override
+            public void onCustomClick(@NonNull String customName, boolean isFive) {
+                confirmCustomPickerEntry(customName);
             }
         });
+        rvPickerDrops.setAdapter(pickerDropAdapter);
 
-        etPickerCustomName.addTextChangedListener(new TextWatcher() {
+        etPickerSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
             @Override
             public void afterTextChanged(Editable s) {
-                updatePickerCatalogMatch();
+                String query = s != null ? s.toString() : "";
+                btnPickerSearchClear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
+                applyPickerFilter(query);
             }
         });
 
-        etPickerCustomName.setOnEditorActionListener((v, actionId, event) -> {
+        btnPickerSearchClear.setOnClickListener(v -> {
+            etPickerSearch.setText("");
+            HapticHelper.performClickHaptic(context, btnPickerSearchClear);
+        });
+
+        etPickerSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                confirmCustomPickerEntry();
+                String query = etPickerSearch.getText() != null ? etPickerSearch.getText().toString().trim() : "";
+                if (!query.isEmpty()) {
+                    confirmCustomPickerEntry(query);
+                }
                 return true;
             }
             return false;
-        });
-
-        btnConfirmCustom.setOnClickListener(v -> confirmCustomPickerEntry());
-
-        btnToggleCustom.setOnClickListener(v -> {
-            boolean isVis = llPickerCustomContainer.getVisibility() == View.VISIBLE;
-            beginSheetTransition();
-            llPickerCustomContainer.setVisibility(isVis ? View.GONE : View.VISIBLE);
-            ivPickerCustomChevron.animate().rotation(isVis ? 0f : 180f).setDuration(260).start();
-            if (!isVis) {
-                etPickerCustomName.requestFocus();
-            }
         });
     }
 
@@ -507,10 +507,8 @@ public class BatchAddPullsBottomSheet {
         String rarityRank = (isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC).getDisplayRank(gameType, context);
         tvPickerTitle.setText(context.getString(R.string.batch_picker_title_format, rarityRank));
 
-        etPickerCustomName.setText("", false);
-        llPickerCustomContainer.setVisibility(View.GONE);
-        ivPickerCustomChevron.setRotation(0f);
-        llPickerCatalogMatchInfo.setVisibility(View.GONE);
+        etPickerSearch.setText("");
+        btnPickerSearchClear.setVisibility(View.GONE);
 
         populatePickerChips(isFiveStar);
 
@@ -525,54 +523,61 @@ public class BatchAddPullsBottomSheet {
         llMainView.setVisibility(View.VISIBLE);
     }
 
-    private void confirmCustomPickerEntry() {
-        String rawName = etPickerCustomName.getText() != null ? etPickerCustomName.getText().toString().trim() : "";
-        if (rawName.isEmpty()) {
-            rawName = context.getString(R.string.default_pull_content);
+    private void confirmCustomPickerEntry(@NonNull String rawName) {
+        String trimmed = rawName.trim();
+        if (trimmed.isEmpty()) {
+            trimmed = context.getString(R.string.default_pull_content);
         }
-        CatalogItem matched = catalogRepo.findItemByName(gameType, rawName);
-        String finalName = matched != null ? matched.getName(context) : rawName;
+        CatalogItem matched = catalogRepo.findItemByName(gameType, trimmed);
+        String finalName = matched != null ? matched.getName(context) : trimmed;
         String iconUrl = matched != null ? matched.getIconUrl() : null;
         addRareDropToCart(finalName, iconUrl, pickerIsFiveStar);
         closeItemPicker();
     }
 
-    private void updatePickerCatalogMatch() {
-        String currentText = etPickerCustomName.getText() != null ? etPickerCustomName.getText().toString().trim() : "";
-        if (currentText.isEmpty()) {
-            llPickerCatalogMatchInfo.setVisibility(View.GONE);
-            return;
+    private void applyPickerFilter(@NonNull String rawQuery) {
+        String query = rawQuery.trim();
+        String queryLower = query.toLowerCase(Locale.ROOT);
+        List<PickerEntry> filtered = new ArrayList<>();
+        boolean hasExactMatch = false;
+
+        for (PickerEntry entry : allPickerEntries) {
+            if (matchesSearchQuery(entry.item, queryLower)) {
+                filtered.add(entry);
+            }
+            if (!query.isEmpty() && (entry.item.getName(context).equalsIgnoreCase(query)
+                    || entry.item.getName().equalsIgnoreCase(query))) {
+                hasExactMatch = true;
+            }
         }
-        CatalogItem matched = catalogRepo.findItemByName(gameType, currentText);
-        llPickerCatalogMatchInfo.setVisibility(View.VISIBLE);
-        if (matched != null) {
-            String rRank = matched.isFiveStar()
-                    ? context.getString(R.string.five_star)
-                    : (matched.isFourStar() ? context.getString(R.string.four_star) : context.getString(R.string.three_star));
-            tvPickerMatchInfo.setText(String.format(context.getString(R.string.journal_catalog_matched), matched.getName(context) + " (" + rRank + ")"));
-            tvPickerMatchInfo.setTextColor(ContextCompat.getColor(context, R.color.check));
-            String letter = !matched.getName(context).isEmpty()
-                    ? String.valueOf(matched.getName(context).charAt(0)).toUpperCase(Locale.ROOT)
-                    : "•";
-            tvPickerMatchLetter.setText(letter);
-            AvatarImageLoader.loadAvatar(context, matched.getIconUrl(), matched.getName(context), ivPickerMatchAvatar, tvPickerMatchLetter);
-        } else {
-            tvPickerMatchInfo.setText(R.string.journal_custom_name_hint);
-            tvPickerMatchInfo.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-            ivPickerMatchAvatar.setVisibility(View.GONE);
-            tvPickerMatchLetter.setVisibility(View.VISIBLE);
-            tvPickerMatchLetter.setText("?");
+
+        String customActionName = (!query.isEmpty() && !hasExactMatch) ? query : null;
+        pickerDropAdapter.submitList(filtered, customActionName, pickerIsFiveStar);
+        rvPickerDrops.scrollToPosition(0);
+    }
+
+    private boolean matchesSearchQuery(@NonNull CatalogItem item, @NonNull String queryLower) {
+        if (queryLower.isEmpty()) {
+            return true;
         }
+        if (item.getName(context).toLowerCase(Locale.ROOT).contains(queryLower)
+                || item.getNameRu().toLowerCase(Locale.ROOT).contains(queryLower)
+                || item.getNameEn().toLowerCase(Locale.ROOT).contains(queryLower)) {
+            return true;
+        }
+        for (String alias : item.getAliases()) {
+            if (alias.toLowerCase(Locale.ROOT).contains(queryLower)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void populatePickerChips(boolean isFive) {
-        llPickerChips.removeAllViews();
-
         BannerScheduleItem activeBanner = resolveBannerForDate(selectedDate);
         List<String> featuredFives = (activeBanner != null && !isStandardBanner) ? activeBanner.getFeaturedFiveStars(context) : Collections.emptyList();
         List<String> featuredFours = (activeBanner != null && !isStandardBanner) ? activeBanner.getFeaturedFourStars(context) : Collections.emptyList();
 
-        List<CatalogItem> filtered = new ArrayList<>();
         List<CatalogItem> priorityList = new ArrayList<>();
         List<CatalogItem> others = new ArrayList<>();
         Set<String> addedNames = new HashSet<>();
@@ -635,27 +640,114 @@ public class BatchAddPullsBottomSheet {
             }
         }
 
-        filtered.addAll(priorityList);
-        filtered.addAll(others);
+        allPickerEntries.clear();
+        for (CatalogItem item : priorityList) {
+            allPickerEntries.add(new PickerEntry(item, true));
+        }
+        for (CatalogItem item : others) {
+            allPickerEntries.add(new PickerEntry(item, false));
+        }
 
-        for (CatalogItem item : filtered) {
-            View chipView = LayoutInflater.from(context).inflate(R.layout.item_drop_chip, llPickerChips, false);
-            MaterialCardView cardChip = chipView.findViewById(R.id.card_chip);
-            TextView tvName = chipView.findViewById(R.id.tv_chip_name);
-            TextView tvLetter = chipView.findViewById(R.id.tv_chip_letter);
-            ImageView ivAvatar = chipView.findViewById(R.id.iv_chip_avatar);
+        applyPickerFilter("");
+    }
 
-            String itemName = item.getName(context);
-            tvName.setText(itemName);
-            AvatarImageLoader.loadAvatar(context, item.getIconUrl(), itemName, ivAvatar, tvLetter);
+    private static class PickerDropAdapter extends RecyclerView.Adapter<PickerDropAdapter.ViewHolder> {
 
-            cardChip.setOnClickListener(v -> {
-                HapticHelper.performClickHaptic(context, cardChip);
-                addRareDropToCart(itemName, item.getIconUrl(), isFive);
-                closeItemPicker();
-            });
+        interface OnDropClickListener {
+            void onItemClick(@NonNull CatalogItem item, boolean isFiveStar);
+            void onCustomClick(@NonNull String customName, boolean isFiveStar);
+        }
 
-            llPickerChips.addView(chipView);
+        private final Context context;
+        private final OnDropClickListener listener;
+        private final List<PickerEntry> entries = new ArrayList<>();
+        @Nullable private String customActionName;
+        private boolean isFiveStar = true;
+
+        PickerDropAdapter(@NonNull Context context, @NonNull OnDropClickListener listener) {
+            this.context = context;
+            this.listener = listener;
+        }
+
+        @SuppressLint("NotifyDataSetChanged")
+        void submitList(@NonNull List<PickerEntry> newEntries,
+                        @Nullable String customActionName,
+                        boolean isFiveStar) {
+            this.entries.clear();
+            this.entries.addAll(newEntries);
+            this.customActionName = customActionName;
+            this.isFiveStar = isFiveStar;
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_batch_picker_drop, parent, false);
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            boolean hasCustom = customActionName != null;
+            if (hasCustom && position == 0) {
+                String query = customActionName;
+                holder.tvLetter.setVisibility(View.GONE);
+                holder.ivAvatar.setVisibility(View.GONE);
+                holder.ivCustomIcon.setVisibility(View.VISIBLE);
+                holder.tvName.setText(context.getString(R.string.batch_picker_select_custom_format, query));
+                holder.tvName.setTextColor(ContextCompat.getColor(context, R.color.check));
+                holder.cardEventBadge.setVisibility(View.GONE);
+                holder.row.setOnClickListener(v -> {
+                    HapticHelper.performClickHaptic(context, holder.row);
+                    listener.onCustomClick(query, isFiveStar);
+                });
+            } else {
+                int entryIndex = hasCustom ? position - 1 : position;
+                PickerEntry entry = entries.get(entryIndex);
+                CatalogItem item = entry.item;
+                String itemName = item.getName(context);
+
+                holder.ivCustomIcon.setVisibility(View.GONE);
+                holder.tvName.setText(itemName);
+                holder.tvName.setTextColor(ContextCompat.getColor(context, R.color.text));
+                AvatarImageLoader.loadAvatar(context, item.getIconUrl(), itemName, holder.ivAvatar, holder.tvLetter);
+
+                holder.cardEventBadge.setVisibility(entry.isFeatured ? View.VISIBLE : View.GONE);
+                holder.row.setOnClickListener(v -> {
+                    HapticHelper.performClickHaptic(context, holder.row);
+                    listener.onItemClick(item, isFiveStar);
+                });
+            }
+
+            holder.divider.setVisibility(position < getItemCount() - 1 ? View.VISIBLE : View.GONE);
+        }
+
+        @Override
+        public int getItemCount() {
+            return entries.size() + (customActionName != null ? 1 : 0);
+        }
+
+        static class ViewHolder extends RecyclerView.ViewHolder {
+            final View row;
+            final TextView tvName;
+            final TextView tvLetter;
+            final ImageView ivAvatar;
+            final ImageView ivCustomIcon;
+            final View cardEventBadge;
+            final View divider;
+
+            ViewHolder(@NonNull View itemView) {
+                super(itemView);
+                row = itemView.findViewById(R.id.ll_picker_drop_row);
+                tvName = itemView.findViewById(R.id.tv_picker_drop_name);
+                tvLetter = itemView.findViewById(R.id.tv_picker_drop_letter);
+                ivAvatar = itemView.findViewById(R.id.iv_picker_drop_avatar);
+                ivCustomIcon = itemView.findViewById(R.id.iv_picker_drop_custom_icon);
+                cardEventBadge = itemView.findViewById(R.id.card_picker_drop_event_badge);
+                divider = itemView.findViewById(R.id.v_picker_drop_divider);
+            }
         }
     }
 
