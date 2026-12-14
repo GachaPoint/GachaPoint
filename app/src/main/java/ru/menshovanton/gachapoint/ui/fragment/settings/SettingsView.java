@@ -3,10 +3,13 @@ package ru.menshovanton.gachapoint.ui.fragment.settings;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +19,7 @@ import ru.menshovanton.gachapoint.ui.common.NoFilterArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.RadioButton;
 import android.widget.TextView;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
@@ -24,9 +28,15 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.CompoundButtonCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.transition.ChangeBounds;
+import androidx.transition.Fade;
+import androidx.transition.TransitionManager;
+import androidx.transition.TransitionSet;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
@@ -51,6 +61,8 @@ public class SettingsView extends Fragment {
     private View cardNotifPermissionWarning;
     private View dividerPermWarning;
     private View rowHomeWidgets;
+    private View rowPityGoal;
+    private TextView tvPityGoalDesc;
     private View rowOnboarding;
     private View rowConfigureGames;
     private View rowDefaultGame;
@@ -130,6 +142,8 @@ public class SettingsView extends Fragment {
         cardNotifPermissionWarning = view.findViewById(R.id.card_notif_permission_warning);
         dividerPermWarning = view.findViewById(R.id.divider_perm_warning);
         rowHomeWidgets = view.findViewById(R.id.row_home_widgets);
+        rowPityGoal = view.findViewById(R.id.row_pity_goal);
+        tvPityGoalDesc = view.findViewById(R.id.tv_pity_goal_desc);
         rowOnboarding = view.findViewById(R.id.row_onboarding);
         rowConfigureGames = view.findViewById(R.id.row_configure_games);
         rowDefaultGame = view.findViewById(R.id.row_default_game);
@@ -252,6 +266,8 @@ public class SettingsView extends Fragment {
         cardNotifPermissionWarning = null;
         dividerPermWarning = null;
         rowHomeWidgets = null;
+        rowPityGoal = null;
+        tvPityGoalDesc = null;
         rowOnboarding = null;
         rowConfigureGames = null;
         rowDefaultGame = null;
@@ -386,6 +402,11 @@ public class SettingsView extends Fragment {
             rowHomeWidgets.setOnClickListener(v ->
                     HomeWidgetsSheetDialog.show(requireContext(), null));
         }
+
+        if (rowPityGoal != null) {
+            rowPityGoal.setOnClickListener(v -> showPityGoalDialog());
+        }
+        updatePityGoalDisplay();
 
         if (rowOnboarding != null) {
             rowOnboarding.setOnClickListener(v -> {
@@ -685,6 +706,198 @@ public class SettingsView extends Fragment {
         Preferences preferences = new Preferences(requireContext());
         GameType defaultGame = preferences.getDefaultGame();
         chipDefaultGame.setText(getString(defaultGame.getNameResId()));
+    }
+
+    private void updatePityGoalDisplay() {
+        if (tvPityGoalDesc == null || getContext() == null) return;
+        Preferences preferences = new Preferences(requireContext());
+        String mode = preferences.getPityGoalMode();
+        if (Preferences.PITY_GOAL_MODE_SOFT.equals(mode)) {
+            tvPityGoalDesc.setText(R.string.pity_goal_mode_soft);
+        } else if (Preferences.PITY_GOAL_MODE_CUSTOM.equals(mode)) {
+            tvPityGoalDesc.setText(getString(
+                    R.string.pity_goal_summary_custom,
+                    preferences.getCustomCharPityGoal(),
+                    preferences.getCustomWeaponPityGoal()
+            ));
+        } else {
+            tvPityGoalDesc.setText(R.string.pity_goal_mode_hard);
+        }
+    }
+
+    private void showPityGoalDialog() {
+        if (!isAdded() || getContext() == null || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
+            return;
+        }
+
+        Preferences preferences = new Preferences(requireContext());
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        @SuppressLint("InflateParams") View sheetView = getLayoutInflater().inflate(R.layout.dialog_pity_goal_sheet, null);
+        dialog.setContentView(sheetView);
+
+        View rowHard = sheetView.findViewById(R.id.row_pity_mode_hard);
+        View rowSoft = sheetView.findViewById(R.id.row_pity_mode_soft);
+        View rowCustom = sheetView.findViewById(R.id.row_pity_mode_custom);
+        RadioButton rbHard = sheetView.findViewById(R.id.rb_pity_mode_hard);
+        RadioButton rbSoft = sheetView.findViewById(R.id.rb_pity_mode_soft);
+        RadioButton rbCustom = sheetView.findViewById(R.id.rb_pity_mode_custom);
+
+        ColorStateList radioTint = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{}
+                },
+                new int[]{
+                        ContextCompat.getColor(requireContext(), R.color.check),
+                        ContextCompat.getColor(requireContext(), R.color.text_secondary)
+                }
+        );
+        CompoundButtonCompat.setButtonTintList(rbHard, radioTint);
+        CompoundButtonCompat.setButtonTintList(rbSoft, radioTint);
+        CompoundButtonCompat.setButtonTintList(rbCustom, radioTint);
+
+        View cardCustomInputs = sheetView.findViewById(R.id.card_pity_custom_inputs);
+        EditText etChar = sheetView.findViewById(R.id.et_char_pity);
+        EditText etWeapon = sheetView.findViewById(R.id.et_weapon_pity);
+        TextView tvCharError = sheetView.findViewById(R.id.tv_char_pity_error);
+        TextView tvWeaponError = sheetView.findViewById(R.id.tv_weapon_pity_error);
+        Button btnCharMinus = sheetView.findViewById(R.id.btn_char_pity_minus);
+        Button btnCharPlus = sheetView.findViewById(R.id.btn_char_pity_plus);
+        Button btnWeaponMinus = sheetView.findViewById(R.id.btn_weapon_pity_minus);
+        Button btnWeaponPlus = sheetView.findViewById(R.id.btn_weapon_pity_plus);
+        Button btnSave = sheetView.findViewById(R.id.btn_save_pity_goal);
+
+        etChar.setText(String.valueOf(preferences.getCustomCharPityGoal()));
+        etWeapon.setText(String.valueOf(preferences.getCustomWeaponPityGoal()));
+
+        final String[] selectedMode = {preferences.getPityGoalMode()};
+        Runnable updateSelectionUi = () -> {
+            boolean isHard = Preferences.PITY_GOAL_MODE_HARD.equals(selectedMode[0]);
+            boolean isSoft = Preferences.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]);
+            boolean isCustom = Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]);
+            rbHard.setChecked(isHard);
+            rbSoft.setChecked(isSoft);
+            rbCustom.setChecked(isCustom);
+            int targetVisibility = isCustom ? View.VISIBLE : View.GONE;
+            if (cardCustomInputs.getVisibility() != targetVisibility) {
+                ViewGroup transitionRoot = sheetView.getParent() instanceof ViewGroup
+                        ? (ViewGroup) sheetView.getParent()
+                        : (ViewGroup) sheetView;
+                TransitionSet transition = new TransitionSet()
+                        .addTransition(new ChangeBounds())
+                        .addTransition(new Fade())
+                        .setDuration(220);
+                TransitionManager.beginDelayedTransition(transitionRoot, transition);
+                cardCustomInputs.setVisibility(targetVisibility);
+            }
+            if (!isCustom) {
+                tvCharError.setVisibility(View.GONE);
+                tvWeaponError.setVisibility(View.GONE);
+            }
+        };
+        rbHard.setChecked(Preferences.PITY_GOAL_MODE_HARD.equals(selectedMode[0]));
+        rbSoft.setChecked(Preferences.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]));
+        rbCustom.setChecked(Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]));
+        cardCustomInputs.setVisibility(Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]) ? View.VISIBLE : View.GONE);
+
+        rowHard.setOnClickListener(v -> {
+            selectedMode[0] = Preferences.PITY_GOAL_MODE_HARD;
+            updateSelectionUi.run();
+        });
+        rowSoft.setOnClickListener(v -> {
+            selectedMode[0] = Preferences.PITY_GOAL_MODE_SOFT;
+            updateSelectionUi.run();
+        });
+        rowCustom.setOnClickListener(v -> {
+            selectedMode[0] = Preferences.PITY_GOAL_MODE_CUSTOM;
+            updateSelectionUi.run();
+        });
+
+        setupPityStepper(etChar, tvCharError, btnCharMinus, btnCharPlus,
+                Preferences.DEFAULT_CUSTOM_CHAR_PITY, Preferences.MAX_CUSTOM_CHAR_PITY);
+        setupPityStepper(etWeapon, tvWeaponError, btnWeaponMinus, btnWeaponPlus,
+                Preferences.DEFAULT_CUSTOM_WEAPON_PITY, Preferences.MAX_CUSTOM_WEAPON_PITY);
+
+        btnSave.setOnClickListener(v -> {
+            if (Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0])) {
+                Integer charVal = parseValidPityInput(etChar.getText().toString().trim(), Preferences.MAX_CUSTOM_CHAR_PITY);
+                Integer weaponVal = parseValidPityInput(etWeapon.getText().toString().trim(), Preferences.MAX_CUSTOM_WEAPON_PITY);
+
+                boolean valid = true;
+                if (charVal == null) {
+                    tvCharError.setText(getString(R.string.pity_goal_error_range, Preferences.MAX_CUSTOM_CHAR_PITY));
+                    tvCharError.setVisibility(View.VISIBLE);
+                    valid = false;
+                } else {
+                    tvCharError.setVisibility(View.GONE);
+                }
+
+                if (weaponVal == null) {
+                    tvWeaponError.setText(getString(R.string.pity_goal_error_range, Preferences.MAX_CUSTOM_WEAPON_PITY));
+                    tvWeaponError.setVisibility(View.VISIBLE);
+                    valid = false;
+                } else {
+                    tvWeaponError.setVisibility(View.GONE);
+                }
+
+                if (!valid) {
+                    return;
+                }
+
+                preferences.setCustomCharPityGoal(charVal);
+                preferences.setCustomWeaponPityGoal(weaponVal);
+            }
+
+            preferences.setPityGoalMode(selectedMode[0]);
+            updatePityGoalDisplay();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    private void setupPityStepper(EditText editText, TextView errorView, Button btnMinus, Button btnPlus,
+                                  int fallbackValue, int maxValue) {
+        editText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                errorView.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        btnMinus.setOnClickListener(v -> {
+            Integer current = parseValidPityInput(editText.getText().toString().trim(), maxValue);
+            int next = current != null ? Math.max(1, current - 1) : fallbackValue;
+            editText.setText(String.valueOf(next));
+            editText.setSelection(editText.getText().length());
+            errorView.setVisibility(View.GONE);
+        });
+
+        btnPlus.setOnClickListener(v -> {
+            Integer current = parseValidPityInput(editText.getText().toString().trim(), maxValue);
+            int next = current != null ? Math.min(maxValue, current + 1) : fallbackValue;
+            editText.setText(String.valueOf(next));
+            editText.setSelection(editText.getText().length());
+            errorView.setVisibility(View.GONE);
+        });
+    }
+
+    @Nullable
+    private Integer parseValidPityInput(String text, int maxValue) {
+        if (text == null || text.isEmpty()) return null;
+        try {
+            int val = Integer.parseInt(text);
+            if (val < 1 || val > maxValue) return null;
+            return val;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     public void showQuestionDialog(Context context, Uri fileUri) {

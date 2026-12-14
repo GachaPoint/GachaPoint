@@ -945,4 +945,17 @@
         <item quantity="many">%d круток</item>
         <item quantity="other">%d круток</item>
     </plurals>
+    <string name="pity_goal_title">Цель шкалы 5★</string>
+    <string name="pity_goal_sheet_desc">Влияет только на прогресс-бар и знаменатель 5★ в Журнале круток</string>
+    <string name="pity_goal_mode_hard">Хард-гарант</string>
+    <string name="pity_goal_mode_hard_desc">Стандартные максимумы каждого баннера (90 / 80 / 60)</string>
+    <string name="pity_goal_mode_soft">Софт-гарант</string>
+    <string name="pity_goal_mode_soft_desc">Порог начала софт-пити (74 для персонажей, 63–65 для оружия)</string>
+    <string name="pity_goal_mode_custom">Своя цель</string>
+    <string name="pity_goal_mode_custom_desc">Своё значение отдельно для баннеров персонажей и оружия</string>
+    <string name="pity_goal_custom_char_label">Баннеры персонажей (1–90)</string>
+    <string name="pity_goal_custom_weapon_label">Оружие / банбу (1–80)</string>
+    <string name="pity_goal_summary_custom">Своя: %1$d / %2$d</string>
+    <string name="pity_goal_error_range">Введите число от 1 до %1$d</string>
+    <string name="pity_goal_save">Сохранить</string>
 </resources>

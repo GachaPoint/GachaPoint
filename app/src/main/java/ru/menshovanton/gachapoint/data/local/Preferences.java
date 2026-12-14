@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
+import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 
 public class Preferences {
     public static final String APP_THEME = "App Theme";
@@ -451,6 +453,69 @@ public class Preferences {
     public static final String ONBOARDING_COMPLETED = "onboarding_completed";
     public static final String LAST_SEEN_VERSION_CODE = "last_seen_version_code";
 
+    public static final String PITY_GOAL_MODE = "pity_goal_mode";
+    public static final String PITY_GOAL_MODE_HARD = "hard";
+    public static final String PITY_GOAL_MODE_SOFT = "soft";
+    public static final String PITY_GOAL_MODE_CUSTOM = "custom";
+    public static final String PITY_GOAL_CUSTOM_CHAR = "pity_goal_custom_char";
+    public static final String PITY_GOAL_CUSTOM_WEAPON = "pity_goal_custom_weapon";
+    public static final int DEFAULT_CUSTOM_CHAR_PITY = 75;
+    public static final int DEFAULT_CUSTOM_WEAPON_PITY = 65;
+    public static final int MAX_CUSTOM_CHAR_PITY = 90;
+    public static final int MAX_CUSTOM_WEAPON_PITY = 80;
+
+    public String getPityGoalMode() {
+        String mode = settings.getString(PITY_GOAL_MODE, PITY_GOAL_MODE_HARD);
+        if (PITY_GOAL_MODE_SOFT.equals(mode) || PITY_GOAL_MODE_CUSTOM.equals(mode)) {
+            return mode;
+        }
+        return PITY_GOAL_MODE_HARD;
+    }
+
+    public void setPityGoalMode(String mode) {
+        String valid = PITY_GOAL_MODE_HARD;
+        if (PITY_GOAL_MODE_SOFT.equals(mode) || PITY_GOAL_MODE_CUSTOM.equals(mode)) {
+            valid = mode;
+        }
+        settings.edit().putString(PITY_GOAL_MODE, valid).apply();
+    }
+
+    public int getCustomCharPityGoal() {
+        int val = settings.getInt(PITY_GOAL_CUSTOM_CHAR, DEFAULT_CUSTOM_CHAR_PITY);
+        return Math.max(1, Math.min(val, MAX_CUSTOM_CHAR_PITY));
+    }
+
+    public void setCustomCharPityGoal(int goal) {
+        int clamped = Math.max(1, Math.min(goal, MAX_CUSTOM_CHAR_PITY));
+        settings.edit().putInt(PITY_GOAL_CUSTOM_CHAR, clamped).apply();
+    }
+
+    public int getCustomWeaponPityGoal() {
+        int val = settings.getInt(PITY_GOAL_CUSTOM_WEAPON, DEFAULT_CUSTOM_WEAPON_PITY);
+        return Math.max(1, Math.min(val, MAX_CUSTOM_WEAPON_PITY));
+    }
+
+    public void setCustomWeaponPityGoal(int goal) {
+        int clamped = Math.max(1, Math.min(goal, MAX_CUSTOM_WEAPON_PITY));
+        settings.edit().putInt(PITY_GOAL_CUSTOM_WEAPON, clamped).apply();
+    }
+
+    public int resolveDisplayMaxPity5Star(BannerInfo bannerInfo) {
+        int hard = bannerInfo != null ? bannerInfo.getMaxPity5Star() : MAX_CUSTOM_CHAR_PITY;
+        String mode = getPityGoalMode();
+        if (PITY_GOAL_MODE_SOFT.equals(mode)) {
+            int soft = bannerInfo != null ? bannerInfo.getSoftPityStart5Star() : hard;
+            return (soft > 0 && soft < hard) ? soft : hard;
+        }
+        if (PITY_GOAL_MODE_CUSTOM.equals(mode)) {
+            boolean isWeapon = bannerInfo != null
+                    && (bannerInfo.getType() == BannerType.WEAPON || bannerInfo.getType() == BannerType.BANGBOO);
+            int custom = isWeapon ? getCustomWeaponPityGoal() : getCustomCharPityGoal();
+            return Math.max(1, Math.min(custom, hard));
+        }
+        return hard;
+    }
+
     public long getLastSeenVersionCode() {
         return settings.getLong(LAST_SEEN_VERSION_CODE, -1L);
     }
@@ -489,6 +554,9 @@ public class Preferences {
         boolean notifBanners = isNotifyBannersEnabled();
         boolean onboardingDone = isOnboardingCompleted();
         long lastSeenVersionCode = getLastSeenVersionCode();
+        String pityGoalMode = getPityGoalMode();
+        int customCharPity = getCustomCharPityGoal();
+        int customWeaponPity = getCustomWeaponPityGoal();
 
         settings.edit().clear().apply();
 
@@ -507,6 +575,9 @@ public class Preferences {
         setNotifyPromocodesEnabled(notifPromos);
         setNotifyBannersEnabled(notifBanners);
         setOnboardingCompleted(onboardingDone);
+        setPityGoalMode(pityGoalMode);
+        setCustomCharPityGoal(customCharPity);
+        setCustomWeaponPityGoal(customWeaponPity);
         if (lastSeenVersionCode >= 0) {
             setLastSeenVersionCode(lastSeenVersionCode);
         }

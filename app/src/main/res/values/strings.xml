@@ -999,4 +999,17 @@
         <item quantity="one">%d pull</item>
         <item quantity="other">%d pulls</item>
     </plurals>
+    <string name="pity_goal_title">5★ Pity Bar Goal</string>
+    <string name="pity_goal_sheet_desc">Affects only the 5★ progress bar and denominator in the Pull Journal</string>
+    <string name="pity_goal_mode_hard">Hard Pity</string>
+    <string name="pity_goal_mode_hard_desc">Standard maximums for each banner (90 / 80 / 60)</string>
+    <string name="pity_goal_mode_soft">Soft Pity</string>
+    <string name="pity_goal_mode_soft_desc">Soft pity threshold (e.g. 74 for characters, 63–65 for weapons)</string>
+    <string name="pity_goal_mode_custom">Custom Goal</string>
+    <string name="pity_goal_mode_custom_desc">Set your own target for character and weapon banners</string>
+    <string name="pity_goal_custom_char_label">Character banners (1–90)</string>
+    <string name="pity_goal_custom_weapon_label">Weapon / Bangboo banners (1–80)</string>
+    <string name="pity_goal_summary_custom">Custom: %1$d / %2$d</string>
+    <string name="pity_goal_error_range">Enter a value from 1 to %1$d</string>
+    <string name="pity_goal_save">Save</string>
 </resources>

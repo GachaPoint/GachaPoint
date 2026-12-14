@@ -57,6 +57,7 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
@@ -873,6 +874,7 @@ public class JournalView extends Fragment {
         if (!isFirstLaunch && viewModel != null) {
             viewModel.refreshData();
         }
+        updatePityTexts();
         isFirstLaunch = false;
     }
 
@@ -1084,12 +1086,17 @@ public class JournalView extends Fragment {
             tvLabel4Star.setText(rank4);
         }
 
-        int max5 = bannerInfo != null ? bannerInfo.getMaxPity5Star() : 90;
+        Preferences preferences = new Preferences(requireContext());
+        int max5 = preferences.resolveDisplayMaxPity5Star(bannerInfo);
         int max4 = bannerInfo != null ? bannerInfo.getMaxPity4Star() : 10;
 
         Integer current5 = viewModel.getPity5StarLiveData().getValue();
         int val5 = current5 != null ? current5 : 0;
         NumberCountAnimator.animateFraction(tvPity5StarCounter, val5, max5);
+        if (tvPity5StarCounter != null) {
+            int counterColorRes = val5 > max5 ? R.color.rare_legendary : R.color.text;
+            tvPity5StarCounter.setTextColor(ContextCompat.getColor(requireContext(), counterColorRes));
+        }
         if (progressPity5Star != null) {
             NumberCountAnimator.animateProgress(progressPity5Star, Math.min(val5, max5), max5);
         }
