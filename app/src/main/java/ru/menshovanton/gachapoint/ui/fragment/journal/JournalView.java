@@ -419,7 +419,7 @@ public class JournalView extends Fragment {
 
     private void openImportExportSheet() {
         if (getContext() == null) return;
-        android.widget.Toast.makeText(requireContext(), R.string.journal_import_export_coming_soon, android.widget.Toast.LENGTH_SHORT).show();
+        ImportHistoryBottomSheet.show(requireContext(), viewModel);
     }
 
     private void updateSelectionUi(int selectedCount) {
