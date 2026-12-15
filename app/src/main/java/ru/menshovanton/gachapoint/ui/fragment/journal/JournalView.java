@@ -417,9 +417,45 @@ public class JournalView extends Fragment {
         });
     }
 
+    private ImportHistoryBottomSheet activeImportSheet;
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> openUigfFileLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+                if (activeImportSheet != null && uri != null) {
+                    activeImportSheet.onImportFileSelected(uri);
+                }
+            });
+
+    private final androidx.activity.result.ActivityResultLauncher<String> createUigfFileLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                if (activeImportSheet != null && uri != null) {
+                    activeImportSheet.onExportFileSelected(uri);
+                }
+            });
+
     private void openImportExportSheet() {
         if (getContext() == null) return;
-        ImportHistoryBottomSheet.show(requireContext(), viewModel);
+        activeImportSheet = ImportHistoryBottomSheet.show(
+                requireContext(),
+                viewModel,
+                new ImportHistoryBottomSheet.FilePickerHost() {
+                    @Override
+                    public void launchOpenJsonDocument() {
+                        openUigfFileLauncher.launch(new String[]{"application/json", "*/*"});
+                    }
+
+                    @Override
+                    public void launchCreateJsonDocument(@NonNull String suggestedFileName) {
+                        createUigfFileLauncher.launch(suggestedFileName);
+                    }
+
+                    @Override
+                    public void onShowMessage(@NonNull String message) {
+                        ru.menshovanton.gachapoint.ui.common.UiMessageHelper.show(JournalView.this, message);
+                    }
+                },
+                () -> activeImportSheet = null
+        );
     }
 
     private void updateSelectionUi(int selectedCount) {
@@ -952,6 +988,7 @@ public class JournalView extends Fragment {
         tvPity4StarCounter = null;
         tvLabel4Star = null;
         progressPity4Star = null;
+        activeImportSheet = null;
         pullsAdapter = null;
         lastLoadedBannerKey = null;
         lastLoadedGameType = null;

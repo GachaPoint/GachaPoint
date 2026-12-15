@@ -165,7 +165,7 @@
                                 android:fontFamily="@font/genshin_font"
                                 android:hint="@string/import_url_hint"
                                 android:imeOptions="actionDone"
-                                android:inputType="textUri"
+                                android:inputType="textUri|textNoSuggestions"
                                 android:scrollHorizontally="true"
                                 android:singleLine="true"
                                 android:textColor="@color/text"
@@ -681,52 +681,128 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:id="@+id/ll_import_file_stub"
-                style="@style/Widget.GachaPoint.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
+                android:orientation="vertical"
                 android:visibility="gone"
                 tools:visibility="gone">
 
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.GachaPoint.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/genshin_font"
+                            android:includeFontPadding="false"
+                            android:text="@string/import_file_card_title"
+                            android:textColor="@color/text"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:lineSpacingMultiplier="1.25"
+                            android:text="@string/import_file_card_desc"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tv_file_import_error"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:textColor="@color/missed"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            tools:text="Unsupported format" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_file_import_pick"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/min_touch_target_size"
+                            android:layout_marginTop="12dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:includeFontPadding="false"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/import_file_btn_pick"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/accent"
+                            app:cornerRadius="12dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.GachaPoint.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="24dp">
+                    android:layout_marginTop="12dp">
 
-                    <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/icon_import_export"
-                        app:tint="@color/text_secondary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:text="@string/import_tab_file"
-                        android:textColor="@color/text"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:gravity="center"
-                        android:text="@string/import_file_stub_desc"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/genshin_font"
+                            android:includeFontPadding="false"
+                            android:text="@string/export_file_card_title"
+                            android:textColor="@color/text"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_file_export_desc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:lineSpacingMultiplier="1.25"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            tools:text="Выгрузить историю Genshin Impact в формат UIGF v3.0" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_file_export_json"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/min_touch_target_size"
+                            android:layout_marginTop="12dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:includeFontPadding="false"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/export_file_btn_export"
+                            android:textColor="@color/text"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/pull_row_stroke" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

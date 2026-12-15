@@ -2,6 +2,7 @@ package ru.menshovanton.gachapoint.ui.fragment.journal;
 
 import android.annotation.SuppressLint;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
@@ -10,9 +11,11 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -20,11 +23,12 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -32,24 +36,47 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
+import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
+import ru.menshovanton.gachapoint.data.repository.UigfSrgfExporter;
+import ru.menshovanton.gachapoint.data.repository.UigfSrgfParser;
 import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
+import ru.menshovanton.gachapoint.domain.models.Pull;
+import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 public class ImportHistoryBottomSheet {
 
+    public interface FilePickerHost {
+        void launchOpenJsonDocument();
+        void launchCreateJsonDocument(@NonNull String suggestedFileName);
+        void onShowMessage(@NonNull String message);
+    }
+
     private static final String KNOWLEDGE_BASE_URL = "https://gachapoint.github.io";
+    private static final long TRANSITION_DURATION_MS = 200L;
 
     private final Context context;
     private final JournalViewModel viewModel;
     private final GachaLogApiClient apiClient;
+    @Nullable
+    private final FilePickerHost filePickerHost;
+    @Nullable
+    private final Runnable onDismissCallback;
 
     private BottomSheetDialog dialog;
     private View dialogView;
@@ -59,7 +86,7 @@ public class ImportHistoryBottomSheet {
     private TextView tvTabUrl;
     private TextView tvTabFile;
     private LinearLayout llUrlContainer;
-    private View llFileStub;
+    private View llFileContainer;
 
     private LinearLayout llStateInput;
     private LinearLayout llStateProgress;
@@ -83,6 +110,11 @@ public class ImportHistoryBottomSheet {
     private TextView tvHowToSteps;
     private MaterialButton btnKnowledgeBase;
 
+    private TextView tvFileImportError;
+    private MaterialButton btnFileImportPick;
+    private TextView tvFileExportDesc;
+    private MaterialButton btnFileExportJson;
+
     private TextView tvProgressBanner;
     private TextView tvProgressCount;
     private MaterialButton btnCancel;
@@ -97,20 +129,32 @@ public class ImportHistoryBottomSheet {
     private MaterialButton btnCommit;
 
     private AtomicBoolean activeCancellation;
+    private int requestToken = 0;
     private GameType fetchedGameType;
     private String fetchedUid;
     private List<WishMergeEngine.ImportedPull> fetchedPulls = Collections.emptyList();
     private boolean isHowToExpanded = false;
     private boolean isHowToPhoneSelected = true;
+    private boolean isPreviewFromFile = false;
 
-    private ImportHistoryBottomSheet(@NonNull Context context, @NonNull JournalViewModel viewModel) {
+    private ImportHistoryBottomSheet(@NonNull Context context,
+                                     @NonNull JournalViewModel viewModel,
+                                     @Nullable FilePickerHost filePickerHost,
+                                     @Nullable Runnable onDismissCallback) {
         this.context = context;
         this.viewModel = viewModel;
         this.apiClient = new GachaLogApiClient(context);
+        this.filePickerHost = filePickerHost;
+        this.onDismissCallback = onDismissCallback;
     }
 
-    public static void show(@NonNull Context context, @NonNull JournalViewModel viewModel) {
-        new ImportHistoryBottomSheet(context, viewModel).showInternal();
+    public static ImportHistoryBottomSheet show(@NonNull Context context,
+                                                @NonNull JournalViewModel viewModel,
+                                                @Nullable FilePickerHost filePickerHost,
+                                                @Nullable Runnable onDismissCallback) {
+        ImportHistoryBottomSheet sheet = new ImportHistoryBottomSheet(context, viewModel, filePickerHost, onDismissCallback);
+        sheet.showInternal();
+        return sheet;
     }
 
     @SuppressLint("InflateParams")
@@ -136,21 +180,22 @@ public class ImportHistoryBottomSheet {
         });
 
         dialog.setOnDismissListener(d -> {
-            if (activeCancellation != null) {
-                activeCancellation.set(true);
-            }
+            cancelPendingOperations();
             clearSensitiveUrlInput();
-            fetchedPulls = Collections.emptyList();
-            fetchedUid = null;
+            clearPreviewData();
+            if (onDismissCallback != null) {
+                onDismissCallback.run();
+            }
         });
 
         bindViews();
         setupModeTabs();
         setupInputState();
+        setupFileTab();
         setupHowToSection();
         setupProgressState();
         setupPreviewState();
-        highlightPasteIfClipboardHasUrl();
+        highlightPasteIfClipboardHasText();
 
         dialog.show();
     }
@@ -164,7 +209,7 @@ public class ImportHistoryBottomSheet {
         tvTabUrl = dialogView.findViewById(R.id.tv_import_tab_url);
         tvTabFile = dialogView.findViewById(R.id.tv_import_tab_file);
         llUrlContainer = dialogView.findViewById(R.id.ll_import_url_container);
-        llFileStub = dialogView.findViewById(R.id.ll_import_file_stub);
+        llFileContainer = dialogView.findViewById(R.id.ll_import_file_stub);
 
         llStateInput = dialogView.findViewById(R.id.ll_import_state_input);
         llStateProgress = dialogView.findViewById(R.id.ll_import_state_progress);
@@ -188,6 +233,11 @@ public class ImportHistoryBottomSheet {
         tvHowToSteps = dialogView.findViewById(R.id.tv_howto_steps);
         btnKnowledgeBase = dialogView.findViewById(R.id.btn_open_knowledge_base);
 
+        tvFileImportError = dialogView.findViewById(R.id.tv_file_import_error);
+        btnFileImportPick = dialogView.findViewById(R.id.btn_file_import_pick);
+        tvFileExportDesc = dialogView.findViewById(R.id.tv_file_export_desc);
+        btnFileExportJson = dialogView.findViewById(R.id.btn_file_export_json);
+
         tvProgressBanner = dialogView.findViewById(R.id.tv_progress_banner);
         tvProgressCount = dialogView.findViewById(R.id.tv_progress_count);
         btnCancel = dialogView.findViewById(R.id.btn_import_cancel);
@@ -203,12 +253,23 @@ public class ImportHistoryBottomSheet {
     }
 
     private void setupModeTabs() {
-        cardTabUrl.setOnClickListener(v -> selectModeTab(true));
-        cardTabFile.setOnClickListener(v -> selectModeTab(false));
-        selectModeTab(true);
+        cardTabUrl.setOnClickListener(v -> selectModeTab(true, true));
+        cardTabFile.setOnClickListener(v -> selectModeTab(false, true));
+        selectModeTab(true, false);
     }
 
-    private void selectModeTab(boolean isUrlTab) {
+    private void selectModeTab(boolean isUrlTab, boolean animate) {
+        if (animate) {
+            animateTransition();
+        }
+        cancelPendingOperations();
+        clearPreviewData();
+        tvImportError.setVisibility(View.GONE);
+        tvFileImportError.setVisibility(View.GONE);
+        btnFileImportPick.setEnabled(true);
+        btnFileExportJson.setEnabled(UigfSrgfExporter.isExportSupported(viewModel.getCurrentGameType()));
+        showStateInternal(State.INPUT);
+
         int accentColor = ContextCompat.getColor(context, R.color.accent);
         int whiteColor = ContextCompat.getColor(context, R.color.white);
         int inactiveColor = ContextCompat.getColor(context, R.color.text_secondary);
@@ -222,10 +283,184 @@ public class ImportHistoryBottomSheet {
         tvTabFile.setTypeface(tvTabFile.getTypeface(), isUrlTab ? Typeface.NORMAL : Typeface.BOLD);
 
         llUrlContainer.setVisibility(isUrlTab ? View.VISIBLE : View.GONE);
-        llFileStub.setVisibility(isUrlTab ? View.GONE : View.VISIBLE);
+        llFileContainer.setVisibility(isUrlTab ? View.GONE : View.VISIBLE);
+    }
+
+    private void setupFileTab() {
+        GameType currentGame = viewModel.getCurrentGameType();
+        if (UigfSrgfExporter.isExportSupported(currentGame)) {
+            String formatName;
+            if (currentGame == GameType.HSR) {
+                formatName = "SRGF v1.0";
+            } else if (currentGame == GameType.ZZZ) {
+                formatName = "UIGF v4.0";
+            } else {
+                formatName = "UIGF v3.0";
+            }
+            tvFileExportDesc.setText(context.getString(
+                    R.string.export_file_card_desc_format,
+                    context.getString(currentGame.getNameResId()),
+                    formatName
+            ));
+            btnFileExportJson.setEnabled(true);
+            btnFileExportJson.setAlpha(1f);
+        } else {
+            tvFileExportDesc.setText(R.string.export_file_unsupported_hi3);
+            btnFileExportJson.setEnabled(false);
+            btnFileExportJson.setAlpha(0.45f);
+        }
+
+        btnFileImportPick.setOnClickListener(v -> {
+            tvFileImportError.setVisibility(View.GONE);
+            if (filePickerHost != null) {
+                filePickerHost.launchOpenJsonDocument();
+            }
+        });
+
+        btnFileExportJson.setOnClickListener(v -> {
+            if (!UigfSrgfExporter.isExportSupported(currentGame) || filePickerHost == null) {
+                return;
+            }
+            String fileName = "GachaPoint_" + currentGame.getName() + "_" + LocalDate.now().toString() + ".json";
+            filePickerHost.launchCreateJsonDocument(fileName);
+        });
+    }
+
+    public void onImportFileSelected(@NonNull Uri uri) {
+        if (dialog == null || !dialog.isShowing()) {
+            return;
+        }
+        tvFileImportError.setVisibility(View.GONE);
+        btnFileImportPick.setEnabled(false);
+        final GameType preferredGame = viewModel.getCurrentGameType();
+        final int token = ++requestToken;
+
+        AppDatabase.getExecutor().execute(() -> {
+            try {
+                String jsonContent = readTextFromUri(uri);
+                UigfSrgfParser parser = new UigfSrgfParser(context);
+                UigfSrgfParser.ParseResult parsed = parser.parse(jsonContent, preferredGame);
+                WishMergeEngine engine = new WishMergeEngine(context);
+                WishMergeEngine.ImportPreview preview = engine.preview(parsed.getGameType(), parsed.getPulls());
+
+                AppDatabase.postToMain(() -> {
+                    btnFileImportPick.setEnabled(true);
+                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
+                        return;
+                    }
+                    animateTransition();
+                    isPreviewFromFile = true;
+                    fetchedGameType = parsed.getGameType();
+                    fetchedUid = parsed.getUid();
+                    fetchedPulls = parsed.getPulls();
+                    renderPreview(preview);
+                    llFileContainer.setVisibility(View.GONE);
+                    llUrlContainer.setVisibility(View.VISIBLE);
+                    showStateInternal(State.PREVIEW);
+                });
+            } catch (UigfSrgfParser.ParseException e) {
+                AppDatabase.postToMain(() -> {
+                    btnFileImportPick.setEnabled(true);
+                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
+                        return;
+                    }
+                    String msg = e.getMessage();
+                    if (msg != null) {
+                        tvFileImportError.setText(msg);
+                        tvFileImportError.setVisibility(View.VISIBLE);
+                        showSheetSnackbar(msg);
+                    }
+                });
+            } catch (Exception e) {
+                AppDatabase.postToMain(() -> {
+                    btnFileImportPick.setEnabled(true);
+                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
+                        return;
+                    }
+                    tvFileImportError.setText(R.string.import_file_error_read);
+                    tvFileImportError.setVisibility(View.VISIBLE);
+                    showSheetSnackbar(context.getString(R.string.import_file_error_read));
+                });
+            }
+        });
+    }
+
+    public void onExportFileSelected(@NonNull Uri uri) {
+        if (dialog == null || !dialog.isShowing()) {
+            return;
+        }
+        final GameType gameType = viewModel.getCurrentGameType();
+        if (!UigfSrgfExporter.isExportSupported(gameType)) {
+            return;
+        }
+        btnFileExportJson.setEnabled(false);
+        final int token = ++requestToken;
+
+        AppDatabase.getExecutor().execute(() -> {
+            try {
+                List<PullEntity> entities = AppDatabase.getInstance(context).pullDao().getAllPullsForGame(gameType.getCode());
+                List<Pull> pulls = new ArrayList<>(entities.size());
+                for (PullEntity entity : entities) {
+                    pulls.add(entity.toWishModel());
+                }
+                UigfSrgfExporter exporter = new UigfSrgfExporter();
+                String json = exporter.exportToJson(gameType, pulls, context);
+
+                try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
+                    if (os == null) {
+                        throw new IllegalStateException("Cannot open output stream");
+                    }
+                    os.write(json.getBytes(StandardCharsets.UTF_8));
+                    os.flush();
+                }
+
+                AppDatabase.postToMain(() -> {
+                    btnFileExportJson.setEnabled(true);
+                    if (token != requestToken) {
+                        return;
+                    }
+                    String successMsg = context.getString(R.string.export_file_success_toast, pulls.size());
+                    if (dialog != null && dialog.isShowing()) {
+                        dialog.dismiss();
+                    }
+                    if (filePickerHost != null) {
+                        filePickerHost.onShowMessage(successMsg);
+                    }
+                });
+            } catch (Exception e) {
+                AppDatabase.postToMain(() -> {
+                    btnFileExportJson.setEnabled(true);
+                    if (dialog != null && dialog.isShowing() && token == requestToken) {
+                        showSheetSnackbar(context.getString(R.string.export_file_error_write));
+                    }
+                });
+            }
+        });
+    }
+
+    @NonNull
+    private String readTextFromUri(@NonNull Uri uri) throws Exception {
+        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+            if (is == null) {
+                throw new IllegalStateException("Cannot open input stream");
+            }
+            BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+            return sb.toString();
+        }
     }
 
     private void setupInputState() {
+        Typeface existingTypeface = etImportUrl.getTypeface();
+        etImportUrl.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        if (existingTypeface != null) {
+            etImportUrl.setTypeface(existingTypeface);
+        }
+
         etImportUrl.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -258,16 +493,21 @@ public class ImportHistoryBottomSheet {
                     etImportUrl.setSelection(etImportUrl.getText().length());
                 }
             } else {
-                Toast.makeText(context, R.string.import_clipboard_empty, Toast.LENGTH_SHORT).show();
+                showSheetSnackbar(context.getString(R.string.import_clipboard_empty));
             }
         });
 
         btnLoad.setOnClickListener(v -> startFetch());
     }
 
-    private void highlightPasteIfClipboardHasUrl() {
-        String clipText = readClipboardText();
-        if (clipText != null && clipText.contains("getGachaLog")) {
+    private void highlightPasteIfClipboardHasText() {
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()) {
+            return;
+        }
+        ClipDescription description = clipboard.getPrimaryClipDescription();
+        if (description != null && (description.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)
+                || description.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML))) {
             int accentColor = ContextCompat.getColor(context, R.color.accent);
             int whiteColor = ContextCompat.getColor(context, R.color.white);
             btnPaste.setBackgroundTintList(ColorStateList.valueOf(accentColor));
@@ -308,6 +548,7 @@ public class ImportHistoryBottomSheet {
 
     private void setupHowToSection() {
         llHowToToggle.setOnClickListener(v -> {
+            animateTransition();
             isHowToExpanded = !isHowToExpanded;
             llHowToContent.setVisibility(isHowToExpanded ? View.VISIBLE : View.GONE);
             ivHowToChevron.setRotation(isHowToExpanded ? 180f : 0f);
@@ -347,18 +588,20 @@ public class ImportHistoryBottomSheet {
 
     private void setupProgressState() {
         btnCancel.setOnClickListener(v -> {
-            if (activeCancellation != null) {
-                activeCancellation.set(true);
-            }
+            cancelPendingOperations();
             showState(State.INPUT);
         });
     }
 
     private void setupPreviewState() {
         btnPreviewBack.setOnClickListener(v -> {
-            fetchedPulls = Collections.emptyList();
-            fetchedUid = null;
-            showState(State.INPUT);
+            boolean returnToFileTab = isPreviewFromFile;
+            if (returnToFileTab) {
+                selectModeTab(false, true);
+            } else {
+                clearPreviewData();
+                showState(State.INPUT);
+            }
         });
 
         btnCommit.setOnClickListener(v -> commitImport());
@@ -381,8 +624,10 @@ public class ImportHistoryBottomSheet {
         tvProgressBanner.setText(context.getString(R.string.import_progress_starting, context.getString(targetGame.getNameResId())));
         tvProgressCount.setText(context.getString(R.string.import_progress_count, 1, 0));
 
+        cancelPendingOperations();
         final AtomicBoolean cancellation = new AtomicBoolean(false);
         this.activeCancellation = cancellation;
+        final int token = ++requestToken;
 
         NetworkExecutor.execute(() -> {
             try {
@@ -390,7 +635,7 @@ public class ImportHistoryBottomSheet {
                         rawInput,
                         cancellation,
                         (bannerType, page, totalFetched) -> NetworkExecutor.postToMain(() -> {
-                            if (dialog == null || !dialog.isShowing() || cancellation.get()) {
+                            if (dialog == null || !dialog.isShowing() || cancellation.get() || token != requestToken) {
                                 return;
                             }
                             String bannerLabel = targetGame.getBannerLabel(context, bannerType.getDbKey());
@@ -399,7 +644,7 @@ public class ImportHistoryBottomSheet {
                         })
                 );
 
-                if (cancellation.get()) {
+                if (cancellation.get() || token != requestToken) {
                     return;
                 }
 
@@ -407,9 +652,10 @@ public class ImportHistoryBottomSheet {
                 WishMergeEngine.ImportPreview preview = engine.preview(result.getGameType(), result.getPulls());
 
                 NetworkExecutor.postToMain(() -> {
-                    if (dialog == null || !dialog.isShowing() || cancellation.get()) {
+                    if (dialog == null || !dialog.isShowing() || cancellation.get() || token != requestToken) {
                         return;
                     }
+                    isPreviewFromFile = false;
                     fetchedGameType = result.getGameType();
                     fetchedUid = result.getUid();
                     fetchedPulls = result.getPulls();
@@ -417,22 +663,22 @@ public class ImportHistoryBottomSheet {
                     showState(State.PREVIEW);
                 });
             } catch (GachaLogApiClient.ApiException e) {
-                if (e.getErrorCode() == GachaLogApiClient.ErrorCode.CANCELLED || cancellation.get()) {
+                if (e.getErrorCode() == GachaLogApiClient.ErrorCode.CANCELLED || cancellation.get() || token != requestToken) {
                     return;
                 }
                 NetworkExecutor.postToMain(() -> {
-                    if (dialog == null || !dialog.isShowing()) {
+                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
                         return;
                     }
                     showState(State.INPUT);
                     showInputError(e.getMessage());
                 });
             } catch (Exception e) {
-                if (cancellation.get()) {
+                if (cancellation.get() || token != requestToken) {
                     return;
                 }
                 NetworkExecutor.postToMain(() -> {
-                    if (dialog == null || !dialog.isShowing()) {
+                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
                         return;
                     }
                     showState(State.INPUT);
@@ -463,6 +709,7 @@ public class ImportHistoryBottomSheet {
             cbReplaceOverlap.setChecked(false);
             cbReplaceOverlap.setText(context.getString(R.string.import_preview_replace_overlap, overlap));
             cbReplaceOverlap.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                animateTransition();
                 if (isChecked && overlap > newCount) {
                     tvOverlapWarning.setText(context.getString(R.string.import_preview_overlap_warning, overlap, newCount));
                     tvOverlapWarning.setVisibility(View.VISIBLE);
@@ -475,7 +722,7 @@ public class ImportHistoryBottomSheet {
             cbReplaceOverlap.setChecked(false);
         }
 
-        boolean canCommit = preview.getNewUniqueCount() > 0;
+        boolean canCommit = newCount > 0;
         btnCommit.setEnabled(canCommit);
         btnCommit.setAlpha(canCommit ? 1f : 0.45f);
     }
@@ -502,19 +749,62 @@ public class ImportHistoryBottomSheet {
                 } else {
                     viewModel.refreshData();
                 }
-                Toast.makeText(
-                        context,
-                        context.getString(R.string.import_success_toast, result.getAddedCount()),
-                        Toast.LENGTH_LONG
-                ).show();
-                fetchedPulls = Collections.emptyList();
-                fetchedUid = null;
+                String successMsg = context.getString(R.string.import_success_toast, result.getAddedCount());
+                clearPreviewData();
                 clearSensitiveUrlInput();
                 if (dialog != null && dialog.isShowing()) {
                     dialog.dismiss();
                 }
+                if (filePickerHost != null) {
+                    filePickerHost.onShowMessage(successMsg);
+                }
             });
         });
+    }
+
+    private void cancelPendingOperations() {
+        requestToken++;
+        if (activeCancellation != null) {
+            activeCancellation.set(true);
+            activeCancellation = null;
+        }
+    }
+
+    private void clearPreviewData() {
+        isPreviewFromFile = false;
+        fetchedPulls = Collections.emptyList();
+        fetchedUid = null;
+        fetchedGameType = null;
+        if (cbReplaceOverlap != null) {
+            cbReplaceOverlap.setOnCheckedChangeListener(null);
+            cbReplaceOverlap.setChecked(false);
+        }
+        if (tvOverlapWarning != null) {
+            tvOverlapWarning.setVisibility(View.GONE);
+        }
+    }
+
+    private void showSheetSnackbar(@NonNull String message) {
+        if (dialog != null && dialog.isShowing() && dialog.getWindow() != null) {
+            UiMessageHelper.show(dialog.getWindow().getDecorView(), message);
+        } else if (filePickerHost != null) {
+            filePickerHost.onShowMessage(message);
+        }
+    }
+
+    private void animateTransition() {
+        ViewGroup container = null;
+        if (dialog != null) {
+            container = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        }
+        if (container == null && dialogView instanceof ViewGroup) {
+            container = (ViewGroup) dialogView;
+        }
+        if (container != null) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(TRANSITION_DURATION_MS);
+            TransitionManager.beginDelayedTransition(container, transition);
+        }
     }
 
     private void showInputError(@Nullable String message) {
@@ -539,6 +829,11 @@ public class ImportHistoryBottomSheet {
     }
 
     private void showState(@NonNull State state) {
+        animateTransition();
+        showStateInternal(state);
+    }
+
+    private void showStateInternal(@NonNull State state) {
         llStateInput.setVisibility(state == State.INPUT ? View.VISIBLE : View.GONE);
         llStateProgress.setVisibility(state == State.PROGRESS ? View.VISIBLE : View.GONE);
         llStatePreview.setVisibility(state == State.PREVIEW ? View.VISIBLE : View.GONE);
