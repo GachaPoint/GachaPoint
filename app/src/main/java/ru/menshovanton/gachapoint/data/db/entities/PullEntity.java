@@ -23,7 +23,8 @@ import ru.menshovanton.gachapoint.domain.models.Pull;
                 @Index(value = "game_type", name = "idx_pull_game_type"),
                 @Index(value = {"game_type", "banner_type", "order_index", "id"},
                         orders = {Index.Order.ASC, Index.Order.ASC, Index.Order.DESC, Index.Order.DESC},
-                        name = "idx_pull_game_banner_order")
+                        name = "idx_pull_game_banner_order"),
+                @Index(value = {"game_type", "record_id"}, name = "idx_pull_game_record")
         }
 )
 public class PullEntity {
@@ -55,6 +56,15 @@ public class PullEntity {
     @ColumnInfo(name = "order_index", defaultValue = "0")
     public long orderIndex;
 
+    @ColumnInfo(name = "record_id")
+    public String recordId;
+
+    @ColumnInfo(name = "uid")
+    public String uid;
+
+    @ColumnInfo(name = "item_id")
+    public String itemId;
+
     public PullEntity() {}
 
     @Ignore
@@ -80,6 +90,6 @@ public class PullEntity {
     }
 
     public Pull toWishModel() {
-        return new Pull(id, dropRare, dropType, dateTime, bannerType, isResetPity, PityStatus.fromName(pityStatus), orderIndex > 0 ? orderIndex : id);
+        return new Pull(id, dropRare, dropType, dateTime, bannerType, isResetPity, PityStatus.fromName(pityStatus), orderIndex > 0 ? orderIndex : id, recordId, uid, itemId);
     }
 }

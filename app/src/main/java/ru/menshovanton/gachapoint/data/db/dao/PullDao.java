@@ -21,6 +21,9 @@ public interface PullDao {
     @Query("SELECT * FROM pulls WHERE game_type = :gameType ORDER BY order_index ASC, id ASC")
     List<PullEntity> getAllPullsForGame(int gameType);
 
+    @Query("SELECT COUNT(*) FROM pulls WHERE game_type = :gameType AND banner_type = :bannerType")
+    int getPullsCountForBanner(int gameType, String bannerType);
+
     @Insert
     void insert(PullEntity pull);
 
@@ -29,6 +32,9 @@ public interface PullDao {
 
     @Update
     void update(PullEntity pull);
+
+    @Update
+    void updateAll(List<PullEntity> pulls);
 
     @Query("UPDATE pulls SET date_time = :dateTime, drop_type = :dropType, drop_rare = :dropRare, " +
             "banner_type = :bannerType, is_reset_pity = :isResetPity, pity_status = :pityStatus WHERE id = :id")

@@ -404,7 +404,7 @@
     <string name="time_picker_title">Set reminder time</string>
     <string name="time_picker_save">Done</string>
     <string name="db_settings_title">Data &amp; Storage</string>
-    <string name="db_settings_backup_desc">Save all data to a database file</string>
+    <string name="db_settings_backup_desc">Save pulls, calendar, subscriptions, and goals to a file (.db)</string>
     <string name="db_settings_import_desc">Recover data from a database file</string>
     <string name="db_settings_backup_button">Export</string>
     <string name="db_settings_import_button">Import</string>

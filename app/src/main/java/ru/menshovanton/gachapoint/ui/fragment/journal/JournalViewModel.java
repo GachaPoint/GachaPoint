@@ -43,6 +43,7 @@ public class JournalViewModel extends AndroidViewModel {
 
     private final SingleLiveEvent<Void> openDialogEvent = new SingleLiveEvent<>();
     private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> hasSpecialBannerPullsLiveData = new MutableLiveData<>(false);
 
     private GameType currentGameType = GameType.GENSHIN;
     private long loadGeneration = 0;
@@ -65,6 +66,7 @@ public class JournalViewModel extends AndroidViewModel {
     public LiveData<String> getCurrentBannerTypeLiveData() { return currentBannerTypeLiveData; }
     public SingleLiveEvent<Void> getOpenDialogEvent() { return openDialogEvent; }
     public LiveData<Boolean> getIsLoadingLiveData() { return isLoadingLiveData; }
+    public LiveData<Boolean> getHasSpecialBannerPullsLiveData() { return hasSpecialBannerPullsLiveData; }
     public String getSearchQuery() { return currentSearchQuery; }
     public boolean hasWishes() { return allProcessedWishes != null && !allProcessedWishes.isEmpty(); }
 
@@ -222,6 +224,19 @@ public class JournalViewModel extends AndroidViewModel {
         return currentGameType;
     }
 
+    public List<BannerInfo> getVisibleBannersForCurrentGame() {
+        List<BannerInfo> allBanners = currentGameType.getBanners();
+        boolean showSpecial = Boolean.TRUE.equals(hasSpecialBannerPullsLiveData.getValue());
+        List<BannerInfo> result = new ArrayList<>(allBanners.size());
+        for (BannerInfo banner : allBanners) {
+            if (banner.getType() == BannerType.SPECIAL && !showSpecial) {
+                continue;
+            }
+            result.add(banner);
+        }
+        return result;
+    }
+
     public BannerInfo getCurrentBannerInfo() {
         return currentGameType.getBannerInfo(getCurrentBannerType());
     }
@@ -265,6 +280,19 @@ public class JournalViewModel extends AndroidViewModel {
         final long currentGen = loadGeneration;
         final GameType expectedGame = currentGameType;
         final String expectedBanner = getCurrentBannerType();
+
+        databaseRepository.getPullsCountForBanner(expectedGame, BannerType.SPECIAL.getDbKey(), count -> {
+            if (expectedGame != currentGameType) {
+                return;
+            }
+            boolean hasSpecial = count != null && count > 0;
+            if (!Boolean.valueOf(hasSpecial).equals(hasSpecialBannerPullsLiveData.getValue())) {
+                hasSpecialBannerPullsLiveData.setValue(hasSpecial);
+            }
+            if (!hasSpecial && BannerType.SPECIAL.getDbKey().equals(getCurrentBannerType())) {
+                setBannerType(BannerType.EVENT.getDbKey());
+            }
+        });
 
         databaseRepository.getPullsByBanner(expectedGame, expectedBanner, rawWishes -> {
             if (currentGen != loadGeneration || expectedGame != currentGameType || !expectedBanner.equals(getCurrentBannerType())) {

@@ -124,6 +124,13 @@ public class DatabaseRepository {
         }, callback, Collections.emptyList());
     }
 
+    public void getPullsCountForBanner(GameType gameType, String bannerType, Callback<Integer> callback) {
+        queryAsyncSafe(() -> {
+            int code = gameType != null ? gameType.getCode() : GameType.GENSHIN.getCode();
+            return getDb().pullDao().getPullsCountForBanner(code, bannerType);
+        }, callback, 0);
+    }
+
     public void addPulls(String dateTime, String dropType, String dropRare, int count,
                          GameType gameType, String bannerType, boolean isResetPity, PityStatus pityStatus, Runnable onComplete) {
         executeAsyncSafe(() -> {

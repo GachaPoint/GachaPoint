@@ -1007,7 +1007,7 @@ public class JournalView extends Fragment {
 
     private void updateBannerSelectorAdapterSelection(String selectedLabel) {
         if (getContext() == null || bannerListPopup == null) return;
-        List<BannerInfo> banners = viewModel.getCurrentGameType().getBanners();
+        List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
         List<String> bannerLabels = new ArrayList<>(banners.size());
         for (BannerInfo banner : banners) {
             bannerLabels.add(getString(banner.getLabelResId()));
@@ -1019,7 +1019,7 @@ public class JournalView extends Fragment {
 
     private void updateBannerSelector(GameType gameType) {
         if (gameType == null) return;
-        List<BannerInfo> banners = gameType.getBanners();
+        List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
         List<String> bannerLabels = new ArrayList<>(banners.size());
         for (BannerInfo banner : banners) {
             bannerLabels.add(getString(banner.getLabelResId()));
@@ -1274,6 +1274,10 @@ public class JournalView extends Fragment {
             updateBannerSelectorAdapterSelection(label);
             updateDashboardLimits();
         });
+
+        viewModel.getHasSpecialBannerPullsLiveData().observe(getViewLifecycleOwner(), hasSpecial ->
+                updateBannerSelector(viewModel.getCurrentGameType())
+        );
 
         viewModel.getOpenDialogEvent().observe(getViewLifecycleOwner(), unused ->
                 BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1)

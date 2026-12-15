@@ -386,7 +386,7 @@
     <string name="time_picker_title">Время напоминания</string>
     <string name="time_picker_save">Готово</string>
     <string name="db_settings_title">Данные и хранилище</string>
-    <string name="db_settings_backup_desc">Сохранить все данные в файл базы данных</string>
+    <string name="db_settings_backup_desc">Сохранить крутки, календарь, подписки и цели в файл (.db)</string>
     <string name="db_settings_import_desc">Восстановить данные из файла базы данных</string>
     <string name="db_settings_backup_button">Экспорт</string>
     <string name="db_settings_import_button">Импорт</string>

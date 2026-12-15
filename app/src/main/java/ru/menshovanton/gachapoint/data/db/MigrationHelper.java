@@ -124,6 +124,23 @@ public class MigrationHelper {
         }
     };
 
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            AppLogger.i("MigrationHelper", "Starting Room database migration from version 6 to 7...");
+            try {
+                database.execSQL("ALTER TABLE `pulls` ADD COLUMN `record_id` TEXT");
+                database.execSQL("ALTER TABLE `pulls` ADD COLUMN `uid` TEXT");
+                database.execSQL("ALTER TABLE `pulls` ADD COLUMN `item_id` TEXT");
+                database.execSQL("CREATE INDEX IF NOT EXISTS `idx_pull_game_record` ON `pulls` (`game_type`, `record_id`)");
+                AppLogger.i("MigrationHelper", "Room database migration 6 -> 7 completed successfully.");
+            } catch (Throwable t) {
+                AppLogger.e("MigrationHelper", "Room database migration 6 -> 7 FAILED!", t);
+                throw t;
+            }
+        }
+    };
+
     public static void migrateLegacyCalendarAndSchemaIfNeeded(SupportSQLiteDatabase database) {
         boolean hasGameStatus = false;
         try (android.database.Cursor cur = database.query(new SimpleSQLiteQuery(
