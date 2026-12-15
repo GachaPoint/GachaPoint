@@ -67,7 +67,7 @@ public class ImportHistoryBottomSheet {
         void onShowMessage(@NonNull String message);
     }
 
-    private static final String KNOWLEDGE_BASE_URL = "https://gachapoint.github.io";
+    private static final String KNOWLEDGE_BASE_URL = "https://gachapoint.github.io/kb/import-and-export";
     private static final long TRANSITION_DURATION_MS = 200L;
 
     private final Context context;
