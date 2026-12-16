@@ -35,13 +35,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.slider.Slider;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,6 +49,7 @@ import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
+import ru.menshovanton.gachapoint.ui.common.DatePickerBottomSheetDialog;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
@@ -66,7 +63,6 @@ import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
 import ru.menshovanton.gachapoint.ui.fragment.journal.adapter.BannerPickerAdapter;
-import ru.menshovanton.gachapoint.ui.fragment.journal.adapter.CatalogAutoCompleteAdapter;
 
 public class BatchAddPullsBottomSheet {
 
@@ -82,7 +78,6 @@ public class BatchAddPullsBottomSheet {
     }
 
     private final Context context;
-    private final FragmentManager fragmentManager;
     private final JournalViewModel viewModel;
     private final GameType gameType;
     private final BannerType resolvedBannerType;
@@ -143,7 +138,6 @@ public class BatchAddPullsBottomSheet {
                                      @NonNull JournalViewModel viewModel,
                                      int initialCount) {
         this.context = context;
-        this.fragmentManager = fragmentManager;
         this.viewModel = viewModel;
         this.gameType = viewModel.getCurrentGameType();
         BannerInfo bannerInfo = this.gameType.getBannerInfo(viewModel.getCurrentBannerType());
@@ -239,27 +233,15 @@ public class BatchAddPullsBottomSheet {
         tvDate.setText(selectedDate.format(displayFormatter));
 
         View cardDate = dialogView.findViewById(R.id.card_batch_date);
-        cardDate.setOnClickListener(v -> {
-            long selectionEpochMilli = selectedDate
-                    .atStartOfDay(ZoneOffset.UTC)
-                    .toInstant()
-                    .toEpochMilli();
-
-            MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
-                    .setTitleText(context.getString(R.string.select_date))
-                    .setSelection(selectionEpochMilli)
-                    .setTheme(R.style.DatePicker_GachaPoint_MaterialCalendar)
-                    .build();
-
-            datePicker.addOnPositiveButtonClickListener(selection -> {
-                selectedDate = Instant.ofEpochMilli(selection)
-                        .atZone(ZoneId.of("UTC"))
-                        .toLocalDate();
-                tvDate.setText(selectedDate.format(displayFormatter));
-            });
-
-            datePicker.show(fragmentManager, "BATCH_DATE_PICKER");
-        });
+        cardDate.setOnClickListener(v -> DatePickerBottomSheetDialog.show(
+                context,
+                selectedDate,
+                true,
+                date -> {
+                    selectedDate = date;
+                    tvDate.setText(selectedDate.format(displayFormatter));
+                }
+        ));
 
         MaterialButton btnCopyPrevDate = dialogView.findViewById(R.id.btn_batch_copy_prev_date);
         boolean hasLatestPull = viewModel.getLatestPullDate() != null;

@@ -1,233 +1,310 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="24dp">
-
-    <View
-        android:layout_width="@dimen/sheet_drag_handle_width"
-        android:layout_height="@dimen/sheet_drag_handle_height"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="@dimen/sheet_drag_handle_margin_bottom"
-        android:background="@drawable/sheet_drag_handle" />
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
 
-        <ImageView
-            android:id="@+id/iv_dialog_currency"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/icon_primogem" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tv_dialog_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/genshin_font"
-                android:textColor="@color/text"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                tools:text="Благословение полой луны" />
-
-            <TextView
-                android:id="@+id/tv_dialog_game"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/genshin_font"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                tools:text="Genshin Impact" />
-        </LinearLayout>
-
-        <ImageButton
-            android:id="@+id/btn_close_add_sub"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/a11y_btn_close"
-            android:padding="10dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/icon_cross"
-            app:tint="@color/text" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tv_dialog_chain_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:fontFamily="@font/genshin_font"
-        android:textColor="@color/check"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        tools:text="Текущая цепочка: 1 из 6" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:fontFamily="@font/genshin_font"
-        android:text="@string/dialog_add_sub_count_label"
-        android:textColor="@color/text"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/chip_group_count"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        app:singleSelection="true"
-        app:selectionRequired="true">
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_1"
-            style="@style/Chip.GachaPoint.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/plus_thirty_days" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_2"
-            style="@style/Chip.GachaPoint.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/plus_sixty_days" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_3"
-            style="@style/Chip.GachaPoint.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/plus_ninty_days" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_4"
-            style="@style/Chip.GachaPoint.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/plus_one_hundred_twenty_days" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_5"
-            style="@style/Chip.GachaPoint.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/plus_one_hundred_fifty_days" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_6"
-            style="@style/Chip.GachaPoint.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/plus_one_hundred_eighty_days" />
-    </com.google.android.material.chip.ChipGroup>
-
-    <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.GachaPoint.Card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp">
+        <View
+            android:layout_width="@dimen/sheet_drag_handle_width"
+            android:layout_height="@dimen/sheet_drag_handle_height"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/sheet_drag_handle_margin_bottom"
+            android:background="@drawable/sheet_drag_handle" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tv_preview_duration"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/genshin_font"
-                android:textColor="@color/text"
-                android:textSize="13sp"
-                tools:text="Срок: +30 дней" />
+            <ImageView
+                android:id="@+id/iv_dialog_currency"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icon_primogem" />
 
-            <TextView
-                android:id="@+id/tv_preview_reward"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/genshin_font"
-                android:textColor="@color/checked"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                tools:text="Награда: +2 700 гемов (~16 круток)" />
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tv_preview_start_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/genshin_font"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                tools:text="Дата начала: 13 октября 2026" />
+                <TextView
+                    android:id="@+id/tv_dialog_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/text"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="Благословение полой луны" />
+
+                <TextView
+                    android:id="@+id/tv_dialog_game"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Genshin Impact" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btn_close_add_sub"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a11y_btn_close"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/icon_cross"
+                app:tint="@color/text" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_open_restore_sub"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:fontFamily="@font/genshin_font"
-        android:minHeight="36dp"
-        android:paddingHorizontal="4dp"
-        android:text="@string/dialog_add_sub_restore_link"
-        android:textColor="@color/accent"
-        android:textSize="13sp" />
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardCornerRadius="16dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_cancel_add_sub"
-            style="@style/Button.GachaPoint.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/action_button_height"
-            android:layout_weight="1"
-            android:text="@string/cancel"
-            android:textColor="@color/text"
-            app:cornerRadius="12dp"
-            app:strokeColor="@color/card_stroke"
-            app:strokeWidth="1dp" />
+                <TextView
+                    android:id="@+id/tv_dialog_chain_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/check"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Текущая цепочка: 1 из 6" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_confirm_add_sub"
-            style="@style/Button.GachaPoint.Tonal"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/action_button_height"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:text="@string/dialog_add_sub_confirm"
-            app:backgroundTint="@color/accent"
-            app:cornerRadius="12dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/genshin_font"
+                    android:text="@string/dialog_add_sub_count_label"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_1"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:checked="true"
+                        android:text="@string/plus_thirty_days"
+                        android:textAlignment="center"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_2"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/plus_sixty_days"
+                        android:textAlignment="center"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_3"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/plus_ninty_days"
+                        android:textAlignment="center"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_4"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/plus_one_hundred_twenty_days"
+                        android:textAlignment="center"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_5"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/plus_one_hundred_fifty_days"
+                        android:textAlignment="center"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_6"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/plus_one_hundred_eighty_days"
+                        android:textAlignment="center"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tv_preview_duration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/text"
+                    android:textSize="13sp"
+                    tools:text="Срок: +30 дней" />
+
+                <TextView
+                    android:id="@+id/tv_preview_reward"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/checked"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Награда: +2 700 гемов (~16 круток)" />
+
+                <TextView
+                    android:id="@+id/tv_preview_start_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    tools:text="Дата начала: 13 октября 2026" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btn_open_restore_sub"
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardCornerRadius="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/genshin_font"
+                    android:text="@string/dialog_add_sub_restore_link"
+                    android:textColor="@color/check"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_right_arrow"
+                    app:tint="@color/check" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cancel_add_sub"
+                style="@style/Button.GachaPoint.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/action_button_height"
+                android:layout_weight="1"
+                android:text="@string/cancel"
+                android:textColor="@color/text"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/card_stroke"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_confirm_add_sub"
+                style="@style/Button.GachaPoint.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/action_button_height"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/dialog_add_sub_confirm"
+                app:backgroundTint="@color/accent"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
     </LinearLayout>
-
-</LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -25,6 +25,11 @@
     <string name="delete_confirm_message">Do you really want to delete this record? This action cannot be undone, and the data will be lost forever.</string>
     <string name="date">Date</string>
     <string name="select_date">Select date</string>
+    <string name="date_picker_today">Today</string>
+    <string name="date_picker_yesterday">Yesterday</string>
+    <string name="date_picker_day">Day</string>
+    <string name="date_picker_month">Month</string>
+    <string name="date_picker_year">Year</string>
     <string name="form_load_error">Form load error!</string>
     <string name="developer_card_title">Developer</string>
 

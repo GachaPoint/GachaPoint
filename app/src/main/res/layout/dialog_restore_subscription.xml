@@ -61,288 +61,17 @@
                     android:textSize="13sp"
                     tools:text="Genshin Impact" />
             </LinearLayout>
-        </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="@font/genshin_font"
-            android:text="@string/dialog_restore_sub_remaining_question"
-            android:textColor="@color/text"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_restore_days_minus"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="48dp"
-                android:layout_height="42dp"
-                android:contentDescription="@null"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:padding="0dp"
-                app:backgroundTint="@color/pull_row_bg"
-                app:cornerRadius="12dp"
-                app:icon="@drawable/icon_minus"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconSize="18dp"
-                app:iconTint="@color/text"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="42dp"
-                android:layout_marginHorizontal="10dp"
-                android:layout_weight="1"
-                app:cardBackgroundColor="@color/pull_row_bg"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp">
-
-                <EditText
-                    android:id="@+id/et_restore_remaining_days"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@android:color/transparent"
-                    android:fontFamily="@font/genshin_font"
-                    android:gravity="center"
-                    android:imeOptions="actionDone"
-                    android:importantForAutofill="no"
-                    android:inputType="number"
-                    android:maxLength="3"
-                    android:maxLines="1"
-                    android:text="15"
-                    android:textColor="@color/text"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    tools:ignore="HardcodedText,LabelFor" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_restore_days_plus"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="48dp"
-                android:layout_height="42dp"
-                android:contentDescription="@null"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:padding="0dp"
-                app:backgroundTint="@color/pull_row_bg"
-                app:cornerRadius="12dp"
-                app:icon="@drawable/icon_plus"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconSize="18dp"
-                app:iconTint="@color/text"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tv_restore_days_error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="@font/genshin_font"
-            android:textColor="@color/missed"
-            android:textSize="12sp"
-            android:visibility="gone"
-            tools:text="Введите значение от 1 до 180" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="@font/genshin_font"
-            android:text="@string/dialog_restore_sub_today_question"
-            android:textColor="@color/text"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chip_group_restore_today"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_restore_today_yes"
-                style="@style/Chip.GachaPoint.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/dialog_restore_sub_today_yes" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_restore_today_no"
-                style="@style/Chip.GachaPoint.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/dialog_restore_sub_today_no" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <LinearLayout
-            android:id="@+id/ll_restore_past_section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="@font/genshin_font"
-                android:text="@string/dialog_restore_sub_past_question"
-                android:textColor="@color/text"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chip_group_restore_past"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_restore_past_all_claimed"
-                    style="@style/Chip.GachaPoint.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/dialog_restore_sub_past_all_claimed" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_restore_past_some_missed"
-                    style="@style/Chip.GachaPoint.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dialog_restore_sub_past_some_missed" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_restore_past_all_missed"
-                    style="@style/Chip.GachaPoint.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dialog_restore_sub_past_all_missed" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <LinearLayout
-                android:id="@+id/ll_restore_missed_stepper"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/genshin_font"
-                    android:text="@string/dialog_restore_sub_missed_count_label"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_restore_missed_minus"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:padding="0dp"
-                    android:text="-"
-                    android:textColor="@color/text"
-                    android:textSize="16sp"
-                    app:backgroundTint="@color/card_bg"
-                    app:cornerRadius="10dp"
-                    app:strokeColor="@color/card_stroke"
-                    app:strokeWidth="1dp" />
-
-                <TextView
-                    android:id="@+id/tv_restore_missed_count"
-                    android:layout_width="40dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/genshin_font"
-                    android:gravity="center"
-                    android:text="1"
-                    android:textColor="@color/text"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_restore_missed_plus"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:padding="0dp"
-                    android:text="+"
-                    android:textColor="@color/text"
-                    android:textSize="16sp"
-                    app:backgroundTint="@color/card_bg"
-                    app:cornerRadius="10dp"
-                    app:strokeColor="@color/card_stroke"
-                    app:strokeWidth="1dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/ll_restore_piggy_bank_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/genshin_font"
-                        android:text="@string/dialog_restore_sub_piggy_title"
-                        android:textColor="@color/text"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:text="@string/dialog_restore_sub_piggy_desc"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_restore_piggy_bank"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="false" />
-            </LinearLayout>
+            <ImageButton
+                android:id="@+id/btn_close_restore_sub"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a11y_btn_close"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/icon_cross"
+                app:tint="@color/text" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
@@ -350,14 +79,362 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp">
+            app:cardCornerRadius="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:text="@string/dialog_restore_sub_remaining_question"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_restore_days_minus"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="48dp"
+                        android:layout_height="42dp"
+                        android:contentDescription="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        app:backgroundTint="@color/pull_row_bg"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/icon_minus"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/text"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginHorizontal="10dp"
+                        android:layout_weight="1"
+                        app:cardBackgroundColor="@color/pull_row_bg"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp">
+
+                        <EditText
+                            android:id="@+id/et_restore_remaining_days"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@android:color/transparent"
+                            android:fontFamily="@font/genshin_font"
+                            android:gravity="center"
+                            android:imeOptions="actionDone"
+                            android:importantForAutofill="no"
+                            android:inputType="number"
+                            android:maxLength="3"
+                            android:maxLines="1"
+                            android:text="15"
+                            android:textColor="@color/text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            tools:ignore="HardcodedText,LabelFor" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_restore_days_plus"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="48dp"
+                        android:layout_height="42dp"
+                        android:contentDescription="@null"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        app:backgroundTint="@color/pull_row_bg"
+                        app:cornerRadius="12dp"
+                        app:icon="@drawable/icon_plus"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/text"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_restore_days_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/genshin_font"
+                    android:textColor="@color/missed"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    tools:text="Введите значение от 1 до 180" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:text="@string/dialog_restore_sub_today_question"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/chip_group_restore_today"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_restore_today_yes"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:checked="true"
+                        android:text="@string/dialog_restore_sub_today_yes"
+                        android:textAlignment="center"
+                        app:chipEndPadding="6dp"
+                        app:chipStartPadding="6dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_restore_today_no"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/dialog_restore_sub_today_no"
+                        android:textAlignment="center"
+                        app:chipEndPadding="6dp"
+                        app:chipStartPadding="6dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ll_restore_past_section"
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/genshin_font"
+                    android:text="@string/dialog_restore_sub_past_question"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/chip_group_restore_past"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_restore_past_all_claimed"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:checked="true"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/dialog_restore_sub_past_all_claimed"
+                        android:textAlignment="center"
+                        android:textSize="12sp"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_restore_past_some_missed"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/dialog_restore_sub_past_some_missed"
+                        android:textAlignment="center"
+                        android:textSize="12sp"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_restore_past_all_missed"
+                        style="@style/Chip.GachaPoint.Filter"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/dialog_restore_sub_past_all_missed"
+                        android:textAlignment="center"
+                        android:textSize="12sp"
+                        app:chipEndPadding="4dp"
+                        app:chipStartPadding="4dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ll_restore_missed_stepper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/genshin_font"
+                        android:text="@string/dialog_restore_sub_missed_count_label"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_restore_missed_minus"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        android:text="-"
+                        android:textColor="@color/text"
+                        android:textSize="16sp"
+                        app:backgroundTint="@color/pull_row_bg"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp" />
+
+                    <TextView
+                        android:id="@+id/tv_restore_missed_count"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/genshin_font"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="@color/text"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_restore_missed_plus"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        android:text="+"
+                        android:textColor="@color/text"
+                        android:textSize="16sp"
+                        app:backgroundTint="@color/pull_row_bg"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/pull_row_stroke"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ll_restore_piggy_bank_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/genshin_font"
+                            android:text="@string/dialog_restore_sub_piggy_title"
+                            android:textColor="@color/text"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/genshin_font"
+                            android:text="@string/dialog_restore_sub_piggy_desc"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_restore_piggy_bank"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="false" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.GachaPoint.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
 
                 <TextView
                     android:id="@+id/tv_restore_preview_chain"

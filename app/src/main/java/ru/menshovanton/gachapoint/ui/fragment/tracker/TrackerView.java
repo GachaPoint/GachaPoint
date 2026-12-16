@@ -47,7 +47,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.time.LocalDate;
@@ -1202,11 +1201,10 @@ public class TrackerView extends Fragment {
         TextView tvTitle = dialog.findViewById(R.id.tv_dialog_title);
         TextView tvGame = dialog.findViewById(R.id.tv_dialog_game);
         TextView tvChainStatus = dialog.findViewById(R.id.tv_dialog_chain_status);
-        ChipGroup chipGroup = dialog.findViewById(R.id.chip_group_count);
         TextView tvDuration = dialog.findViewById(R.id.tv_preview_duration);
         TextView tvReward = dialog.findViewById(R.id.tv_preview_reward);
         TextView tvStartDate = dialog.findViewById(R.id.tv_preview_start_date);
-        MaterialButton btnOpenRestore = dialog.findViewById(R.id.btn_open_restore_sub);
+        View btnOpenRestore = dialog.findViewById(R.id.btn_open_restore_sub);
         MaterialButton btnCancel = dialog.findViewById(R.id.btn_cancel_add_sub);
         MaterialButton btnConfirm = dialog.findViewById(R.id.btn_confirm_add_sub);
         ImageButton btnCloseAddSub = dialog.findViewById(R.id.btn_close_add_sub);
@@ -1236,43 +1234,41 @@ public class TrackerView extends Fragment {
         }
 
         Chip[] chips = new Chip[6];
-        if (chipGroup != null) {
-            chips[0] = dialog.findViewById(R.id.chip_1);
-            chips[1] = dialog.findViewById(R.id.chip_2);
-            chips[2] = dialog.findViewById(R.id.chip_3);
-            chips[3] = dialog.findViewById(R.id.chip_4);
-            chips[4] = dialog.findViewById(R.id.chip_5);
-            chips[5] = dialog.findViewById(R.id.chip_6);
+        chips[0] = dialog.findViewById(R.id.chip_1);
+        chips[1] = dialog.findViewById(R.id.chip_2);
+        chips[2] = dialog.findViewById(R.id.chip_3);
+        chips[3] = dialog.findViewById(R.id.chip_4);
+        chips[4] = dialog.findViewById(R.id.chip_5);
+        chips[5] = dialog.findViewById(R.id.chip_6);
 
-            int[][] chipStates = new int[][]{
-                    new int[]{android.R.attr.state_checked},
-                    new int[]{}
-            };
-            ColorStateList chipBgColors = new ColorStateList(chipStates, new int[]{
-                    ContextCompat.getColor(context, R.color.check),
-                    ContextCompat.getColor(context, R.color.card_bg)
-            });
-            ColorStateList chipStrokeColors = new ColorStateList(chipStates, new int[]{
-                    ContextCompat.getColor(context, R.color.check),
-                    ContextCompat.getColor(context, R.color.card_stroke)
-            });
+        int[][] chipStates = new int[][]{
+                new int[]{android.R.attr.state_checked},
+                new int[]{}
+        };
+        ColorStateList chipBgColors = new ColorStateList(chipStates, new int[]{
+                ContextCompat.getColor(context, R.color.check),
+                ContextCompat.getColor(context, R.color.card_bg)
+        });
+        ColorStateList chipStrokeColors = new ColorStateList(chipStates, new int[]{
+                ContextCompat.getColor(context, R.color.check),
+                ContextCompat.getColor(context, R.color.card_stroke)
+        });
 
-            for (int i = 0; i < 6; i++) {
-                if (chips[i] != null) {
-                    chips[i].setChipBackgroundColor(chipBgColors);
-                    chips[i].setChipStrokeColor(chipStrokeColors);
-                    int countVal = i + 1;
-                    if (countVal > maxSubs) {
-                        chips[i].setVisibility(View.GONE);
-                    } else if (countVal > maxAllowed) {
-                        chips[i].setVisibility(View.VISIBLE);
-                        chips[i].setEnabled(false);
-                        chips[i].setAlpha(0.35f);
-                    } else {
-                        chips[i].setVisibility(View.VISIBLE);
-                        chips[i].setEnabled(true);
-                        chips[i].setAlpha(1.0f);
-                    }
+        for (int i = 0; i < 6; i++) {
+            if (chips[i] != null) {
+                chips[i].setChipBackgroundColor(chipBgColors);
+                chips[i].setChipStrokeColor(chipStrokeColors);
+                int countVal = i + 1;
+                if (countVal > maxSubs) {
+                    chips[i].setVisibility(View.GONE);
+                } else if (countVal > maxAllowed) {
+                    chips[i].setVisibility(View.VISIBLE);
+                    chips[i].setEnabled(false);
+                    chips[i].setAlpha(0.35f);
+                } else {
+                    chips[i].setVisibility(View.VISIBLE);
+                    chips[i].setEnabled(true);
+                    chips[i].setAlpha(1.0f);
                 }
             }
         }
@@ -1301,18 +1297,19 @@ public class TrackerView extends Fragment {
             }
         };
 
-        if (chipGroup != null) {
-            chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                if (checkedIds.isEmpty()) return;
-                int id = checkedIds.get(0);
-                for (int i = 0; i < 6; i++) {
-                    if (chips[i] != null && chips[i].getId() == id) {
-                        selectedCount[0] = i + 1;
-                        break;
+        for (int i = 0; i < 6; i++) {
+            final int index = i;
+            if (chips[i] != null) {
+                chips[i].setOnClickListener(v -> {
+                    for (int j = 0; j < 6; j++) {
+                        if (chips[j] != null) {
+                            chips[j].setChecked(j == index);
+                        }
                     }
-                }
-                updatePreview.run();
-            });
+                    selectedCount[0] = index + 1;
+                    updatePreview.run();
+                });
+            }
         }
 
         updatePreview.run();
@@ -1367,15 +1364,22 @@ public class TrackerView extends Fragment {
         dialog.setContentView(R.layout.dialog_restore_subscription);
 
         ViewGroup llRestoreRoot = dialog.findViewById(R.id.ll_restore_root);
+        View btnClose = dialog.findViewById(R.id.btn_close_restore_sub);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> dialog.dismiss());
+        }
         ImageView ivCurrency = dialog.findViewById(R.id.iv_restore_currency);
         TextView tvGame = dialog.findViewById(R.id.tv_restore_game);
         MaterialButton btnDaysMinus = dialog.findViewById(R.id.btn_restore_days_minus);
         MaterialButton btnDaysPlus = dialog.findViewById(R.id.btn_restore_days_plus);
         EditText etDays = dialog.findViewById(R.id.et_restore_remaining_days);
         TextView tvDaysError = dialog.findViewById(R.id.tv_restore_days_error);
-        ChipGroup chipGroupToday = dialog.findViewById(R.id.chip_group_restore_today);
-        LinearLayout llPastSection = dialog.findViewById(R.id.ll_restore_past_section);
-        ChipGroup chipGroupPast = dialog.findViewById(R.id.chip_group_restore_past);
+        View llPastSection = dialog.findViewById(R.id.ll_restore_past_section);
+        Chip chipTodayYes = dialog.findViewById(R.id.chip_restore_today_yes);
+        Chip chipTodayNo = dialog.findViewById(R.id.chip_restore_today_no);
+        Chip chipPastAllClaimed = dialog.findViewById(R.id.chip_restore_past_all_claimed);
+        Chip chipPastSomeMissed = dialog.findViewById(R.id.chip_restore_past_some_missed);
+        Chip chipPastAllMissed = dialog.findViewById(R.id.chip_restore_past_all_missed);
         LinearLayout llMissedStepper = dialog.findViewById(R.id.ll_restore_missed_stepper);
         MaterialButton btnMissedMinus = dialog.findViewById(R.id.btn_restore_missed_minus);
         TextView tvMissedCount = dialog.findViewById(R.id.tv_restore_missed_count);
@@ -1556,28 +1560,40 @@ public class TrackerView extends Fragment {
             });
         }
 
-        if (chipGroupToday != null) {
-            chipGroupToday.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                if (checkedIds.isEmpty()) return;
-                claimedToday[0] = checkedIds.get(0) == R.id.chip_restore_today_yes;
+        if (chipTodayYes != null) {
+            chipTodayYes.setOnClickListener(v -> {
+                chipTodayYes.setChecked(true);
+                if (chipTodayNo != null) chipTodayNo.setChecked(false);
+                claimedToday[0] = true;
+                refreshUi.run();
+            });
+        }
+        if (chipTodayNo != null) {
+            chipTodayNo.setOnClickListener(v -> {
+                if (chipTodayYes != null) chipTodayYes.setChecked(false);
+                chipTodayNo.setChecked(true);
+                claimedToday[0] = false;
                 refreshUi.run();
             });
         }
 
-        if (chipGroupPast != null) {
-            chipGroupPast.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                if (checkedIds.isEmpty()) return;
-                int id = checkedIds.get(0);
-                if (id == R.id.chip_restore_past_all_claimed) {
-                    pastMode[0] = 0;
-                } else if (id == R.id.chip_restore_past_some_missed) {
-                    pastMode[0] = 1;
-                } else if (id == R.id.chip_restore_past_all_missed) {
-                    pastMode[0] = 2;
-                }
-                refreshUi.run();
-            });
-        }
+        View.OnClickListener pastChipListener = v -> {
+            int id = v.getId();
+            if (chipPastAllClaimed != null) chipPastAllClaimed.setChecked(id == R.id.chip_restore_past_all_claimed);
+            if (chipPastSomeMissed != null) chipPastSomeMissed.setChecked(id == R.id.chip_restore_past_some_missed);
+            if (chipPastAllMissed != null) chipPastAllMissed.setChecked(id == R.id.chip_restore_past_all_missed);
+            if (id == R.id.chip_restore_past_all_claimed) {
+                pastMode[0] = 0;
+            } else if (id == R.id.chip_restore_past_some_missed) {
+                pastMode[0] = 1;
+            } else if (id == R.id.chip_restore_past_all_missed) {
+                pastMode[0] = 2;
+            }
+            refreshUi.run();
+        };
+        if (chipPastAllClaimed != null) chipPastAllClaimed.setOnClickListener(pastChipListener);
+        if (chipPastSomeMissed != null) chipPastSomeMissed.setOnClickListener(pastChipListener);
+        if (chipPastAllMissed != null) chipPastAllMissed.setOnClickListener(pastChipListener);
 
         if (btnMissedMinus != null) {
             btnMissedMinus.setOnClickListener(v -> {

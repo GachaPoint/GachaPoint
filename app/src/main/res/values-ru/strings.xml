@@ -20,6 +20,11 @@
     <string name="delete_confirm_message">Вы действительно хотите удалить эту запись? Это действие нельзя отменить, и данные будут потеряны навсегда.</string>
     <string name="date">Дата</string>
     <string name="select_date">Выберите дату</string>
+    <string name="date_picker_today">Сегодня</string>
+    <string name="date_picker_yesterday">Вчера</string>
+    <string name="date_picker_day">День</string>
+    <string name="date_picker_month">Месяц</string>
+    <string name="date_picker_year">Год</string>
     <string name="form_load_error">Ошибка загрузки формы!</string>
     <string name="developer_card_title">Разработчик</string>
 

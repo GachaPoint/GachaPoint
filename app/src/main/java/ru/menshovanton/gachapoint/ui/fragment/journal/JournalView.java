@@ -41,7 +41,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
@@ -56,13 +55,11 @@ import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
 import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
+import ru.menshovanton.gachapoint.ui.common.DatePickerBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.common.NoFilterArrayAdapter;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -2194,28 +2191,16 @@ public class JournalView extends Fragment {
             }
         });
 
-        editDate.setOnClickListener(v -> {
-            long selectionEpochMilli = selectedDate[0]
-                    .atStartOfDay(ZoneOffset.UTC)
-                    .toInstant()
-                    .toEpochMilli();
-
-            MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
-                    .setTitleText(getString(R.string.select_date))
-                    .setSelection(selectionEpochMilli)
-                    .setTheme(R.style.DatePicker_GachaPoint_MaterialCalendar)
-                    .build();
-
-            datePicker.addOnPositiveButtonClickListener(selection -> {
-                selectedDate[0] = Instant.ofEpochMilli(selection)
-                        .atZone(ZoneId.of("UTC"))
-                        .toLocalDate();
-                editDate.setText(selectedDate[0].format(displayFormatter));
-                populateChips.accept(toggleRarity.getCheckedButtonId());
-            });
-
-            datePicker.show(getParentFragmentManager(), "DATE_PICKER");
-        });
+        editDate.setOnClickListener(v -> DatePickerBottomSheetDialog.show(
+                requireContext(),
+                selectedDate[0],
+                true,
+                date -> {
+                    selectedDate[0] = date;
+                    editDate.setText(selectedDate[0].format(displayFormatter));
+                    populateChips.accept(toggleRarity.getCheckedButtonId());
+                }
+        ));
 
         if (btnCopyPrevDate != null) {
             boolean hasLatestPull = viewModel.getLatestPullDate() != null;
