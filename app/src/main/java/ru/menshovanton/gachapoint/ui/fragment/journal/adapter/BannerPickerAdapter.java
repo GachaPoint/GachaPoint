@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.ui.fragment.journal;
+package ru.menshovanton.gachapoint.ui.fragment.journal.adapter;
 
 import android.annotation.SuppressLint;
 import android.content.Context;

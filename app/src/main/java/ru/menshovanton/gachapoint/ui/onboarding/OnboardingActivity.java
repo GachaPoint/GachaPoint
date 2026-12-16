@@ -48,7 +48,7 @@ import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.calendar.Calendar;
+import ru.menshovanton.gachapoint.data.calendar.Calendar;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.DatabaseImporter;
 import ru.menshovanton.gachapoint.data.local.AppLogger;

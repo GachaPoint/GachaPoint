@@ -55,7 +55,7 @@ import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 import ru.menshovanton.gachapoint.ui.common.WhatsNewSheetDialog;
 import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
-import ru.menshovanton.gachapoint.ui.fragment.journal.BatchAddPullsBottomSheet;
+import ru.menshovanton.gachapoint.ui.fragment.journal.dialog.BatchAddPullsBottomSheet;
 import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.main.MainActivityView;

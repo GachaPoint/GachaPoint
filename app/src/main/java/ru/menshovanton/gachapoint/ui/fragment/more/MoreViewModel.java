@@ -8,9 +8,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import ru.menshovanton.gachapoint.App;
-import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
-import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
-import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.data.network.DataSyncConfig;
+import ru.menshovanton.gachapoint.data.network.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.network.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
 import ru.menshovanton.gachapoint.di.AppContainer;

@@ -83,7 +83,7 @@ public class SubscriptionHistoryAdapter extends RecyclerView.Adapter<Subscriptio
                 item.missed > 0 ? R.color.missed : R.color.text_secondary
         ));
 
-        int progress = ru.menshovanton.gachapoint.ui.fragment.statistics.StatisticsCalculator
+        int progress = ru.menshovanton.gachapoint.domain.calculator.StatisticsCalculator
                 .calculateSubscriptionProgress(item, gameType);
         holder.pbSubProgress.setProgress(progress);
     }

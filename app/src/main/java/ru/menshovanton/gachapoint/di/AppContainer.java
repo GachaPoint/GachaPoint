@@ -4,7 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import ru.menshovanton.gachapoint.calendar.Calendar;
+import ru.menshovanton.gachapoint.data.calendar.Calendar;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
@@ -14,9 +14,9 @@ import ru.menshovanton.gachapoint.data.repository.DatabaseRepository;
 import ru.menshovanton.gachapoint.data.repository.PiggyBankRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
 import ru.menshovanton.gachapoint.data.repository.SupportersRepository;
-import ru.menshovanton.gachapoint.data.repository.UigfSrgfExporter;
-import ru.menshovanton.gachapoint.data.repository.UigfSrgfParser;
-import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
+import ru.menshovanton.gachapoint.data.exchange.UigfSrgfExporter;
+import ru.menshovanton.gachapoint.data.exchange.UigfSrgfParser;
+import ru.menshovanton.gachapoint.data.exchange.WishMergeEngine;
 
 public class AppContainer {
 

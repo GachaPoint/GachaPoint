@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
+import ru.menshovanton.gachapoint.domain.calculator.StatisticsCalculator;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;

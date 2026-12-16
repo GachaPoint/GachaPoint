@@ -15,9 +15,9 @@ import java.util.Set;
 
 import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
-import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
-import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
-import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.data.network.DataSyncConfig;
+import ru.menshovanton.gachapoint.data.network.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.network.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
 import ru.menshovanton.gachapoint.di.AppContainer;

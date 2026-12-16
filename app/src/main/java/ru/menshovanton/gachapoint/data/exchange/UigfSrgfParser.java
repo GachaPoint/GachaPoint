@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.data.repository;
+package ru.menshovanton.gachapoint.data.exchange;
 
 import android.content.Context;
 

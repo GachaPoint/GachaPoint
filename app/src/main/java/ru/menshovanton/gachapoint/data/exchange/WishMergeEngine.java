@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.data.repository;
+package ru.menshovanton.gachapoint.data.exchange;
 
 import android.content.Context;
 
@@ -20,6 +20,7 @@ import java.util.Set;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.dao.PullDao;
 import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Objects;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
+import ru.menshovanton.gachapoint.data.network.DataSyncConfig;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
 import ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper;

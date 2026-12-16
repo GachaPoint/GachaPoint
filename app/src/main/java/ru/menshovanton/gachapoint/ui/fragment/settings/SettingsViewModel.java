@@ -22,7 +22,7 @@ import ru.menshovanton.gachapoint.data.db.DatabaseExporter;
 import ru.menshovanton.gachapoint.data.db.DatabaseImporter;
 import ru.menshovanton.gachapoint.data.db.MigrationHelper;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
-import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.network.JsonDataLoader;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;

@@ -32,7 +32,7 @@ public class App extends Application {
                 appContainer.getPreferences().getIntPreference(Preferences.APP_THEME)
         );
 
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
+        ru.menshovanton.gachapoint.data.network.NetworkExecutor.execute(() -> {
             ru.menshovanton.gachapoint.worker.DataSyncWorker.enqueuePeriodicWork(this);
             ru.menshovanton.gachapoint.worker.PromocodeSyncTask.checkStreamPromocodesAsync(this);
         });

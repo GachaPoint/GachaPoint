@@ -24,6 +24,7 @@ import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.PiggyBankRepository;
 import ru.menshovanton.gachapoint.di.AppContainer;
+import ru.menshovanton.gachapoint.domain.calculator.StatisticsCalculator;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.Pull;
 import ru.menshovanton.gachapoint.ui.event.SingleLiveEvent;

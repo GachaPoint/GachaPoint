@@ -10,6 +10,8 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.List;
 
+import ru.menshovanton.gachapoint.data.exchange.UigfSrgfExporter;
+import ru.menshovanton.gachapoint.data.exchange.UigfSrgfParser;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;

@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.data.local;
+package ru.menshovanton.gachapoint.data.network;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+
+import ru.menshovanton.gachapoint.data.local.AppLogger;
 
 public final class JsonDataLoader {
 

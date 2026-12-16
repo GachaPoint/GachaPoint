@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.ui.fragment.journal;
+package ru.menshovanton.gachapoint.ui.fragment.journal.dialog;
 
 import android.annotation.SuppressLint;
 import android.content.ClipData;
@@ -43,6 +43,7 @@ import java.time.LocalDate;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
+import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
 
 public class ImportHistoryBottomSheet {
 

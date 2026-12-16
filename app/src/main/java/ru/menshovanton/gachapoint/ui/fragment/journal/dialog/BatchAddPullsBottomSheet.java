@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.ui.fragment.journal;
+package ru.menshovanton.gachapoint.ui.fragment.journal.dialog;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -64,6 +64,9 @@ import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
+import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
+import ru.menshovanton.gachapoint.ui.fragment.journal.adapter.BannerPickerAdapter;
+import ru.menshovanton.gachapoint.ui.fragment.journal.adapter.CatalogAutoCompleteAdapter;
 
 public class BatchAddPullsBottomSheet {
 

@@ -30,7 +30,7 @@ public final class PromocodeSyncTask {
     }
 
     public static void checkStreamPromocodesAsync(@NonNull Context context) {
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
+        ru.menshovanton.gachapoint.data.network.NetworkExecutor.execute(() -> {
             try {
                 DataSyncWorker.checkStreamPromocodesSync(context);
             } catch (Exception e) {

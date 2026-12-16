@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.ui.fragment.statistics;
+package ru.menshovanton.gachapoint.domain.calculator;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

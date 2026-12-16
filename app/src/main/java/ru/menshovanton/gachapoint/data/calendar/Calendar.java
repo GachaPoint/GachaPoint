@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.calendar;
+package ru.menshovanton.gachapoint.data.calendar;
 
 import android.content.Context;
 

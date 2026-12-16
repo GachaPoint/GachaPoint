@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.data.local;
+package ru.menshovanton.gachapoint.data.network;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

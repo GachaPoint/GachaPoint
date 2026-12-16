@@ -1,4 +1,4 @@
-package ru.menshovanton.gachapoint.data.local;
+package ru.menshovanton.gachapoint.data.network;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;

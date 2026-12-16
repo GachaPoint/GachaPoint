@@ -35,7 +35,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
+import ru.menshovanton.gachapoint.data.exchange.WishMergeEngine;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
