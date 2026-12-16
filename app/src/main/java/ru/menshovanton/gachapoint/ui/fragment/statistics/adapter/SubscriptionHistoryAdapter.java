@@ -78,9 +78,13 @@ public class SubscriptionHistoryAdapter extends RecyclerView.Adapter<Subscriptio
 
         holder.tvSubClaimed.setText(context.getString(R.string.stat_sub_claimed_fmt, item.claimed));
         holder.tvSubMissed.setText(context.getString(R.string.stat_sub_missed_fmt, item.missed));
+        holder.tvSubMissed.setTextColor(ContextCompat.getColor(
+                context,
+                item.missed > 0 ? R.color.missed : R.color.text_secondary
+        ));
 
-        int total = item.claimed + item.missed;
-        int progress = (total > 0) ? (int) ((item.claimed * 100f) / total) : 100;
+        int progress = ru.menshovanton.gachapoint.ui.fragment.statistics.StatisticsCalculator
+                .calculateSubscriptionProgress(item, gameType);
         holder.pbSubProgress.setProgress(progress);
     }
 
