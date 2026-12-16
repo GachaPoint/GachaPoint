@@ -144,11 +144,17 @@ public class JournalView extends Fragment {
     private TextView tvLabel4Star;
     private LinearProgressIndicator progressPity4Star;
 
+    private static final long CROSSFADE_OUT_DURATION_MS = 120L;
+    private static final long CROSSFADE_IN_DURATION_MS = 150L;
+
     private PullsAdapter pullsAdapter;
+    private SlideInItemAnimator slideInItemAnimator;
     private String lastLoadedBannerKey = null;
     private GameType lastLoadedGameType = null;
     private boolean isFirstLaunch = true;
     private boolean isSearchExpanded = false;
+    private boolean isCrossfadingOut = false;
+    private int switchGeneration = 0;
     private int appBarVerticalOffset = 0;
 
     public JournalView() {}
@@ -220,8 +226,9 @@ public class JournalView extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        recyclerView.setVisibility(View.GONE);
-        recyclerView.setAlpha(0f);
+        recyclerView.setVisibility(View.VISIBLE);
+        recyclerView.setAlpha(1f);
+        recyclerView.setTranslationY(0f);
         emptyView.setVisibility(View.GONE);
         emptyView.setAlpha(0f);
 
@@ -756,10 +763,8 @@ public class JournalView extends Fragment {
 
     private void setupRecyclerView() {
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        recyclerView.setItemAnimator(new SlideInItemAnimator());
-        android.view.animation.LayoutAnimationController animationController =
-                android.view.animation.AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_animation_fall_down);
-        recyclerView.setLayoutAnimation(animationController);
+        slideInItemAnimator = new SlideInItemAnimator();
+        recyclerView.setItemAnimator(slideInItemAnimator);
 
         pullsAdapter = new PullsAdapter(requireContext());
         pullsAdapter.setMetadataProvider(new PullsAdapter.PullMetadataProvider() {
@@ -944,12 +949,16 @@ public class JournalView extends Fragment {
             bannerListPopup = null;
         }
         if (recyclerView != null) {
+            recyclerView.animate().cancel();
             if (scrollListener != null) {
                 recyclerView.removeOnScrollListener(scrollListener);
                 scrollListener = null;
             }
             recyclerView.setAdapter(null);
             recyclerView = null;
+        }
+        if (emptyView != null) {
+            emptyView.animate().cancel();
         }
         if (rvGameTypes != null) {
             rvGameTypes.setAdapter(null);
@@ -1004,9 +1013,12 @@ public class JournalView extends Fragment {
         progressPity4Star = null;
         activeImportSheet = null;
         pullsAdapter = null;
+        slideInItemAnimator = null;
         lastLoadedBannerKey = null;
         lastLoadedGameType = null;
         isSearchExpanded = false;
+        isCrossfadingOut = false;
+        switchGeneration = 0;
         super.onDestroyView();
     }
 
@@ -1228,127 +1240,46 @@ public class JournalView extends Fragment {
             }
 
             if (state.isLoading) {
-                recyclerView.animate().cancel();
-                emptyView.animate().cancel();
-                recyclerView.setAlpha(0f);
-                recyclerView.setVisibility(View.GONE);
-                emptyView.setAlpha(0f);
-                emptyView.setVisibility(View.GONE);
+                if (lastLoadedGameType == null) {
+                    emptyView.animate().cancel();
+                    emptyView.setAlpha(0f);
+                    emptyView.setVisibility(View.GONE);
+                } else {
+                    startCrossfadeOutIfNeeded();
+                }
                 updateStickyPityBarVisibility();
                 return;
             }
 
-            boolean isEmpty = state.wishes.isEmpty();
-            boolean hasAnyWishes = state.hasAnyWishes;
-            boolean isFilteredEmpty = isEmpty && hasAnyWishes;
-
-            if (btnJournalSearch != null) {
-                btnJournalSearch.setVisibility(hasAnyWishes ? View.VISIBLE : View.GONE);
-            }
-            if (!hasAnyWishes && isSearchExpanded && (etSearch == null || etSearch.getText().length() == 0)) {
-                closeSearchBar(false);
-            }
-
-            String currentBannerKey = state.bannerType;
-            GameType currentGameType = state.gameType;
             boolean isFirstReveal = (lastLoadedGameType == null);
-            boolean bannerChanged = !Objects.equals(lastLoadedBannerKey, currentBannerKey);
-            boolean gameChanged = (lastLoadedGameType != null && lastLoadedGameType != currentGameType);
-            int previousSize = pullsAdapter.getPullsCount();
+            boolean bannerChanged = !Objects.equals(lastLoadedBannerKey, state.bannerType);
+            boolean gameChanged = (lastLoadedGameType != null && lastLoadedGameType != state.gameType);
+            boolean isContextSwitch = !isFirstReveal && (bannerChanged || gameChanged);
 
-            pullsAdapter.setCurrentGameType(currentGameType);
-
-            List<Pull> newList = new ArrayList<>(state.wishes);
-            pullsAdapter.submitList(newList, () -> {
-                if (!isAdded() || recyclerView == null || emptyView == null || viewModel == null) {
+            if (isContextSwitch) {
+                if (slideInItemAnimator != null) {
+                    slideInItemAnimator.setInitialRevealEnabled(false);
+                }
+                if (isCrossfadingOut) {
                     return;
                 }
-                JournalViewModel.JournalUiState latest = viewModel.getUiStateLiveData().getValue();
-                if (latest == null
-                        || latest.isLoading
-                        || latest.gameType != currentGameType
-                        || !Objects.equals(latest.bannerType, currentBannerKey)) {
+                boolean hasVisibleList = recyclerView.getVisibility() == View.VISIBLE && recyclerView.getAlpha() > 0.01f;
+                boolean hasVisibleEmpty = emptyView.getVisibility() == View.VISIBLE && emptyView.getAlpha() > 0.01f;
+                if (hasVisibleList || hasVisibleEmpty) {
+                    startCrossfadeOutIfNeeded();
                     return;
                 }
+                applyUiState(state, true);
+                return;
+            }
 
-                lastLoadedBannerKey = currentBannerKey;
-                lastLoadedGameType = currentGameType;
-                progressBar.setVisibility(View.GONE);
-
-                boolean animatePity = !isFirstReveal && !bannerChanged && !gameChanged;
-                updatePityTexts(state, animatePity);
-
-                if (isEmpty) {
-                    if (isFilteredEmpty) {
-                        tvEmptyTitle.setText(R.string.search_no_results_title);
-                        tvEmptyDesc.setText(R.string.search_no_results_desc);
-                        if (llEmptyActions != null) {
-                            llEmptyActions.setVisibility(View.GONE);
-                        }
-                    } else {
-                        updateEmptyState(currentGameType);
-                        if (llEmptyActions != null) {
-                            llEmptyActions.setVisibility(View.VISIBLE);
-                        }
-                    }
-                    recyclerView.animate().cancel();
-                    recyclerView.setAlpha(0f);
-                    recyclerView.setVisibility(View.GONE);
-                    if (emptyView.getVisibility() != View.VISIBLE) {
-                        showEmptyStateAnimated();
-                    }
-                    if (appbarLayout != null) {
-                        appbarLayout.setExpanded(true, true);
-                        updateEmptyStateBottomOffset();
-                    }
-                    if (btnScrollTop != null && btnScrollTop.getVisibility() == View.VISIBLE) {
-                        btnScrollTop.hide();
-                    }
-                } else {
-                    emptyView.animate().cancel();
-                    emptyView.setAlpha(0f);
-                    emptyView.setVisibility(View.GONE);
-
-                    if (newList.size() > previousSize || bannerChanged || gameChanged) {
-                        LinearLayoutManager lm = (LinearLayoutManager) recyclerView.getLayoutManager();
-                        if (lm != null) {
-                            lm.scrollToPositionWithOffset(0, 0);
-                        }
-                    }
-
-                    if (recyclerView.getVisibility() != View.VISIBLE || recyclerView.getAlpha() < 0.99f) {
-                        float translationY = 12f * getResources().getDisplayMetrics().density;
-                        recyclerView.animate().cancel();
-                        recyclerView.setAlpha(0f);
-                        recyclerView.setTranslationY(translationY);
-                        recyclerView.setVisibility(View.VISIBLE);
-                        recyclerView.animate()
-                                .alpha(1f)
-                                .translationY(0f)
-                                .setDuration(220)
-                                .setInterpolator(new DecelerateInterpolator())
-                                .setListener(null)
-                                .start();
-                    }
-                }
-
-                if (appbarLayout != null && appbarLayout.getLayoutParams() instanceof CoordinatorLayout.LayoutParams) {
-                    CoordinatorLayout.LayoutParams lp = (CoordinatorLayout.LayoutParams) appbarLayout.getLayoutParams();
-                    AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) lp.getBehavior();
-                    if (behavior == null) {
-                        behavior = new AppBarLayout.Behavior();
-                        lp.setBehavior(behavior);
-                    }
-                    behavior.setDragCallback(new AppBarLayout.Behavior.DragCallback() {
-                        @Override
-                        public boolean canDrag(@NonNull AppBarLayout appBarLayout) {
-                            return !isEmpty;
-                        }
-                    });
-                }
-
-                updateStickyPityBarVisibility();
-            });
+            if (isCrossfadingOut) {
+                switchGeneration++;
+                isCrossfadingOut = false;
+                recyclerView.animate().cancel();
+                emptyView.animate().cancel();
+            }
+            applyUiState(state, false);
         });
 
         viewModel.getCurrentBannerTypeLiveData().observe(getViewLifecycleOwner(), bannerKey -> {
@@ -1366,6 +1297,177 @@ public class JournalView extends Fragment {
         viewModel.getOpenDialogEvent().observe(getViewLifecycleOwner(), unused ->
                 BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1)
         );
+    }
+
+    private void startCrossfadeOutIfNeeded() {
+        if (isCrossfadingOut) {
+            return;
+        }
+        boolean listVisible = recyclerView.getVisibility() == View.VISIBLE && recyclerView.getAlpha() > 0.01f;
+        boolean emptyVisible = emptyView.getVisibility() == View.VISIBLE && emptyView.getAlpha() > 0.01f;
+        if (!listVisible && !emptyVisible) {
+            return;
+        }
+        isCrossfadingOut = true;
+        final int gen = switchGeneration;
+        if (listVisible) {
+            recyclerView.animate().cancel();
+            recyclerView.animate()
+                    .alpha(0f)
+                    .setDuration(CROSSFADE_OUT_DURATION_MS)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .withEndAction(() -> onCrossfadeOutComplete(gen))
+                    .start();
+        } else {
+            emptyView.animate().cancel();
+            emptyView.animate()
+                    .alpha(0f)
+                    .setDuration(CROSSFADE_OUT_DURATION_MS)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .withEndAction(() -> onCrossfadeOutComplete(gen))
+                    .start();
+        }
+    }
+
+    private void onCrossfadeOutComplete(int gen) {
+        if (!isAdded() || recyclerView == null || emptyView == null || viewModel == null || gen != switchGeneration) {
+            return;
+        }
+        isCrossfadingOut = false;
+        JournalViewModel.JournalUiState latest = viewModel.getUiStateLiveData().getValue();
+        if (latest == null
+                || latest.isLoading
+                || latest.gameType != viewModel.getCurrentGameType()
+                || !Objects.equals(latest.bannerType, viewModel.getCurrentBannerType())) {
+            return;
+        }
+        applyUiState(latest, true);
+    }
+
+    private void applyUiState(@NonNull JournalViewModel.JournalUiState state, boolean fromCrossfade) {
+        boolean isEmpty = state.wishes.isEmpty();
+        boolean hasAnyWishes = state.hasAnyWishes;
+        boolean isFilteredEmpty = isEmpty && hasAnyWishes;
+
+        if (btnJournalSearch != null) {
+            btnJournalSearch.setVisibility(hasAnyWishes ? View.VISIBLE : View.GONE);
+        }
+        if (!hasAnyWishes && isSearchExpanded && (etSearch == null || etSearch.getText().length() == 0)) {
+            closeSearchBar(false);
+        }
+
+        String currentBannerKey = state.bannerType;
+        GameType currentGameType = state.gameType;
+        boolean isFirstReveal = (lastLoadedGameType == null);
+        boolean bannerChanged = !Objects.equals(lastLoadedBannerKey, currentBannerKey);
+        boolean gameChanged = (lastLoadedGameType != null && lastLoadedGameType != currentGameType);
+        int previousSize = pullsAdapter.getPullsCount();
+
+        if (slideInItemAnimator != null) {
+            slideInItemAnimator.setInitialRevealEnabled(isFirstReveal && !isEmpty);
+            slideInItemAnimator.setSuppressAddAnimations(fromCrossfade);
+        }
+
+        pullsAdapter.setCurrentGameType(currentGameType);
+
+        List<Pull> newList = new ArrayList<>(state.wishes);
+        pullsAdapter.submitList(newList, () -> {
+            if (!isAdded() || recyclerView == null || emptyView == null || viewModel == null) {
+                return;
+            }
+            JournalViewModel.JournalUiState latest = viewModel.getUiStateLiveData().getValue();
+            if (latest == null
+                    || latest.isLoading
+                    || latest.gameType != currentGameType
+                    || !Objects.equals(latest.bannerType, currentBannerKey)) {
+                return;
+            }
+
+            if (slideInItemAnimator != null) {
+                slideInItemAnimator.setSuppressAddAnimations(false);
+            }
+
+            lastLoadedBannerKey = currentBannerKey;
+            lastLoadedGameType = currentGameType;
+            progressBar.setVisibility(View.GONE);
+
+            boolean animatePity = !isFirstReveal && !bannerChanged && !gameChanged;
+            updatePityTexts(state, animatePity);
+
+            if (isEmpty) {
+                if (isFilteredEmpty) {
+                    tvEmptyTitle.setText(R.string.search_no_results_title);
+                    tvEmptyDesc.setText(R.string.search_no_results_desc);
+                    if (llEmptyActions != null) {
+                        llEmptyActions.setVisibility(View.GONE);
+                    }
+                } else {
+                    updateEmptyState(currentGameType);
+                    if (llEmptyActions != null) {
+                        llEmptyActions.setVisibility(View.VISIBLE);
+                    }
+                }
+                recyclerView.animate().cancel();
+                recyclerView.setAlpha(0f);
+                recyclerView.setTranslationY(0f);
+                recyclerView.setVisibility(View.GONE);
+                if (emptyView.getVisibility() != View.VISIBLE || emptyView.getAlpha() < 0.99f) {
+                    showEmptyStateAnimated();
+                }
+                if (appbarLayout != null) {
+                    appbarLayout.setExpanded(true, true);
+                    updateEmptyStateBottomOffset();
+                }
+                if (btnScrollTop != null && btnScrollTop.getVisibility() == View.VISIBLE) {
+                    btnScrollTop.hide();
+                }
+            } else {
+                emptyView.animate().cancel();
+                emptyView.setAlpha(0f);
+                emptyView.setVisibility(View.GONE);
+
+                if (newList.size() > previousSize || bannerChanged || gameChanged) {
+                    LinearLayoutManager lm = (LinearLayoutManager) recyclerView.getLayoutManager();
+                    if (lm != null) {
+                        lm.scrollToPositionWithOffset(0, 0);
+                    }
+                }
+
+                recyclerView.setTranslationY(0f);
+                if (fromCrossfade || (!isFirstReveal && (recyclerView.getVisibility() != View.VISIBLE || recyclerView.getAlpha() < 0.99f))) {
+                    recyclerView.animate().cancel();
+                    recyclerView.setAlpha(0f);
+                    recyclerView.setVisibility(View.VISIBLE);
+                    recyclerView.animate()
+                            .alpha(1f)
+                            .setDuration(CROSSFADE_IN_DURATION_MS)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .setListener(null)
+                            .start();
+                } else if (isFirstReveal) {
+                    recyclerView.animate().cancel();
+                    recyclerView.setAlpha(1f);
+                    recyclerView.setVisibility(View.VISIBLE);
+                }
+            }
+
+            if (appbarLayout != null && appbarLayout.getLayoutParams() instanceof CoordinatorLayout.LayoutParams) {
+                CoordinatorLayout.LayoutParams lp = (CoordinatorLayout.LayoutParams) appbarLayout.getLayoutParams();
+                AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) lp.getBehavior();
+                if (behavior == null) {
+                    behavior = new AppBarLayout.Behavior();
+                    lp.setBehavior(behavior);
+                }
+                behavior.setDragCallback(new AppBarLayout.Behavior.DragCallback() {
+                    @Override
+                    public boolean canDrag(@NonNull AppBarLayout appBarLayout) {
+                        return !isEmpty;
+                    }
+                });
+            }
+
+            updateStickyPityBarVisibility();
+        });
     }
 
     private void showEmptyStateAnimated() {
