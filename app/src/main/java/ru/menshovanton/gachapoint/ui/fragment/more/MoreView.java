@@ -190,7 +190,25 @@ public class MoreView extends Fragment {
                     R.string.coming_soon_chars_feature_3
             ));
         }
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+        viewModel.getUnviewedPromocodesCount().observe(getViewLifecycleOwner(), count -> {
+            int unviewed = count != null ? count : 0;
+            if (badgeNewPromocodes != null) {
+                badgeNewPromocodes.setVisibility(unviewed > 0 ? View.VISIBLE : View.GONE);
+                if (unviewed > 0 && tvNewPromoCount != null && isAdded()) {
+                    tvNewPromoCount.setText(getString(R.string.menu_new_badge_count, unviewed));
+                }
+            }
+        });
+
+        viewModel.getUnviewedBannersCount().observe(getViewLifecycleOwner(), count -> {
+            int unviewed = count != null ? count : 0;
+            if (badgeNewBanners != null) {
+                badgeNewBanners.setVisibility(unviewed > 0 ? View.VISIBLE : View.GONE);
+                if (unviewed > 0 && tvNewBannersCount != null && isAdded()) {
+                    tvNewBannersCount.setText(getString(R.string.menu_new_badge_count, unviewed));
+                }
+            }
+        });
     }
 
     private void showComingSoonSheet(
@@ -237,61 +255,16 @@ public class MoreView extends Fragment {
         dialog.show();
     }
 
-    private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataUpdatedListener dataUpdatedListener = cacheFileName -> {
-        if (ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
-            updatePromocodesBadge();
-        } else if (ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)) {
-            updateBannersBadge(true);
-        }
-    };
-
     @Override
     public void onResume() {
         super.onResume();
-        updatePromocodesBadge();
-        updateBannersBadge(false);
-    }
-
-    private void updatePromocodesBadge() {
-        if (getContext() == null || badgeNewPromocodes == null) return;
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
-            ru.menshovanton.gachapoint.data.repository.PromocodeRepository repo =
-                    ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(requireContext());
-            int unviewed = repo.getUnviewedPromoCodesCount();
-            ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(() -> {
-                if (badgeNewPromocodes != null) {
-                    badgeNewPromocodes.setVisibility(unviewed > 0 ? View.VISIBLE : View.GONE);
-                    if (unviewed > 0 && tvNewPromoCount != null && isAdded()) {
-                        tvNewPromoCount.setText(getString(R.string.menu_new_badge_count, unviewed));
-                    }
-                }
-            });
-        });
-    }
-
-    private void updateBannersBadge(boolean reloadFromCache) {
-        if (getContext() == null || badgeNewBanners == null) return;
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
-            ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository repo =
-                    ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository.getInstance(requireContext());
-            if (reloadFromCache) {
-                repo.reload(false);
-            }
-            int unviewed = repo.getUnviewedBannersCount();
-            ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(() -> {
-                if (badgeNewBanners != null) {
-                    badgeNewBanners.setVisibility(unviewed > 0 ? View.VISIBLE : View.GONE);
-                    if (unviewed > 0 && tvNewBannersCount != null && isAdded()) {
-                        tvNewBannersCount.setText(getString(R.string.menu_new_badge_count, unviewed));
-                    }
-                }
-            });
-        });
+        if (viewModel != null) {
+            viewModel.refreshBadges();
+        }
     }
 
     @Override
     public void onDestroyView() {
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
         super.onDestroyView();
         helpButton = null;
         infoButton = null;

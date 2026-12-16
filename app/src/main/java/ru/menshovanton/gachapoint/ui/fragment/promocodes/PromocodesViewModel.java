@@ -9,12 +9,21 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
+import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
+import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
+import ru.menshovanton.gachapoint.ui.event.SingleLiveEvent;
 
 public class PromocodesViewModel extends AndroidViewModel {
 
@@ -52,30 +61,50 @@ public class PromocodesViewModel extends AndroidViewModel {
     }
 
     private final PromocodeRepository repository;
+    private final Preferences preferences;
     private final MutableLiveData<GameType> selectedGameType = new MutableLiveData<>(GameType.GENSHIN);
     private final MutableLiveData<FilterMode> filterMode = new MutableLiveData<>(FilterMode.ACTIVE);
     private final MutableLiveData<List<PromoCode>> displayedCodes = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<FilterCounts> filterCounts = new MutableLiveData<>(new FilterCounts(0, 0, 0, 0, 0, 0, 0, 0));
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
+    private final MutableLiveData<Set<GameType>> badgeGames = new MutableLiveData<>(Collections.emptySet());
+    private final MutableLiveData<Boolean> isOfflineNotice = new MutableLiveData<>(false);
+    private final SingleLiveEvent<Void> badgeUpdatedEvent = new SingleLiveEvent<>();
 
     private List<PromoCode> rawCodes = new ArrayList<>();
 
-    private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataUpdatedListener dataUpdatedListener = cacheFileName -> {
-        if (ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
+    private final JsonDataLoader.OnDataUpdatedListener dataUpdatedListener = cacheFileName -> {
+        if (DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
             loadPromocodes(false);
         }
     };
 
+    private final JsonDataLoader.OnDataSyncResultListener syncResultListener = (cacheFileName, status) -> {
+        if (!DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
+            return;
+        }
+        isLoading.postValue(false);
+        isOfflineNotice.postValue(status == JsonDataLoader.SyncStatus.OFFLINE
+                || status == JsonDataLoader.SyncStatus.ERROR);
+    };
+
     public PromocodesViewModel(@NonNull Application application) {
         super(application);
-        this.repository = PromocodeRepository.getInstance(application);
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+        AppContainer container = application instanceof App ? ((App) application).getAppContainer() : null;
+        this.repository = container != null ? container.getPromocodeRepository() : PromocodeRepository.getInstance(application);
+        this.preferences = container != null ? container.getPreferences() : new Preferences(application);
+        JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+        JsonDataLoader.addSyncResultListener(syncResultListener);
+        refreshNetworkStatus();
         loadPromocodes(false);
+        refreshBadgeGames();
     }
 
     @Override
     protected void onCleared() {
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
+        JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
+        JsonDataLoader.removeSyncResultListener(syncResultListener);
+        super.onCleared();
     }
 
     public LiveData<GameType> getSelectedGameType() { return selectedGameType; }
@@ -83,6 +112,37 @@ public class PromocodesViewModel extends AndroidViewModel {
     public LiveData<List<PromoCode>> getDisplayedCodes() { return displayedCodes; }
     public LiveData<FilterCounts> getFilterCounts() { return filterCounts; }
     public LiveData<Boolean> getIsLoading() { return isLoading; }
+    public LiveData<Set<GameType>> getBadgeGames() { return badgeGames; }
+    public LiveData<Boolean> getIsOfflineNotice() { return isOfflineNotice; }
+    public LiveData<Void> getBadgeUpdatedEvent() { return badgeUpdatedEvent; }
+
+    public List<GameType> getEnabledGames() {
+        return preferences.getEnabledGames();
+    }
+
+    public void refreshNetworkStatus() {
+        isOfflineNotice.setValue(!JsonDataLoader.isNetworkAvailable(getApplication()));
+    }
+
+    public void markPromocodesAsViewed(@NonNull GameType gameType) {
+        repository.markPromocodesAsViewed(gameType, () -> {
+            refreshBadgeGames();
+            badgeUpdatedEvent.call();
+        });
+    }
+
+    public void refreshBadgeGames() {
+        List<GameType> enabled = preferences.getEnabledGames();
+        NetworkExecutor.execute(() -> {
+            Set<GameType> badges = new HashSet<>();
+            for (GameType g : enabled) {
+                if (repository.getUnviewedPromoCodesCount(g) > 0) {
+                    badges.add(g);
+                }
+            }
+            badgeGames.postValue(badges);
+        });
+    }
 
     public void selectGameType(GameType gameType) {
         if (selectedGameType.getValue() != gameType) {
@@ -101,7 +161,7 @@ public class PromocodesViewModel extends AndroidViewModel {
     public void loadPromocodes(boolean forceRemote) {
         isLoading.setValue(true);
         GameType game = selectedGameType.getValue();
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
+        NetworkExecutor.execute(() -> {
             List<PromoCode> list = repository.getPromoCodes(game, forceRemote);
             AppDatabase.postToMain(() -> {
                 rawCodes = list != null ? list : Collections.emptyList();

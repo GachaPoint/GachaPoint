@@ -112,15 +112,17 @@ public class DatabaseRepository {
     }
 
     public void getAllPullsForGame(GameType gameType, Callback<List<Pull>> callback) {
-        queryAsyncSafe(() -> {
-            int code = gameType != null ? gameType.getCode() : GameType.GENSHIN.getCode();
-            List<PullEntity> entities = getDb().pullDao().getAllPullsForGame(code);
-            List<Pull> pulls = new ArrayList<>(entities.size());
-            for (PullEntity entity : entities) {
-                pulls.add(entity.toWishModel());
-            }
-            return pulls;
-        }, callback, Collections.emptyList());
+        queryAsyncSafe(() -> getAllPullsForGameSync(gameType), callback, Collections.emptyList());
+    }
+
+    public List<Pull> getAllPullsForGameSync(GameType gameType) {
+        int code = gameType != null ? gameType.getCode() : GameType.GENSHIN.getCode();
+        List<PullEntity> entities = getDb().pullDao().getAllPullsForGame(code);
+        List<Pull> pulls = new ArrayList<>(entities.size());
+        for (PullEntity entity : entities) {
+            pulls.add(entity.toWishModel());
+        }
+        return pulls;
     }
 
     public void getPullsCountForBanner(GameType gameType, String bannerType, Callback<Integer> callback) {

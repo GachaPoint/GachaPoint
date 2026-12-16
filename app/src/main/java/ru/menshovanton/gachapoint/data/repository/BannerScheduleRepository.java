@@ -20,10 +20,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
 import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
@@ -46,43 +50,79 @@ public class BannerScheduleRepository {
         }
     }
 
-    private final Context context;
-    private final Map<Integer, List<PatchInfo>> patchCache = new HashMap<>();
-    private final Map<Integer, List<PatchRange>> patchRangeCache = new HashMap<>();
-    private final Map<Integer, List<BannerScheduleItem>> bannerCache = new HashMap<>();
-    private final Map<Integer, List<BannerScheduleItem>> weaponBannerCache = new HashMap<>();
+    private static final class ScheduleSnapshot {
+        final Map<Integer, List<PatchInfo>> patchCache;
+        final Map<Integer, List<PatchRange>> patchRangeCache;
+        final Map<Integer, List<BannerScheduleItem>> bannerCache;
+        final Map<Integer, List<BannerScheduleItem>> weaponBannerCache;
 
-    private BannerScheduleRepository(Context context) {
+        ScheduleSnapshot(
+                Map<Integer, List<PatchInfo>> patchCache,
+                Map<Integer, List<PatchRange>> patchRangeCache,
+                Map<Integer, List<BannerScheduleItem>> bannerCache,
+                Map<Integer, List<BannerScheduleItem>> weaponBannerCache
+        ) {
+            this.patchCache = patchCache;
+            this.patchRangeCache = patchRangeCache;
+            this.bannerCache = bannerCache;
+            this.weaponBannerCache = weaponBannerCache;
+        }
+
+        static ScheduleSnapshot empty() {
+            return new ScheduleSnapshot(
+                    Collections.emptyMap(),
+                    Collections.emptyMap(),
+                    Collections.emptyMap(),
+                    Collections.emptyMap()
+            );
+        }
+    }
+
+    private final Context context;
+    private final Object loadLock = new Object();
+    private volatile ScheduleSnapshot snapshot = ScheduleSnapshot.empty();
+
+    public BannerScheduleRepository(Context context) {
         this.context = context.getApplicationContext();
-        loadSchedule(false);
+        NetworkExecutor.execute(() -> reload(false));
     }
 
     public static BannerScheduleRepository getInstance(Context context) {
+        Context appCtx = context.getApplicationContext();
+        if (appCtx instanceof App) {
+            AppContainer container = ((App) appCtx).getAppContainer();
+            if (container != null && container.getBannerScheduleRepository() != null) {
+                return container.getBannerScheduleRepository();
+            }
+        }
         if (INSTANCE == null) {
             synchronized (BannerScheduleRepository.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = new BannerScheduleRepository(context);
+                    INSTANCE = new BannerScheduleRepository(appCtx);
                 }
             }
         }
         return INSTANCE;
     }
 
-    public synchronized void reload(boolean forceRemote) {
-        loadSchedule(forceRemote);
+    public void reload(boolean forceRemote) {
+        synchronized (loadLock) {
+            loadSchedule(forceRemote);
+        }
     }
 
     @Nullable
-    public synchronized BannerScheduleItem getCurrentBanner(@Nullable GameType gameType) {
+    public BannerScheduleItem getCurrentBanner(@Nullable GameType gameType) {
         return getCurrentBanner(gameType, null);
     }
 
     @Nullable
-    public synchronized BannerScheduleItem getCurrentBanner(@Nullable GameType gameType, @Nullable BannerType bannerType) {
+    public BannerScheduleItem getCurrentBanner(@Nullable GameType gameType, @Nullable BannerType bannerType) {
         if (gameType == null) return null;
+        ScheduleSnapshot current = snapshot;
         List<BannerScheduleItem> source = bannerType == BannerType.WEAPON
-                ? weaponBannerCache.get(gameType.getId())
-                : bannerCache.get(gameType.getId());
+                ? current.weaponBannerCache.get(gameType.getId())
+                : current.bannerCache.get(gameType.getId());
         return findCurrentBanner(source, bannerType, LocalDate.now());
     }
 
@@ -117,20 +157,21 @@ public class BannerScheduleRepository {
     }
 
     @Nullable
-    public synchronized BannerScheduleItem getBannerForDate(@Nullable GameType gameType, @Nullable LocalDate date) {
+    public BannerScheduleItem getBannerForDate(@Nullable GameType gameType, @Nullable LocalDate date) {
         return getBannerForDate(gameType, null, date);
     }
 
     @Nullable
-    public synchronized BannerScheduleItem getBannerForDate(
+    public BannerScheduleItem getBannerForDate(
             @Nullable GameType gameType,
             @Nullable BannerType bannerType,
             @Nullable LocalDate date
     ) {
         if (gameType == null || date == null) return null;
+        ScheduleSnapshot current = snapshot;
         List<BannerScheduleItem> source = bannerType == BannerType.WEAPON
-                ? weaponBannerCache.get(gameType.getId())
-                : bannerCache.get(gameType.getId());
+                ? current.weaponBannerCache.get(gameType.getId())
+                : current.bannerCache.get(gameType.getId());
         return findBannerForDate(source, bannerType, date, LocalDate.now());
     }
 
@@ -177,9 +218,9 @@ public class BannerScheduleRepository {
     }
 
     @NonNull
-    public synchronized List<BannerScheduleItem> getBanners(@Nullable GameType gameType) {
+    public List<BannerScheduleItem> getBanners(@Nullable GameType gameType) {
         if (gameType == null) return Collections.emptyList();
-        List<BannerScheduleItem> list = bannerCache.get(gameType.getId());
+        List<BannerScheduleItem> list = snapshot.bannerCache.get(gameType.getId());
         if (list == null || list.isEmpty()) return Collections.emptyList();
         List<BannerScheduleItem> result = new ArrayList<>(list);
         Collections.reverse(result);
@@ -187,9 +228,9 @@ public class BannerScheduleRepository {
     }
 
     @NonNull
-    public synchronized List<BannerScheduleItem> getWeaponBanners(@Nullable GameType gameType) {
+    public List<BannerScheduleItem> getWeaponBanners(@Nullable GameType gameType) {
         if (gameType == null) return Collections.emptyList();
-        List<BannerScheduleItem> list = weaponBannerCache.get(gameType.getId());
+        List<BannerScheduleItem> list = snapshot.weaponBannerCache.get(gameType.getId());
         if (list == null || list.isEmpty()) return Collections.emptyList();
         List<BannerScheduleItem> result = new ArrayList<>(list);
         Collections.reverse(result);
@@ -197,12 +238,12 @@ public class BannerScheduleRepository {
     }
 
     @NonNull
-    public synchronized List<BannerScheduleItem> getBanners(@Nullable GameType gameType, @Nullable BannerType bannerType) {
+    public List<BannerScheduleItem> getBanners(@Nullable GameType gameType, @Nullable BannerType bannerType) {
         if (gameType == null) return Collections.emptyList();
         if (bannerType == BannerType.WEAPON) {
             return getWeaponBanners(gameType);
         }
-        List<BannerScheduleItem> filtered = filterBannersForType(bannerCache.get(gameType.getId()), bannerType);
+        List<BannerScheduleItem> filtered = filterBannersForType(snapshot.bannerCache.get(gameType.getId()), bannerType);
         if (filtered.isEmpty()) return Collections.emptyList();
         List<BannerScheduleItem> result = new ArrayList<>(filtered);
         Collections.reverse(result);
@@ -239,17 +280,17 @@ public class BannerScheduleRepository {
         return result;
     }
 
-    public synchronized int getUnviewedBannersCount() {
+    public int getUnviewedBannersCount() {
         return getUnviewedBannersCount(null);
     }
 
-    public synchronized int getUnviewedBannersCount(@Nullable GameType gameType) {
-        ru.menshovanton.gachapoint.data.local.Preferences prefs =
-                new ru.menshovanton.gachapoint.data.local.Preferences(context);
+    public int getUnviewedBannersCount(@Nullable GameType gameType) {
+        Preferences prefs = new Preferences(context);
         java.util.Set<String> viewed = prefs.getViewedBanners();
+        ScheduleSnapshot current = snapshot;
         int count = 0;
         if (gameType != null) {
-            List<BannerScheduleItem> list = bannerCache.get(gameType.getId());
+            List<BannerScheduleItem> list = current.bannerCache.get(gameType.getId());
             if (list != null) {
                 for (BannerScheduleItem banner : list) {
                     String st = banner.getStatus();
@@ -262,7 +303,7 @@ public class BannerScheduleRepository {
             }
         } else {
             for (GameType g : prefs.getEnabledGames()) {
-                List<BannerScheduleItem> list = bannerCache.get(g.getId());
+                List<BannerScheduleItem> list = current.bannerCache.get(g.getId());
                 if (list == null) continue;
                 for (BannerScheduleItem banner : list) {
                     String st = banner.getStatus();
@@ -277,11 +318,10 @@ public class BannerScheduleRepository {
         return count;
     }
 
-    public synchronized void markBannersAsViewed(@NonNull GameType gameType) {
-        ru.menshovanton.gachapoint.data.local.Preferences prefs =
-                new ru.menshovanton.gachapoint.data.local.Preferences(context);
+    public void markBannersAsViewed(@NonNull GameType gameType) {
+        Preferences prefs = new Preferences(context);
         List<String> ids = new ArrayList<>();
-        List<BannerScheduleItem> list = bannerCache.get(gameType.getId());
+        List<BannerScheduleItem> list = snapshot.bannerCache.get(gameType.getId());
         if (list != null) {
             for (BannerScheduleItem banner : list) {
                 String st = banner.getStatus();
@@ -294,9 +334,9 @@ public class BannerScheduleRepository {
     }
 
     @Nullable
-    public synchronized String getPatchForDate(@Nullable GameType gameType, @Nullable String dateIso) {
+    public String getPatchForDate(@Nullable GameType gameType, @Nullable String dateIso) {
         if (gameType == null || dateIso == null) return null;
-        List<PatchRange> ranges = patchRangeCache.get(gameType.getId());
+        List<PatchRange> ranges = snapshot.patchRangeCache.get(gameType.getId());
         if (ranges == null || ranges.isEmpty()) return null;
 
         try {
@@ -334,9 +374,9 @@ public class BannerScheduleRepository {
         }
     }
 
-    public synchronized int getDaysSinceLastRerun(@Nullable GameType gameType, @NonNull String characterName) {
+    public int getDaysSinceLastRerun(@Nullable GameType gameType, @NonNull String characterName) {
         if (gameType == null) return -1;
-        List<BannerScheduleItem> banners = bannerCache.get(gameType.getId());
+        List<BannerScheduleItem> banners = snapshot.bannerCache.get(gameType.getId());
         if (banners == null) return -1;
 
         LocalDate today = LocalDate.now();
@@ -365,12 +405,12 @@ public class BannerScheduleRepository {
     }
 
     @NonNull
-    public synchronized List<ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo> getCharacterRerunHistory(
+    public List<ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo> getCharacterRerunHistory(
             @Nullable GameType gameType,
             @NonNull List<ru.menshovanton.gachapoint.domain.models.CatalogItem> catalogItems
     ) {
         if (gameType == null) return Collections.emptyList();
-        List<BannerScheduleItem> banners = bannerCache.get(gameType.getId());
+        List<BannerScheduleItem> banners = snapshot.bannerCache.get(gameType.getId());
         if (banners == null) return Collections.emptyList();
         return calculateCharacterRerunHistory(gameType, banners, catalogItems, LocalDate.now());
     }
@@ -480,6 +520,11 @@ public class BannerScheduleRepository {
     }
 
     private void loadSchedule(boolean forceRemote) {
+        ScheduleSnapshot previous = snapshot;
+        Map<Integer, List<PatchInfo>> newPatchCache = new HashMap<>(previous.patchCache);
+        Map<Integer, List<BannerScheduleItem>> newBannerCache = new HashMap<>(previous.bannerCache);
+        Map<Integer, List<BannerScheduleItem>> newWeaponBannerCache = new HashMap<>(previous.weaponBannerCache);
+
         String json = JsonDataLoader.loadJsonData(
                 context,
                 DataSyncConfig.BANNERS_REMOTE_URL,
@@ -490,8 +535,11 @@ public class BannerScheduleRepository {
 
         if (!json.trim().isEmpty()) {
             try {
-                parseScheduleJson(json, patchCache, bannerCache);
-                rebuildPatchRanges();
+                Map<Integer, List<PatchInfo>> parsedPatches = new HashMap<>(newPatchCache);
+                Map<Integer, List<BannerScheduleItem>> parsedBanners = new HashMap<>(newBannerCache);
+                parseScheduleJson(json, parsedPatches, parsedBanners);
+                newPatchCache = parsedPatches;
+                newBannerCache = parsedBanners;
             } catch (Exception e) {
                 AppLogger.e("BannerScheduleRepository", "Failed to parse banners schedule JSON", e);
             }
@@ -507,16 +555,26 @@ public class BannerScheduleRepository {
 
         if (!weaponJson.trim().isEmpty()) {
             try {
-                parseScheduleJson(weaponJson, new HashMap<>(), weaponBannerCache);
+                Map<Integer, List<BannerScheduleItem>> parsedWeapons = new HashMap<>(newWeaponBannerCache);
+                parseScheduleJson(weaponJson, new HashMap<>(), parsedWeapons);
+                newWeaponBannerCache = parsedWeapons;
             } catch (Exception e) {
                 AppLogger.e("BannerScheduleRepository", "Failed to parse weapon banners JSON", e);
             }
         }
+
+        Map<Integer, List<PatchRange>> newPatchRangeCache = buildPatchRanges(newPatchCache);
+        snapshot = new ScheduleSnapshot(
+                Collections.unmodifiableMap(newPatchCache),
+                Collections.unmodifiableMap(newPatchRangeCache),
+                Collections.unmodifiableMap(newBannerCache),
+                Collections.unmodifiableMap(newWeaponBannerCache)
+        );
     }
 
-    private void rebuildPatchRanges() {
-        patchRangeCache.clear();
-        for (Map.Entry<Integer, List<PatchInfo>> entry : patchCache.entrySet()) {
+    private Map<Integer, List<PatchRange>> buildPatchRanges(Map<Integer, List<PatchInfo>> patchMap) {
+        Map<Integer, List<PatchRange>> result = new HashMap<>();
+        for (Map.Entry<Integer, List<PatchInfo>> entry : patchMap.entrySet()) {
             List<PatchInfo> patches = entry.getValue();
             List<PatchRange> ranges = new ArrayList<>(patches.size());
             for (PatchInfo patch : patches) {
@@ -526,8 +584,9 @@ public class BannerScheduleRepository {
                     ranges.add(new PatchRange(startEpoch, endEpoch, patch.getVersion()));
                 } catch (Exception ignored) {}
             }
-            patchRangeCache.put(entry.getKey(), ranges);
+            result.put(entry.getKey(), ranges);
         }
+        return result;
     }
 
     static void parseScheduleJson(

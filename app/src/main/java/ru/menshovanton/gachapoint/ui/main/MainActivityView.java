@@ -33,7 +33,6 @@ import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
-import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.worker.NotificationScheduler;
 
@@ -54,28 +53,27 @@ public class MainActivityView extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
 
-        Preferences preferences = new Preferences(this);
-        int themeMode = preferences.getIntPreference(Preferences.APP_THEME);
+        super.onCreate(savedInstanceState);
+
+        viewModel = new ViewModelProvider(this).get(MainActivityViewModel.class);
+
+        int themeMode = viewModel.getAppTheme();
         AppCompatDelegate.setDefaultNightMode(themeMode);
 
-        String langCode = preferences.getStringPreference(Preferences.APP_LANGUAGE, "sys");
-
+        String langCode = viewModel.getAppLanguage();
         if (langCode.equals("sys")) {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());
         } else {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(langCode));
         }
 
-        super.onCreate(savedInstanceState);
-
-        if (!preferences.isOnboardingCompleted()) {
+        if (!viewModel.isOnboardingCompleted()) {
             Intent intent = new Intent(this, ru.menshovanton.gachapoint.ui.onboarding.OnboardingActivity.class);
             startActivity(intent);
             finish();
             return;
         }
 
-        viewModel = new ViewModelProvider(this).get(MainActivityViewModel.class);
         splashScreen.setKeepOnScreenCondition(() -> !Boolean.TRUE.equals(viewModel.isDbReady().getValue()));
 
         EdgeToEdge.enable(this);
@@ -127,7 +125,7 @@ public class MainActivityView extends AppCompatActivity {
         }
 
         NotificationScheduler.scheduleDailyNotification(this);
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+        viewModel.getMenuBadgeCountLiveData().observe(this, this::applyMenuBadgeCount);
         handleNotificationIntent(getIntent());
     }
 
@@ -174,20 +172,6 @@ public class MainActivityView extends AppCompatActivity {
         }
     }
 
-    private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataUpdatedListener dataUpdatedListener = cacheFileName -> {
-        if (ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
-            updatePromocodesBadge();
-        } else if (ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)) {
-            updatePromocodesBadge(true);
-        }
-    };
-
-    @Override
-    protected void onDestroy() {
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
-        super.onDestroy();
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
@@ -195,40 +179,28 @@ public class MainActivityView extends AppCompatActivity {
     }
 
     public void updatePromocodesBadge() {
-        updatePromocodesBadge(false);
+        if (viewModel != null) {
+            viewModel.refreshMenuBadgeCount(false);
+        }
     }
 
-    private void updatePromocodesBadge(boolean reloadBannersFromCache) {
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
-            ru.menshovanton.gachapoint.data.repository.PromocodeRepository promoRepo =
-                    ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(this);
-            ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository bannerRepo =
-                    ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository.getInstance(this);
-            if (reloadBannersFromCache) {
-                bannerRepo.reload(false);
+    private void applyMenuBadgeCount(Integer count) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        int totalUnviewed = count != null ? count : 0;
+        BottomNavigationView navigation = findViewById(R.id.bnv_main);
+        if (navigation != null) {
+            if (totalUnviewed > 0) {
+                com.google.android.material.badge.BadgeDrawable badge = navigation.getOrCreateBadge(R.id.nav_menu);
+                badge.setVisible(true);
+                badge.setNumber(totalUnviewed);
+                badge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.missed));
+                badge.setBadgeTextColor(android.graphics.Color.WHITE);
+            } else {
+                navigation.removeBadge(R.id.nav_menu);
             }
-            int unviewedCodes = promoRepo.getUnviewedPromoCodesCount();
-            int unviewedBanners = bannerRepo.getUnviewedBannersCount();
-            int totalUnviewed = unviewedCodes + unviewedBanners;
-
-            ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(() -> {
-                if (isFinishing() || isDestroyed()) {
-                    return;
-                }
-                BottomNavigationView navigation = findViewById(R.id.bnv_main);
-                if (navigation != null) {
-                    if (totalUnviewed > 0) {
-                        com.google.android.material.badge.BadgeDrawable badge = navigation.getOrCreateBadge(R.id.nav_menu);
-                        badge.setVisible(true);
-                        badge.setNumber(totalUnviewed);
-                        badge.setBackgroundColor(androidx.core.content.ContextCompat.getColor(this, R.color.missed));
-                        badge.setBadgeTextColor(android.graphics.Color.WHITE);
-                    } else {
-                        navigation.removeBadge(R.id.nav_menu);
-                    }
-                }
-            });
-        });
+        }
     }
 
     @Override

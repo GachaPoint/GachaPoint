@@ -11,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -23,15 +24,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
-import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 
 public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersScheduleAdapter.BannerViewHolder> {
 
+    public interface ItemIconResolver {
+        @Nullable
+        String resolveIconUrl(@Nullable GameType gameType, @NonNull String itemName);
+    }
+
     private final List<BannerScheduleItem> items = new ArrayList<>();
+    @Nullable
+    private ItemIconResolver iconResolver;
+
+    public void setIconResolver(@Nullable ItemIconResolver iconResolver) {
+        this.iconResolver = iconResolver;
+    }
 
     @SuppressLint("NotifyDataSetChanged")
     public void submitList(List<BannerScheduleItem> newItems) {
@@ -165,12 +175,11 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
         }
 
         container.setVisibility(View.VISIBLE);
-        CatalogRepository catalogRepo = CatalogRepository.getInstance(context);
         int size = (int) (38 * context.getResources().getDisplayMetrics().density);
         int margin = (int) (6 * context.getResources().getDisplayMetrics().density);
 
         for (String name : names) {
-            CatalogItem item = catalogRepo.findItemByName(gameType, name);
+            String iconUrl = iconResolver != null ? iconResolver.resolveIconUrl(gameType, name) : null;
 
             MaterialCardView card = new MaterialCardView(context);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
@@ -210,7 +219,6 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
             fl.addView(iv);
             card.addView(fl);
 
-            String iconUrl = (item != null) ? item.getIconUrl() : null;
             ru.menshovanton.gachapoint.ui.common.AvatarImageLoader.loadAvatar(
                     context,
                     iconUrl,

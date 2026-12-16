@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
@@ -35,9 +36,11 @@ import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CalendarRepository;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.DatabaseRepository;
 import ru.menshovanton.gachapoint.data.repository.PiggyBankRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.DayState;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
@@ -45,6 +48,7 @@ import ru.menshovanton.gachapoint.domain.enums.PityStatus;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
+import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
 import ru.menshovanton.gachapoint.domain.models.Pull;
 import ru.menshovanton.gachapoint.domain.models.Statistic;
@@ -137,6 +141,7 @@ public class HomeViewModel extends AndroidViewModel {
     private final Preferences preferences;
     private final BannerScheduleRepository bannerScheduleRepository;
     private final PromocodeRepository promocodeRepository;
+    private final CatalogRepository catalogRepository;
 
     private final MutableLiveData<GameType> gameTypeLiveData = new MutableLiveData<>(GameType.GENSHIN);
     private final MutableLiveData<Integer> subsCountLiveData = new MutableLiveData<>(0);
@@ -167,13 +172,14 @@ public class HomeViewModel extends AndroidViewModel {
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
-        ru.menshovanton.gachapoint.di.AppContainer container = ((ru.menshovanton.gachapoint.App) application).getAppContainer();
+        AppContainer container = ((App) application).getAppContainer();
         this.calendarRepository = container.getCalendarRepository();
         this.piggyBankRepository = container.getPiggyBankRepository();
         this.databaseRepository = container.getDatabaseRepository();
         this.preferences = container.getPreferences();
-        this.bannerScheduleRepository = BannerScheduleRepository.getInstance(application);
-        this.promocodeRepository = PromocodeRepository.getInstance(application);
+        this.bannerScheduleRepository = container.getBannerScheduleRepository();
+        this.promocodeRepository = container.getPromocodeRepository();
+        this.catalogRepository = container.getCatalogRepository();
 
         this.dataUpdatedListener = cacheFileName -> {
             GameType current = gameTypeLiveData.getValue();
@@ -328,12 +334,9 @@ public class HomeViewModel extends AndroidViewModel {
         if (bannerHas5050 && lastLegendary != null) {
             PityStatus status = lastLegendary.getPityStatus();
             if (status == null || status == PityStatus.NONE) {
-                ru.menshovanton.gachapoint.data.repository.CatalogRepository catalogRepo =
-                        ru.menshovanton.gachapoint.data.repository.CatalogRepository.getInstance(getApplication());
-                ru.menshovanton.gachapoint.domain.models.CatalogItem item =
-                        catalogRepo.findItemByName(gameType, lastLegendary.getDropType());
+                CatalogItem item = catalogRepository.findItemByName(gameType, lastLegendary.getDropType());
                 guaranteed = (item != null && item.isStandard())
-                        || catalogRepo.isStandardFiveStar(gameType, lastLegendary.getDropType());
+                        || catalogRepository.isStandardFiveStar(gameType, lastLegendary.getDropType());
             } else {
                 guaranteed = (status == PityStatus.LOSS_50_50);
             }

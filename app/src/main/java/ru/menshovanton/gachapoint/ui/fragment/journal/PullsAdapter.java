@@ -11,6 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -30,16 +31,21 @@ import java.util.Objects;
 import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
-import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
-import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.Pull;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 
 public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    public interface PullMetadataProvider {
+        @Nullable
+        String getPatchForDate(@NonNull GameType gameType, @NonNull String dateIso);
+
+        @Nullable
+        String getItemIconUrl(@NonNull GameType gameType, @NonNull String itemName);
+    }
 
     public static final int VIEW_TYPE_HEADER = 0;
     public static final int VIEW_TYPE_COMMON = 1;
@@ -49,11 +55,12 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     private static final DateTimeFormatter DB_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
     private static final DateTimeFormatter DISPLAY_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
-    private final Context appContext;
     private OnItemClickListener listener;
     private OnItemLongClickListener longClickListener;
     private OnSelectionChangedListener selectionChangedListener;
     private OnStartDragListener dragListener;
+    @Nullable
+    private PullMetadataProvider metadataProvider;
 
     private boolean isSelectionMode = false;
     private final Set<Integer> selectedPullIds = new HashSet<>();
@@ -108,7 +115,10 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     public PullsAdapter(@NonNull Context context) {
-        this.appContext = context.getApplicationContext();
+    }
+
+    public void setMetadataProvider(@Nullable PullMetadataProvider metadataProvider) {
+        this.metadataProvider = metadataProvider;
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -211,7 +221,6 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
     private List<ListItem> buildGroupedItems(@NonNull List<Pull> pulls) {
         List<ListItem> result = new ArrayList<>();
-        BannerScheduleRepository scheduleRepo = BannerScheduleRepository.getInstance(appContext);
         Map<String, Integer> headerOccurrences = new HashMap<>();
         String lastGroupSignature = null;
 
@@ -219,7 +228,9 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             if (pull == null) continue;
             String rawDate = pull.getDateTime() != null ? pull.getDateTime().trim() : "";
             String formattedDate = formatDisplayDate(rawDate);
-            String patch = !rawDate.isEmpty() ? scheduleRepo.getPatchForDate(currentGameType, rawDate) : null;
+            String patch = (!rawDate.isEmpty() && metadataProvider != null)
+                    ? metadataProvider.getPatchForDate(currentGameType, rawDate)
+                    : null;
             String cleanPatch = patch != null ? patch.trim() : "";
             String groupSignature = formattedDate + "|" + cleanPatch;
 
@@ -493,8 +504,7 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 rareHolder.tvAvatarLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
             }
 
-            CatalogItem catalogItem = CatalogRepository.getInstance(context).findItemByName(currentGameType, name);
-            String iconUrl = (catalogItem != null) ? catalogItem.getIconUrl() : null;
+            String iconUrl = metadataProvider != null ? metadataProvider.getItemIconUrl(currentGameType, name) : null;
             AvatarImageLoader.loadAvatar(context, iconUrl, name, rareHolder.ivPullAvatar, rareHolder.tvAvatarLetter);
 
             applyRareSelectionAndStyling(rareHolder, pull, context);

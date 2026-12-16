@@ -17,13 +17,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.dao.PromocodeDao;
 import ru.menshovanton.gachapoint.data.db.entities.PromocodeStatusEntity;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
 import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
 
@@ -34,25 +37,41 @@ public class PromocodeRepository {
 
     private final Context context;
     private final PromocodeDao promocodeDao;
+    private final Preferences preferences;
+    private final Object statusLock = new Object();
+    private final Object loadLock = new Object();
     private final Map<String, PromocodeStatusEntity> statusCache = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile boolean isStatusesLoaded = false;
     private volatile List<PromoCode> cachedAllCodes;
 
-    private PromocodeRepository(Context context) {
+    public PromocodeRepository(Context context) {
+        this(context, new Preferences(context.getApplicationContext()));
+    }
+
+    public PromocodeRepository(Context context, Preferences preferences) {
         this.context = context.getApplicationContext();
-        this.promocodeDao = AppDatabase.getInstance(context).promocodeDao();
+        this.promocodeDao = AppDatabase.getInstance(this.context).promocodeDao();
+        this.preferences = preferences;
         JsonDataLoader.addDataUpdatedListener(cacheFileName -> {
             if (DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
                 cachedAllCodes = null;
             }
         });
+        NetworkExecutor.execute(() -> getAllCodesCached(false));
     }
 
     public static PromocodeRepository getInstance(Context context) {
+        Context appCtx = context.getApplicationContext();
+        if (appCtx instanceof App) {
+            AppContainer container = ((App) appCtx).getAppContainer();
+            if (container != null && container.getPromocodeRepository() != null) {
+                return container.getPromocodeRepository();
+            }
+        }
         if (INSTANCE == null) {
             synchronized (PromocodeRepository.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = new PromocodeRepository(context);
+                    INSTANCE = new PromocodeRepository(appCtx);
                 }
             }
         }
@@ -61,7 +80,7 @@ public class PromocodeRepository {
 
     private Map<String, PromocodeStatusEntity> getStatusMap(boolean forceRefresh) {
         if (!isStatusesLoaded || forceRefresh) {
-            synchronized (statusCache) {
+            synchronized (statusLock) {
                 if (!isStatusesLoaded || forceRefresh) {
                     try {
                         List<PromocodeStatusEntity> statuses = promocodeDao.getAllStatusesSync();
@@ -88,16 +107,24 @@ public class PromocodeRepository {
                 return existing;
             }
         }
-        String json = JsonDataLoader.loadJsonData(
-                context,
-                DataSyncConfig.PROMOCODES_REMOTE_URL,
-                DataSyncConfig.CACHE_PROMOCODES,
-                DataSyncConfig.ASSET_PROMOCODES,
-                forceRefresh
-        );
-        List<PromoCode> parsed = parsePromoCodes(json, -1);
-        cachedAllCodes = parsed;
-        return parsed;
+        synchronized (loadLock) {
+            if (!forceRefresh) {
+                List<PromoCode> existing = cachedAllCodes;
+                if (existing != null) {
+                    return existing;
+                }
+            }
+            String json = JsonDataLoader.loadJsonData(
+                    context,
+                    DataSyncConfig.PROMOCODES_REMOTE_URL,
+                    DataSyncConfig.CACHE_PROMOCODES,
+                    DataSyncConfig.ASSET_PROMOCODES,
+                    forceRefresh
+            );
+            List<PromoCode> parsed = parsePromoCodes(json, -1);
+            cachedAllCodes = parsed;
+            return parsed;
+        }
     }
 
     public List<PromoCode> getPromoCodes(GameType gameType, boolean forceRefresh) {
@@ -233,14 +260,13 @@ public class PromocodeRepository {
     }
 
     public int getUnviewedPromoCodesCount(@Nullable GameType gameType) {
-        Preferences prefs = new Preferences(context);
-        Set<String> viewed = prefs.getViewedPromocodes();
+        Set<String> viewed = preferences.getViewedPromocodes();
 
         List<PromoCode> allCodes = getAllCodesCached(false);
         Set<Integer> enabledGameCodes = null;
         if (gameType == null) {
             enabledGameCodes = new HashSet<>();
-            for (GameType g : prefs.getEnabledGames()) {
+            for (GameType g : preferences.getEnabledGames()) {
                 enabledGameCodes.add(g.getCode());
             }
         }
@@ -294,7 +320,7 @@ public class PromocodeRepository {
                         ids.add(code.getCode());
                     }
                 }
-                new Preferences(context).markPromocodesAsViewed(ids);
+                preferences.markPromocodesAsViewed(ids);
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error marking game promocodes as viewed", e);
             } finally {

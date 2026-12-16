@@ -9,9 +9,12 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
 import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.models.SupportersData;
 
 public class SupportersRepository {
@@ -19,54 +22,72 @@ public class SupportersRepository {
     private static volatile SupportersRepository INSTANCE;
 
     private final Context context;
-    private SupportersData cachedData;
+    private final Object loadLock = new Object();
+    private volatile SupportersData cachedData;
+    private volatile boolean isLoaded = false;
 
-    private SupportersRepository(@NonNull Context context) {
+    public SupportersRepository(@NonNull Context context) {
         this.context = context.getApplicationContext();
-        loadSupporters(false);
+        NetworkExecutor.execute(() -> reload(false));
     }
 
     public static SupportersRepository getInstance(@NonNull Context context) {
+        Context appCtx = context.getApplicationContext();
+        if (appCtx instanceof App) {
+            AppContainer container = ((App) appCtx).getAppContainer();
+            if (container != null && container.getSupportersRepository() != null) {
+                return container.getSupportersRepository();
+            }
+        }
         if (INSTANCE == null) {
             synchronized (SupportersRepository.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = new SupportersRepository(context);
+                    INSTANCE = new SupportersRepository(appCtx);
                 }
             }
         }
         return INSTANCE;
     }
 
-    public synchronized void reload(boolean forceRemote) {
+    public void reload(boolean forceRemote) {
         loadSupporters(forceRemote);
     }
 
     @NonNull
-    public synchronized SupportersData getSupportersData() {
-        if (cachedData == null) {
-            cachedData = new SupportersData();
+    public SupportersData getSupportersData() {
+        SupportersData data = cachedData;
+        return data != null ? data : new SupportersData();
+    }
+
+    @NonNull
+    public SupportersData getOrLoadSupportersData(boolean forceRemote) {
+        if (!isLoaded || forceRemote) {
+            loadSupporters(forceRemote);
         }
-        return cachedData;
+        return getSupportersData();
     }
 
     private void loadSupporters(boolean forceRemote) {
-        String json = JsonDataLoader.loadJsonData(
-                context,
-                DataSyncConfig.SUPPORTERS_REMOTE_URL,
-                DataSyncConfig.CACHE_SUPPORTERS,
-                DataSyncConfig.ASSET_SUPPORTERS,
-                forceRemote
-        );
+        synchronized (loadLock) {
+            String json = JsonDataLoader.loadJsonData(
+                    context,
+                    DataSyncConfig.SUPPORTERS_REMOTE_URL,
+                    DataSyncConfig.CACHE_SUPPORTERS,
+                    DataSyncConfig.ASSET_SUPPORTERS,
+                    forceRemote
+            );
 
-        if (json.trim().isEmpty()) return;
-
-        try {
-            SupportersData parsed = parseJson(json);
-            if (parsed != null) {
-                cachedData = parsed;
+            if (!json.trim().isEmpty()) {
+                try {
+                    SupportersData parsed = parseJson(json);
+                    if (parsed != null) {
+                        cachedData = parsed;
+                    }
+                } catch (Exception e) {
+                    AppLogger.e("SupportersRepository", "Failed to parse supporters JSON", e);
+                }
             }
-        } catch (Exception e) {
-            AppLogger.e("SupportersRepository", "Failed to parse supporters JSON", e);
+            isLoaded = true;
         }
     }
 

@@ -220,11 +220,14 @@ public class WishMergeEngine {
     private final Context context;
 
     public WishMergeEngine(@NonNull Context context) {
+        this(context, CatalogRepository.getInstance(context));
+    }
+
+    public WishMergeEngine(@NonNull Context context, @NonNull CatalogRepository catalogRepository) {
         Context appContext = context.getApplicationContext();
         this.context = appContext;
         AppDatabase db = AppDatabase.getInstance(appContext);
         PullDao pullDao = db.pullDao();
-        CatalogRepository catalogRepository = CatalogRepository.getInstance(appContext);
         this.pullStore = new PullStore() {
             @Override
             public List<PullEntity> getAllPullsForGame(int gameType) {

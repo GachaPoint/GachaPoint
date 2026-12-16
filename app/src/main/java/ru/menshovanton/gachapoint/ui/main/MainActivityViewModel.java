@@ -10,24 +10,80 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.List;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
+import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
+import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
+import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 
 public class MainActivityViewModel extends AndroidViewModel {
 
+    private final Preferences preferences;
+    private final PromocodeRepository promocodeRepository;
+    private final BannerScheduleRepository bannerScheduleRepository;
     private final MutableLiveData<GameType> subType;
     private final MutableLiveData<List<GameType>> enabledGamesLiveData;
     private final MutableLiveData<Boolean> isDbReadyLiveData = new MutableLiveData<>(false);
+    private final MutableLiveData<Integer> menuBadgeCountLiveData = new MutableLiveData<>(0);
+
+    private final JsonDataLoader.OnDataUpdatedListener dataUpdatedListener = cacheFileName -> {
+        if (DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
+            refreshMenuBadgeCount(false);
+        } else if (DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)) {
+            refreshMenuBadgeCount(true);
+        }
+    };
 
     public MainActivityViewModel(@NonNull Application application) {
         super(application);
-        Preferences preferences = new Preferences(application);
+        AppContainer container = application instanceof App ? ((App) application).getAppContainer() : null;
+        this.preferences = container != null ? container.getPreferences() : new Preferences(application);
+        this.promocodeRepository = container != null ? container.getPromocodeRepository() : PromocodeRepository.getInstance(application);
+        this.bannerScheduleRepository = container != null ? container.getBannerScheduleRepository() : BannerScheduleRepository.getInstance(application);
         GameType defaultGame = preferences.getDefaultGame();
         subType = new MutableLiveData<>(defaultGame);
         enabledGamesLiveData = new MutableLiveData<>(preferences.getEnabledGames());
+        JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
         ensureDatabaseInitialized();
+    }
+
+    @Override
+    protected void onCleared() {
+        JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
+        super.onCleared();
+    }
+
+    public int getAppTheme() {
+        return preferences.getIntPreference(Preferences.APP_THEME);
+    }
+
+    public String getAppLanguage() {
+        return preferences.getStringPreference(Preferences.APP_LANGUAGE, "sys");
+    }
+
+    public boolean isOnboardingCompleted() {
+        return preferences.isOnboardingCompleted();
+    }
+
+    public LiveData<Integer> getMenuBadgeCountLiveData() {
+        return menuBadgeCountLiveData;
+    }
+
+    public void refreshMenuBadgeCount(boolean reloadBannersFromCache) {
+        NetworkExecutor.execute(() -> {
+            if (reloadBannersFromCache) {
+                bannerScheduleRepository.reload(false);
+            }
+            int unviewedCodes = promocodeRepository.getUnviewedPromoCodesCount();
+            int unviewedBanners = bannerScheduleRepository.getUnviewedBannersCount();
+            menuBadgeCountLiveData.postValue(unviewedCodes + unviewedBanners);
+        });
     }
 
     public LiveData<GameType> getSubTypeLiveData() {
@@ -55,14 +111,12 @@ public class MainActivityViewModel extends AndroidViewModel {
     public List<GameType> getEnabledGames() {
         List<GameType> val = enabledGamesLiveData.getValue();
         if (val == null || val.isEmpty()) {
-            Preferences preferences = new Preferences(getApplication());
             return preferences.getEnabledGames();
         }
         return val;
     }
 
     public void refreshEnabledGames() {
-        Preferences preferences = new Preferences(getApplication());
         List<GameType> enabled = preferences.getEnabledGames();
         enabledGamesLiveData.setValue(enabled);
 

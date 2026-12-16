@@ -436,6 +436,7 @@ public class JournalView extends Fragment {
         if (getContext() == null) return;
         activeImportSheet = ImportHistoryBottomSheet.show(
                 requireContext(),
+                getViewLifecycleOwner(),
                 viewModel,
                 new ImportHistoryBottomSheet.FilePickerHost() {
                     @Override
@@ -757,6 +758,17 @@ public class JournalView extends Fragment {
         recyclerView.setLayoutAnimation(animationController);
 
         pullsAdapter = new PullsAdapter(requireContext());
+        pullsAdapter.setMetadataProvider(new PullsAdapter.PullMetadataProvider() {
+            @Override
+            public String getPatchForDate(@NonNull GameType gameType, @NonNull String dateIso) {
+                return viewModel != null ? viewModel.getPatchForDate(gameType, dateIso) : null;
+            }
+
+            @Override
+            public String getItemIconUrl(@NonNull GameType gameType, @NonNull String itemName) {
+                return viewModel != null ? viewModel.getItemIconUrl(gameType, itemName) : null;
+            }
+        });
         pullsAdapter.setOnItemClickListener(this::showPullDetailsDialog);
         pullsAdapter.setOnItemLongClickListener(pull -> {
             triggerHapticFeedback();

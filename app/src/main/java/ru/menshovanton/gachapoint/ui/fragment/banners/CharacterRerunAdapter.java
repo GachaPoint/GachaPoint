@@ -10,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -19,11 +20,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo;
 
 public class CharacterRerunAdapter extends RecyclerView.Adapter<CharacterRerunAdapter.RerunViewHolder> {
 
+    public interface ItemIconResolver {
+        @Nullable
+        String resolveIconUrl(@Nullable GameType gameType, @NonNull String itemName);
+    }
+
     private final List<CharacterRerunInfo> items = new ArrayList<>();
+    @Nullable
+    private ItemIconResolver iconResolver;
+
+    public void setIconResolver(@Nullable ItemIconResolver iconResolver) {
+        this.iconResolver = iconResolver;
+    }
 
     @SuppressLint("NotifyDataSetChanged")
     public void submitList(List<CharacterRerunInfo> newItems) {
@@ -49,12 +62,8 @@ public class CharacterRerunAdapter extends RecyclerView.Adapter<CharacterRerunAd
 
         String name = rerun.getCharacterName(context);
         holder.tvName.setText(name);
-        ru.menshovanton.gachapoint.domain.enums.GameType gt =
-                ru.menshovanton.gachapoint.domain.enums.GameType.fromId(rerun.getGameType());
-        ru.menshovanton.gachapoint.domain.models.CatalogItem item =
-                ru.menshovanton.gachapoint.data.repository.CatalogRepository.getInstance(context)
-                        .findItemByName(gt, name);
-        String iconUrl = (item != null) ? item.getIconUrl() : null;
+        GameType gt = GameType.fromId(rerun.getGameType());
+        String iconUrl = iconResolver != null ? iconResolver.resolveIconUrl(gt, name) : null;
 
         ru.menshovanton.gachapoint.ui.common.AvatarImageLoader.loadAvatar(
                 context,

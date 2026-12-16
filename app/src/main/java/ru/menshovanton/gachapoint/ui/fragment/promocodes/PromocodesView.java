@@ -22,7 +22,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
@@ -51,32 +50,11 @@ public class PromocodesView extends Fragment {
     private View cardOfflineNotice;
     private PillsAdapter pillsAdapter;
 
-    private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataSyncResultListener syncResultListener = (cacheFileName, status) -> {
-        if (!ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) return;
-        if (getActivity() == null) return;
-        getActivity().runOnUiThread(() -> {
-            if (getContext() == null) return;
-            if (srlPromocodes != null) {
-                srlPromocodes.setRefreshing(false);
-            }
-            switch (status) {
-                case OFFLINE:
-                case ERROR:
-                    if (cardOfflineNotice != null) cardOfflineNotice.setVisibility(View.VISIBLE);
-                    break;
-                case SUCCESS:
-                case NOT_MODIFIED:
-                    if (cardOfflineNotice != null) cardOfflineNotice.setVisibility(View.GONE);
-                    break;
-            }
-        });
-    };
-
     private List<GameType> getEnabledGames() {
         if (getActivity() instanceof ru.menshovanton.gachapoint.ui.main.MainActivityView) {
             return ((ru.menshovanton.gachapoint.ui.main.MainActivityView) getActivity()).getEnabledGames();
         }
-        return new ru.menshovanton.gachapoint.data.local.Preferences(requireContext()).getEnabledGames();
+        return viewModel != null ? viewModel.getEnabledGames() : java.util.Collections.emptyList();
     }
 
     public PromocodesView() {}
@@ -159,8 +137,7 @@ public class PromocodesView extends Fragment {
 
         setupSwipeToRedeem();
 
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.addSyncResultListener(syncResultListener);
-        updateOfflineNotice();
+        viewModel.refreshNetworkStatus();
 
         if (srlPromocodes != null) {
             srlPromocodes.setColorSchemeResources(R.color.check);
@@ -172,12 +149,7 @@ public class PromocodesView extends Fragment {
 
         GameType current = viewModel.getSelectedGameType().getValue();
         if (current == null) current = GameType.GENSHIN;
-        ru.menshovanton.gachapoint.data.repository.PromocodeRepository repo =
-                ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(requireContext());
-        repo.markPromocodesAsViewed(current, () -> {
-            updateMainBadge();
-            updatePillsBadges();
-        });
+        viewModel.markPromocodesAsViewed(current);
     }
 
     private void updateMainBadge() {
@@ -187,35 +159,17 @@ public class PromocodesView extends Fragment {
     }
 
     private void updatePillsBadges() {
-        android.content.Context ctx = getContext();
-        if (ctx == null) return;
-        android.content.Context appContext = ctx.getApplicationContext();
-        java.util.List<GameType> enabledGames = getEnabledGames();
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
-            ru.menshovanton.gachapoint.data.repository.PromocodeRepository repo =
-                    ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(appContext);
-            java.util.Set<GameType> badgeGames = new java.util.HashSet<>();
-            for (GameType g : enabledGames) {
-                if (repo.getUnviewedPromoCodesCount(g) > 0) {
-                    badgeGames.add(g);
-                }
-            }
-            ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(() -> {
-                if (!isAdded() || pillsAdapter == null) return;
-                pillsAdapter.setBadgeGames(badgeGames);
-            });
-        });
-    }
-
-    private void updateOfflineNotice() {
-        if (cardOfflineNotice == null || getContext() == null) return;
-        cardOfflineNotice.setVisibility(JsonDataLoader.isNetworkAvailable(requireContext()) ? View.GONE : View.VISIBLE);
+        if (viewModel != null) {
+            viewModel.refreshBadgeGames();
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        updateOfflineNotice();
+        if (viewModel != null) {
+            viewModel.refreshNetworkStatus();
+        }
         updatePillsVisibility();
     }
 
@@ -319,12 +273,7 @@ public class PromocodesView extends Fragment {
                     );
                     rvPromocodes.setAdapter(adapter);
                     viewModel.selectGameType(gameType);
-
-                    ru.menshovanton.gachapoint.data.repository.PromocodeRepository.getInstance(requireContext())
-                            .markPromocodesAsViewed(gameType, () -> {
-                                updateMainBadge();
-                                updatePillsBadges();
-                            });
+                    viewModel.markPromocodesAsViewed(gameType);
                 },
                 () -> ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog.show(requireContext(), () -> {
                     if (mainActivity != null) mainActivity.refreshGamesConfig();
@@ -436,11 +385,24 @@ public class PromocodesView extends Fragment {
                 srlPromocodes.setRefreshing(Boolean.TRUE.equals(loading));
             }
         });
+
+        viewModel.getIsOfflineNotice().observe(getViewLifecycleOwner(), offline -> {
+            if (cardOfflineNotice != null) {
+                cardOfflineNotice.setVisibility(Boolean.TRUE.equals(offline) ? View.VISIBLE : View.GONE);
+            }
+        });
+
+        viewModel.getBadgeGames().observe(getViewLifecycleOwner(), badges -> {
+            if (pillsAdapter != null) {
+                pillsAdapter.setBadgeGames(badges);
+            }
+        });
+
+        viewModel.getBadgeUpdatedEvent().observe(getViewLifecycleOwner(), v -> updateMainBadge());
     }
 
     @Override
     public void onDestroyView() {
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.removeSyncResultListener(syncResultListener);
         super.onDestroyView();
         if (srlPromocodes != null) {
             srlPromocodes.setOnRefreshListener(null);

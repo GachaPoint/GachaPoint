@@ -39,6 +39,7 @@ public class StatisticsViewModel extends AndroidViewModel {
     private static final ExecutorService CALC_EXECUTOR = Executors.newSingleThreadExecutor();
 
     private final PiggyBankRepository piggyBankRepository;
+    private final CatalogRepository catalogRepository;
     private final AtomicInteger loadGeneration = new AtomicInteger(0);
 
     private final MutableLiveData<StatisticsScreenState> screenStateLiveData = new MutableLiveData<>(
@@ -67,6 +68,7 @@ public class StatisticsViewModel extends AndroidViewModel {
         super(application);
         AppContainer container = ((App) application).getAppContainer();
         this.piggyBankRepository = container.getPiggyBankRepository();
+        this.catalogRepository = container.getCatalogRepository();
     }
 
     public LiveData<StatisticsScreenState> getScreenStateLiveData() { return screenStateLiveData; }
@@ -109,12 +111,11 @@ public class StatisticsViewModel extends AndroidViewModel {
 
             CALC_EXECUTOR.execute(() -> {
                 if (gen != loadGeneration.get()) return;
-                CatalogRepository catalogRepo = CatalogRepository.getInstance(getApplication());
                 PullsStatisticsData pullsData = StatisticsCalculator.calculatePullsStatistics(
                         targetGame,
                         pullsSnapshot,
                         safeFilter,
-                        catalogRepo::findItemByName
+                        catalogRepository::findItemByName
                 );
                 if (gen != loadGeneration.get()) return;
                 screenStateLiveData.postValue(new StatisticsScreenState(
@@ -169,12 +170,11 @@ public class StatisticsViewModel extends AndroidViewModel {
             CALC_EXECUTOR.execute(() -> {
                 if (gen != loadGeneration.get()) return;
 
-                CatalogRepository catalogRepo = CatalogRepository.getInstance(getApplication());
                 PullsStatisticsData pullsData = StatisticsCalculator.calculatePullsStatistics(
                         targetGame,
                         cachedPulls,
                         safeFilter,
-                        catalogRepo::findItemByName
+                        catalogRepository::findItemByName
                 );
 
                 long overallCurrencySpent = (long) cachedPulls.size() * targetGame.getPullCost();
@@ -229,12 +229,11 @@ public class StatisticsViewModel extends AndroidViewModel {
         GameType targetGame = currentGameType;
         List<Pull> pullsSnapshot = cachedPulls;
         CALC_EXECUTOR.execute(() -> {
-            CatalogRepository catalogRepo = CatalogRepository.getInstance(getApplication());
             PullsStatisticsData pullsData = StatisticsCalculator.calculatePullsStatistics(
                     targetGame,
                     pullsSnapshot,
                     safeFilter,
-                    catalogRepo::findItemByName
+                    catalogRepository::findItemByName
             );
             AppDatabase.postToMain(() -> {
                 if (callback != null) callback.onDataReady(pullsData);

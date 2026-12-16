@@ -27,6 +27,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.Observer;
 import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
@@ -36,27 +38,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.db.AppDatabase;
-import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
-import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
-import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
-import ru.menshovanton.gachapoint.data.repository.UigfSrgfExporter;
-import ru.menshovanton.gachapoint.data.repository.UigfSrgfParser;
-import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.models.Pull;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 public class ImportHistoryBottomSheet {
@@ -71,8 +56,8 @@ public class ImportHistoryBottomSheet {
     private static final long TRANSITION_DURATION_MS = 200L;
 
     private final Context context;
+    private final LifecycleOwner lifecycleOwner;
     private final JournalViewModel viewModel;
-    private final GachaLogApiClient apiClient;
     @Nullable
     private final FilePickerHost filePickerHost;
     @Nullable
@@ -128,31 +113,81 @@ public class ImportHistoryBottomSheet {
     private MaterialButton btnPreviewBack;
     private MaterialButton btnCommit;
 
-    private AtomicBoolean activeCancellation;
-    private int requestToken = 0;
-    private GameType fetchedGameType;
-    private String fetchedUid;
-    private List<WishMergeEngine.ImportedPull> fetchedPulls = Collections.emptyList();
     private boolean isHowToExpanded = false;
     private boolean isHowToPhoneSelected = true;
     private boolean isPreviewFromFile = false;
 
+    private final Observer<JournalViewModel.ImportStep> stepObserver = this::onImportStepChanged;
+    private final Observer<JournalViewModel.ImportProgressState> progressObserver = this::onImportProgressChanged;
+    private final Observer<JournalViewModel.ImportPreviewState> previewObserver = this::onImportPreviewChanged;
+    private final Observer<Boolean> importFileBusyObserver;
+    private final Observer<Boolean> exportBusyObserver;
+    private final Observer<Boolean> commitBusyObserver;
+    private final Observer<String> urlErrorObserver;
+    private final Observer<String> fileErrorObserver;
+    private final Observer<String> sheetMessageObserver;
+    private final Observer<String> completedObserver;
+
     private ImportHistoryBottomSheet(@NonNull Context context,
+                                     @NonNull LifecycleOwner lifecycleOwner,
                                      @NonNull JournalViewModel viewModel,
                                      @Nullable FilePickerHost filePickerHost,
                                      @Nullable Runnable onDismissCallback) {
         this.context = context;
+        this.lifecycleOwner = lifecycleOwner;
         this.viewModel = viewModel;
-        this.apiClient = new GachaLogApiClient(context);
         this.filePickerHost = filePickerHost;
         this.onDismissCallback = onDismissCallback;
+        this.importFileBusyObserver = busy -> {
+            if (btnFileImportPick != null) {
+                btnFileImportPick.setEnabled(!Boolean.TRUE.equals(busy));
+            }
+        };
+        this.exportBusyObserver = busy -> {
+            if (btnFileExportJson != null) {
+                btnFileExportJson.setEnabled(!Boolean.TRUE.equals(busy) && viewModel.isExportSupported(viewModel.getCurrentGameType()));
+            }
+        };
+        this.commitBusyObserver = busy -> {
+            boolean isBusy = Boolean.TRUE.equals(busy);
+            if (btnCommit != null && isBusy) {
+                btnCommit.setEnabled(false);
+                btnCommit.setAlpha(0.45f);
+            }
+            if (btnPreviewBack != null) {
+                btnPreviewBack.setEnabled(!isBusy);
+            }
+        };
+        this.urlErrorObserver = this::showInputError;
+        this.fileErrorObserver = this::showFileError;
+        this.sheetMessageObserver = message -> {
+            if (message != null && !message.trim().isEmpty()) {
+                showSheetSnackbar(message);
+            }
+        };
+        this.completedObserver = message -> {
+            clearSensitiveUrlInput();
+            if (dialog != null && dialog.isShowing()) {
+                dialog.dismiss();
+            }
+            if (message != null && !message.trim().isEmpty() && filePickerHost != null) {
+                filePickerHost.onShowMessage(message);
+            }
+        };
     }
 
     public static ImportHistoryBottomSheet show(@NonNull Context context,
+                                                @NonNull LifecycleOwner lifecycleOwner,
                                                 @NonNull JournalViewModel viewModel,
                                                 @Nullable FilePickerHost filePickerHost,
                                                 @Nullable Runnable onDismissCallback) {
-        ImportHistoryBottomSheet sheet = new ImportHistoryBottomSheet(context, viewModel, filePickerHost, onDismissCallback);
+        ImportHistoryBottomSheet sheet = new ImportHistoryBottomSheet(
+                context,
+                lifecycleOwner,
+                viewModel,
+                filePickerHost,
+                onDismissCallback
+        );
         sheet.showInternal();
         return sheet;
     }
@@ -180,14 +215,16 @@ public class ImportHistoryBottomSheet {
         });
 
         dialog.setOnDismissListener(d -> {
-            cancelPendingOperations();
+            detachObservers();
+            viewModel.clearImportSession();
             clearSensitiveUrlInput();
-            clearPreviewData();
+            clearPreviewUi();
             if (onDismissCallback != null) {
                 onDismissCallback.run();
             }
         });
 
+        viewModel.clearImportSession();
         bindViews();
         setupModeTabs();
         setupInputState();
@@ -196,8 +233,35 @@ public class ImportHistoryBottomSheet {
         setupProgressState();
         setupPreviewState();
         highlightPasteIfClipboardHasText();
+        attachObservers();
 
         dialog.show();
+    }
+
+    private void attachObservers() {
+        viewModel.getImportStepLiveData().observe(lifecycleOwner, stepObserver);
+        viewModel.getImportProgressLiveData().observe(lifecycleOwner, progressObserver);
+        viewModel.getImportPreviewLiveData().observe(lifecycleOwner, previewObserver);
+        viewModel.getImportFileBusyLiveData().observe(lifecycleOwner, importFileBusyObserver);
+        viewModel.getExportBusyLiveData().observe(lifecycleOwner, exportBusyObserver);
+        viewModel.getCommitBusyLiveData().observe(lifecycleOwner, commitBusyObserver);
+        viewModel.getImportUrlErrorEvent().observe(lifecycleOwner, urlErrorObserver);
+        viewModel.getImportFileErrorEvent().observe(lifecycleOwner, fileErrorObserver);
+        viewModel.getImportSheetMessageEvent().observe(lifecycleOwner, sheetMessageObserver);
+        viewModel.getImportCompletedEvent().observe(lifecycleOwner, completedObserver);
+    }
+
+    private void detachObservers() {
+        viewModel.getImportStepLiveData().removeObserver(stepObserver);
+        viewModel.getImportProgressLiveData().removeObserver(progressObserver);
+        viewModel.getImportPreviewLiveData().removeObserver(previewObserver);
+        viewModel.getImportFileBusyLiveData().removeObserver(importFileBusyObserver);
+        viewModel.getExportBusyLiveData().removeObserver(exportBusyObserver);
+        viewModel.getCommitBusyLiveData().removeObserver(commitBusyObserver);
+        viewModel.getImportUrlErrorEvent().removeObserver(urlErrorObserver);
+        viewModel.getImportFileErrorEvent().removeObserver(fileErrorObserver);
+        viewModel.getImportSheetMessageEvent().removeObserver(sheetMessageObserver);
+        viewModel.getImportCompletedEvent().removeObserver(completedObserver);
     }
 
     private void bindViews() {
@@ -262,13 +326,13 @@ public class ImportHistoryBottomSheet {
         if (animate) {
             animateTransition();
         }
-        cancelPendingOperations();
-        clearPreviewData();
+        viewModel.clearImportSession();
+        clearPreviewUi();
         tvImportError.setVisibility(View.GONE);
         tvFileImportError.setVisibility(View.GONE);
         btnFileImportPick.setEnabled(true);
-        btnFileExportJson.setEnabled(UigfSrgfExporter.isExportSupported(viewModel.getCurrentGameType()));
-        showStateInternal(State.INPUT);
+        btnFileExportJson.setEnabled(viewModel.isExportSupported(viewModel.getCurrentGameType()));
+        showStepInternal(JournalViewModel.ImportStep.INPUT);
 
         int accentColor = ContextCompat.getColor(context, R.color.accent);
         int whiteColor = ContextCompat.getColor(context, R.color.white);
@@ -288,7 +352,7 @@ public class ImportHistoryBottomSheet {
 
     private void setupFileTab() {
         GameType currentGame = viewModel.getCurrentGameType();
-        if (UigfSrgfExporter.isExportSupported(currentGame)) {
+        if (viewModel.isExportSupported(currentGame)) {
             String formatName;
             if (currentGame == GameType.HSR) {
                 formatName = "SRGF v1.0";
@@ -318,7 +382,7 @@ public class ImportHistoryBottomSheet {
         });
 
         btnFileExportJson.setOnClickListener(v -> {
-            if (!UigfSrgfExporter.isExportSupported(currentGame) || filePickerHost == null) {
+            if (!viewModel.isExportSupported(currentGame) || filePickerHost == null) {
                 return;
             }
             String fileName = "GachaPoint_" + currentGame.getName() + "_" + LocalDate.now().toString() + ".json";
@@ -330,128 +394,14 @@ public class ImportHistoryBottomSheet {
         if (dialog == null || !dialog.isShowing()) {
             return;
         }
-        tvFileImportError.setVisibility(View.GONE);
-        btnFileImportPick.setEnabled(false);
-        final GameType preferredGame = viewModel.getCurrentGameType();
-        final int token = ++requestToken;
-
-        AppDatabase.getExecutor().execute(() -> {
-            try {
-                String jsonContent = readTextFromUri(uri);
-                UigfSrgfParser parser = new UigfSrgfParser(context);
-                UigfSrgfParser.ParseResult parsed = parser.parse(jsonContent, preferredGame);
-                WishMergeEngine engine = new WishMergeEngine(context);
-                WishMergeEngine.ImportPreview preview = engine.preview(parsed.getGameType(), parsed.getPulls());
-
-                AppDatabase.postToMain(() -> {
-                    btnFileImportPick.setEnabled(true);
-                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
-                        return;
-                    }
-                    animateTransition();
-                    isPreviewFromFile = true;
-                    fetchedGameType = parsed.getGameType();
-                    fetchedUid = parsed.getUid();
-                    fetchedPulls = parsed.getPulls();
-                    renderPreview(preview);
-                    llFileContainer.setVisibility(View.GONE);
-                    llUrlContainer.setVisibility(View.VISIBLE);
-                    showStateInternal(State.PREVIEW);
-                });
-            } catch (UigfSrgfParser.ParseException e) {
-                AppDatabase.postToMain(() -> {
-                    btnFileImportPick.setEnabled(true);
-                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
-                        return;
-                    }
-                    String msg = e.getMessage();
-                    if (msg != null) {
-                        tvFileImportError.setText(msg);
-                        tvFileImportError.setVisibility(View.VISIBLE);
-                        showSheetSnackbar(msg);
-                    }
-                });
-            } catch (Exception e) {
-                AppDatabase.postToMain(() -> {
-                    btnFileImportPick.setEnabled(true);
-                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
-                        return;
-                    }
-                    tvFileImportError.setText(R.string.import_file_error_read);
-                    tvFileImportError.setVisibility(View.VISIBLE);
-                    showSheetSnackbar(context.getString(R.string.import_file_error_read));
-                });
-            }
-        });
+        viewModel.importFromFileUri(uri);
     }
 
     public void onExportFileSelected(@NonNull Uri uri) {
         if (dialog == null || !dialog.isShowing()) {
             return;
         }
-        final GameType gameType = viewModel.getCurrentGameType();
-        if (!UigfSrgfExporter.isExportSupported(gameType)) {
-            return;
-        }
-        btnFileExportJson.setEnabled(false);
-        final int token = ++requestToken;
-
-        AppDatabase.getExecutor().execute(() -> {
-            try {
-                List<PullEntity> entities = AppDatabase.getInstance(context).pullDao().getAllPullsForGame(gameType.getCode());
-                List<Pull> pulls = new ArrayList<>(entities.size());
-                for (PullEntity entity : entities) {
-                    pulls.add(entity.toWishModel());
-                }
-                UigfSrgfExporter exporter = new UigfSrgfExporter();
-                String json = exporter.exportToJson(gameType, pulls, context);
-
-                try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
-                    if (os == null) {
-                        throw new IllegalStateException("Cannot open output stream");
-                    }
-                    os.write(json.getBytes(StandardCharsets.UTF_8));
-                    os.flush();
-                }
-
-                AppDatabase.postToMain(() -> {
-                    btnFileExportJson.setEnabled(true);
-                    if (token != requestToken) {
-                        return;
-                    }
-                    String successMsg = context.getString(R.string.export_file_success_toast, pulls.size());
-                    if (dialog != null && dialog.isShowing()) {
-                        dialog.dismiss();
-                    }
-                    if (filePickerHost != null) {
-                        filePickerHost.onShowMessage(successMsg);
-                    }
-                });
-            } catch (Exception e) {
-                AppDatabase.postToMain(() -> {
-                    btnFileExportJson.setEnabled(true);
-                    if (dialog != null && dialog.isShowing() && token == requestToken) {
-                        showSheetSnackbar(context.getString(R.string.export_file_error_write));
-                    }
-                });
-            }
-        });
-    }
-
-    @NonNull
-    private String readTextFromUri(@NonNull Uri uri) throws Exception {
-        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
-            if (is == null) {
-                throw new IllegalStateException("Cannot open input stream");
-            }
-            BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line).append('\n');
-            }
-            return sb.toString();
-        }
+        viewModel.exportToFileUri(uri);
     }
 
     private void setupInputState() {
@@ -497,7 +447,11 @@ public class ImportHistoryBottomSheet {
             }
         });
 
-        btnLoad.setOnClickListener(v -> startFetch());
+        btnLoad.setOnClickListener(v -> {
+            Editable editable = etImportUrl.getText();
+            String rawInput = editable != null ? editable.toString() : "";
+            viewModel.startUrlImport(rawInput);
+        });
     }
 
     private void highlightPasteIfClipboardHasText() {
@@ -531,17 +485,11 @@ public class ImportHistoryBottomSheet {
     }
 
     private void updateDetectedGameBadge(@NonNull String rawInput) {
-        if (rawInput.trim().isEmpty()) {
-            cardDetectedGame.setVisibility(View.GONE);
-            return;
-        }
-        try {
-            GachaLogApiClient.ParsedGachaUrl parsed = apiClient.parseAndValidateUrl(rawInput);
-            GameType detected = parsed.getGameType();
-            parsed.clear();
+        GameType detected = viewModel.detectImportGame(rawInput);
+        if (detected != null) {
             tvDetectedGame.setText(context.getString(R.string.import_detected_game, context.getString(detected.getNameResId())));
             cardDetectedGame.setVisibility(View.VISIBLE);
-        } catch (GachaLogApiClient.ApiException ignored) {
+        } else {
             cardDetectedGame.setVisibility(View.GONE);
         }
     }
@@ -587,121 +535,74 @@ public class ImportHistoryBottomSheet {
     }
 
     private void setupProgressState() {
-        btnCancel.setOnClickListener(v -> {
-            cancelPendingOperations();
-            showState(State.INPUT);
-        });
+        btnCancel.setOnClickListener(v -> viewModel.clearImportSession());
     }
 
     private void setupPreviewState() {
         btnPreviewBack.setOnClickListener(v -> {
-            boolean returnToFileTab = isPreviewFromFile;
-            if (returnToFileTab) {
+            if (isPreviewFromFile) {
                 selectModeTab(false, true);
             } else {
-                clearPreviewData();
-                showState(State.INPUT);
+                viewModel.clearImportSession();
+                clearPreviewUi();
             }
         });
 
-        btnCommit.setOnClickListener(v -> commitImport());
+        btnCommit.setOnClickListener(v -> {
+            boolean replaceOverlap = cbReplaceOverlap.getVisibility() == View.VISIBLE && cbReplaceOverlap.isChecked();
+            viewModel.commitPendingImport(replaceOverlap);
+        });
     }
 
-    private void startFetch() {
-        Editable editable = etImportUrl.getText();
-        String rawInput = editable != null ? editable.toString() : "";
-        GachaLogApiClient.ParsedGachaUrl validated;
-        try {
-            validated = apiClient.parseAndValidateUrl(rawInput);
-        } catch (GachaLogApiClient.ApiException e) {
-            showInputError(e.getMessage());
+    private void onImportStepChanged(@Nullable JournalViewModel.ImportStep step) {
+        if (step == null || llStateInput == null) {
             return;
         }
-        GameType targetGame = validated.getGameType();
-        validated.clear();
-
-        showState(State.PROGRESS);
-        tvProgressBanner.setText(context.getString(R.string.import_progress_starting, context.getString(targetGame.getNameResId())));
-        tvProgressCount.setText(context.getString(R.string.import_progress_count, 1, 0));
-
-        cancelPendingOperations();
-        final AtomicBoolean cancellation = new AtomicBoolean(false);
-        this.activeCancellation = cancellation;
-        final int token = ++requestToken;
-
-        NetworkExecutor.execute(() -> {
-            try {
-                GachaLogApiClient.FetchResult result = apiClient.fetchHistory(
-                        rawInput,
-                        cancellation,
-                        (bannerType, page, totalFetched) -> NetworkExecutor.postToMain(() -> {
-                            if (dialog == null || !dialog.isShowing() || cancellation.get() || token != requestToken) {
-                                return;
-                            }
-                            String bannerLabel = targetGame.getBannerLabel(context, bannerType.getDbKey());
-                            tvProgressBanner.setText(context.getString(R.string.import_progress_banner, bannerLabel));
-                            tvProgressCount.setText(context.getString(R.string.import_progress_count, page, totalFetched));
-                        })
-                );
-
-                if (cancellation.get() || token != requestToken) {
-                    return;
-                }
-
-                WishMergeEngine engine = new WishMergeEngine(context);
-                WishMergeEngine.ImportPreview preview = engine.preview(result.getGameType(), result.getPulls());
-
-                NetworkExecutor.postToMain(() -> {
-                    if (dialog == null || !dialog.isShowing() || cancellation.get() || token != requestToken) {
-                        return;
-                    }
-                    isPreviewFromFile = false;
-                    fetchedGameType = result.getGameType();
-                    fetchedUid = result.getUid();
-                    fetchedPulls = result.getPulls();
-                    renderPreview(preview);
-                    showState(State.PREVIEW);
-                });
-            } catch (GachaLogApiClient.ApiException e) {
-                if (e.getErrorCode() == GachaLogApiClient.ErrorCode.CANCELLED || cancellation.get() || token != requestToken) {
-                    return;
-                }
-                NetworkExecutor.postToMain(() -> {
-                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
-                        return;
-                    }
-                    showState(State.INPUT);
-                    showInputError(e.getMessage());
-                });
-            } catch (Exception e) {
-                if (cancellation.get() || token != requestToken) {
-                    return;
-                }
-                NetworkExecutor.postToMain(() -> {
-                    if (dialog == null || !dialog.isShowing() || token != requestToken) {
-                        return;
-                    }
-                    showState(State.INPUT);
-                    showInputError(context.getString(R.string.import_error_network));
-                });
-            }
-        });
+        if (step == JournalViewModel.ImportStep.PREVIEW && isPreviewFromFile) {
+            animateTransition();
+            llFileContainer.setVisibility(View.GONE);
+            llUrlContainer.setVisibility(View.VISIBLE);
+            showStepInternal(step);
+            return;
+        }
+        showStep(step);
     }
 
-    private void renderPreview(@NonNull WishMergeEngine.ImportPreview preview) {
-        String gameName = context.getString(fetchedGameType.getNameResId());
-        if (fetchedUid != null && !fetchedUid.isEmpty()) {
-            tvPreviewGameUid.setText(context.getString(R.string.import_preview_game_uid, gameName, fetchedUid));
+    private void onImportProgressChanged(@Nullable JournalViewModel.ImportProgressState state) {
+        if (state == null || tvProgressBanner == null || tvProgressCount == null) {
+            return;
+        }
+        if (state.bannerType == null) {
+            tvProgressBanner.setText(context.getString(
+                    R.string.import_progress_starting,
+                    context.getString(state.gameType.getNameResId())
+            ));
+        } else {
+            String bannerLabel = state.gameType.getBannerLabel(context, state.bannerType.getDbKey());
+            tvProgressBanner.setText(context.getString(R.string.import_progress_banner, bannerLabel));
+        }
+        tvProgressCount.setText(context.getString(R.string.import_progress_count, state.page, state.totalFetched));
+    }
+
+    private void onImportPreviewChanged(@Nullable JournalViewModel.ImportPreviewState preview) {
+        if (preview == null) {
+            clearPreviewUi();
+            return;
+        }
+        isPreviewFromFile = preview.fromFile;
+        String gameName = context.getString(preview.gameType.getNameResId());
+        if (preview.uid != null && !preview.uid.isEmpty()) {
+            tvPreviewGameUid.setText(context.getString(R.string.import_preview_game_uid, gameName, preview.uid));
         } else {
             tvPreviewGameUid.setText(gameName);
         }
 
-        tvPreviewTotalVal.setText(String.valueOf(preview.getTotalInSource()));
-        tvPreviewNewVal.setText(String.valueOf(preview.getNewUniqueCount()));
-        tvPreviewDuplicatesVal.setText(String.valueOf(preview.getDuplicateCount()));
+        tvPreviewTotalVal.setText(String.valueOf(preview.totalInSource));
+        tvPreviewNewVal.setText(String.valueOf(preview.newUniqueCount));
+        tvPreviewDuplicatesVal.setText(String.valueOf(preview.duplicateCount));
 
-        int overlap = preview.getOverlappingManualCount();
-        int newCount = preview.getNewUniqueCount();
+        int overlap = preview.overlappingManualCount;
+        int newCount = preview.newUniqueCount;
         cbReplaceOverlap.setOnCheckedChangeListener(null);
         tvOverlapWarning.setVisibility(View.GONE);
         if (overlap > 0) {
@@ -725,56 +626,11 @@ public class ImportHistoryBottomSheet {
         boolean canCommit = newCount > 0;
         btnCommit.setEnabled(canCommit);
         btnCommit.setAlpha(canCommit ? 1f : 0.45f);
+        btnPreviewBack.setEnabled(true);
     }
 
-    private void commitImport() {
-        if (fetchedGameType == null || fetchedPulls == null || fetchedPulls.isEmpty()) {
-            dialog.dismiss();
-            return;
-        }
-        final GameType gameToCommit = fetchedGameType;
-        final List<WishMergeEngine.ImportedPull> pullsToCommit = fetchedPulls;
-        final boolean replaceOverlap = cbReplaceOverlap.getVisibility() == View.VISIBLE && cbReplaceOverlap.isChecked();
-
-        btnCommit.setEnabled(false);
-        btnCommit.setAlpha(0.45f);
-        btnPreviewBack.setEnabled(false);
-
-        AppDatabase.getExecutor().execute(() -> {
-            WishMergeEngine engine = new WishMergeEngine(context);
-            WishMergeEngine.ImportResult result = engine.commit(gameToCommit, pullsToCommit, replaceOverlap);
-            AppDatabase.postToMain(() -> {
-                if (viewModel.getCurrentGameType() != gameToCommit) {
-                    viewModel.setGameType(gameToCommit);
-                } else {
-                    viewModel.refreshData();
-                }
-                String successMsg = context.getString(R.string.import_success_toast, result.getAddedCount());
-                clearPreviewData();
-                clearSensitiveUrlInput();
-                if (dialog != null && dialog.isShowing()) {
-                    dialog.dismiss();
-                }
-                if (filePickerHost != null) {
-                    filePickerHost.onShowMessage(successMsg);
-                }
-            });
-        });
-    }
-
-    private void cancelPendingOperations() {
-        requestToken++;
-        if (activeCancellation != null) {
-            activeCancellation.set(true);
-            activeCancellation = null;
-        }
-    }
-
-    private void clearPreviewData() {
+    private void clearPreviewUi() {
         isPreviewFromFile = false;
-        fetchedPulls = Collections.emptyList();
-        fetchedUid = null;
-        fetchedGameType = null;
         if (cbReplaceOverlap != null) {
             cbReplaceOverlap.setOnCheckedChangeListener(null);
             cbReplaceOverlap.setChecked(false);
@@ -808,6 +664,9 @@ public class ImportHistoryBottomSheet {
     }
 
     private void showInputError(@Nullable String message) {
+        if (tvImportError == null) {
+            return;
+        }
         if (message == null || message.trim().isEmpty()) {
             tvImportError.setVisibility(View.GONE);
             return;
@@ -816,26 +675,33 @@ public class ImportHistoryBottomSheet {
         tvImportError.setVisibility(View.VISIBLE);
     }
 
+    private void showFileError(@Nullable String message) {
+        if (tvFileImportError == null) {
+            return;
+        }
+        if (message == null || message.trim().isEmpty()) {
+            tvFileImportError.setVisibility(View.GONE);
+            return;
+        }
+        tvFileImportError.setText(message);
+        tvFileImportError.setVisibility(View.VISIBLE);
+        showSheetSnackbar(message);
+    }
+
     private void clearSensitiveUrlInput() {
         if (etImportUrl != null && etImportUrl.getText() != null && etImportUrl.getText().length() > 0) {
             etImportUrl.setText("");
         }
     }
 
-    private enum State {
-        INPUT,
-        PROGRESS,
-        PREVIEW
-    }
-
-    private void showState(@NonNull State state) {
+    private void showStep(@NonNull JournalViewModel.ImportStep step) {
         animateTransition();
-        showStateInternal(state);
+        showStepInternal(step);
     }
 
-    private void showStateInternal(@NonNull State state) {
-        llStateInput.setVisibility(state == State.INPUT ? View.VISIBLE : View.GONE);
-        llStateProgress.setVisibility(state == State.PROGRESS ? View.VISIBLE : View.GONE);
-        llStatePreview.setVisibility(state == State.PREVIEW ? View.VISIBLE : View.GONE);
+    private void showStepInternal(@NonNull JournalViewModel.ImportStep step) {
+        llStateInput.setVisibility(step == JournalViewModel.ImportStep.INPUT ? View.VISIBLE : View.GONE);
+        llStateProgress.setVisibility(step == JournalViewModel.ImportStep.PROGRESS ? View.VISIBLE : View.GONE);
+        llStatePreview.setVisibility(step == JournalViewModel.ImportStep.PREVIEW ? View.VISIBLE : View.GONE);
     }
 }

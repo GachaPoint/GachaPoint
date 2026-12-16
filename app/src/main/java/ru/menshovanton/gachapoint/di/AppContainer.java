@@ -6,9 +6,17 @@ import androidx.annotation.NonNull;
 
 import ru.menshovanton.gachapoint.calendar.Calendar;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
+import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CalendarRepository;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.DatabaseRepository;
 import ru.menshovanton.gachapoint.data.repository.PiggyBankRepository;
+import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.data.repository.SupportersRepository;
+import ru.menshovanton.gachapoint.data.repository.UigfSrgfExporter;
+import ru.menshovanton.gachapoint.data.repository.UigfSrgfParser;
+import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
 
 public class AppContainer {
 
@@ -17,6 +25,14 @@ public class AppContainer {
     private final PiggyBankRepository piggyBankRepository;
     private final Calendar calendar;
     private final CalendarRepository calendarRepository;
+    private final CatalogRepository catalogRepository;
+    private final BannerScheduleRepository bannerScheduleRepository;
+    private final PromocodeRepository promocodeRepository;
+    private final SupportersRepository supportersRepository;
+    private final UigfSrgfParser uigfSrgfParser;
+    private final UigfSrgfExporter uigfSrgfExporter;
+    private final WishMergeEngine wishMergeEngine;
+    private final GachaLogApiClient gachaLogApiClient;
 
     public AppContainer(@NonNull Context context) {
         Context appContext = context.getApplicationContext();
@@ -30,6 +46,14 @@ public class AppContainer {
                 this.databaseRepository,
                 this.preferences
         );
+        this.catalogRepository = new CatalogRepository(appContext);
+        this.bannerScheduleRepository = new BannerScheduleRepository(appContext);
+        this.promocodeRepository = new PromocodeRepository(appContext, this.preferences);
+        this.supportersRepository = new SupportersRepository(appContext);
+        this.uigfSrgfParser = new UigfSrgfParser(appContext);
+        this.uigfSrgfExporter = new UigfSrgfExporter();
+        this.wishMergeEngine = new WishMergeEngine(appContext, this.catalogRepository);
+        this.gachaLogApiClient = new GachaLogApiClient(appContext);
     }
 
     public Preferences getPreferences() {
@@ -46,6 +70,38 @@ public class AppContainer {
 
     public CalendarRepository getCalendarRepository() {
         return calendarRepository;
+    }
+
+    public CatalogRepository getCatalogRepository() {
+        return catalogRepository;
+    }
+
+    public BannerScheduleRepository getBannerScheduleRepository() {
+        return bannerScheduleRepository;
+    }
+
+    public PromocodeRepository getPromocodeRepository() {
+        return promocodeRepository;
+    }
+
+    public SupportersRepository getSupportersRepository() {
+        return supportersRepository;
+    }
+
+    public UigfSrgfParser getUigfSrgfParser() {
+        return uigfSrgfParser;
+    }
+
+    public UigfSrgfExporter getUigfSrgfExporter() {
+        return uigfSrgfExporter;
+    }
+
+    public WishMergeEngine getWishMergeEngine() {
+        return wishMergeEngine;
+    }
+
+    public GachaLogApiClient getGachaLogApiClient() {
+        return gachaLogApiClient;
     }
 
     public void reload(Runnable onComplete) {

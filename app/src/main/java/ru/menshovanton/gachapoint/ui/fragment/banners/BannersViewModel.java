@@ -11,16 +11,27 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
+import androidx.annotation.Nullable;
+
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
+import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
+import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo;
+import ru.menshovanton.gachapoint.ui.event.SingleLiveEvent;
 
 public class BannersViewModel extends AndroidViewModel {
 
@@ -50,12 +61,26 @@ public class BannersViewModel extends AndroidViewModel {
 
     private final BannerScheduleRepository bannerRepo;
     private final CatalogRepository catalogRepo;
+    private final Preferences preferences;
 
     private final MutableLiveData<GameType> selectedGameType = new MutableLiveData<>(GameType.GENSHIN);
     private final MutableLiveData<DisplayMode> displayMode = new MutableLiveData<>(DisplayMode.SCHEDULE);
     private final MutableLiveData<List<BannerScheduleItem>> bannersList = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<List<CharacterRerunInfo>> rerunList = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
+    private final MutableLiveData<Set<GameType>> badgeGames = new MutableLiveData<>(Collections.emptySet());
+    private final MutableLiveData<Boolean> isOfflineNotice = new MutableLiveData<>(false);
+    private final SingleLiveEvent<Void> badgeUpdatedEvent = new SingleLiveEvent<>();
+
+    private final JsonDataLoader.OnDataSyncResultListener syncResultListener = (cacheFileName, status) -> {
+        if (!DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)
+                && !DataSyncConfig.CACHE_WEAPON_BANNERS.equals(cacheFileName)) {
+            return;
+        }
+        isLoading.postValue(false);
+        isOfflineNotice.postValue(status == JsonDataLoader.SyncStatus.OFFLINE
+                || status == JsonDataLoader.SyncStatus.ERROR);
+    };
 
     private List<BannerScheduleItem> allBanners = Collections.emptyList();
     private List<BannerScheduleItem> allWeaponBanners = Collections.emptyList();
@@ -67,9 +92,20 @@ public class BannersViewModel extends AndroidViewModel {
 
     public BannersViewModel(@NonNull Application application) {
         super(application);
-        this.bannerRepo = BannerScheduleRepository.getInstance(application);
-        this.catalogRepo = CatalogRepository.getInstance(application);
+        AppContainer container = application instanceof App ? ((App) application).getAppContainer() : null;
+        this.bannerRepo = container != null ? container.getBannerScheduleRepository() : BannerScheduleRepository.getInstance(application);
+        this.catalogRepo = container != null ? container.getCatalogRepository() : CatalogRepository.getInstance(application);
+        this.preferences = container != null ? container.getPreferences() : new Preferences(application);
+        JsonDataLoader.addSyncResultListener(syncResultListener);
+        refreshNetworkStatus();
         loadData(false);
+        refreshBadgeGames();
+    }
+
+    @Override
+    protected void onCleared() {
+        JsonDataLoader.removeSyncResultListener(syncResultListener);
+        super.onCleared();
     }
 
     public LiveData<GameType> getSelectedGameType() { return selectedGameType; }
@@ -77,6 +113,46 @@ public class BannersViewModel extends AndroidViewModel {
     public LiveData<List<BannerScheduleItem>> getBannersList() { return bannersList; }
     public LiveData<List<CharacterRerunInfo>> getRerunList() { return rerunList; }
     public LiveData<Boolean> getIsLoading() { return isLoading; }
+    public LiveData<Set<GameType>> getBadgeGames() { return badgeGames; }
+    public LiveData<Boolean> getIsOfflineNotice() { return isOfflineNotice; }
+    public LiveData<Void> getBadgeUpdatedEvent() { return badgeUpdatedEvent; }
+
+    public List<GameType> getEnabledGames() {
+        return preferences.getEnabledGames();
+    }
+
+    public void refreshNetworkStatus() {
+        isOfflineNotice.setValue(!JsonDataLoader.isNetworkAvailable(getApplication()));
+    }
+
+    @Nullable
+    public String getItemIconUrl(@Nullable GameType gameType, @NonNull String itemName) {
+        CatalogItem item = catalogRepo.findItemByName(gameType, itemName);
+        return item != null ? item.getIconUrl() : null;
+    }
+
+    public void markBannersAsViewed(@NonNull GameType gameType) {
+        NetworkExecutor.execute(() -> {
+            bannerRepo.markBannersAsViewed(gameType);
+            Set<GameType> badges = computeBadgeGames();
+            badgeGames.postValue(badges);
+            AppDatabase.postToMain(badgeUpdatedEvent::call);
+        });
+    }
+
+    public void refreshBadgeGames() {
+        NetworkExecutor.execute(() -> badgeGames.postValue(computeBadgeGames()));
+    }
+
+    private Set<GameType> computeBadgeGames() {
+        Set<GameType> badges = new HashSet<>();
+        for (GameType g : preferences.getEnabledGames()) {
+            if (bannerRepo.getUnviewedBannersCount(g) > 0) {
+                badges.add(g);
+            }
+        }
+        return badges;
+    }
     public String getSearchQuery() { return currentSearchQuery; }
     public ScheduleCategory getScheduleCategory() { return scheduleCategory; }
     public ScheduleFilter getScheduleFilter() { return scheduleFilter; }
@@ -227,7 +303,7 @@ public class BannersViewModel extends AndroidViewModel {
     public void loadData(boolean forceRemote) {
         isLoading.setValue(true);
         GameType game = selectedGameType.getValue();
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
+        NetworkExecutor.execute(() -> {
             if (forceRemote) {
                 bannerRepo.reload(true);
                 catalogRepo.reload(true);
@@ -236,12 +312,14 @@ public class BannersViewModel extends AndroidViewModel {
             List<BannerScheduleItem> weaponBanners = bannerRepo.getWeaponBanners(game);
             List<CatalogItem> items = catalogRepo.getItemsForGame(game);
             List<CharacterRerunInfo> reruns = bannerRepo.getCharacterRerunHistory(game, items);
+            Set<GameType> badges = computeBadgeGames();
 
             AppDatabase.postToMain(() -> {
                 allBanners = banners;
                 allWeaponBanners = weaponBanners;
                 allReruns = reruns;
                 applyFilter();
+                badgeGames.setValue(badges);
                 isLoading.setValue(false);
             });
         });

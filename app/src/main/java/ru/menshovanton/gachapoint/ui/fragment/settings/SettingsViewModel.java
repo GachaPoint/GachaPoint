@@ -15,6 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import java.io.File;
 import java.util.Locale;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.DatabaseExporter;
@@ -26,13 +27,25 @@ import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.event.SingleLiveEvent;
 import ru.menshovanton.gachapoint.worker.NotificationScheduler;
 
 public class SettingsViewModel extends AndroidViewModel {
 
+    public static final String PITY_GOAL_MODE_HARD = Preferences.PITY_GOAL_MODE_HARD;
+    public static final String PITY_GOAL_MODE_SOFT = Preferences.PITY_GOAL_MODE_SOFT;
+    public static final String PITY_GOAL_MODE_CUSTOM = Preferences.PITY_GOAL_MODE_CUSTOM;
+    public static final int DEFAULT_CUSTOM_CHAR_PITY = Preferences.DEFAULT_CUSTOM_CHAR_PITY;
+    public static final int DEFAULT_CUSTOM_WEAPON_PITY = Preferences.DEFAULT_CUSTOM_WEAPON_PITY;
+    public static final int MAX_CUSTOM_CHAR_PITY = Preferences.MAX_CUSTOM_CHAR_PITY;
+    public static final int MAX_CUSTOM_WEAPON_PITY = Preferences.MAX_CUSTOM_WEAPON_PITY;
+
     private final Preferences preferences;
+    private final PromocodeRepository promocodeRepository;
+    private final BannerScheduleRepository bannerScheduleRepository;
+    private final CatalogRepository catalogRepository;
 
     private final MutableLiveData<Integer> selectedTheme = new MutableLiveData<>();
     private final MutableLiveData<String> selectedLanguage = new MutableLiveData<>();
@@ -60,7 +73,11 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public SettingsViewModel(@NonNull Application application) {
         super(application);
-        this.preferences = new Preferences(application);
+        AppContainer container = application instanceof App ? ((App) application).getAppContainer() : null;
+        this.preferences = container != null ? container.getPreferences() : new Preferences(application);
+        this.promocodeRepository = container != null ? container.getPromocodeRepository() : PromocodeRepository.getInstance(application);
+        this.bannerScheduleRepository = container != null ? container.getBannerScheduleRepository() : BannerScheduleRepository.getInstance(application);
+        this.catalogRepository = container != null ? container.getCatalogRepository() : CatalogRepository.getInstance(application);
         loadSettings();
         calculateCacheSize();
     }
@@ -321,9 +338,9 @@ public class SettingsViewModel extends AndroidViewModel {
             try {
                 JsonDataLoader.clearAllCache(context);
                 com.bumptech.glide.Glide.get(context).clearDiskCache();
-                PromocodeRepository.getInstance(context).getPromoCodes(null, false);
-                BannerScheduleRepository.getInstance(context).reload(false);
-                CatalogRepository.getInstance(context).reload(false);
+                promocodeRepository.getPromoCodes(null, false);
+                bannerScheduleRepository.reload(false);
+                catalogRepository.reload(false);
                 toastMessageEvent.postValue(R.string.settings_cache_cleared_toast);
                 calculateCacheSize();
             } catch (Exception e) {
@@ -375,6 +392,10 @@ public class SettingsViewModel extends AndroidViewModel {
                 AppLogger.e("SettingsViewModel", "Error resetting data", e);
             }
         });
+    }
+
+    public String getExportDatabaseFileName() {
+        return AppDatabase.DATABASE_NAME;
     }
 
     @NonNull

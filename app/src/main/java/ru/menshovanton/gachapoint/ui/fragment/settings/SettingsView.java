@@ -51,9 +51,7 @@ import java.util.List;
 import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
-import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.fragment.home.HomeWidgetsSheetDialog;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
@@ -383,7 +381,7 @@ public class SettingsView extends Fragment {
                 NavHostFragment.findNavController(this).popBackStack());
 
         viewModel.getExportDbEvent().observe(getViewLifecycleOwner(), unused ->
-                exportDbLauncher.launch(AppDatabase.DATABASE_NAME));
+                exportDbLauncher.launch(viewModel.getExportDatabaseFileName()));
 
         viewModel.getImportDbEvent().observe(getViewLifecycleOwner(), unused ->
                 filePickerLauncher.launch(new String[]{"*/*"}));
@@ -859,15 +857,15 @@ public class SettingsView extends Fragment {
     private void updatePityGoalDisplay() {
         if (tvPityGoalDesc == null || getContext() == null) return;
         String mode = viewModel.getPityGoalMode().getValue();
-        if (Preferences.PITY_GOAL_MODE_SOFT.equals(mode)) {
+        if (SettingsViewModel.PITY_GOAL_MODE_SOFT.equals(mode)) {
             tvPityGoalDesc.setText(R.string.pity_goal_mode_soft);
-        } else if (Preferences.PITY_GOAL_MODE_CUSTOM.equals(mode)) {
+        } else if (SettingsViewModel.PITY_GOAL_MODE_CUSTOM.equals(mode)) {
             Integer charGoal = viewModel.getCustomCharPityGoal().getValue();
             Integer weaponGoal = viewModel.getCustomWeaponPityGoal().getValue();
             tvPityGoalDesc.setText(getString(
                     R.string.pity_goal_summary_custom,
-                    charGoal != null ? charGoal : Preferences.DEFAULT_CUSTOM_CHAR_PITY,
-                    weaponGoal != null ? weaponGoal : Preferences.DEFAULT_CUSTOM_WEAPON_PITY
+                    charGoal != null ? charGoal : SettingsViewModel.DEFAULT_CUSTOM_CHAR_PITY,
+                    weaponGoal != null ? weaponGoal : SettingsViewModel.DEFAULT_CUSTOM_WEAPON_PITY
             ));
         } else {
             tvPityGoalDesc.setText(R.string.pity_goal_mode_hard);
@@ -908,15 +906,15 @@ public class SettingsView extends Fragment {
 
         Integer initialChar = viewModel.getCustomCharPityGoal().getValue();
         Integer initialWeapon = viewModel.getCustomWeaponPityGoal().getValue();
-        etChar.setText(String.valueOf(initialChar != null ? initialChar : Preferences.DEFAULT_CUSTOM_CHAR_PITY));
-        etWeapon.setText(String.valueOf(initialWeapon != null ? initialWeapon : Preferences.DEFAULT_CUSTOM_WEAPON_PITY));
+        etChar.setText(String.valueOf(initialChar != null ? initialChar : SettingsViewModel.DEFAULT_CUSTOM_CHAR_PITY));
+        etWeapon.setText(String.valueOf(initialWeapon != null ? initialWeapon : SettingsViewModel.DEFAULT_CUSTOM_WEAPON_PITY));
 
         String initialMode = viewModel.getPityGoalMode().getValue();
-        final String[] selectedMode = {initialMode != null ? initialMode : Preferences.PITY_GOAL_MODE_HARD};
+        final String[] selectedMode = {initialMode != null ? initialMode : SettingsViewModel.PITY_GOAL_MODE_HARD};
         Runnable updateSelectionUi = () -> {
-            boolean isHard = Preferences.PITY_GOAL_MODE_HARD.equals(selectedMode[0]);
-            boolean isSoft = Preferences.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]);
-            boolean isCustom = Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]);
+            boolean isHard = SettingsViewModel.PITY_GOAL_MODE_HARD.equals(selectedMode[0]);
+            boolean isSoft = SettingsViewModel.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]);
+            boolean isCustom = SettingsViewModel.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]);
             rbHard.setChecked(isHard);
             rbSoft.setChecked(isSoft);
             rbCustom.setChecked(isCustom);
@@ -937,39 +935,39 @@ public class SettingsView extends Fragment {
                 tvWeaponError.setVisibility(View.GONE);
             }
         };
-        rbHard.setChecked(Preferences.PITY_GOAL_MODE_HARD.equals(selectedMode[0]));
-        rbSoft.setChecked(Preferences.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]));
-        rbCustom.setChecked(Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]));
-        cardCustomInputs.setVisibility(Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]) ? View.VISIBLE : View.GONE);
+        rbHard.setChecked(SettingsViewModel.PITY_GOAL_MODE_HARD.equals(selectedMode[0]));
+        rbSoft.setChecked(SettingsViewModel.PITY_GOAL_MODE_SOFT.equals(selectedMode[0]));
+        rbCustom.setChecked(SettingsViewModel.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]));
+        cardCustomInputs.setVisibility(SettingsViewModel.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0]) ? View.VISIBLE : View.GONE);
 
         rowHard.setOnClickListener(v -> {
-            selectedMode[0] = Preferences.PITY_GOAL_MODE_HARD;
+            selectedMode[0] = SettingsViewModel.PITY_GOAL_MODE_HARD;
             updateSelectionUi.run();
         });
         rowSoft.setOnClickListener(v -> {
-            selectedMode[0] = Preferences.PITY_GOAL_MODE_SOFT;
+            selectedMode[0] = SettingsViewModel.PITY_GOAL_MODE_SOFT;
             updateSelectionUi.run();
         });
         rowCustom.setOnClickListener(v -> {
-            selectedMode[0] = Preferences.PITY_GOAL_MODE_CUSTOM;
+            selectedMode[0] = SettingsViewModel.PITY_GOAL_MODE_CUSTOM;
             updateSelectionUi.run();
         });
 
         setupPityStepper(etChar, tvCharError, btnCharMinus, btnCharPlus,
-                Preferences.DEFAULT_CUSTOM_CHAR_PITY, Preferences.MAX_CUSTOM_CHAR_PITY);
+                SettingsViewModel.DEFAULT_CUSTOM_CHAR_PITY, SettingsViewModel.MAX_CUSTOM_CHAR_PITY);
         setupPityStepper(etWeapon, tvWeaponError, btnWeaponMinus, btnWeaponPlus,
-                Preferences.DEFAULT_CUSTOM_WEAPON_PITY, Preferences.MAX_CUSTOM_WEAPON_PITY);
+                SettingsViewModel.DEFAULT_CUSTOM_WEAPON_PITY, SettingsViewModel.MAX_CUSTOM_WEAPON_PITY);
 
         btnSave.setOnClickListener(v -> {
             Integer charVal = null;
             Integer weaponVal = null;
-            if (Preferences.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0])) {
-                charVal = parseValidPityInput(etChar.getText().toString().trim(), Preferences.MAX_CUSTOM_CHAR_PITY);
-                weaponVal = parseValidPityInput(etWeapon.getText().toString().trim(), Preferences.MAX_CUSTOM_WEAPON_PITY);
+            if (SettingsViewModel.PITY_GOAL_MODE_CUSTOM.equals(selectedMode[0])) {
+                charVal = parseValidPityInput(etChar.getText().toString().trim(), SettingsViewModel.MAX_CUSTOM_CHAR_PITY);
+                weaponVal = parseValidPityInput(etWeapon.getText().toString().trim(), SettingsViewModel.MAX_CUSTOM_WEAPON_PITY);
 
                 boolean valid = true;
                 if (charVal == null) {
-                    tvCharError.setText(getString(R.string.pity_goal_error_range, Preferences.MAX_CUSTOM_CHAR_PITY));
+                    tvCharError.setText(getString(R.string.pity_goal_error_range, SettingsViewModel.MAX_CUSTOM_CHAR_PITY));
                     tvCharError.setVisibility(View.VISIBLE);
                     valid = false;
                 } else {
@@ -977,7 +975,7 @@ public class SettingsView extends Fragment {
                 }
 
                 if (weaponVal == null) {
-                    tvWeaponError.setText(getString(R.string.pity_goal_error_range, Preferences.MAX_CUSTOM_WEAPON_PITY));
+                    tvWeaponError.setText(getString(R.string.pity_goal_error_range, SettingsViewModel.MAX_CUSTOM_WEAPON_PITY));
                     tvWeaponError.setVisibility(View.VISIBLE);
                     valid = false;
                 } else {

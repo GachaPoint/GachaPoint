@@ -1,15 +1,13 @@
 package ru.menshovanton.gachapoint.data.local;
 
-import android.os.Handler;
-import android.os.Looper;
-
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import ru.menshovanton.gachapoint.data.db.AppDatabase;
 
 public final class NetworkExecutor {
 
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(3);
-    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private NetworkExecutor() {}
 
@@ -22,6 +20,6 @@ public final class NetworkExecutor {
     }
 
     public static void postToMain(Runnable task) {
-        MAIN_HANDLER.post(task);
+        AppDatabase.postToMain(task);
     }
 }

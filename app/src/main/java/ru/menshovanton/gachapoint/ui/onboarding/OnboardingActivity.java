@@ -347,14 +347,19 @@ public class OnboardingActivity extends AppCompatActivity {
         if (!isDbWarm) {
             setNextButtonEnabled(false);
             btnNext.setText(R.string.onboarding_btn_loading);
-            new Thread(() -> {
+            AppDatabase.getExecutor().execute(() -> {
                 try {
                     dbWarmLatch.await();
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                 }
-                AppDatabase.postToMain(this::launchMainActivity);
-            }).start();
+                AppDatabase.postToMain(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    launchMainActivity();
+                });
+            });
         } else {
             launchMainActivity();
         }

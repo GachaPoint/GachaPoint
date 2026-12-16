@@ -30,7 +30,6 @@ import com.google.android.material.chip.ChipGroup;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
-import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CharacterRerunInfo;
@@ -63,33 +62,11 @@ public class BannersView extends Fragment {
     private MaterialButton btnEmptyReset;
     private TextWatcher searchTextWatcher;
 
-    private final ru.menshovanton.gachapoint.data.local.JsonDataLoader.OnDataSyncResultListener syncResultListener = (cacheFileName, status) -> {
-        if (!ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_BANNERS.equals(cacheFileName)
-                && !ru.menshovanton.gachapoint.data.local.DataSyncConfig.CACHE_WEAPON_BANNERS.equals(cacheFileName)) return;
-        if (getActivity() == null) return;
-        getActivity().runOnUiThread(() -> {
-            if (getContext() == null) return;
-            if (srlBanners != null) {
-                srlBanners.setRefreshing(false);
-            }
-            switch (status) {
-                case OFFLINE:
-                case ERROR:
-                    if (cardOfflineNotice != null) cardOfflineNotice.setVisibility(View.VISIBLE);
-                    break;
-                case SUCCESS:
-                case NOT_MODIFIED:
-                    if (cardOfflineNotice != null) cardOfflineNotice.setVisibility(View.GONE);
-                    break;
-            }
-        });
-    };
-
     private List<GameType> getEnabledGames() {
         if (getActivity() instanceof ru.menshovanton.gachapoint.ui.main.MainActivityView) {
             return ((ru.menshovanton.gachapoint.ui.main.MainActivityView) getActivity()).getEnabledGames();
         }
-        return new ru.menshovanton.gachapoint.data.local.Preferences(requireContext()).getEnabledGames();
+        return viewModel != null ? viewModel.getEnabledGames() : java.util.Collections.emptyList();
     }
 
     public BannersView() {}
@@ -175,15 +152,16 @@ public class BannersView extends Fragment {
         setupGamePills();
 
         scheduleAdapter = new BannersScheduleAdapter();
+        scheduleAdapter.setIconResolver(viewModel::getItemIconUrl);
         rerunAdapter = new CharacterRerunAdapter();
+        rerunAdapter.setIconResolver(viewModel::getItemIconUrl);
         rvContent.setAdapter(scheduleAdapter);
 
         setupModeToggle();
         setupSearch();
         setupFilters();
 
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.addSyncResultListener(syncResultListener);
-        updateOfflineNotice();
+        viewModel.refreshNetworkStatus();
 
         if (srlBanners != null) {
             srlBanners.setColorSchemeResources(R.color.check);
@@ -195,10 +173,7 @@ public class BannersView extends Fragment {
 
         GameType current = viewModel.getSelectedGameType().getValue();
         if (current == null) current = GameType.GENSHIN;
-        ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository.getInstance(requireContext())
-                .markBannersAsViewed(current);
-        updateMainBadge();
-        updatePillsBadges();
+        viewModel.markBannersAsViewed(current);
     }
 
     private void setupSearch() {
@@ -230,15 +205,12 @@ public class BannersView extends Fragment {
         }
     }
 
-    private void updateOfflineNotice() {
-        if (cardOfflineNotice == null || getContext() == null) return;
-        cardOfflineNotice.setVisibility(JsonDataLoader.isNetworkAvailable(requireContext()) ? View.GONE : View.VISIBLE);
-    }
-
     @Override
     public void onResume() {
         super.onResume();
-        updateOfflineNotice();
+        if (viewModel != null) {
+            viewModel.refreshNetworkStatus();
+        }
         updatePillsVisibility();
     }
 
@@ -291,22 +263,9 @@ public class BannersView extends Fragment {
     }
 
     private void updatePillsBadges() {
-        ru.menshovanton.gachapoint.data.local.NetworkExecutor.execute(() -> {
-            if (getContext() == null) return;
-            ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository repo =
-                    ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository.getInstance(requireContext());
-            java.util.Set<GameType> badgeGames = new java.util.HashSet<>();
-            for (GameType g : getEnabledGames()) {
-                if (repo.getUnviewedBannersCount(g) > 0) {
-                    badgeGames.add(g);
-                }
-            }
-            ru.menshovanton.gachapoint.data.db.AppDatabase.postToMain(() -> {
-                if (pillsAdapter != null) {
-                    pillsAdapter.setBadgeGames(badgeGames);
-                }
-            });
-        });
+        if (viewModel != null) {
+            viewModel.refreshBadgeGames();
+        }
     }
 
     private void updatePillsVisibility() {
@@ -340,10 +299,7 @@ public class BannersView extends Fragment {
                     HapticHelper.performClickHaptic(requireContext(), null);
                     CarouselAnimator.alignPositionToStart(rvGameTypes, position, true);
                     viewModel.selectGameType(gameType);
-                    ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository.getInstance(requireContext())
-                            .markBannersAsViewed(gameType);
-                    updateMainBadge();
-                    updatePillsBadges();
+                    viewModel.markBannersAsViewed(gameType);
                 },
                 () -> ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog.show(requireContext(), () -> {
                     if (mainActivity != null) mainActivity.refreshGamesConfig();
@@ -568,11 +524,24 @@ public class BannersView extends Fragment {
                 srlBanners.setRefreshing(Boolean.TRUE.equals(loading));
             }
         });
+
+        viewModel.getIsOfflineNotice().observe(getViewLifecycleOwner(), offline -> {
+            if (cardOfflineNotice != null) {
+                cardOfflineNotice.setVisibility(Boolean.TRUE.equals(offline) ? View.VISIBLE : View.GONE);
+            }
+        });
+
+        viewModel.getBadgeGames().observe(getViewLifecycleOwner(), badges -> {
+            if (pillsAdapter != null) {
+                pillsAdapter.setBadgeGames(badges);
+            }
+        });
+
+        viewModel.getBadgeUpdatedEvent().observe(getViewLifecycleOwner(), v -> updateMainBadge());
     }
 
     @Override
     public void onDestroyView() {
-        ru.menshovanton.gachapoint.data.local.JsonDataLoader.removeSyncResultListener(syncResultListener);
         super.onDestroyView();
         if (etSearch != null && searchTextWatcher != null) {
             etSearch.removeTextChangedListener(searchTextWatcher);

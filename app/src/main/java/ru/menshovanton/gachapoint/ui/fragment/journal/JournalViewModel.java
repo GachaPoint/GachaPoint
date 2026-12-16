@@ -1,6 +1,7 @@
 package ru.menshovanton.gachapoint.ui.fragment.journal;
 
 import android.app.Application;
+import android.net.Uri;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
@@ -9,6 +10,11 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,10 +23,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.data.db.AppDatabase;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
+import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.DatabaseRepository;
+import ru.menshovanton.gachapoint.data.repository.UigfSrgfExporter;
+import ru.menshovanton.gachapoint.data.repository.UigfSrgfParser;
+import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
@@ -32,7 +49,62 @@ import ru.menshovanton.gachapoint.ui.event.SingleLiveEvent;
 
 public class JournalViewModel extends AndroidViewModel {
 
+    public enum ImportStep {
+        INPUT,
+        PROGRESS,
+        PREVIEW
+    }
+
+    public static class ImportProgressState {
+        public final GameType gameType;
+        @Nullable
+        public final BannerType bannerType;
+        public final int page;
+        public final int totalFetched;
+
+        public ImportProgressState(@NonNull GameType gameType,
+                                   @Nullable BannerType bannerType,
+                                   int page,
+                                   int totalFetched) {
+            this.gameType = gameType;
+            this.bannerType = bannerType;
+            this.page = page;
+            this.totalFetched = totalFetched;
+        }
+    }
+
+    public static class ImportPreviewState {
+        public final GameType gameType;
+        @Nullable
+        public final String uid;
+        public final int totalInSource;
+        public final int newUniqueCount;
+        public final int duplicateCount;
+        public final int overlappingManualCount;
+        public final boolean fromFile;
+
+        public ImportPreviewState(@NonNull GameType gameType,
+                                  @Nullable String uid,
+                                  @NonNull WishMergeEngine.ImportPreview preview,
+                                  boolean fromFile) {
+            this.gameType = gameType;
+            this.uid = uid;
+            this.totalInSource = preview.getTotalInSource();
+            this.newUniqueCount = preview.getNewUniqueCount();
+            this.duplicateCount = preview.getDuplicateCount();
+            this.overlappingManualCount = preview.getOverlappingManualCount();
+            this.fromFile = fromFile;
+        }
+    }
+
     private final DatabaseRepository databaseRepository;
+    private final CatalogRepository catalogRepository;
+    private final BannerScheduleRepository bannerScheduleRepository;
+    private final UigfSrgfParser uigfSrgfParser;
+    private final UigfSrgfExporter uigfSrgfExporter;
+    private final WishMergeEngine wishMergeEngine;
+    private final GachaLogApiClient gachaLogApiClient;
+    private final Preferences preferences;
 
     private final MutableLiveData<List<Pull>> wishesLiveData = new MutableLiveData<>();
     private final MutableLiveData<Integer> pity5StarLiveData = new MutableLiveData<>(0);
@@ -44,6 +116,22 @@ public class JournalViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> isLoadingLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> hasSpecialBannerPullsLiveData = new MutableLiveData<>(false);
 
+    private final MutableLiveData<ImportStep> importStepLiveData = new MutableLiveData<>(ImportStep.INPUT);
+    private final MutableLiveData<ImportProgressState> importProgressLiveData = new MutableLiveData<>();
+    private final MutableLiveData<ImportPreviewState> importPreviewLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> importFileBusyLiveData = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> exportBusyLiveData = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> commitBusyLiveData = new MutableLiveData<>(false);
+    private final SingleLiveEvent<String> importUrlErrorEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<String> importFileErrorEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<String> importSheetMessageEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<String> importCompletedEvent = new SingleLiveEvent<>();
+
+    private AtomicBoolean activeImportCancellation;
+    private int importRequestToken = 0;
+    private GameType pendingImportGameType;
+    private List<WishMergeEngine.ImportedPull> pendingImportPulls = Collections.emptyList();
+
     private GameType currentGameType = GameType.GENSHIN;
     private long loadGeneration = 0;
     private List<Pull> allProcessedWishes = new ArrayList<>();
@@ -54,8 +142,21 @@ public class JournalViewModel extends AndroidViewModel {
 
     public JournalViewModel(@NonNull Application application) {
         super(application);
-        ru.menshovanton.gachapoint.di.AppContainer container = ((ru.menshovanton.gachapoint.App) application).getAppContainer();
+        AppContainer container = ((App) application).getAppContainer();
         this.databaseRepository = container.getDatabaseRepository();
+        this.catalogRepository = container.getCatalogRepository();
+        this.bannerScheduleRepository = container.getBannerScheduleRepository();
+        this.uigfSrgfParser = container.getUigfSrgfParser();
+        this.uigfSrgfExporter = container.getUigfSrgfExporter();
+        this.wishMergeEngine = container.getWishMergeEngine();
+        this.gachaLogApiClient = container.getGachaLogApiClient();
+        this.preferences = container.getPreferences();
+    }
+
+    @Override
+    protected void onCleared() {
+        cancelPendingImport();
+        super.onCleared();
     }
 
     public LiveData<List<Pull>> getWishesLiveData() { return wishesLiveData; }
@@ -176,8 +277,7 @@ public class JournalViewModel extends AndroidViewModel {
             return "BANGBOO";
         }
 
-        CatalogRepository catalogRepo = CatalogRepository.getInstance(getApplication());
-        CatalogItem item = catalogRepo.findItemByName(currentGameType, pull.getDropType());
+        CatalogItem item = catalogRepository.findItemByName(currentGameType, pull.getDropType());
         if (item != null) {
             if (item.isCompanion()) {
                 return "BANGBOO";
@@ -337,12 +437,9 @@ public class JournalViewModel extends AndroidViewModel {
                 if (bannerHas5050) {
                     PityStatus status = pull.getPityStatus();
                     if (status == null || status == PityStatus.NONE) {
-                        ru.menshovanton.gachapoint.data.repository.CatalogRepository catalogRepo =
-                                ru.menshovanton.gachapoint.data.repository.CatalogRepository.getInstance(getApplication());
-                        ru.menshovanton.gachapoint.domain.models.CatalogItem item =
-                                catalogRepo.findItemByName(currentGameType, pull.getDropType());
+                        CatalogItem item = catalogRepository.findItemByName(currentGameType, pull.getDropType());
                         boolean isStd = (item != null && item.isStandard())
-                                || catalogRepo.isStandardFiveStar(currentGameType, pull.getDropType());
+                                || catalogRepository.isStandardFiveStar(currentGameType, pull.getDropType());
                         if (isStd) {
                             status = PityStatus.LOSS_50_50;
                         } else {
@@ -539,5 +636,313 @@ public class JournalViewModel extends AndroidViewModel {
                 pull.getPityStatus() != null ? pull.getPityStatus() : PityStatus.NONE,
                 () -> refreshData(false)
         );
+    }
+
+    @Nullable
+    public String getPatchForDate(@NonNull GameType gameType, @NonNull String dateIso) {
+        return bannerScheduleRepository.getPatchForDate(gameType, dateIso);
+    }
+
+    @Nullable
+    public String getItemIconUrl(@NonNull GameType gameType, @NonNull String itemName) {
+        CatalogItem item = catalogRepository.findItemByName(gameType, itemName);
+        return item != null ? item.getIconUrl() : null;
+    }
+
+    public LiveData<ImportStep> getImportStepLiveData() {
+        return importStepLiveData;
+    }
+
+    public LiveData<ImportProgressState> getImportProgressLiveData() {
+        return importProgressLiveData;
+    }
+
+    public LiveData<ImportPreviewState> getImportPreviewLiveData() {
+        return importPreviewLiveData;
+    }
+
+    public LiveData<Boolean> getImportFileBusyLiveData() {
+        return importFileBusyLiveData;
+    }
+
+    public LiveData<Boolean> getExportBusyLiveData() {
+        return exportBusyLiveData;
+    }
+
+    public LiveData<Boolean> getCommitBusyLiveData() {
+        return commitBusyLiveData;
+    }
+
+    public SingleLiveEvent<String> getImportUrlErrorEvent() {
+        return importUrlErrorEvent;
+    }
+
+    public SingleLiveEvent<String> getImportFileErrorEvent() {
+        return importFileErrorEvent;
+    }
+
+    public SingleLiveEvent<String> getImportSheetMessageEvent() {
+        return importSheetMessageEvent;
+    }
+
+    public SingleLiveEvent<String> getImportCompletedEvent() {
+        return importCompletedEvent;
+    }
+
+    @Nullable
+    public GameType detectImportGame(@NonNull String rawInput) {
+        if (rawInput.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            GachaLogApiClient.ParsedGachaUrl parsed = gachaLogApiClient.parseAndValidateUrl(rawInput);
+            GameType detected = parsed.getGameType();
+            parsed.clear();
+            return detected;
+        } catch (GachaLogApiClient.ApiException ignored) {
+            return null;
+        }
+    }
+
+    public boolean isExportSupported(@Nullable GameType gameType) {
+        return UigfSrgfExporter.isExportSupported(gameType);
+    }
+
+    public void startUrlImport(@NonNull String rawInput) {
+        GachaLogApiClient.ParsedGachaUrl validated;
+        try {
+            validated = gachaLogApiClient.parseAndValidateUrl(rawInput);
+        } catch (GachaLogApiClient.ApiException e) {
+            importUrlErrorEvent.setValue(e.getMessage());
+            return;
+        }
+        GameType targetGame = validated.getGameType();
+        validated.clear();
+
+        cancelPendingImport();
+        pendingImportGameType = null;
+        pendingImportPulls = Collections.emptyList();
+        importUrlErrorEvent.setValue(null);
+        importStepLiveData.setValue(ImportStep.PROGRESS);
+        importProgressLiveData.setValue(new ImportProgressState(targetGame, null, 1, 0));
+
+        final AtomicBoolean cancellation = new AtomicBoolean(false);
+        this.activeImportCancellation = cancellation;
+        final int token = ++importRequestToken;
+
+        NetworkExecutor.execute(() -> {
+            try {
+                GachaLogApiClient.FetchResult result = gachaLogApiClient.fetchHistory(
+                        rawInput,
+                        cancellation,
+                        (bannerType, page, totalFetched) -> {
+                            if (cancellation.get() || token != importRequestToken) {
+                                return;
+                            }
+                            importProgressLiveData.postValue(
+                                    new ImportProgressState(targetGame, bannerType, page, totalFetched)
+                            );
+                        }
+                );
+
+                if (cancellation.get() || token != importRequestToken) {
+                    return;
+                }
+
+                WishMergeEngine.ImportPreview preview = wishMergeEngine.preview(
+                        result.getGameType(),
+                        result.getPulls()
+                );
+
+                AppDatabase.postToMain(() -> {
+                    if (cancellation.get() || token != importRequestToken) {
+                        return;
+                    }
+                    pendingImportGameType = result.getGameType();
+                    pendingImportPulls = result.getPulls();
+                    importPreviewLiveData.setValue(
+                            new ImportPreviewState(result.getGameType(), result.getUid(), preview, false)
+                    );
+                    importStepLiveData.setValue(ImportStep.PREVIEW);
+                });
+            } catch (GachaLogApiClient.ApiException e) {
+                if (e.getErrorCode() == GachaLogApiClient.ErrorCode.CANCELLED
+                        || cancellation.get() || token != importRequestToken) {
+                    return;
+                }
+                AppDatabase.postToMain(() -> {
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    importStepLiveData.setValue(ImportStep.INPUT);
+                    importUrlErrorEvent.setValue(e.getMessage());
+                });
+            } catch (Exception e) {
+                if (cancellation.get() || token != importRequestToken) {
+                    return;
+                }
+                AppDatabase.postToMain(() -> {
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    importStepLiveData.setValue(ImportStep.INPUT);
+                    importUrlErrorEvent.setValue(getApplication().getString(R.string.import_error_network));
+                });
+            }
+        });
+    }
+
+    public void importFromFileUri(@NonNull Uri uri) {
+        cancelPendingImport();
+        pendingImportGameType = null;
+        pendingImportPulls = Collections.emptyList();
+        importFileErrorEvent.setValue(null);
+        importFileBusyLiveData.setValue(true);
+
+        final GameType preferredGame = currentGameType;
+        final int token = ++importRequestToken;
+
+        AppDatabase.getExecutor().execute(() -> {
+            try {
+                String jsonContent = readTextFromUri(uri);
+                UigfSrgfParser.ParseResult parsed = uigfSrgfParser.parse(jsonContent, preferredGame);
+                WishMergeEngine.ImportPreview preview = wishMergeEngine.preview(
+                        parsed.getGameType(),
+                        parsed.getPulls()
+                );
+
+                AppDatabase.postToMain(() -> {
+                    importFileBusyLiveData.setValue(false);
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    pendingImportGameType = parsed.getGameType();
+                    pendingImportPulls = parsed.getPulls();
+                    importPreviewLiveData.setValue(
+                            new ImportPreviewState(parsed.getGameType(), parsed.getUid(), preview, true)
+                    );
+                    importStepLiveData.setValue(ImportStep.PREVIEW);
+                });
+            } catch (UigfSrgfParser.ParseException e) {
+                AppDatabase.postToMain(() -> {
+                    importFileBusyLiveData.setValue(false);
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    importFileErrorEvent.setValue(e.getMessage());
+                });
+            } catch (Exception e) {
+                AppDatabase.postToMain(() -> {
+                    importFileBusyLiveData.setValue(false);
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    importFileErrorEvent.setValue(getApplication().getString(R.string.import_file_error_read));
+                });
+            }
+        });
+    }
+
+    public void exportToFileUri(@NonNull Uri uri) {
+        final GameType gameType = currentGameType;
+        if (!UigfSrgfExporter.isExportSupported(gameType)) {
+            return;
+        }
+        exportBusyLiveData.setValue(true);
+        final int token = ++importRequestToken;
+
+        AppDatabase.getExecutor().execute(() -> {
+            try {
+                List<Pull> pulls = databaseRepository.getAllPullsForGameSync(gameType);
+                String json = uigfSrgfExporter.exportToJson(gameType, pulls, getApplication());
+
+                try (OutputStream os = getApplication().getContentResolver().openOutputStream(uri)) {
+                    if (os == null) {
+                        throw new IllegalStateException("Cannot open output stream");
+                    }
+                    os.write(json.getBytes(StandardCharsets.UTF_8));
+                    os.flush();
+                }
+
+                AppDatabase.postToMain(() -> {
+                    exportBusyLiveData.setValue(false);
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    importCompletedEvent.setValue(
+                            getApplication().getString(R.string.export_file_success_toast, pulls.size())
+                    );
+                });
+            } catch (Exception e) {
+                AppDatabase.postToMain(() -> {
+                    exportBusyLiveData.setValue(false);
+                    if (token != importRequestToken) {
+                        return;
+                    }
+                    importSheetMessageEvent.setValue(getApplication().getString(R.string.export_file_error_write));
+                });
+            }
+        });
+    }
+
+    public void commitPendingImport(boolean replaceOverlap) {
+        final GameType gameToCommit = pendingImportGameType;
+        final List<WishMergeEngine.ImportedPull> pullsToCommit = pendingImportPulls;
+        if (gameToCommit == null || pullsToCommit == null || pullsToCommit.isEmpty()) {
+            importCompletedEvent.setValue(null);
+            return;
+        }
+
+        commitBusyLiveData.setValue(true);
+        AppDatabase.getExecutor().execute(() -> {
+            WishMergeEngine.ImportResult result = wishMergeEngine.commit(gameToCommit, pullsToCommit, replaceOverlap);
+            AppDatabase.postToMain(() -> {
+                commitBusyLiveData.setValue(false);
+                if (currentGameType != gameToCommit) {
+                    setGameType(gameToCommit);
+                } else {
+                    refreshData();
+                }
+                String successMsg = getApplication().getString(R.string.import_success_toast, result.getAddedCount());
+                clearImportSession();
+                importCompletedEvent.setValue(successMsg);
+            });
+        });
+    }
+
+    public void cancelPendingImport() {
+        importRequestToken++;
+        if (activeImportCancellation != null) {
+            activeImportCancellation.set(true);
+            activeImportCancellation = null;
+        }
+    }
+
+    public void clearImportSession() {
+        cancelPendingImport();
+        pendingImportPulls = Collections.emptyList();
+        pendingImportGameType = null;
+        importPreviewLiveData.setValue(null);
+        importProgressLiveData.setValue(null);
+        importStepLiveData.setValue(ImportStep.INPUT);
+        importFileBusyLiveData.setValue(false);
+        exportBusyLiveData.setValue(false);
+        commitBusyLiveData.setValue(false);
+    }
+
+    @NonNull
+    private String readTextFromUri(@NonNull Uri uri) throws Exception {
+        try (InputStream is = getApplication().getContentResolver().openInputStream(uri)) {
+            if (is == null) {
+                throw new IllegalStateException("Cannot open input stream");
+            }
+            BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+            return sb.toString();
+        }
     }
 }

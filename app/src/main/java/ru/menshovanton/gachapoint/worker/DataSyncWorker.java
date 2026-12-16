@@ -33,11 +33,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
@@ -83,7 +85,8 @@ public class DataSyncWorker extends Worker {
     @Override
     public Result doWork() {
         Context context = getApplicationContext();
-        Preferences prefs = new Preferences(context);
+        AppContainer container = context instanceof App ? ((App) context).getAppContainer() : null;
+        Preferences prefs = container != null ? container.getPreferences() : new Preferences(context);
 
         if (!prefs.getBooleanPreference(Preferences.ALLOW_NOTIFICATIONS, true)) {
             AppLogger.d("DataSyncWorker", "Notifications disabled in settings. Skipping background notifications.");
@@ -122,15 +125,19 @@ public class DataSyncWorker extends Worker {
     }
 
     public static void checkStreamPromocodesSync(@NonNull Context context) {
-        Preferences prefs = new Preferences(context);
+        Context appContext = context.getApplicationContext();
+        AppContainer container = appContext instanceof App ? ((App) appContext).getAppContainer() : null;
+        Preferences prefs = container != null ? container.getPreferences() : new Preferences(appContext);
         if (!prefs.getBooleanPreference(Preferences.ALLOW_NOTIFICATIONS, true)
                 || !prefs.isNotifyPromocodesEnabled()) {
             return;
         }
-        DailyNotificationWorker.createNotificationChannels(context);
-        PromocodeSyncTask.createNotificationChannel(context);
+        DailyNotificationWorker.createNotificationChannels(appContext);
+        PromocodeSyncTask.createNotificationChannel(appContext);
 
-        PromocodeRepository repo = PromocodeRepository.getInstance(context);
+        PromocodeRepository repo = container != null
+                ? container.getPromocodeRepository()
+                : PromocodeRepository.getInstance(appContext);
         List<PromoCode> unnotifiedStream = repo.getUnnotifiedStreamCodes();
         if (unnotifiedStream != null) {
             for (PromoCode code : unnotifiedStream) {
@@ -138,8 +145,8 @@ public class DataSyncWorker extends Worker {
                 if (game == null || !prefs.isGameEnabled(game)) {
                     continue;
                 }
-                if (hasNotificationPermission(context)) {
-                    showCodeNotification(context, code, true);
+                if (hasNotificationPermission(appContext)) {
+                    showCodeNotification(appContext, code, true);
                     repo.markAsNotified(code.getId());
                 }
             }
@@ -150,7 +157,10 @@ public class DataSyncWorker extends Worker {
         if (!prefs.isNotifyPromocodesEnabled()) {
             return;
         }
-        PromocodeRepository repo = PromocodeRepository.getInstance(context);
+        AppContainer container = context instanceof App ? ((App) context).getAppContainer() : null;
+        PromocodeRepository repo = container != null
+                ? container.getPromocodeRepository()
+                : PromocodeRepository.getInstance(context);
         List<PromoCode> unnotifiedStream = repo.getUnnotifiedStreamCodes();
 
         if (unnotifiedStream != null) {
@@ -219,7 +229,10 @@ public class DataSyncWorker extends Worker {
         if (!prefs.isNotifyBannersEnabled()) {
             return;
         }
-        BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(context);
+        AppContainer container = context instanceof App ? ((App) context).getAppContainer() : null;
+        BannerScheduleRepository bannerRepo = container != null
+                ? container.getBannerScheduleRepository()
+                : BannerScheduleRepository.getInstance(context);
         bannerRepo.reload(true);
 
         LocalDate today = LocalDate.now();

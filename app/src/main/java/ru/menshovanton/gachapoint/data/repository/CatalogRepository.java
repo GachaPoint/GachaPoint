@@ -17,9 +17,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.local.DataSyncConfig;
 import ru.menshovanton.gachapoint.data.local.JsonDataLoader;
+import ru.menshovanton.gachapoint.data.local.NetworkExecutor;
+import ru.menshovanton.gachapoint.di.AppContainer;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 
@@ -28,34 +31,51 @@ public class CatalogRepository {
     private static volatile CatalogRepository INSTANCE;
     private static final Gson GSON = new Gson();
 
-    private final Context context;
-    private final Map<Integer, List<CatalogItem>> catalogCache = new HashMap<>();
-    private final Map<Integer, Map<String, CatalogItem>> lookupIndex = new HashMap<>();
+    private static final class CatalogSnapshot {
+        final Map<Integer, List<CatalogItem>> catalogCache;
+        final Map<Integer, Map<String, CatalogItem>> lookupIndex;
 
-    private CatalogRepository(Context context) {
+        CatalogSnapshot(Map<Integer, List<CatalogItem>> catalogCache, Map<Integer, Map<String, CatalogItem>> lookupIndex) {
+            this.catalogCache = catalogCache;
+            this.lookupIndex = lookupIndex;
+        }
+    }
+
+    private final Context context;
+    private final Object loadLock = new Object();
+    private volatile CatalogSnapshot snapshot = new CatalogSnapshot(Collections.emptyMap(), Collections.emptyMap());
+
+    public CatalogRepository(Context context) {
         this.context = context.getApplicationContext();
-        loadCatalog(false);
+        NetworkExecutor.execute(() -> reload(false));
     }
 
     public static CatalogRepository getInstance(Context context) {
+        Context appCtx = context.getApplicationContext();
+        if (appCtx instanceof App) {
+            AppContainer container = ((App) appCtx).getAppContainer();
+            if (container != null && container.getCatalogRepository() != null) {
+                return container.getCatalogRepository();
+            }
+        }
         if (INSTANCE == null) {
             synchronized (CatalogRepository.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = new CatalogRepository(context);
+                    INSTANCE = new CatalogRepository(appCtx);
                 }
             }
         }
         return INSTANCE;
     }
 
-    public synchronized void reload(boolean forceRemote) {
+    public void reload(boolean forceRemote) {
         loadCatalog(forceRemote);
     }
 
     @NonNull
-    public synchronized List<CatalogItem> getItemsForGame(@Nullable GameType gameType) {
+    public List<CatalogItem> getItemsForGame(@Nullable GameType gameType) {
         if (gameType == null) return Collections.emptyList();
-        List<CatalogItem> items = catalogCache.get(gameType.getId());
+        List<CatalogItem> items = snapshot.catalogCache.get(gameType.getId());
         return items != null ? new ArrayList<>(items) : Collections.emptyList();
     }
 
@@ -79,7 +99,7 @@ public class CatalogRepository {
         return sb.toString();
     }
 
-    public synchronized boolean isStandardFiveStar(@Nullable GameType gameType, @Nullable String itemName) {
+    public boolean isStandardFiveStar(@Nullable GameType gameType, @Nullable String itemName) {
         if (gameType == null || itemName == null || itemName.trim().isEmpty()) {
             return false;
         }
@@ -88,19 +108,20 @@ public class CatalogRepository {
     }
 
     @Nullable
-    public synchronized CatalogItem findItemByName(@Nullable GameType gameType, @Nullable String name) {
+    public CatalogItem findItemByName(@Nullable GameType gameType, @Nullable String name) {
         if (name == null || name.trim().isEmpty()) return null;
         String queryNorm = normalizeName(name);
         String queryClean = cleanKey(name);
+        CatalogSnapshot current = snapshot;
 
         if (gameType != null) {
-            Map<String, CatalogItem> index = lookupIndex.get(gameType.getId());
+            Map<String, CatalogItem> index = current.lookupIndex.get(gameType.getId());
             if (index != null) {
                 CatalogItem direct = index.get(queryClean);
                 if (direct != null) return direct;
             }
 
-            List<CatalogItem> items = catalogCache.get(gameType.getId());
+            List<CatalogItem> items = current.catalogCache.get(gameType.getId());
             if (items != null) {
                 for (CatalogItem item : items) {
                     if (normalizeName(item.getName()).equals(queryNorm)
@@ -114,7 +135,6 @@ public class CatalogRepository {
                         }
                     }
                 }
-                // Partial containment fallback
                 if (queryClean.length() >= 3) {
                     for (CatalogItem item : items) {
                         String itemClean = cleanKey(item.getNameRu());
@@ -127,13 +147,13 @@ public class CatalogRepository {
                 }
             }
         } else {
-            for (Map<String, CatalogItem> index : lookupIndex.values()) {
+            for (Map<String, CatalogItem> index : current.lookupIndex.values()) {
                 if (index != null) {
                     CatalogItem direct = index.get(queryClean);
                     if (direct != null) return direct;
                 }
             }
-            for (List<CatalogItem> items : catalogCache.values()) {
+            for (List<CatalogItem> items : current.catalogCache.values()) {
                 if (items != null) {
                     for (CatalogItem item : items) {
                         if (normalizeName(item.getName()).equals(queryNorm)
@@ -149,20 +169,25 @@ public class CatalogRepository {
     }
 
     private void loadCatalog(boolean forceRemote) {
-        String json = JsonDataLoader.loadJsonData(
-                context,
-                DataSyncConfig.CATALOG_REMOTE_URL,
-                DataSyncConfig.CACHE_CATALOG,
-                DataSyncConfig.ASSET_CATALOG,
-                forceRemote
-        );
+        synchronized (loadLock) {
+            String json = JsonDataLoader.loadJsonData(
+                    context,
+                    DataSyncConfig.CATALOG_REMOTE_URL,
+                    DataSyncConfig.CACHE_CATALOG,
+                    DataSyncConfig.ASSET_CATALOG,
+                    forceRemote
+            );
 
-        if (json.trim().isEmpty()) return;
+            if (json.trim().isEmpty()) return;
 
-        try {
-            parseJson(json, catalogCache, lookupIndex);
-        } catch (Exception e) {
-            AppLogger.e("CatalogRepository", "Failed to parse catalog JSON", e);
+            try {
+                Map<Integer, List<CatalogItem>> newCatalog = new HashMap<>();
+                Map<Integer, Map<String, CatalogItem>> newLookup = new HashMap<>();
+                parseJson(json, newCatalog, newLookup);
+                snapshot = new CatalogSnapshot(newCatalog, newLookup);
+            } catch (Exception e) {
+                AppLogger.e("CatalogRepository", "Failed to parse catalog JSON", e);
+            }
         }
     }
 
