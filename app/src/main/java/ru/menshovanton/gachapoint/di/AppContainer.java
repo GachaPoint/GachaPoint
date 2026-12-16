@@ -44,10 +44,6 @@ public class AppContainer {
         return piggyBankRepository;
     }
 
-    public Calendar getCalendar() {
-        return calendar;
-    }
-
     public CalendarRepository getCalendarRepository() {
         return calendarRepository;
     }

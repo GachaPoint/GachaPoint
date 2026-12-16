@@ -123,11 +123,6 @@ public class WishMergeEngine {
         public long getTimestamp() {
             return timestamp;
         }
-
-        @Nullable
-        public String getPatch() {
-            return patch;
-        }
     }
 
     public static class ImportPreview {
@@ -167,14 +162,6 @@ public class WishMergeEngine {
         public int getOverlappingManualCount() {
             return overlappingManualCount;
         }
-
-        public long getMinTimestamp() {
-            return minTimestamp;
-        }
-
-        public long getMaxTimestamp() {
-            return maxTimestamp;
-        }
     }
 
     public static class ImportResult {
@@ -210,10 +197,6 @@ public class WishMergeEngine {
 
         public int getRemovedManualCount() {
             return removedManualCount;
-        }
-
-        public int getUpdatedExistingCount() {
-            return updatedExistingCount;
         }
     }
 

@@ -24,9 +24,6 @@ public interface SubscriptionDao {
     @Query("SELECT * FROM subscriptions WHERE game_type = :gameType ORDER BY id DESC LIMIT 1")
     SubscriptionEntity getLatestSubscriptionForGame(int gameType);
 
-    @Query("DELETE FROM subscriptions WHERE game_type = :gameType AND id != :keepId")
-    void cleanupOldSubscriptionsForGame(int gameType, int keepId);
-
     @Query("SELECT COUNT(*) FROM subscriptions WHERE game_type = :gameType")
     int getSubscriptionsCountForGame(int gameType);
 
@@ -47,7 +44,4 @@ public interface SubscriptionDao {
 
     @Delete
     void delete(SubscriptionEntity entity);
-
-    @Query("DELETE FROM subscriptions WHERE id = :id")
-    void deleteById(int id);
 }

@@ -132,20 +132,6 @@
     <style name="ShapeAppearance.GachaPoint.CalendarDialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
         <item name="cornerSize">24dp</item>
     </style>
-    <style name="DropDown.GachaPoint.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-        parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.GachaPoint.DropdownField</item>
-        <item name="expandedHintEnabled">false</item>
-        <item name="hintEnabled">false</item>
-        <item name="boxCollapsedPaddingTop">0dp</item>
-        <item name="android:paddingTop">0dp</item>
-        <item name="android:paddingBottom">0dp</item>
-        <item name="boxStrokeColor">@color/dropdown_stroke_color</item>
-        <item name="boxStrokeWidth">1.5dp</item>
-        <item name="boxStrokeWidthFocused">2dp</item>
-        <item name="boxBackgroundColor">@color/white</item>
-        <item name="endIconTint">@color/check</item>
-    </style>
     <style name="ThemeOverlay.GachaPoint.DropdownMenu" parent="ThemeOverlay.Material3.AutoCompleteTextView.OutlinedBox">
         <item name="colorSurfaceContainerHigh">@color/white</item>
         <item name="colorSurfaceContainer">@color/white</item>
@@ -156,12 +142,6 @@
         <item name="colorOnPrimary">@color/white</item>
         <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.GachaPoint.RoundedPopup</item>
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.GachaPoint.RoundedPopup</item>
-    </style>
-    <style name="ShapeAppearance.GachaPoint.DropdownField" parent="ShapeAppearance.Material3.Corner.Medium">
-        <item name="cornerSize">14dp</item>
-    </style>
-    <style name="ShapeAppearance.GachaPoint.Pill" parent="ShapeAppearance.Material3.Corner.Full">
-        <item name="cornerSize">50%</item>
     </style>
     <style name="ShapeAppearance.GachaPoint.RoundedPopup" parent="ShapeAppearance.Material3.Corner.Medium">
         <item name="cornerSize">16dp</item>
@@ -191,24 +171,6 @@
     <style name="Avatar.GachaPoint.Image" parent="ShapeAppearance.Material3.Corner.Large">
         <item name="cornerSize">24dp</item>
         <item name="cornerFamily">rounded</item>
-    </style>
-    <style name="TextAppearance.GachaPoint.Chip" parent="TextAppearance.Material3.LabelLarge">
-        <item name="fontFamily">@font/genshin_font</item>
-        <item name="android:fontFamily">@font/genshin_font</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/white</item>
-    </style>
-    <style name="Chip.GachaPoint.Time" parent="Widget.Material3.Chip.Assist">
-        <item name="chipBackgroundColor">@color/accent</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textAppearance">@style/TextAppearance.GachaPoint.Chip</item>
-        <item name="chipCornerRadius">12dp</item>
-        <item name="chipStrokeWidth">0dp</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="fontFamily">@font/genshin_font</item>
-        <item name="android:fontFamily">@font/genshin_font</item>
     </style>
     <style name="TextAppearance.GachaPoint.ValueBadge" parent="TextAppearance.Material3.LabelMedium">
         <item name="fontFamily">@font/genshin_font</item>

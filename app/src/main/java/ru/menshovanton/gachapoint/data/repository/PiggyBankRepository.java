@@ -74,14 +74,6 @@ public class PiggyBankRepository {
         return s != null ? s.manualGems : 0;
     }
 
-    public void saveManualGems(GameType gameType, int gems) {
-        int safeGems = Math.max(0, gems);
-        SavingsEntity s = cache.get(gameType);
-        if (s != null && s.manualGems == safeGems) return;
-        if (s != null) s.manualGems = safeGems;
-        databaseRepository.saveSavingsManualGems(gameType, safeGems, null);
-    }
-
     public void saveManual(GameType gameType, int progress, int gems) {
         int safeProgress = Math.max(0, progress);
         int safeGems = Math.max(0, gems);

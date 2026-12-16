@@ -293,29 +293,6 @@ public class BannerScheduleRepository {
         prefs.markBannersAsViewed(ids);
     }
 
-    public synchronized void markAllBannersAsViewed() {
-        ru.menshovanton.gachapoint.data.local.Preferences prefs =
-                new ru.menshovanton.gachapoint.data.local.Preferences(context);
-        List<String> ids = new ArrayList<>();
-        for (List<BannerScheduleItem> list : bannerCache.values()) {
-            if (list == null) continue;
-            for (BannerScheduleItem banner : list) {
-                String st = banner.getStatus();
-                if ("CURRENT".equalsIgnoreCase(st) || "ANNOUNCED".equalsIgnoreCase(st)) {
-                    ids.add(banner.getId());
-                }
-            }
-        }
-        prefs.markBannersAsViewed(ids);
-    }
-
-    @NonNull
-    public synchronized List<PatchInfo> getPatches(@Nullable GameType gameType) {
-        if (gameType == null) return Collections.emptyList();
-        List<PatchInfo> list = patchCache.get(gameType.getId());
-        return list != null ? new ArrayList<>(list) : Collections.emptyList();
-    }
-
     @Nullable
     public synchronized String getPatchForDate(@Nullable GameType gameType, @Nullable String dateIso) {
         if (gameType == null || dateIso == null) return null;

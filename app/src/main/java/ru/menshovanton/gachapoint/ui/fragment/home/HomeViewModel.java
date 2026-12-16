@@ -16,7 +16,6 @@ import java.lang.reflect.Type;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -146,18 +145,11 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<HomeSavingsState> savingsStateLiveData = new MutableLiveData<>();
     private final MutableLiveData<HomePityState> pityStateLiveData = new MutableLiveData<>();
 
-    private final MutableLiveData<Integer> piggyProgressLiveData = new MutableLiveData<>();
-    private final MutableLiveData<Integer> piggyTargetLiveData = new MutableLiveData<>();
-    private final MutableLiveData<Integer> piggyGemsLiveData = new MutableLiveData<>();
-
     private final MutableLiveData<Boolean> isDailyDoneTodayLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> isSubClaimedTodayLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<Integer> subDaysRemainingTodayLiveData = new MutableLiveData<>(0);
 
-    private final MutableLiveData<int[]> dailiesMonthProgressLiveData = new MutableLiveData<>(new int[]{0, 30});
-
     private final MutableLiveData<Integer> pity5StarLiveData = new MutableLiveData<>(0);
-    private final MutableLiveData<Integer> maxPityLiveData = new MutableLiveData<>(90);
     private final MutableLiveData<Boolean> isGuaranteedLiveData = new MutableLiveData<>(false);
 
     private final MutableLiveData<List<HomeWidgetItem>> widgetsConfigLiveData = new MutableLiveData<>();
@@ -223,17 +215,6 @@ public class HomeViewModel extends AndroidViewModel {
         loadOptionalWidgetsData(current);
     }
 
-    public void saveWidgetsConfig(List<HomeWidgetItem> items) {
-        String configStr = HomeWidgetItem.toConfigString(items);
-        preferences.saveHomeWidgetsConfig(configStr);
-        widgetsConfigLiveData.setValue(items);
-    }
-
-    public void resetWidgetsConfig() {
-        preferences.saveHomeWidgetsConfig(Preferences.DEFAULT_HOME_WIDGETS);
-        widgetsConfigLiveData.setValue(HomeWidgetItem.parseConfig(Preferences.DEFAULT_HOME_WIDGETS));
-    }
-
     public void loadData() {
         GameType gameType = gameTypeLiveData.getValue();
         if (gameType == null) gameType = GameType.GENSHIN;
@@ -244,7 +225,6 @@ public class HomeViewModel extends AndroidViewModel {
 
         LocalDate today = LocalDate.now();
         int currentYear = today.getYear();
-        int currentMonth = today.getMonthValue();
         int dayOfYear = today.getDayOfYear();
 
         if (piggyBankRepository.isLoaded()) {
@@ -254,15 +234,11 @@ public class HomeViewModel extends AndroidViewModel {
             int initialProgress = target > 0 ? totalProgress : 0;
             int initialGems = target > 0 ? totalGems : 0;
             savingsStateLiveData.setValue(new HomeSavingsState(initialProgress, target, initialGems));
-            piggyTargetLiveData.setValue(target);
-            piggyProgressLiveData.setValue(initialProgress);
-            piggyGemsLiveData.setValue(initialGems);
         }
 
         HomePityState cachedPity = pityCache.get(gameType);
         if (cachedPity != null) {
             pityStateLiveData.setValue(cachedPity);
-            maxPityLiveData.setValue(cachedPity.maxPity);
             pity5StarLiveData.setValue(cachedPity.pity5Star);
             isGuaranteedLiveData.setValue(cachedPity.isGuaranteed);
         } else {
@@ -270,7 +246,6 @@ public class HomeViewModel extends AndroidViewModel {
             int defaultMaxPity = bannerInfo != null ? bannerInfo.getMaxPity5Star() : 90;
             HomePityState initialPity = new HomePityState(0, defaultMaxPity, false);
             pityStateLiveData.setValue(initialPity);
-            maxPityLiveData.setValue(defaultMaxPity);
             pity5StarLiveData.setValue(0);
             isGuaranteedLiveData.setValue(false);
         }
@@ -286,9 +261,6 @@ public class HomeViewModel extends AndroidViewModel {
             int newProgress = updatedTarget > 0 ? total : 0;
             int newGems = updatedTarget > 0 ? updatedGems : 0;
             savingsStateLiveData.setValue(new HomeSavingsState(newProgress, updatedTarget, newGems));
-            piggyTargetLiveData.setValue(updatedTarget);
-            piggyProgressLiveData.setValue(newProgress);
-            piggyGemsLiveData.setValue(newGems);
         });
 
         calendarRepository.getStatistic(gameType, currentYear, stat -> {
@@ -313,15 +285,6 @@ public class HomeViewModel extends AndroidViewModel {
             }
         });
 
-        int daysInMonth = YearMonth.of(currentYear, currentMonth).lengthOfMonth();
-        calendarRepository.getMonthDailiesCompletedCount(currentYear, currentMonth, gameType, completed -> {
-            if (currentGen != loadGeneration || gameTypeLiveData.getValue() != finalGameType) {
-                return;
-            }
-            int safeCompleted = completed != null ? completed : 0;
-            dailiesMonthProgressLiveData.setValue(new int[]{safeCompleted, daysInMonth});
-        });
-
         BannerInfo bannerInfo = gameType.getBannerInfo(BannerType.EVENT.getDbKey());
         int defaultMaxPity = bannerInfo != null ? bannerInfo.getMaxPity5Star() : 90;
 
@@ -343,7 +306,6 @@ public class HomeViewModel extends AndroidViewModel {
             HomePityState emptyState = new HomePityState(0, maxPity, false);
             pityCache.put(gameType, emptyState);
             pityStateLiveData.setValue(emptyState);
-            maxPityLiveData.setValue(maxPity);
             pity5StarLiveData.setValue(0);
             isGuaranteedLiveData.setValue(false);
             return;
@@ -380,7 +342,6 @@ public class HomeViewModel extends AndroidViewModel {
         HomePityState state = new HomePityState(counter5, maxPity, bannerHas5050 && guaranteed);
         pityCache.put(gameType, state);
         pityStateLiveData.setValue(state);
-        maxPityLiveData.setValue(maxPity);
         pity5StarLiveData.setValue(counter5);
         isGuaranteedLiveData.setValue(bannerHas5050 && guaranteed);
     }
@@ -428,17 +389,12 @@ public class HomeViewModel extends AndroidViewModel {
     public LiveData<Statistic> getStatisticLiveData() { return statisticLiveData; }
     public LiveData<HomeSavingsState> getSavingsStateLiveData() { return savingsStateLiveData; }
     public LiveData<HomePityState> getPityStateLiveData() { return pityStateLiveData; }
-    public LiveData<Integer> getPiggyProgressLiveData() { return piggyProgressLiveData; }
-    public LiveData<Integer> getPiggyTargetLiveData() { return piggyTargetLiveData; }
-    public LiveData<Integer> getPiggyGemsLiveData() { return piggyGemsLiveData; }
 
     public LiveData<Boolean> getIsDailyDoneTodayLiveData() { return isDailyDoneTodayLiveData; }
     public LiveData<Boolean> getIsSubClaimedTodayLiveData() { return isSubClaimedTodayLiveData; }
     public LiveData<Integer> getSubDaysRemainingTodayLiveData() { return subDaysRemainingTodayLiveData; }
-    public LiveData<int[]> getDailiesMonthProgressLiveData() { return dailiesMonthProgressLiveData; }
 
     public LiveData<Integer> getPity5StarLiveData() { return pity5StarLiveData; }
-    public LiveData<Integer> getMaxPityLiveData() { return maxPityLiveData; }
     public LiveData<Boolean> getIsGuaranteedLiveData() { return isGuaranteedLiveData; }
 
     public LiveData<List<HomeWidgetItem>> getWidgetsConfigLiveData() { return widgetsConfigLiveData; }

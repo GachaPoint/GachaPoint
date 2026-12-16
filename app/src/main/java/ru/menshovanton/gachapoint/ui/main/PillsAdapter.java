@@ -189,10 +189,6 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         return displayItems.size();
     }
 
-    public GameType getSelectedGame() {
-        return selectedGame;
-    }
-
     public int getPositionForGame(GameType game) {
         for (int i = 0; i < displayItems.size(); i++) {
             PillItem item = displayItems.get(i);

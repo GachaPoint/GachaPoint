@@ -18,8 +18,6 @@ public class PatchInfo {
     @NonNull
     public String getVersion() { return version; }
     @NonNull
-    public String getTitle() { return title; }
-    @NonNull
     public String getStartDate() { return startDate; }
     @NonNull
     public String getEndDate() { return endDate; }

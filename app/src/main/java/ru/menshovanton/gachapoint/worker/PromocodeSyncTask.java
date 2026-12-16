@@ -12,7 +12,6 @@ import ru.menshovanton.gachapoint.data.local.AppLogger;
 public final class PromocodeSyncTask {
 
     public static final String CHANNEL_PROMOCODES = "channel_promocodes";
-    public static final int NOTIFICATION_ID_PROMOCODES = 1004;
 
     private PromocodeSyncTask() {}
 

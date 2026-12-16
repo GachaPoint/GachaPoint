@@ -2,16 +2,13 @@ package ru.menshovanton.gachapoint.ui.animation;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.content.res.ColorStateList;
 import android.text.TextUtils;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Interpolator;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -91,46 +88,5 @@ public final class TextAnimator {
     public static void crossfadeTextAndColor(@Nullable TextView textView, @StringRes int stringResId, @ColorInt int newColor) {
         if (textView == null) return;
         crossfadeTextAndColor(textView, textView.getContext().getString(stringResId), newColor);
-    }
-
-    public static void crossfadeImage(@Nullable ImageView imageView, @DrawableRes int newDrawableRes, @Nullable ColorStateList newTint) {
-        if (imageView == null) return;
-
-        if (!imageView.isAttachedToWindow()) {
-            imageView.setImageResource(newDrawableRes);
-            if (newTint != null) imageView.setImageTintList(newTint);
-            imageView.setAlpha(1.0f);
-            return;
-        }
-
-        imageView.animate().cancel();
-        imageView.animate()
-                .alpha(0.0f)
-                .setDuration(FADE_OUT_DURATION)
-                .setInterpolator(FADE_OUT_INTERPOLATOR)
-                .setListener(new AnimatorListenerAdapter() {
-                    private boolean isCancelled = false;
-
-                    @Override
-                    public void onAnimationCancel(Animator animation) {
-                        isCancelled = true;
-                    }
-
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        if (isCancelled || !imageView.isAttachedToWindow()) return;
-                        imageView.setImageResource(newDrawableRes);
-                        if (newTint != null) {
-                            imageView.setImageTintList(newTint);
-                        }
-                        imageView.animate()
-                                .alpha(1.0f)
-                                .setDuration(FADE_IN_DURATION)
-                                .setInterpolator(FADE_IN_INTERPOLATOR)
-                                .setListener(null)
-                                .start();
-                    }
-                })
-                .start();
     }
 }

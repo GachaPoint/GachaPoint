@@ -37,7 +37,6 @@ public final class DailyNotificationWorker {
 
     public static final int NOTIFICATION_ID_SUBSCRIPTIONS = 1001;
     public static final int NOTIFICATION_ID_DAILIES = 1002;
-    public static final int NOTIFICATION_ID_EVENTS = 1003;
     public static final String NOTIFICATION_GROUP_DAILY = "ru.menshovanton.gachapoint.DAILY_REMINDERS";
 
     private DailyNotificationWorker() {}
@@ -278,36 +277,6 @@ public final class DailyNotificationWorker {
             nm.notify(NOTIFICATION_ID_DAILIES, builder.build());
         } catch (SecurityException e) {
             AppLogger.e("DailyNotificationWorker", "SecurityException posting dailies notification", e);
-        }
-    }
-
-    public static void sendEventNotification(Context context, String title, String text) {
-        if (context == null) return;
-        createNotificationChannels(context);
-
-        NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-        Intent intent = new Intent(context, MainActivityView.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pendingIntent = PendingIntent.getActivity(
-                context,
-                NOTIFICATION_ID_EVENTS,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_EVENTS)
-                .setSmallIcon(R.drawable.icon_notification)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
-                .setContentIntent(pendingIntent)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true);
-
-        try {
-            nm.notify(NOTIFICATION_ID_EVENTS, builder.build());
-        } catch (SecurityException e) {
-            AppLogger.e("DailyNotificationWorker", "SecurityException posting event notification", e);
         }
     }
 }

@@ -102,7 +102,6 @@ public final class PullsStatisticsData {
     public int getThreeStarCount() { return threeStarCount; }
     public float getFiveStarPercent() { return fiveStarPercent; }
     public float getFourStarPercent() { return fourStarPercent; }
-    public float getThreeStarPercent() { return threeStarPercent; }
     public float getAvgFiveStarPity() { return avgFiveStarPity; }
     public int getMinPity() { return minPity; }
     public int getMaxPity() { return maxPity; }

@@ -10,7 +10,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 
 import java.text.NumberFormat;
 
@@ -79,12 +78,6 @@ public final class NumberCountAnimator {
     public static void setImmediatePercent(@Nullable TextView textView, int targetPercent) {
         if (textView == null) return;
         setImmediate(textView, targetPercent, val -> textView.getContext().getString(R.string.percent_format, val));
-    }
-
-    public static void setImmediateFormatted(@Nullable TextView textView, long targetValue) {
-        if (textView == null) return;
-        NumberFormat nf = NumberFormat.getIntegerInstance();
-        setImmediate(textView, (int) targetValue, nf::format);
     }
 
     private static final int PROGRESS_PRECISION = 1000;
@@ -278,11 +271,6 @@ public final class NumberCountAnimator {
     public static void animatePercent(@Nullable TextView textView, int targetPercent) {
         if (textView == null) return;
         animate(textView, targetPercent, val -> textView.getContext().getString(R.string.percent_format, val));
-    }
-
-    public static void animateTemplate(@Nullable TextView textView, int targetValue, @StringRes int stringResId) {
-        if (textView == null) return;
-        animate(textView, targetValue, val -> textView.getContext().getString(stringResId, val));
     }
 
     private static long calculateDuration(int start, int target) {

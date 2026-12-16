@@ -67,8 +67,6 @@ public final class EconomyStatisticsData {
     public int getTotalSubsPurchased() { return totalSubsPurchased; }
     public int getTotalSubDays() { return totalSubDays; }
     public int getTotalSubClaimedCurrency() { return totalSubClaimedCurrency; }
-    public int getTotalSubMissedCurrency() { return totalSubMissedCurrency; }
-    public int getTotalSubWaitingCurrency() { return totalSubWaitingCurrency; }
     public float getSubAttendanceRate() { return subAttendanceRate; }
     public List<SubscriptionEntity> getSubscriptionHistory() { return subscriptionHistory; }
     public int getTargetPulls() { return targetPulls; }
@@ -77,6 +75,5 @@ public final class EconomyStatisticsData {
     public int getSubsPulls() { return subsPulls; }
     public int getDailiesPulls() { return dailiesPulls; }
     public int getCompletedDailiesCount() { return completedDailiesCount; }
-    public int getDailiesCurrencyEarned() { return dailiesCurrencyEarned; }
     public long getTotalTrackedCurrency() { return totalTrackedCurrency; }
 }

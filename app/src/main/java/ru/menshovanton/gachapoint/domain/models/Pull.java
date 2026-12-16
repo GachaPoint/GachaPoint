@@ -53,7 +53,6 @@ public class Pull {
     public int getPity4StarNumber() { return pity4StarNumber; }
     public void setPity4StarNumber(int pity4StarNumber) { this.pity4StarNumber = pity4StarNumber; }
     public boolean isResetPity() { return isResetPity; }
-    public void setResetPity(boolean resetPity) { isResetPity = resetPity; }
     public PityStatus getPityStatus() { return pityStatus; }
     public void setPityStatus(PityStatus pityStatus) { this.pityStatus = pityStatus; }
     public long getOrderIndex() { return orderIndex; }

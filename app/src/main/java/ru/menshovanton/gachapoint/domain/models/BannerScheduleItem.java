@@ -171,7 +171,4 @@ public class BannerScheduleItem {
         } catch (Exception ignored) {}
         return featuredFourStars;
     }
-
-    @Nullable
-    public String getBannerImageUrl() { return bannerImageUrl; }
 }

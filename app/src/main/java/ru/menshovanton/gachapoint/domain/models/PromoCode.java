@@ -118,9 +118,6 @@ public class PromoCode {
         return rewardsDescription;
     }
 
-    @NonNull
-    public List<String> getRewardTypes() { return rewardTypes; }
-
     public boolean hasGems() {
         if (rewardTypes != null && !rewardTypes.isEmpty()) {
             for (String type : rewardTypes) {

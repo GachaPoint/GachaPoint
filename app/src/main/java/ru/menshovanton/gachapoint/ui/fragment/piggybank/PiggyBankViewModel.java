@@ -133,11 +133,6 @@ public class PiggyBankViewModel extends AndroidViewModel {
         calendarRepository.clearAutoProgress(currentGameType, this::refreshData);
     }
 
-    public void setTarget(int target) {
-        repository.saveTarget(currentGameType, Math.max(0, target));
-        refreshData();
-    }
-
     public void addTargetMultiplier(int multiplier) {
         int currentTarget = repository.getTarget(currentGameType);
         int newTarget = currentTarget + (currentGameType.getDefaultPity() * multiplier);

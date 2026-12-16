@@ -48,22 +48,13 @@
     <string name="home_action_daily_done">Выполнены</string>
     <string name="home_action_daily_todo">Отметиться</string>
     <string name="home_action_sub">Подписка</string>
-    <string name="home_action_sub_claimed">Собрана</string>
     <string name="home_action_sub_claim">Забрать</string>
     <string name="home_action_sub_none">Нет подписки</string>
     <string name="home_action_sub_claim_days_format">Забрать · %1$d дн.</string>
     <string name="home_action_sub_claimed_days_format">Забрано · %1$d дн.</string>
-    <string name="home_action_savings">Копилка</string>
-    <string name="home_action_journal">Журнал</string>
-    <string name="home_action_journal_desc">История круток</string>
     <string name="home_savings_in_currency">в эквиваленте гемов</string>
     <string name="home_savings_forecast_days">~%1$d дн. до цели</string>
-    <string name="home_savings_goal_not_set">Цель накоплений не выбрана</string>
-    <string name="home_savings_set_goal_btn">Поставить цель</string>
     <string name="home_pity_record_hint"> • Нажмите для записи</string>
-    <string name="home_stat_subs_remaining">Подписка: %1$d дн.</string>
-    <string name="home_stat_subs_inactive">Нет подписки</string>
-    <string name="home_stat_dailies_month">Дейлики: %1$d из %2$d дн.</string>
     <string name="home_pity_event">Ивентовый баннер</string>
     <string name="home_pity_until_5star">До 5★: %1$d</string>
     <string name="home_pity_guaranteed_badge" formatted="false">100% гарант</string>
@@ -72,7 +63,6 @@
     <string name="home_multi_checkin_hide_inactive">С подпиской</string>
     <string name="home_multi_checkin_show_all">Все игры</string>
     <string name="home_multi_checkin_daily_short">Дейлики</string>
-    <string name="home_multi_checkin_sub_short">Подписка</string>
     <plurals name="home_sub_days_plural">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>
@@ -220,9 +210,7 @@
     <string name="scroll_to_top">Наверх</string>
     <string name="edit_pull">Редактировать запись</string>
     <string name="hint_input_content">Персонаж/Оружие</string>
-    <string name="select_rare">Выберите редкость</string>
     <string name="default_pull_content">Неизвестно</string>
-    <string name="empty_pulls_list">История молитв пуста</string>
     <string name="empty_journal_title">История молитв пуста</string>
     <string name="empty_journal_desc">Здесь будут отображаться ваши крутки и отсчет до легендарного предмета. Нажмите кнопку ниже, чтобы внести первую запись.</string>
     <string name="empty_journal_add_one">+1 крутка</string>
@@ -267,7 +255,6 @@
     <string name="empty_stats_desc_hi3">Записывайте поставки в Журнал и отмечайте дни в Календаре, чтобы видеть средний гарант и аналитику снабжения.</string>
     <string name="empty_stats_title_default">Недостаточно данных для статистики</string>
     <string name="empty_stats_desc_default">Вносите свои крутки в Журнал и отмечайте дни в Календаре, чтобы здесь появился детальный анализ удачи, винрейт 50/50 и распределение по баннерам.</string>
-    <string name="empty_stats_btn_go_journal">Перейти в журнал</string>
 
     <!-- Tracker Empty Sub -->
     <string name="tracker_sub_empty_title">Подписка не активна</string>
@@ -301,12 +288,6 @@
     <string name="pity_status_win">Выигрыш</string>
     <string name="pity_status_loss">Проигрыш</string>
     <string name="pity_status_guaranteed">Гарант</string>
-    <string name="pity_5star_title">Гарант 5★</string>
-    <string name="pity_4star_title">Гарант 4★</string>
-    <string name="pity_s_rank_title">Гарант S-ранга</string>
-    <string name="pity_a_rank_title">Гарант A-ранга</string>
-    <string name="pity_status_fifty_fifty">Шанс 50/50</string>
-    <string name="pity_status_guaranteed_badge" formatted="false">Гарант 100%</string>
     <string name="pity_status_fifty_fifty_short" formatted="false">50/50</string>
     <string name="pity_status_guaranteed_short">Гарант</string>
     <string name="sticky_pity_counter_format">%1$s %2$d/%3$d</string>
@@ -316,21 +297,10 @@
     <string name="select_all">Выбрать все</string>
     <string name="delete_batch_confirm_title">Удаление круток</string>
     <string name="delete_batch_confirm_message">Вы действительно хотите удалить выбранные записи (%d шт.)? Это действие нельзя отменить.</string>
-    <string name="add_one_pull">Добавить 1 крутку</string>
-    <string name="add_ten_pulls">Добавить 10 круток</string>
-    <string name="add_five_star">Выпал 5★</string>
-    <string name="add_four_star">Выпал 4★</string>
-    <string name="sheet_section_add_wishes">Добавить попытки</string>
-    <string name="sheet_section_drops">Выпадение редкостей</string>
-    <string name="sheet_add_one_desc">+1 к текущей истории</string>
-    <string name="sheet_add_ten_desc">+10 к текущей истории</string>
-    <string name="sheet_add_five_star_desc">Сбросить счетчик 5★ гаранта</string>
-    <string name="sheet_add_four_star_desc">Сбросить счетчик 4★ гаранта</string>
 
     <!-- Piggy Bank Screen -->
     <string name="title_bank">Накоплено</string>
     <string name="goal_edit_button">Цель</string>
-    <string name="add_to_bank">Добавить</string>
     <string name="savings_target_label">Текущая цель:</string>
     <string name="savings_current_pulls">Круток накоплено</string>
     <string name="savings_current_gems">В гемах</string>
@@ -370,7 +340,6 @@
     <string name="savings_clear_auto_success">Авто-накопления очищены</string>
 
     <!-- Settings Screen -->
-    <string name="ui_setting_title">Внешний вид и поведение</string>
     <string name="ui_settings_language">Язык</string>
     <string name="ui_settings_theme">Тема</string>
     <string name="ui_settings_vibration_desc">Тактильный отклик при нажатиях и отметках</string>
@@ -385,11 +354,7 @@
     <string name="notifications_settings_time">Время напоминания</string>
     <string name="time_picker_title">Время напоминания</string>
     <string name="time_picker_save">Готово</string>
-    <string name="db_settings_title">Данные и хранилище</string>
     <string name="db_settings_backup_desc">Сохранить крутки, календарь, подписки и цели в файл (.db)</string>
-    <string name="db_settings_import_desc">Восстановить данные из файла базы данных</string>
-    <string name="db_settings_backup_button">Экспорт</string>
-    <string name="db_settings_import_button">Импорт</string>
     <string name="db_export_successful">Данные успешно выгружены!</string>
     <string name="db_export_failed">Ошибка экспорта!</string>
     <string name="db_import">Импорт данных</string>
@@ -402,11 +367,6 @@
     <string name="db_error_incorrect_db_version">Некоректная версия базы данных</string>
     <string name="db_error_invalid_file">Выбранный файл не является базой данных SQLite</string>
     <string name="db_error_missing_tables">Отсутствуют необохдимые таблицы</string>
-    <string name="sheet_export_desc">Сохранить резервную копию базы</string>
-    <string name="notifications_name">Оповещения</string>
-    <string name="notifications_description">Высылает напоминания о сборе наград.</string>
-    <string name="notifications_title">Напоминание!</string>
-    <string name="notifications_text">Не забудь собрать награды!</string>
 
     <!-- Notification Channels & Reminders -->
     <string name="channel_subscriptions_name">Напоминания о подписке</string>
@@ -417,23 +377,15 @@
     <string name="channel_events_desc">Уведомления о событиях, баннерах и обновлениях</string>
 
     <string name="notification_sub_title">Напоминание о подписке</string>
-    <string name="notification_sub_text">Не забудьте забрать ежедневные награды подписки!</string>
     <string name="notification_sub_text_game">Не забудьте забрать награды подписки в %s!</string>
     <string name="notification_sub_text_games">Не забудьте забрать награды подписки: %s!</string>
     <string name="notification_dailies_title">Ежедневные задания</string>
-    <string name="notification_dailies_text">Не забудьте выполнить ежедневные задания!</string>
     <string name="notification_dailies_text_game">Не забудьте выполнить ежедневные задания в %s!</string>
     <string name="notification_dailies_text_games">Не забудьте выполнить ежедневные задания: %s!</string>
 
-    <string name="notification_channels_setting_title">Каналы уведомлений</string>
-    <string name="notification_channels_setting_desc">Настройка звука, вибрации и важности в системе</string>
 
     <!-- Games Configuration & Management -->
     <string name="games_settings_title">Игры</string>
-    <string name="games_manage_title">Отображаемые игры</string>
-    <string name="games_manage_desc">Скрытие неиспользуемых игр и умная карусель</string>
-    <string name="games_default_title">Игра по умолчанию</string>
-    <string name="games_default_desc">Открывается сразу при запуске приложения</string>
     <string name="games_sheet_title">Настройка игр</string>
     <string name="games_sheet_desc">Выберите отображаемые игры и любимую игру по умолчанию</string>
     <string name="games_error_last_one">Должна быть включена хотя бы одна игра</string>
@@ -454,7 +406,6 @@
     <string name="menu_tiktok_desc">Короткие видео, гайды и новости</string>
     <string name="menu_boosty_title">Поддержать проект</string>
     <string name="menu_boosty_desc">Boosty • Помощь в развитии приложения</string>
-    <string name="menu_boosty_badge">Boosty</string>
     <string name="menu_help_title">Справка</string>
     <string name="menu_help_desc">Гайд по приложению, механики гачи и FAQ</string>
     <string name="menu_savings_title">Накопления и цели</string>
@@ -485,7 +436,6 @@
     <string name="promocode_stream_push_text">Код: %1$s • %2$s</string>
     <string name="promocode_copy">Скопировать</string>
     <string name="promocode_activate">Активировать</string>
-    <string name="promocode_copied">Промокод скопирован в буфер обмена!</string>
     <string name="promocode_status_stream">Стримовый</string>
     <string name="promocode_status_new">Новый</string>
     <string name="promocode_status_permanent">Постоянный</string>
@@ -502,8 +452,6 @@
     <string name="promocode_restore_title">Восстановить промокод?</string>
     <string name="promocode_restore_message">Вернуть промокод «%1$s» в список активных?</string>
     <string name="promocode_restore_confirm">Сделать активным</string>
-    <string name="promocode_menu_report">Пометить как нерабочий / истёкший</string>
-    <string name="promocode_menu_restore">Вернуть в активные</string>
     <string name="a11y_promocode_options">Параметры промокода</string>
     <string name="promocode_filter_all">Все</string>
     <string name="promocode_filter_active">Активные</string>
@@ -521,12 +469,6 @@
     <string name="promocode_filter_with_gems_count">С гемами (%1$d)</string>
     <string name="promocode_filter_no_gems">Без гемов</string>
     <string name="promocode_filter_no_gems_count">Без гемов (%1$d)</string>
-    <string name="promocode_status_stream_expired">Истёк (Стрим)</string>
-    <string name="promocodes_empty">Для этой игры пока нет промокодов</string>
-    <string name="journal_standard_loss_hint">Стандартный 5★: выбран проигрыш 50/50</string>
-    <string name="journal_outcome_auto_win">Исход: Авто (Выигрыш 50/50)</string>
-    <string name="journal_outcome_auto_loss">Исход: Авто (Проигрыш 50/50)</string>
-    <string name="journal_outcome_auto_guaranteed">Исход: Авто (Гарант 100%)</string>
     <string name="journal_select_drop_chip">Выберите персонажа или предмет</string>
     <string name="journal_custom_name">Изменить имя</string>
     <string name="batch_picker_search_hint">Поиск или своё имя...</string>
@@ -541,9 +483,6 @@
     <string name="journal_banners_dialog_title">Выбор баннера</string>
     <string name="journal_catalog_matched">В каталоге: %1$s</string>
     <string name="journal_custom_name_hint">Пользовательское имя (нет в каталоге)</string>
-    <string name="journal_chips_featured">Баннер</string>
-    <string name="journal_chips_standard">Стандарт</string>
-    <string name="journal_chips_trash">Обычный 3★</string>
     <string name="banner_phase_format">Фаза %d</string>
     <string name="patch_format">Патч %s</string>
 
@@ -570,7 +509,6 @@
     <string name="drop_type_weapon">Оружие</string>
     <string name="banners_title">Хроника и баннеры</string>
     <string name="banners_tab_schedule">Расписание</string>
-    <string name="banners_tab_weapons">Оружие</string>
     <string name="banners_tab_reruns">Хроника реранов</string>
     <string name="banner_type_weapon">Оружие</string>
     <string name="banners_status_current">Текущий</string>
@@ -585,13 +523,11 @@
     <string name="banners_search_hint">Поиск персонажа или версии...</string>
     <string name="search_no_results_title">Ничего не найдено</string>
     <string name="search_no_results_desc">Попробуйте изменить поисковый запрос</string>
-    <string name="search_clear">Очистить поиск</string>
     <string name="a11y_btn_clear_search">Очистить поисковый запрос</string>
     <string name="a11y_btn_search">Поиск</string>
     <string name="a11y_btn_close_search">Закрыть поиск</string>
     <string name="a11y_btn_select_banner">Выбрать баннер</string>
     <string name="a11y_btn_import_export">Импорт и экспорт</string>
-    <string name="journal_import_export_coming_soon">Импорт и экспорт скоро появятся</string>
     <string name="a11y_btn_filter">Фильтры</string>
 
     <string name="banners_filter_section_type">Тип баннера</string>
@@ -605,7 +541,6 @@
     <string name="banners_rerun_filter_overdue">&gt; 180 дн.</string>
     <string name="banners_rerun_filter_never">Никогда</string>
 
-    <string name="journal_filter_all">Все</string>
     <string name="journal_filter_5star">5★</string>
     <string name="journal_filter_4star">4★</string>
     <string name="journal_filter_3star">3★</string>
@@ -634,7 +569,6 @@
     <string name="menu_settings_desc">Оповещения, темы и база данных</string>
     <string name="menu_feedback_desc">Сообщить об ошибке или предложить идею</string>
     <string name="menu_about_desc">Версия, репозиторий и разработчик</string>
-    <string name="menu_feature_in_dev">Раздел находится в разработке!</string>
 
     <!-- About Screen -->
     <string name="about_section_project">О проекте</string>
@@ -685,10 +619,6 @@
     <string name="feedback_google_form_title">Google Форма</string>
     <string name="feedback_google_form_desc">Заполнить веб-анкету в браузере</string>
     <string name="feedback_section_form">Написать обращение</string>
-    <string name="feedback_type_label">Категория обращения</string>
-    <string name="feedback_type_bug">Ошибка</string>
-    <string name="feedback_type_feature">Предложение</string>
-    <string name="feedback_type_review">Отзыв</string>
     <string name="feedback_rating_label">Ваша оценка</string>
     <string name="feedback_subject_hint_bug">Тема (кратко о неполадке)</string>
     <string name="feedback_subject_hint_feature">Тема идеи или улучшения</string>
@@ -701,8 +631,6 @@
     <string name="feedback_device_info_desc">Модель устройства, версия Android и приложения</string>
     <string name="feedback_device_info_format">Устройство: %1$s\nОС: Android %2$s (API %3$d)\nВерсия: %4$s</string>
     <string name="feedback_btn_send_email">Отправить через Email</string>
-    <string name="feedback_btn_send_github">Создать Issue на GitHub</string>
-    <string name="feedback_btn_copy_telegram">Скопировать для Telegram</string>
     <string name="feedback_error_empty_message">Пожалуйста, введите текст сообщения</string>
     <string name="feedback_copied_toast">Текст обращения скопирован в буфер обмена</string>
     <string name="feedback_email_chooser_title">Отправить обращение через&#8230;</string>
@@ -720,8 +648,6 @@
     <string name="a11y_btn_close">Закрыть</string>
     <string name="a11y_btn_github">Открыть репозиторий на GitHub</string>
     <string name="a11y_btn_telegram">Открыть Telegram-канал</string>
-    <string name="a11y_btn_share">Поделиться отчетом статистики</string>
-    <string name="a11y_btn_refresh">Обновить данные</string>
     <string name="a11y_currency_icon">Игровая валюта</string>
     <string name="a11y_pull_icon">Крутки</string>
     <string name="a11y_subscription_icon">Подписка</string>
@@ -732,16 +658,9 @@
     <string name="stat_share_button">Поделиться</string>
     <string name="stat_share_subtitle">Твой офлайн гача-компаньон</string>
     <string name="stat_share_chooser_title">Отправить отчет через…</string>
-    <string name="stat_share_sheet_title">Экспорт отчета</string>
-    <string name="stat_share_sheet_send">Поделиться</string>
-    <string name="stat_share_sheet_send_desc">Отправить через мессенджеры и соцсети</string>
-    <string name="stat_share_sheet_save">Сохранить в галерею</string>
-    <string name="stat_share_sheet_save_desc">Сохранить изображение на устройство</string>
     <string name="stat_report_saved_success">Карточка сохранена в галерею</string>
     <string name="stat_share_permission_denied">Требуется разрешение на запись для сохранения отчета в галерею</string>
-    <string name="stat_section_pulls_title">Крутки и молитвы</string>
     <string name="stat_card_total_pulls">Всего круток</string>
-    <string name="stat_card_currency_spent">Потрачено валюты</string>
     <string name="stat_winrate_5050_label">Винрейт 50/50</string>
     <string name="stat_avg_pity_label">Средний гарант 5★</string>
     <string name="stat_section_banners_title">Крутки по баннерам</string>
@@ -760,13 +679,8 @@
     <string name="stat_source_subs">С подписок</string>
     <string name="stat_source_dailies">С дейликов</string>
     <string name="stat_total_value_title">Суммарный капитал</string>
-    <string name="stat_total_value_desc">Сумма совершенных круток и текущих накоплений</string>
-    <string name="stat_empty_pulls">Круток пока нет</string>
-    <string name="stat_badge_legendary_title">Легендарные %s</string>
-    <string name="stat_badge_epic_title">Эпические %s</string>
     <string name="stat_avg_pity_rank_label">Средний гарант %s</string>
     <string name="stat_pity_distribution_title">Распределение гаранта %s</string>
-    <string name="stat_items_unit">шт.</string>
     <plurals name="stat_pulls_plural">
         <item quantity="one">%d крутка</item>
         <item quantity="few">%d крутки</item>
@@ -785,12 +699,6 @@
         <item quantity="many">%d штук</item>
         <item quantity="other">%d штук</item>
     </plurals>
-    <plurals name="stat_copies_plural">
-        <item quantity="one">%d копия</item>
-        <item quantity="few">%d копии</item>
-        <item quantity="many">%d копий</item>
-        <item quantity="other">%d копий</item>
-    </plurals>
     <plurals name="stat_subs_plural">
         <item quantity="one">%d подписка</item>
         <item quantity="few">%d подписки</item>
@@ -803,8 +711,6 @@
     <string name="stat_pity_min_max">Мин: %1$d · Макс: %2$d</string>
     <string name="stat_total_rank_label">Всего %s</string>
     <string name="stat_rank_freq_fmt">1 каждые ~%.0f кр.</string>
-    <string name="stat_streak_win_fmt">%dW подряд</string>
-    <string name="stat_streak_loss_fmt">%dL подряд</string>
     <string name="stat_winrate_counts_streak">%1$s · серия %2$s</string>
     <string name="stat_banner_short_event">Ивентовый</string>
     <string name="stat_banner_short_standard">Стандарт</string>
@@ -813,7 +719,6 @@
     <string name="stat_banner_short_beginner">Новичка</string>
     <string name="stat_banner_short_bangboo">Банбу</string>
     <string name="stat_banner_short_special">Специальный</string>
-    <string name="stat_drop_pill_fmt">%1$s %2$s (%3$.1f%%)</string>
     <string name="stat_luck_assessment_title">Оценка удачи</string>
     <string name="stat_luck_tier_godlike">Невероятная удача</string>
     <string name="stat_luck_tier_lucky">Выше среднего</string>
@@ -833,7 +738,6 @@
     <string name="stat_record_most_freq_4">Любимчик %s</string>
     <string name="stat_record_count_badge">×%d</string>
     <string name="stat_record_best_streak_label">Лучшая серия 50/50</string>
-    <string name="stat_record_best_streak">Лучшая серия 50/50: %s</string>
     <plurals name="stat_streak_wins_plural">
         <item quantity="one">%d победа подряд</item>
         <item quantity="few">%d победы подряд</item>
@@ -870,8 +774,6 @@
     <string name="stat_share_btn_send">Поделиться</string>
     <string name="stat_share_records_label">Рекорды</string>
     <string name="stat_share_economy_saved_fmt">Накоплено: %1$d / %2$d</string>
-    <string name="move_up">Переместить выше</string>
-    <string name="move_down">Переместить ниже</string>
 
     <!-- Future date warning -->
     <string name="future_date_warning_title">Будущая дата</string>
@@ -888,67 +790,33 @@
     <string name="help_kb_desc">Подробные гайды, поиск и решение проблем на сайте</string>
     <string name="help_section_features">Основное в приложении</string>
     <string name="help_section_mechanics">Механики гачи</string>
-    <string name="help_section_faq">Вопросы и ответы (FAQ)</string>
 
     <string name="help_feature_pulls_title">Внесение круток и запись дропа</string>
-    <string name="help_feature_pulls_summary">Добавление по 1 и 10 молитв, фиксация 4★ и 5★</string>
     <string name="help_feature_pulls_detail">• В Журнале круток нажмите на плавающую кнопку «+», чтобы открыть меню добавления:\n— «Добавить 1 крутку» или «Добавить 10 круток» — для быстрого накручивания счетчика до гаранта. При внесении пачки из 10 можно сразу отметить выпадение 4★ или 5★ персонажа.\n— «Записать 5★» и «Записать 4★» — для фиксации выпавшего персонажа или оружия. При записи легендарки указывается статус (победа 50/50, проигрыш или гарант), после чего счетчик текущего баннера автоматически сбрасывается.\n\n• Если журнал пуст, кнопки «+1» и «+10» доступны прямо по центру экрана.</string>
 
-    <string name="help_feature_widgets_title">Модульные виджеты главного экрана</string>
-    <string name="help_feature_widgets_summary">Скрытие блоков и изменение их порядка</string>
-    <string name="help_feature_widgets_detail">• Главный экран состоит из независимых виджетов: «Быстрые действия», «Обзор накоплений», «Статистика за месяц» и «Гарант и баннеры».\n\n• Нажмите «Настроить виджеты» на главном экране или перейдите в «Настройки» → «Интерфейс» → «Настройка виджетов».\n\n• Переключателями скрывайте ненужные блоки, а удержанием за значок справа перетаскивайте карточки для изменения их очередности.</string>
 
     <string name="help_feature_calendar_title">Отметка подписок и дейликов</string>
-    <string name="help_feature_calendar_summary">Два режима трекинга и массовое выделение дат</string>
     <string name="help_feature_calendar_detail">• Календарь поддерживает два независимых режима (переключаются карточками сверху): «Подписка» (Луна, Экспресс, Интернот) и «Дейлики» (ежедневные поручения).\n\n• Быстрая отметка: выберите день и нажмите кнопку действия снизу.\n\n• Режим мультиселекта: зажмите любую дату (долгий тап), чтобы включить множественный выбор. Выберите нужные дни (или нажмите «Выбрать все») и внизу появится панель с кнопками «Отметить» и «Снять отметку».\n\n• Если выбраны дни в будущем, приложение запросит подтверждение для защиты от случайных нажатий.</string>
 
-    <string name="help_feature_backup_title">Сохранение и перенос данных</string>
-    <string name="help_feature_backup_summary">Локальный экспорт и восстановление базы данных</string>
-    <string name="help_feature_backup_detail">• Приложение работает полностью офлайн и хранит все записи в локальной базе данных SQLite.\n\n• Чтобы перенести данные на другой смартфон или обезопасить историю, откройте «Настройки» → «Данные» → «Импорт». Сохраните файл базы данных (.db) на диск или отправьте себе в мессенджер.\n\n• На новом устройстве нажмите «Экспорт» и укажите сохраненный файл .db — вся история молитв, календарь и накопления полностью восстановятся.</string>
 
     <string name="help_mech_pity_title">Мягкий и жесткий гарант (Soft Pity)</string>
-    <string name="help_mech_pity_summary">Базовые шансы и пороги резкого роста вероятности</string>
     <string name="help_mech_pity_detail" formatted="false">• Базовый шанс получить 5★ составляет всего 0.6%.\n\n• «Мягкий гарант» (Soft Pity): начиная с 74-й крутки в Genshin Impact и Honkai: Star Rail (с 73-й в Zenless Zone Zero) шанс получить 5★ возрастает в десятки раз с каждым броском (до ~32% за крутку).\n\n• «Жесткий гарант» (Hard Pity): наступает на 90-й крутке, гарантируя выпадение 5★. На практике абсолютное большинство игроков забирают легу в районе 75–81 крутки. Именно поэтому в Копилке базовый расчет 1 гаранта равен 77 круткам.</string>
 
     <string name="help_mech_5050_title">Правило 50/50 и перенос гаранта</string>
-    <string name="help_mech_5050_summary">Ивентовые персонажи, стандартные леги и наследование счетчика</string>
     <string name="help_mech_5050_detail" formatted="false">• Первая выпавшая 5★ на ивентовом баннере имеет шанс 50% оказаться баннерным персонажем и 50% — стандартным.\n\n• При проигрыше 50/50 следующая полученная 5★ будет 100% гарантированной ивентовой.\n\n• Счетчик открученных молитв и статус гаранта полностью переносятся между сменами баннеров одного типа (например, с одного ивентового баннера на следующий).</string>
 
     <string name="help_mech_weapon_title">Особенности оружейных баннеров</string>
-    <string name="help_mech_weapon_summary">Очки судьбы в Genshin, баннеры 75/25 в HSR и ZZZ</string>
     <string name="help_mech_weapon_detail" formatted="false">• Genshin Impact: базовый гарант на оружие равен 80 (софт с 63-й). Система «Курс» гарантирует выбранное оружие максимум за 1 очко судьбы. Важно: открученные крутки переносятся на следующие баннеры, но накопленные очки судьбы сгорают при смене баннера!\n\n• Honkai: Star Rail: баннер световых конусов имеет шанс 75% на сигнатуру и 25% на стандарт, жесткий гарант — 80 (софт с 65-й), сгорающих очков судьбы нет.\n\n• Zenless Zone Zero: баннер амплификаторов также работает по схеме 75/25 с жестким гарантом на 80-й крутке.</string>
 
-    <string name="help_mech_radiance_title">Пленительное сияние (Genshin Impact)</string>
-    <string name="help_mech_radiance_summary">Защита от серий проигрышей в Genshin Impact 5.0+</string>
-    <string name="help_mech_radiance_detail">• Начиная с версии 5.0 в Genshin Impact действует скрытая механика «Capturing Radiance» (анимация с радугой на баннере).\n\n• При потенциальном проигрыше 50/50 система проводит дополнительную проверку, которая может обратить проигрыш в победу. Это повышает фактический процент побед в 50/50 примерно до 55% на дистанции.</string>
 
-    <string name="help_mech_hi3_title">Механики Honkai Impact 3rd</string>
-    <string name="help_mech_hi3_summary">Без 50/50, гарант 90 на валькирию и 60 на оружие</string>
-    <string name="help_mech_hi3_detail" formatted="false">• Поставка боекостюма (Battlesuit Supply): Гарант валькирии S-ранга — 90 поставок (софт-гарант с ~75-й). Механика 50/50 ОТСУТСТВУЕТ — при выпадении S-ранга вы со 100% вероятностью получаете целевую валькирию баннера!\n\n• Поставка снаряжения (Equipment Supply): Жесткий гарант на сигнатурное оружие — 60 поставок (софт с ~45-й), каждые 10 поставок гарантирована 4★ экипировка.\n\n• Стоимость снабжения: 1 поставка стоит 280 кристаллов (10 поставок = 2800 кристаллов).\n\n• Месячная карта дает 60 кристаллов в день (30 дней), а ежедневные задания (Duty) приносят 40 кристаллов в день (на 150 очков Duty).</string>
 
     <string name="help_faq_savings_title">Формула накоплений в Копилке</string>
-    <string name="help_faq_savings_summary">Баланс из трех источников и пресеты гарантов (1x, 2x, 6x)</string>
     <string name="help_faq_savings_detail">• Общий баланс Копилки складывается из трех слагаемых:\n1) Вручную внесенные крутки и валюта (гемы, звездный нефрит, полихромы конвертируются по курсу 160:1, а остаток валюты отображается отдельно).\n2) Накопления с активных подписок (автоматически учитываются при отметках в Календаре).\n3) Накопления с дейликов (синхронизируются из Календаря: каждые выполненные дейлики пополняют копилку валютой).\n\n• При списании круток приложение сначала списывает ручные накопления, затем подписки, затем дейлики.\n\n• Цель накоплений (Target) можно задать вручную или через быстрые пресеты в меню карточки:\n— «1 Гарант» (+77 круток) — расчетное среднее число молитв для получения 5★.\n— «2 Гаранта» (+154 крутки) — гарантированное получение персонажа с учетом возможного проигрыша 50/50.\n— «6 Гарантов» (+462 крутки) — накопления на максимальные созвездия / эйдолоны (C6/E6).</string>
 
-    <string name="help_faq_stats_title">Формула среднего гаранта и винрейта 50/50</string>
-    <string name="help_faq_stats_summary">Чистая математика удачи без искажения гарантами</string>
-    <string name="help_faq_stats_detail" formatted="false">• Средний гарант: сумма всех круток, затраченных на получение 5★, деленная на общее количество полученных 5★ за всю историю баннеров. Также отображаются лучший (минимальный) и худший (максимальный) показатель.\n\n• Винрейт 50/50: процент побед вычисляется строго по формуле:\n(Победы 50/50) / (Победы 50/50 + Проигрыши 50/50) × 100%.\n\n• Легендарки, полученные по 100% гаранту (после проигрыша), исключаются из этой формулы, чтобы показывать честную вероятность вашей персональной удачи, а не искаженную цифру.</string>
 
-    <string name="help_faq_privacy_title">Автономность и безопасность данных</string>
-    <string name="help_faq_privacy_summary">Локальное хранение без серверов и аккаунтов</string>
-    <string name="help_faq_privacy_detail">• GachaPoint работает полностью автономно без подключения к сторонним серверам.\n\n• В приложении нет учетных записей, авторизаций через игровые аккаунты и сбора личных данных. База данных хранится исключительно на вашем телефоне.\n\n• Регулярно делайте резервную копию в Настройках, чтобы сохранить прогресс при смене или сбросе устройства.</string>
 
-    <string name="help_feature_promocodes_title">Промокоды и награды</string>
-    <string name="help_feature_promocodes_summary">Автосинхронизация, стрим-коды и быстрое копирование</string>
-    <string name="help_feature_promocodes_detail">• GachaPoint автоматически синхронизирует актуальные промокоды из открытого репозитория GachaPoint-Data.\n\n• Стрим-коды: временные промокоды с официальных презентаций обновлений помечаются фиолетовым бейджем «Стрим» и сгорают примерно через 28 часов.\n\n• Нажатие на карточку кода копирует его в буфер обмена, а иконка со стрелкой ведет на официальный сайт активации с уже предзаполненным кодом.\n\n• Меню «три точки»: отмечайте активированные коды, жалуйтесь на устаревшие или делитесь кодами с друзьями.</string>
 
-    <string name="help_feature_banners_title">Расписание баннеров и Хроника</string>
-    <string name="help_feature_banners_summary">Фазы, таймеры до окончания и аналитика реранов</string>
-    <string name="help_feature_banners_detail">• Вкладка «Расписание»: показывает текущие, анонсированные и прошедшие баннеры с точными таймерами обратного отсчета.\n\n• Трекер реранов: помогает отслеживать, сколько дней прошло с последнего появления персонажа в баннере, и прогнозировать будущие молитвы.\n\n• Нажатие на карточку баннера показывает состав 5★ и 4★ персонажей и оружия.</string>
 
-    <string name="help_faq_sources_title">Источники данных и дисклеймер</string>
-    <string name="help_faq_sources_summary">Официальные анонсы, HoYoWiki, проверка данных и фанатский статус</string>
-    <string name="help_faq_sources_detail">• Информация о промокодах, расписании баннеров и каталоге предметов поступает из открытого репозитория GachaPoint-Data с приоритетом официальных объявлений HoYoverse, HoYoLAB и HoYoWiki и многоступенчатой проверкой.\n\n• Все права на игровые ассеты, имена персонажей и изображения принадлежат COGNOSPHERE PTE. LTD. и miHoYo Co., Ltd.\n\n• GachaPoint — независимое некоммерческое фанатское приложение, не связанное с HoYoverse и не одобренное правообладателями.</string>
 
     <!-- Express Onboarding -->
     <string name="onboarding_welcome_title">Твой компаньон по гачам</string>
@@ -988,7 +856,6 @@
     <string name="onboarding_notif_time_noon">13:00</string>
     <string name="onboarding_notif_time_evening">18:00</string>
     <string name="onboarding_notif_time_night">21:00</string>
-    <string name="onboarding_notif_time_custom">Своё время</string>
 
     <string name="onboarding_btn_start">Настроить под себя</string>
     <string name="onboarding_btn_next">Далее</string>
@@ -997,17 +864,12 @@
     <string name="onboarding_btn_loading">Подготовка…</string>
     <string name="settings_onboarding_title">Экспресс-онбординг</string>
     <string name="settings_onboarding_desc">Пройти первоначальную настройку заново</string>
-    <string name="sync_status_offline">Нет подключения к сети. Показаны сохранённые данные.</string>
-    <string name="sync_status_error">Не удалось получить обновления. Показаны сохранённые данные.</string>
-    <string name="sync_status_success">Данные успешно обновлены.</string>
-    <string name="sync_status_up_to_date">Данные уже актуальны.</string>
     <string name="sync_offline_notice">Нет подключения к сети. Отображаются сохранённые данные.</string>
     <string name="promocode_menu_redeemed">Отметить как использованный</string>
     <string name="promocode_menu_unredeemed">Снять отметку об использовании</string>
     <string name="promocode_menu_report_expired">Сообщить о неработающем коде</string>
     <string name="promocode_menu_share">Поделиться промокодом</string>
     <string name="promocode_share_template">Промокод для %1$s: %2$s (%3$s)</string>
-    <string name="settings_notif_categories_title">Категории уведомлений</string>
     <string name="settings_notif_subscriptions">Подписки</string>
     <string name="settings_notif_subscriptions_desc">Напоминания о ежедневных бонусах активной 30-дневной карты</string>
     <string name="settings_notif_dailies">Ежедневные задания</string>
@@ -1038,7 +900,6 @@
     <string name="feedback_body_diagnostics_header">Диагностические данные:</string>
     <string name="feedback_section_diagnostics">Диагностика</string>
     <string name="feedback_log_card_desc">Экспортировать лог работы приложения для отчёта об ошибке</string>
-    <string name="feedback_btn_copy_text">Скопировать текст обращения</string>
     <string name="feedback_action_bug_title">Сообщить об ошибке</string>
     <string name="feedback_action_bug_desc">Описать баг и приложить диагностику</string>
     <string name="feedback_action_feature_title">Предложить идею</string>
@@ -1073,7 +934,6 @@
     <string name="batch_rare_drops_label">Выпавшие редкости</string>
     <string name="batch_add_rarity_format">+ %1$s</string>
     <string name="batch_picker_title_format">Выбрать %1$s</string>
-    <string name="batch_custom_name_apply">Добавить</string>
     <string name="batch_position_format">#%1$d</string>
     <string name="batch_summary_total_label">Итого:</string>
     <string name="batch_save_title_format">Добавить %1$s</string>
@@ -1138,7 +998,6 @@
     <string name="import_preview_overlap_warning">В журнале больше ручных записей (%1$d), чем в импорте (%2$d) — при замене они будут удалены</string>
     <string name="import_btn_commit">Импортировать</string>
     <string name="import_success_toast">Импортировано круток: %d</string>
-    <string name="import_file_stub_desc">Импорт и экспорт файлов UIGF / SRGF появится на следующем этапе.</string>
     <string name="import_file_card_title">Импорт из файла</string>
     <string name="import_file_card_desc">Поддерживаются UIGF v2.2–v4.0 для Genshin Impact и ZZZ, а также SRGF v1.0 для Honkai: Star Rail.</string>
     <string name="import_file_btn_pick">Выбрать JSON-файл</string>

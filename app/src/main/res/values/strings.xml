@@ -25,7 +25,6 @@
     <string name="delete_confirm_message">Do you really want to delete this record? This action cannot be undone, and the data will be lost forever.</string>
     <string name="date">Date</string>
     <string name="select_date">Select date</string>
-    <string name="time" translatable="false">:</string>
     <string name="form_load_error">Form load error!</string>
     <string name="developer_card_title">Developer</string>
 
@@ -54,22 +53,13 @@
     <string name="home_action_daily_done">Completed</string>
     <string name="home_action_daily_todo">Check in</string>
     <string name="home_action_sub">Subscription</string>
-    <string name="home_action_sub_claimed">Claimed</string>
     <string name="home_action_sub_claim">Claim</string>
     <string name="home_action_sub_none">No sub</string>
     <string name="home_action_sub_claim_days_format">Claim · %1$d d.</string>
     <string name="home_action_sub_claimed_days_format">Claimed · %1$d d.</string>
-    <string name="home_action_savings">Piggy Bank</string>
-    <string name="home_action_journal">Journal</string>
-    <string name="home_action_journal_desc">Pulls history</string>
     <string name="home_savings_in_currency">Equivalent in currency</string>
     <string name="home_savings_forecast_days">~%1$d d. to goal</string>
-    <string name="home_savings_goal_not_set">Savings goal is not set</string>
-    <string name="home_savings_set_goal_btn">Set goal</string>
     <string name="home_pity_record_hint"> • Tap to record</string>
-    <string name="home_stat_subs_remaining">Sub: %1$d d. left</string>
-    <string name="home_stat_subs_inactive">No active subscription</string>
-    <string name="home_stat_dailies_month">Dailies: %1$d / %2$d</string>
     <string name="home_pity_event">Event Character Banner</string>
     <string name="home_pity_until_5star">Until 5★: %1$d</string>
     <string name="home_pity_guaranteed_badge" formatted="false">100% Guaranteed</string>
@@ -78,7 +68,6 @@
     <string name="home_multi_checkin_hide_inactive">With sub</string>
     <string name="home_multi_checkin_show_all">All games</string>
     <string name="home_multi_checkin_daily_short">Dailies</string>
-    <string name="home_multi_checkin_sub_short">Sub</string>
     <plurals name="home_sub_days_plural">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
@@ -220,9 +209,7 @@
     <string name="scroll_to_top">Scroll to top</string>
     <string name="edit_pull">Edit record</string>
     <string name="hint_input_content">Character/Weapon</string>
-    <string name="select_rare">Select item rarity</string>
     <string name="default_pull_content">Unknown</string>
-    <string name="empty_pulls_list">Wish history is empty</string>
     <string name="empty_journal_title">Wish history is empty</string>
     <string name="empty_journal_desc">Your pulls and pity counter will appear here. Tap a button below to add your first record.</string>
     <string name="empty_journal_add_one">+1 pull</string>
@@ -267,7 +254,6 @@
     <string name="empty_stats_desc_hi3">Record your supply drops in the Journal and track days in the Calendar to see average pity and banner analytics.</string>
     <string name="empty_stats_title_default">Not enough data for statistics</string>
     <string name="empty_stats_desc_default">Record your pulls in the Journal and track days in the Calendar to see 50/50 win rates, average pity, and banner analytics.</string>
-    <string name="empty_stats_btn_go_journal">Open Journal</string>
     <!-- Tracker Empty Sub -->
     <string name="tracker_sub_empty_title">Subscription is not active</string>
     <string name="tracker_sub_empty_desc">Add an active period (30 days) to track daily rewards and countdown to expiration.</string>
@@ -303,12 +289,6 @@
     <string name="pity_status_win">Win</string>
     <string name="pity_status_loss">Loss</string>
     <string name="pity_status_guaranteed">Guaranteed</string>
-    <string name="pity_5star_title">5★ Guarantee</string>
-    <string name="pity_4star_title">4★ Guarantee</string>
-    <string name="pity_s_rank_title">S-Rank Guarantee</string>
-    <string name="pity_a_rank_title">A-Rank Guarantee</string>
-    <string name="pity_status_fifty_fifty">50/50 Chance</string>
-    <string name="pity_status_guaranteed_badge" formatted="false">100% Guaranteed</string>
     <string name="pity_status_fifty_fifty_short" formatted="false">50/50</string>
     <string name="pity_status_guaranteed_short">Guaranteed</string>
     <string name="sticky_pity_counter_format">%1$s %2$d/%3$d</string>
@@ -318,25 +298,14 @@
     <string name="select_all">Select all</string>
     <string name="delete_batch_confirm_title">Delete pulls</string>
     <string name="delete_batch_confirm_message">Do you really want to delete selected records (%d)? This action cannot be undone.</string>
-    <string name="add_one_pull">Add 1 pull</string>
-    <string name="add_ten_pulls">Add 10 pulls</string>
-    <string name="add_five_star">Got 5★</string>
-    <string name="add_four_star">Got 4★</string>
     <string name="plus_one" translatable="false">+1</string>
     <string name="plus_ten" translatable="false">+10</string>
     <string name="minus_one" translatable="false">-1</string>
     <string name="minus_ten" translatable="false">-10</string>
-    <string name="sheet_section_add_wishes">Add Pulls</string>
-    <string name="sheet_section_drops">Rarity Drops</string>
-    <string name="sheet_add_one_desc">+1 to current history</string>
-    <string name="sheet_add_ten_desc">+10 to current history</string>
-    <string name="sheet_add_five_star_desc">Reset 5★ pity counter</string>
-    <string name="sheet_add_four_star_desc">Reset 4★ pity counter</string>
 
     <!-- Piggy Bank Screen -->
     <string name="title_bank">Saved</string>
     <string name="goal_edit_button">Target</string>
-    <string name="add_to_bank">Add</string>
     <string name="savings_target_label">Target goal:</string>
     <string name="savings_current_pulls">Pulls earned</string>
     <string name="savings_current_gems">In currency</string>
@@ -386,7 +355,6 @@
     <string name="savings_clear_auto_success">Auto-savings cleared</string>
 
     <!-- Settings Screen -->
-    <string name="ui_setting_title">Interface</string>
     <string name="ui_settings_language">Language</string>
     <string name="ui_settings_theme">Theme</string>
     <string name="ui_settings_vibration_desc">Haptic feedback on clicks and marks</string>
@@ -403,11 +371,7 @@
     <string name="notifications_settings_time">Notification time</string>
     <string name="time_picker_title">Set reminder time</string>
     <string name="time_picker_save">Done</string>
-    <string name="db_settings_title">Data &amp; Storage</string>
     <string name="db_settings_backup_desc">Save pulls, calendar, subscriptions, and goals to a file (.db)</string>
-    <string name="db_settings_import_desc">Recover data from a database file</string>
-    <string name="db_settings_backup_button">Export</string>
-    <string name="db_settings_import_button">Import</string>
     <string name="db_export_successful">Export successful!</string>
     <string name="db_export_failed">Export failed!</string>
     <string name="db_import">Data import</string>
@@ -420,11 +384,6 @@
     <string name="db_error_incorrect_db_version">Incorrect data base version</string>
     <string name="db_error_invalid_file">The selected file is not a valid SQLite database</string>
     <string name="db_error_missing_tables">Missing app tables</string>
-    <string name="sheet_export_desc">Save database file backup</string>
-    <string name="notifications_name">Notifications</string>
-    <string name="notifications_description">Sends reminders to collect rewards</string>
-    <string name="notifications_title">Reminder!</string>
-    <string name="notifications_text">Don\'t forget to collect your rewards!</string>
 
     <!-- Notification Channels & Reminders -->
     <string name="channel_subscriptions_name">Subscription reminders</string>
@@ -435,23 +394,15 @@
     <string name="channel_events_desc">Notifications about events, banners, and updates</string>
 
     <string name="notification_sub_title">Subscription reminder</string>
-    <string name="notification_sub_text">Don\'t forget to collect your daily subscription rewards!</string>
     <string name="notification_sub_text_game">Don\'t forget to collect your subscription rewards in %s!</string>
     <string name="notification_sub_text_games">Don\'t forget to collect your subscription rewards: %s!</string>
     <string name="notification_dailies_title">Daily tasks</string>
-    <string name="notification_dailies_text">Don\'t forget to complete your daily tasks!</string>
     <string name="notification_dailies_text_game">Don\'t forget to complete your daily tasks in %s!</string>
     <string name="notification_dailies_text_games">Don\'t forget to complete your daily tasks: %s!</string>
 
-    <string name="notification_channels_setting_title">Notification channels</string>
-    <string name="notification_channels_setting_desc">Configure sound, vibration, and importance in system settings</string>
 
     <!-- Games Configuration & Management -->
     <string name="games_settings_title">Games</string>
-    <string name="games_manage_title">Displayed games</string>
-    <string name="games_manage_desc">Hide unused games and smart carousel</string>
-    <string name="games_default_title">Default game</string>
-    <string name="games_default_desc">Opens immediately on application launch</string>
     <string name="games_sheet_title">Game settings</string>
     <string name="games_sheet_desc">Select displayed games and your default startup game</string>
     <string name="games_error_last_one">At least one game must remain active</string>
@@ -472,7 +423,6 @@
     <string name="menu_tiktok_desc">Short videos, guides &amp; tips</string>
     <string name="menu_boosty_title">Support Project</string>
     <string name="menu_boosty_desc">Boosty • Help support app development</string>
-    <string name="menu_boosty_badge">Boosty</string>
     <string name="menu_help_title">Help &amp; FAQ</string>
     <string name="menu_help_desc">Feature guide, gacha mechanics &amp; FAQ</string>
     <string name="menu_savings_title">Savings &amp; Targets</string>
@@ -503,7 +453,6 @@
     <string name="promocode_stream_push_text">Code: %1$s • %2$s</string>
     <string name="promocode_copy">Copy</string>
     <string name="promocode_activate">Activate</string>
-    <string name="promocode_copied">Code copied to clipboard!</string>
     <string name="promocode_status_stream">Stream</string>
     <string name="promocode_status_new">New</string>
     <string name="promocode_status_permanent">Permanent</string>
@@ -520,8 +469,6 @@
     <string name="promocode_restore_title">Restore promo code?</string>
     <string name="promocode_restore_message">Return \"%1$s\" to the active codes list?</string>
     <string name="promocode_restore_confirm">Restore</string>
-    <string name="promocode_menu_report">Mark as expired</string>
-    <string name="promocode_menu_restore">Mark as active</string>
     <string name="a11y_promocode_options">Promo code options</string>
     <string name="promocode_filter_all">All</string>
     <string name="promocode_filter_active">Active</string>
@@ -539,12 +486,6 @@
     <string name="promocode_filter_with_gems_count">With Gems (%1$d)</string>
     <string name="promocode_filter_no_gems">No Gems</string>
     <string name="promocode_filter_no_gems_count">No Gems (%1$d)</string>
-    <string name="promocode_status_stream_expired">Expired (Stream)</string>
-    <string name="promocodes_empty">No promo codes found for this game yet</string>
-    <string name="journal_standard_loss_hint">Standard 5★: 50/50 Loss auto-selected</string>
-    <string name="journal_outcome_auto_win">Outcome: Auto (Won 50/50)</string>
-    <string name="journal_outcome_auto_loss">Outcome: Auto (Lost 50/50)</string>
-    <string name="journal_outcome_auto_guaranteed">Outcome: Auto (Guaranteed)</string>
     <string name="journal_select_drop_chip">Select character or item</string>
     <string name="journal_custom_name">Edit name</string>
     <string name="batch_picker_search_hint">Search or custom name...</string>
@@ -559,9 +500,6 @@
     <string name="journal_banners_dialog_title">Select banner</string>
     <string name="journal_catalog_matched">In catalog: %1$s</string>
     <string name="journal_custom_name_hint">Custom name (not in catalog)</string>
-    <string name="journal_chips_featured">Banner</string>
-    <string name="journal_chips_standard">Standard</string>
-    <string name="journal_chips_trash">Common 3★</string>
     <string name="banner_phase_format">Phase %d</string>
     <string name="patch_format">Patch %s</string>
 
@@ -588,7 +526,6 @@
     <string name="drop_type_weapon">Weapon</string>
     <string name="banners_title">Banners &amp; Chronicle</string>
     <string name="banners_tab_schedule">Schedule</string>
-    <string name="banners_tab_weapons">Weapons</string>
     <string name="banners_tab_reruns">Rerun Tracker</string>
     <string name="banner_type_weapon">Weapon</string>
     <string name="banners_status_current">Current</string>
@@ -603,13 +540,11 @@
     <string name="banners_search_hint">Search character or version...</string>
     <string name="search_no_results_title">No results found</string>
     <string name="search_no_results_desc">Try checking your spelling or use another search query</string>
-    <string name="search_clear">Clear search</string>
     <string name="a11y_btn_clear_search">Clear search query</string>
     <string name="a11y_btn_search">Search</string>
     <string name="a11y_btn_close_search">Close search</string>
     <string name="a11y_btn_select_banner">Select banner</string>
     <string name="a11y_btn_import_export">Import and export</string>
-    <string name="journal_import_export_coming_soon">Import and export coming soon</string>
     <string name="a11y_btn_filter">Filters</string>
 
     <string name="banners_filter_section_type">Banner type</string>
@@ -623,7 +558,6 @@
     <string name="banners_rerun_filter_overdue">&gt; 180 days</string>
     <string name="banners_rerun_filter_never">Never</string>
 
-    <string name="journal_filter_all">All</string>
     <string name="journal_filter_5star">5★</string>
     <string name="journal_filter_4star">4★</string>
     <string name="journal_filter_3star">3★</string>
@@ -652,7 +586,6 @@
     <string name="menu_settings_desc">Notifications, themes and backups</string>
     <string name="menu_feedback_desc">Report a bug or suggest a feature</string>
     <string name="menu_about_desc">Version, open source and contacts</string>
-    <string name="menu_feature_in_dev">This feature is currently under development!</string>
 
     <!-- About Screen -->
     <string name="about_version_badge" translatable="false">v0.3.4 • Offline &amp; Open Source</string>
@@ -711,10 +644,6 @@
     <string name="feedback_google_form_title">Google Form</string>
     <string name="feedback_google_form_desc">Open feedback questionnaire in browser</string>
     <string name="feedback_section_form">Send Feedback</string>
-    <string name="feedback_type_label">Category</string>
-    <string name="feedback_type_bug">Bug report</string>
-    <string name="feedback_type_feature">Feature request</string>
-    <string name="feedback_type_review">Review</string>
     <string name="feedback_rating_label">Your rating</string>
     <string name="feedback_subject_hint_bug">Subject (brief summary of bug)</string>
     <string name="feedback_subject_hint_feature">Subject (brief summary of idea)</string>
@@ -727,8 +656,6 @@
     <string name="feedback_device_info_desc">Device model, Android version, and app version</string>
     <string name="feedback_device_info_format">Device: %1$s\nOS: Android %2$s (API %3$d)\nVersion: %4$s</string>
     <string name="feedback_btn_send_email">Send via Email</string>
-    <string name="feedback_btn_send_github">Create GitHub Issue</string>
-    <string name="feedback_btn_copy_telegram">Copy for Telegram</string>
     <string name="feedback_error_empty_message">Please enter a message</string>
     <string name="feedback_copied_toast">Feedback text copied to clipboard</string>
     <string name="feedback_email_chooser_title">Send feedback via…</string>
@@ -756,8 +683,6 @@
     <string name="a11y_btn_close">Close</string>
     <string name="a11y_btn_github">Open GitHub repository</string>
     <string name="a11y_btn_telegram">Open Telegram channel</string>
-    <string name="a11y_btn_share">Share statistics report</string>
-    <string name="a11y_btn_refresh">Refresh data</string>
     <string name="a11y_currency_icon">Game currency</string>
     <string name="a11y_pull_icon">Pulls</string>
     <string name="a11y_subscription_icon">Subscription</string>
@@ -768,16 +693,9 @@
     <string name="stat_share_button">Share report</string>
     <string name="stat_share_subtitle">Your offline gacha companion</string>
     <string name="stat_share_chooser_title">Share statistics report via…</string>
-    <string name="stat_share_sheet_title">Export Report</string>
-    <string name="stat_share_sheet_send">Share</string>
-    <string name="stat_share_sheet_send_desc">Send via messaging or social apps</string>
-    <string name="stat_share_sheet_save">Save to Gallery</string>
-    <string name="stat_share_sheet_save_desc">Save image to device storage</string>
     <string name="stat_report_saved_success">Card saved to gallery</string>
     <string name="stat_share_permission_denied">Storage permission is required to save the report to gallery</string>
-    <string name="stat_section_pulls_title">Pulls &amp; Rarity</string>
     <string name="stat_card_total_pulls">Total Pulls</string>
-    <string name="stat_card_currency_spent">Currency Spent</string>
     <string name="stat_avg_pity_label">Average 5★ Pity</string>
     <string name="stat_section_banners_title">Pulls by Banner</string>
     <string name="stat_subs_purchased">Total passes</string>
@@ -795,13 +713,8 @@
     <string name="stat_source_subs">Subscriptions</string>
     <string name="stat_source_dailies">Dailies</string>
     <string name="stat_total_value_title">Total Tracked Wealth</string>
-    <string name="stat_total_value_desc">Sum of spent pulls and active savings</string>
-    <string name="stat_empty_pulls">No pulls recorded yet</string>
-    <string name="stat_badge_legendary_title">Legendary %s</string>
-    <string name="stat_badge_epic_title">Epic %s</string>
     <string name="stat_avg_pity_rank_label">Average %s Pity</string>
     <string name="stat_pity_distribution_title">%s Pity Distribution</string>
-    <string name="stat_items_unit">pcs</string>
     <plurals name="stat_pulls_plural">
         <item quantity="one">%d pull</item>
         <item quantity="other">%d pulls</item>
@@ -814,10 +727,6 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
-    <plurals name="stat_copies_plural">
-        <item quantity="one">%d copy</item>
-        <item quantity="other">%d copies</item>
-    </plurals>
     <plurals name="stat_subs_plural">
         <item quantity="one">%d pass</item>
         <item quantity="other">%d passes</item>
@@ -828,8 +737,6 @@
     <string name="stat_pity_min_max">Min: %1$d · Max: %2$d</string>
     <string name="stat_total_rank_label">Total %s</string>
     <string name="stat_rank_freq_fmt">1 every ~%.0f pulls</string>
-    <string name="stat_streak_win_fmt">%dW streak</string>
-    <string name="stat_streak_loss_fmt">%dL streak</string>
     <string name="stat_winrate_5050_label">50/50 Win Rate</string>
     <string name="stat_winrate_counts_streak">%1$s · %2$s streak</string>
     <string name="stat_banner_short_event">Event</string>
@@ -839,7 +746,6 @@
     <string name="stat_banner_short_beginner">Beginner</string>
     <string name="stat_banner_short_bangboo">Bangboo</string>
     <string name="stat_banner_short_special">Special</string>
-    <string name="stat_drop_pill_fmt">%1$s %2$s (%3$.1f%%)</string>
     <string name="stat_luck_assessment_title">Luck Assessment</string>
     <string name="stat_luck_tier_godlike">Godlike Luck</string>
     <string name="stat_luck_tier_lucky">Above Average</string>
@@ -859,7 +765,6 @@
     <string name="stat_record_most_freq_4">Favorite %s</string>
     <string name="stat_record_count_badge">×%d</string>
     <string name="stat_record_best_streak_label">Best 50/50 streak</string>
-    <string name="stat_record_best_streak">Best 50/50 streak: %s</string>
     <plurals name="stat_streak_wins_plural">
         <item quantity="one">%d win in a row</item>
         <item quantity="other">%d wins in a row</item>
@@ -894,8 +799,6 @@
     <string name="stat_share_btn_send">Share</string>
     <string name="stat_share_records_label">Records</string>
     <string name="stat_share_economy_saved_fmt">Saved: %1$d / %2$d</string>
-    <string name="move_up">Move up</string>
-    <string name="move_down">Move down</string>
 
     <!-- Future date warning -->
     <string name="future_date_warning_title">Future Date</string>
@@ -912,71 +815,35 @@
     <string name="help_kb_desc">Detailed guides, search, and troubleshooting on the website</string>
     <string name="help_section_features">App Basics</string>
     <string name="help_section_mechanics">Gacha Mechanics</string>
-    <string name="help_section_faq">Frequently Asked Questions (FAQ)</string>
 
     <string name="help_feature_pulls_title">Logging Pulls &amp; Drops</string>
-    <string name="help_feature_pulls_summary">Adding 1 or 10 pulls and recording 4★ and 5★</string>
     <string name="help_feature_pulls_detail">• In the Pulls Journal, tap the floating «+» button to open the action sheet:\n— «Add 1 pull» or «Add 10 pulls» — quickly increment the counter toward pity. When logging a 10-pull batch, you can mark if a 4★ or 5★ dropped.\n— «Record 5★» and «Record 4★» — log a specific character or weapon. For 5★, specify the pity status (win 50/50, loss, or guaranteed), and the banner counter automatically resets.\n\n• If the journal is empty, «+1» and «+10» shortcut buttons appear directly in the center of the screen.</string>
 
-    <string name="help_feature_widgets_title">Modular Home Screen Widgets</string>
-    <string name="help_feature_widgets_summary">Hide widgets and change their layout order</string>
-    <string name="help_feature_widgets_detail">• The home screen consists of independent widgets: «Quick Actions», «Savings Overview», «Monthly Statistics», and «Pity &amp; Banners».\n\n• Tap «Customize widgets» on the home screen or open «Settings» → «Interface» → «Customize widgets».\n\n• Toggle visibility of widgets you don\'t need, and drag the reorder handles to arrange them to your liking.</string>
 
     <string name="help_feature_calendar_title">Tracking Subscriptions &amp; Dailies</string>
-    <string name="help_feature_calendar_summary">Two tracking modes and multi-date selection</string>
     <string name="help_feature_calendar_detail">• The Calendar supports two independent modes (toggled via top cards): «Subscription» (Welkin, Express, Inter-Knot) and «Dailies» (daily commissions).\n\n• Quick check-in: select a day and tap the bottom action button.\n\n• Multi-select mode: long-press any date to activate multi-select. Pick any days (or tap «Select all») and use the bottom bar to «Mark» or «Unmark».\n\n• If dates in the future are selected, a confirmation dialog appears to prevent accidental check-ins.</string>
 
-    <string name="help_feature_backup_title">Backup &amp; Data Migration</string>
-    <string name="help_feature_backup_summary">Local database export and restoration</string>
-    <string name="help_feature_backup_detail">• The app operates entirely offline and stores all records in a local SQLite database.\n\n• To transfer data to another phone or safeguard your logs, go to «Settings» → «Data» → «Import». Save your database file (.db) to storage or cloud.\n\n• On a new device, tap «Export» and choose your saved .db file — all pulls history, calendar entries, and savings will be restored.</string>
 
     <string name="help_mech_pity_title">Soft &amp; Hard Pity</string>
-    <string name="help_mech_pity_summary">Base rates and probability ramp-up thresholds</string>
     <string name="help_mech_pity_detail" formatted="false">• Base drop rate for a 5★ item is 0.6%.\n\n• «Soft Pity»: starting at pull 74 in Genshin Impact and Honkai: Star Rail (pull 73 in Zenless Zone Zero), the chance to get a 5★ spikes drastically with each pull (up to ~32% per pull).\n\n• «Hard Pity»: reached at pull 90, guaranteeing a 5★. In practice, the vast majority of players obtain a 5★ around pulls 75–81. That is why the Piggy Bank uses 77 pulls as its standard 1x Pity calculation.</string>
 
     <string name="help_mech_5050_title">50/50 Rule &amp; Guarantee Carryover</string>
-    <string name="help_mech_5050_summary">Featured character chance and pity inheritance</string>
     <string name="help_mech_5050_detail" formatted="false">• The first 5★ drop on a featured banner has a 50% chance of being the rate-up character and 50% of being a standard character.\n\n• Losing the 50/50 guarantees that your next 5★ will be the 100% featured character.\n\n• Pull counts and guarantee status carry over seamlessly between banner rotations of the same type.</string>
 
     <string name="help_mech_weapon_title">Weapon Banner Mechanics</string>
-    <string name="help_mech_weapon_summary">Fate points in Genshin, 75/25 in HSR &amp; ZZZ</string>
     <string name="help_mech_weapon_detail" formatted="false">• Genshin Impact: Hard pity is 80 (soft starts at 63). The Epitomized Path guarantees the chosen weapon with 1 Fate Point. Important: pull counts carry over across banners, but accumulated Fate Points reset when the banner rotates!\n\n• Honkai: Star Rail: Light Cone banner has a 75/25 rate (80 hard pity, soft at 65), with no expiring Fate Points.\n\n• Zenless Zone Zero: W-Engine banner also uses the 75/25 rule with hard pity at 80 pulls.</string>
 
-    <string name="help_mech_radiance_title">Capturing Radiance (Genshin Impact)</string>
-    <string name="help_mech_radiance_summary">Bad luck protection in Genshin Impact 5.0+</string>
-    <string name="help_mech_radiance_detail">• From version 5.0 onward, Genshin Impact includes «Capturing Radiance» (indicated by a special animation on the banner).\n\n• When a 50/50 loss would occur, an additional background check may flip the result into a featured character win, lifting the overall effective 50/50 winrate to around 55%.</string>
 
-    <string name="help_mech_hi3_title">Honkai Impact 3rd Mechanics</string>
-    <string name="help_mech_hi3_summary">No 50/50, 90 Battlesuit &amp; 60 Equipment pity</string>
-    <string name="help_mech_hi3_detail" formatted="false">• Battlesuit Supply: Guaranteed S-Rank Valkyrie at 90 drops (soft pity starts at ~75). There is NO 50/50 mechanic — when an S-rank drops, you are 100% guaranteed to receive the featured Valkyrie!\n\n• Equipment Supply: Hard pity is 60 drops for the featured weapon (soft pity at ~45) with guaranteed 4★ equipment every 10 drops.\n\n• Supply Cost: 1 supply drop costs 280 Crystals (10 drops = 2800 Crystals).\n\n• Monthly Card: Gives 60 Crystals daily (for 30 days), and Daily Duty gives 40 Crystals daily (at 150 Duty points).</string>
 
     <string name="help_faq_savings_title">Savings Calculation Formula</string>
-    <string name="help_faq_savings_summary">Balance from three sources and pity presets (1x, 2x, 6x)</string>
     <string name="help_faq_savings_detail">• Total Piggy Bank savings are composed of three sources:\n1) Manually added pulls and currency (gems/jades/polychromes convert at a 160:1 ratio, with remainder currency displayed separately).\n2) Savings from active subscriptions (recorded automatically via Calendar claims).\n3) Savings from daily commissions (synced from Calendar: completed dailies credit currency into savings).\n\n• When deducting pulls, the app deducts from manual first, then subscriptions, then dailies.\n\n• Savings Target can be set manually or via quick presets in the card menu:\n— «1 Pity» (+77 pulls) — estimated average pulls needed for a 5★.\n— «2 Pities» (+154 pulls) — guaranteed character acquisition accounting for a possible 50/50 loss.\n— «6 Pities» (+462 pulls) — target for maximum constellations / eidolons (C6/E6).</string>
 
-    <string name="help_faq_stats_title">Average Pity &amp; 50/50 Winrate Formula</string>
-    <string name="help_faq_stats_summary">Pure luck statistics without distortion from guarantees</string>
-    <string name="help_faq_stats_detail" formatted="false">• Average Pity: total pulls spent on all 5★ divided by the total number of 5★ obtained across banner history. Best (minimum) and worst (maximum) pity counts are also displayed.\n\n• 50/50 Winrate: calculated strictly as:\n(50/50 Wins) / (50/50 Wins + 50/50 Losses) × 100%.\n\n• Guaranteed 5★ drops (obtained after a loss) are excluded from this formula so that the winrate genuinely measures your personal luck rather than inflating the percentage.</string>
 
-    <string name="help_faq_privacy_title">Offline Storage &amp; Data Security</string>
-    <string name="help_faq_privacy_summary">Local database without servers or account linking</string>
-    <string name="help_faq_privacy_detail">• GachaPoint works completely offline with no network connections or telemetry.\n\n• No game accounts or credentials are required. All records stay solely on your phone.\n\n• Remember to periodically export a backup in Settings to safeguard your history.</string>
 
-    <string name="help_feature_promocodes_title">Promo Codes &amp; Rewards</string>
-    <string name="help_feature_promocodes_summary">Auto-sync, stream codes, and quick copy</string>
-    <string name="help_feature_promocodes_detail">• GachaPoint automatically syncs active promo codes from the open GachaPoint-Data repository.\n\n• Stream codes: temporary codes announced during official version update livestreams are marked with a purple «Stream» badge and expire within ~28 hours.\n\n• Tap a promo code to copy it to clipboard, or tap the external link icon to jump directly to the official redemption site.\n\n• Three-dots menu: mark codes as redeemed or expired, or share them with friends.</string>
 
-    <string name="help_feature_banners_title">Banners &amp; Chronicle Schedule</string>
-    <string name="help_feature_banners_summary">Phases, countdown timers, and rerun analytics</string>
-    <string name="help_feature_banners_detail">• Schedule tab: displays active, upcoming, and completed event banners across all supported games with exact countdown timers.\n\n• Rerun Tracker: helps you calculate how many days have elapsed since a character\'s last banner to better predict upcoming reruns.\n\n• Tapping a banner card opens the list of 5★ and 4★ featured characters and weapons.</string>
 
-    <string name="help_faq_sources_title">Data Sources &amp; Fan Disclaimer</string>
-    <string name="help_faq_sources_summary">Official announcements, HoYoWiki, verified data hub, and fan status</string>
-    <string name="help_faq_sources_detail">• Promo codes, banner schedules, and item catalog entries are synchronized via the open GachaPoint-Data repository using official HoYoverse, HoYoLAB, and HoYoWiki sources with multi-stage verification.\n\n• All game assets, character names, and icons are copyright of COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd.\n\n• GachaPoint is an independent, non-commercial fan application and is not affiliated with or endorsed by HoYoverse.</string>
 
     <!-- URLs -->
-    <string name="github_url" translatable="false">https://github.com/GachaPoint/GachaPoint</string>
-    <string name="data_repo_url" translatable="false">https://github.com/GachaPoint/GachaPoint-Data</string>
     <string name="tiktok_url" translatable="false">https://www.tiktok.com/@gachapoint_official</string>
     <string name="boosty_url" translatable="false">https://boosty.to/menshovanton</string>
     <string name="boosty_donate_url" translatable="false">https://boosty.to/menshovanton/donate</string>
@@ -1031,7 +898,6 @@
     <string name="onboarding_notif_time_noon">13:00</string>
     <string name="onboarding_notif_time_evening">18:00</string>
     <string name="onboarding_notif_time_night">21:00</string>
-    <string name="onboarding_notif_time_custom">Custom</string>
 
     <string name="onboarding_btn_start">Get Started</string>
     <string name="onboarding_btn_next">Next</string>
@@ -1040,17 +906,12 @@
     <string name="onboarding_btn_loading">Preparing…</string>
     <string name="settings_onboarding_title">Express Onboarding</string>
     <string name="settings_onboarding_desc">Re-run the initial app setup</string>
-    <string name="sync_status_offline">No internet connection. Displaying cached data.</string>
-    <string name="sync_status_error">Failed to fetch updates. Displaying cached data.</string>
-    <string name="sync_status_success">Data updated successfully.</string>
-    <string name="sync_status_up_to_date">Data is already up to date.</string>
     <string name="sync_offline_notice">No internet connection. Displaying saved cached data.</string>
     <string name="promocode_menu_redeemed">Mark as redeemed</string>
     <string name="promocode_menu_unredeemed">Mark as unredeemed</string>
     <string name="promocode_menu_report_expired">Report as expired</string>
     <string name="promocode_menu_share">Share promo code</string>
     <string name="promocode_share_template">Promo code for %1$s: %2$s (%3$s)</string>
-    <string name="settings_notif_categories_title">Notification Categories</string>
     <string name="settings_notif_subscriptions">Subscriptions</string>
     <string name="settings_notif_subscriptions_desc">Reminders about active 30-day card bonuses</string>
     <string name="settings_notif_dailies">Daily Quests</string>
@@ -1077,7 +938,6 @@
     <string name="feedback_body_diagnostics_header">Diagnostics:</string>
     <string name="feedback_section_diagnostics">Diagnostics</string>
     <string name="feedback_log_card_desc">Export app logs for bug reports</string>
-    <string name="feedback_btn_copy_text">Copy feedback text</string>
     <string name="feedback_action_bug_title">Report a bug</string>
     <string name="feedback_action_bug_desc">Describe an issue and attach diagnostics</string>
     <string name="feedback_action_feature_title">Suggest an idea</string>
@@ -1113,7 +973,6 @@
     <string name="batch_rare_drops_label">Dropped rarities</string>
     <string name="batch_add_rarity_format">+ %1$s</string>
     <string name="batch_picker_title_format">Select %1$s</string>
-    <string name="batch_custom_name_apply">Add</string>
     <string name="batch_position_format">#%1$d</string>
     <string name="batch_summary_total_label">Total:</string>
     <string name="batch_save_title_format">Add %1$s</string>
@@ -1176,7 +1035,6 @@
     <string name="import_preview_overlap_warning">There are more manual entries in the journal (%1$d) than in the import (%2$d) — replacing will delete them</string>
     <string name="import_btn_commit">Import</string>
     <string name="import_success_toast">Imported pulls: %d</string>
-    <string name="import_file_stub_desc">UIGF / SRGF file import and export will be available in the next step.</string>
     <string name="import_file_card_title">Import from File</string>
     <string name="import_file_card_desc">Supports UIGF v2.2–v4.0 for Genshin Impact and ZZZ, and SRGF v1.0 for Honkai: Star Rail.</string>
     <string name="import_file_btn_pick">Choose JSON File</string>

@@ -69,11 +69,6 @@ public class UigfSrgfParser {
         public List<WishMergeEngine.ImportedPull> getPulls() {
             return pulls;
         }
-
-        @NonNull
-        public String getFormatName() {
-            return formatName;
-        }
     }
 
     @Nullable

@@ -7,8 +7,6 @@
     <dimen name="screen_content_max_width">720dp</dimen>
 
     <!-- Card & Widget Dimensions -->
-    <dimen name="header_margin_bottom">24dp</dimen>
-    <dimen name="card_spacing_vertical">16dp</dimen>
     <dimen name="card_corner_radius">20dp</dimen>
     <dimen name="card_corner_radius_large">24dp</dimen>
     <dimen name="card_margin_horizontal">24dp</dimen>
@@ -37,8 +35,4 @@
     <!-- Unified Typography Hierarchy on Tablets -->
     <dimen name="text_size_screen_title">30sp</dimen>
     <dimen name="text_size_section_title">20sp</dimen>
-    <dimen name="text_size_card_title">18sp</dimen>
-    <dimen name="text_size_body">15sp</dimen>
-    <dimen name="text_size_caption">13sp</dimen>
-    <dimen name="text_size_stat_large">32sp</dimen>
 </resources>

@@ -2279,41 +2279,6 @@ public class JournalView extends Fragment {
         }
     }
 
-    private boolean isItemFeatured(CatalogItem item, List<String> featuredNames) {
-        if (item == null || featuredNames == null || featuredNames.isEmpty()) return false;
-        for (String feat : featuredNames) {
-            if (feat == null) continue;
-            String cleanFeat = CatalogRepository.cleanKey(feat);
-            if (cleanFeat.isEmpty()) continue;
-            if (cleanFeat.equals(CatalogRepository.cleanKey(item.getName()))
-                    || cleanFeat.equals(CatalogRepository.cleanKey(item.getNameRu()))
-                    || cleanFeat.equals(CatalogRepository.cleanKey(item.getNameEn()))) {
-                return true;
-            }
-            for (String alias : item.getAliases()) {
-                if (cleanFeat.equals(CatalogRepository.cleanKey(alias))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private boolean matchesCatalogQuery(CatalogItem item, String queryClean) {
-        if (item == null || queryClean == null || queryClean.isEmpty()) return true;
-        if (CatalogRepository.cleanKey(item.getName()).contains(queryClean)
-                || CatalogRepository.cleanKey(item.getNameRu()).contains(queryClean)
-                || CatalogRepository.cleanKey(item.getNameEn()).contains(queryClean)) {
-            return true;
-        }
-        for (String alias : item.getAliases()) {
-            if (CatalogRepository.cleanKey(alias).contains(queryClean)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private List<String> getTrashDropPresets(GameType gameType) {
         List<String> list = new ArrayList<>();
         list.add(getString(R.string.default_pull_content));

@@ -11,9 +11,6 @@ import ru.menshovanton.gachapoint.data.db.entities.GameEntity;
 @Dao
 public interface GameDao {
 
-    @Query("SELECT * FROM games ORDER BY id ASC")
-    List<GameEntity> getAllGames();
-
     @Query("SELECT * FROM games WHERE id = :id LIMIT 1")
     GameEntity getGameById(int id);
 

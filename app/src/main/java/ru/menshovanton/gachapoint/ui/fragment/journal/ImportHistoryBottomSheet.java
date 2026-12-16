@@ -209,7 +209,7 @@ public class ImportHistoryBottomSheet {
         tvTabUrl = dialogView.findViewById(R.id.tv_import_tab_url);
         tvTabFile = dialogView.findViewById(R.id.tv_import_tab_file);
         llUrlContainer = dialogView.findViewById(R.id.ll_import_url_container);
-        llFileContainer = dialogView.findViewById(R.id.ll_import_file_stub);
+        llFileContainer = dialogView.findViewById(R.id.ll_import_file_container);
 
         llStateInput = dialogView.findViewById(R.id.ll_import_state_input);
         llStateProgress = dialogView.findViewById(R.id.ll_import_state_progress);

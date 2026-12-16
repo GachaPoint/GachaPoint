@@ -22,22 +22,8 @@ public class Preferences {
     public static final String ALARM_MINUTES = "Alarm Minutes";
     public static final String ALLOW_NOTIFICATIONS = "Enable notifications";
 
-    public static final String CALENDAR_SIZE = "Calendar size";
-    public static final String SUB_TYPE = "Selected sub type";
-
     public static final String ENABLED_GAMES = "enabled_games";
     public static final String DEFAULT_GAME = "default_game";
-
-    public static final String PIGGY_BANK_TARGET_GENSHIN = "Piggy Bank target Genshin Impact";
-    public static final String PIGGY_BANK_MANUAL_PROGRESS_GENSHIN = "Piggy Bank manual progress Genshin Impact";
-    public static final String PIGGY_BANK_SUBS_PROGRESS_GENSHIN = "Piggy Bank subs progress Genshin Impact";
-    public static final String PIGGY_BANK_DAILIES_PROGRESS_GENSHIN = "Piggy Bank dailies progress Genshin Impact";
-
-    private static final String PREFIX_PIGGY_TARGET = "Piggy Bank target ";
-    private static final String PREFIX_PIGGY_MANUAL = "Piggy Bank manual progress ";
-    private static final String PREFIX_PIGGY_SUBS = "Piggy Bank subs progress ";
-    private static final String PREFIX_PIGGY_DAILIES = "Piggy Bank dailies progress ";
-    private static final String SUFFIX_NEED_MIGRATION = " need migration";
 
     public static final String HOME_WIDGETS_CONFIG = "home_widgets_config";
     public static final String DEFAULT_HOME_WIDGETS =
@@ -165,40 +151,16 @@ public class Preferences {
         return getIntPreference(getPiggyBankTargetKey(gameType));
     }
 
-    public void savePiggyBankTarget(GameType gameType, int value) {
-        saveIntPreference(getPiggyBankTargetKey(gameType), value);
-    }
-
     public int getPiggyBankManualProgress(GameType gameType) {
         return getIntPreference(getPiggyBankManualProgressKey(gameType));
-    }
-
-    public void savePiggyBankManualProgress(GameType gameType, int value) {
-        saveIntPreference(getPiggyBankManualProgressKey(gameType), value);
     }
 
     public int getPiggyBankSubsProgress(GameType gameType) {
         return getIntPreference(getPiggyBankSubsProgressKey(gameType));
     }
 
-    public void savePiggyBankSubsProgress(GameType gameType, int value) {
-        saveIntPreference(getPiggyBankSubsProgressKey(gameType), value);
-    }
-
     public int getPiggyBankDailiesProgress(GameType gameType) {
         return getIntPreference(getPiggyBankDailiesProgressKey(gameType));
-    }
-
-    public void savePiggyBankDailiesProgress(GameType gameType, int value) {
-        saveIntPreference(getPiggyBankDailiesProgressKey(gameType), value);
-    }
-
-    public boolean getNeedMigration(GameType gameType) {
-        return getBooleanPreference(getNeedMigrationKey(gameType));
-    }
-
-    public void saveNeedMigration(GameType gameType, boolean value) {
-        saveBooleanPreference(getNeedMigrationKey(gameType), value);
     }
 
     public void saveIntPreference(String key, int value) {
@@ -228,12 +190,6 @@ public class Preferences {
         SharedPreferences.Editor editor = settings.edit();
         editor.putBoolean(key, value);
         editor.apply();
-    }
-
-    public boolean saveBooleanPreferenceSync(String key, boolean value) {
-        return settings.edit()
-                .putBoolean(key, value)
-                .commit();
     }
 
     public boolean getBooleanPreference(String key) {
@@ -283,19 +239,9 @@ public class Preferences {
         return settings.getInt(PREFIX_PIGGY_SPENT_SUBS + game.name(), 0);
     }
 
-    public void savePiggyBankSpentSubs(GameType game, int spent) {
-        if (game == null) return;
-        settings.edit().putInt(PREFIX_PIGGY_SPENT_SUBS + game.name(), Math.max(0, spent)).apply();
-    }
-
     public int getPiggyBankSpentDailies(GameType game) {
         if (game == null) return 0;
         return settings.getInt(PREFIX_PIGGY_SPENT_DAILIES + game.name(), 0);
-    }
-
-    public void savePiggyBankSpentDailies(GameType game, int spent) {
-        if (game == null) return;
-        settings.edit().putInt(PREFIX_PIGGY_SPENT_DAILIES + game.name(), Math.max(0, spent)).apply();
     }
 
     public int getPiggyBankSpentSubsGems(GameType game) {

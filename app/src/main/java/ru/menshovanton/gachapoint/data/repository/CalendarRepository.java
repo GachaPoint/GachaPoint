@@ -282,10 +282,6 @@ public class CalendarRepository {
         addSubscription(gameType, 1, LocalDate.now(), callback);
     }
 
-    public void addSubscriptionFromDate(GameType gameType, LocalDate startDate, DatabaseRepository.Callback<Boolean> callback) {
-        addSubscription(gameType, 1, startDate, callback);
-    }
-
     public void addSubscription(GameType gameType, int countToAdd, LocalDate startDate, DatabaseRepository.Callback<Boolean> callback) {
         if (countToAdd <= 0 || gameType == null) {
             if (callback != null) callback.onResult(false);
@@ -436,12 +432,6 @@ public class CalendarRepository {
     public void getDayStatus(int year, int dayOfYear, GameType gameType, DatabaseRepository.Callback<Integer> callback) {
         getDay(year, dayOfYear, gameType, date -> {
             if (callback != null) callback.onResult(date != null ? date.status : DayState.STATUS_MISSED);
-        });
-    }
-
-    public void getDayDailyStatus(int year, int dayOfYear, GameType gameType, DatabaseRepository.Callback<Integer> callback) {
-        getDay(year, dayOfYear, gameType, date -> {
-            if (callback != null) callback.onResult(date != null ? date.dailyStatus : 0);
         });
     }
 
@@ -676,13 +666,6 @@ public class CalendarRepository {
                 }
             }
             if (callback != null) callback.onResult(0);
-        });
-    }
-
-    public void setDaySubDaysRemaining(int year, int dayOfYear, GameType gameType, int value, Runnable onComplete) {
-        calendar.getDay(year, dayOfYear, gameType, date -> {
-            int status = date != null ? date.status : DayState.STATUS_MISSED;
-            calendar.updateDay(year, dayOfYear, gameType, status, value, onComplete);
         });
     }
 

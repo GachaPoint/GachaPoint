@@ -48,10 +48,6 @@ public class Calendar {
         });
     }
 
-    public void clearCache() {
-        initializedYears.clear();
-    }
-
     private void generateAndSaveYear(int year, Runnable onComplete) {
         boolean isLeap = LocalDate.of(year, 1, 1).isLeapYear();
         int daysInYear = isLeap ? 366 : 365;

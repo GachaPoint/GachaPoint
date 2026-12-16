@@ -12,7 +12,6 @@ import java.util.concurrent.Callable;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.entities.CalendarEntity;
 import ru.menshovanton.gachapoint.data.db.entities.CalendarGameStatusEntity;
-import ru.menshovanton.gachapoint.data.db.entities.GameEntity;
 import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.data.db.entities.SavingsEntity;
 import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
@@ -437,14 +436,6 @@ public class DatabaseRepository {
         }, callback, null);
     }
 
-    public void cleanupOldSubscriptions(GameType gameType, int keepId, Runnable onComplete) {
-        executeAsyncSafe(() -> {
-            if (gameType != null) {
-                getDb().subscriptionDao().cleanupOldSubscriptionsForGame(gameType.getCode(), keepId);
-            }
-        }, onComplete);
-    }
-
     public void getSubscriptionsCountForGame(GameType gameType, Callback<Integer> callback) {
         queryAsyncSafe(() -> {
             int code = gameType != null ? gameType.getCode() : GameType.GENSHIN.getCode();
@@ -478,16 +469,8 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> getDb().subscriptionDao().delete(entity), onComplete);
     }
 
-    public void deleteSubscriptionById(int id, Runnable onComplete) {
-        executeAsyncSafe(() -> getDb().subscriptionDao().deleteById(id), onComplete);
-    }
-
     public void syncGames(Runnable onComplete) {
         executeAsyncSafe(() -> getDb().syncGames(), onComplete);
-    }
-
-    public void getAllGames(Callback<List<GameEntity>> callback) {
-        queryAsyncSafe(() -> getDb().gameDao().getAllGames(), callback, Collections.emptyList());
     }
 
     public void getCompletedDailiesCount(GameType gameType, Callback<Integer> callback) {

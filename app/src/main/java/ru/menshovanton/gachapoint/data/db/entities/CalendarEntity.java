@@ -5,8 +5,6 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.Index;
 
-import ru.menshovanton.gachapoint.domain.models.Date;
-
 @Entity(
         tableName = "calendar",
         primaryKeys = {"year", "day_of_year"},
@@ -41,9 +39,5 @@ public class CalendarEntity {
         this.dayOfWeek = dayOfWeek;
         this.month = month;
         this.year = year;
-    }
-
-    public Date toDateModel(int status, int subDaysRemaining) {
-        return new Date(day, dayOfYear, dayOfWeek, status, subDaysRemaining, month, year);
     }
 }

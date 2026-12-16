@@ -682,7 +682,7 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/ll_import_file_stub"
+                android:id="@+id/ll_import_file_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"

@@ -262,8 +262,8 @@ public class DataContractTest {
 
     @Test
     public void syncConfigValidatesCodesAndPaths() {
-        assertFalse(DataSyncConfig.isValidCode("ABC123"));
-        assertTrue(DataSyncConfig.isValidCode("bad code"));
+        assertTrue(DataSyncConfig.isValidCode("ABC123"));
+        assertFalse(DataSyncConfig.isValidCode("bad code"));
         assertEquals("ABC123", DataSyncConfig.sanitizeCode(" abc123 "));
         assertNull(DataSyncConfig.getOfficialRedeemUrl(GameType.GENSHIN, "bad code"));
         assertTrue(Objects.requireNonNull(DataSyncConfig.getOfficialRedeemUrl(GameType.GENSHIN, "ABC123")).contains("code=ABC123"));

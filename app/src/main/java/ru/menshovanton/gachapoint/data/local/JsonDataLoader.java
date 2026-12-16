@@ -104,11 +104,6 @@ public final class JsonDataLoader {
                         && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
     }
 
-    public static long getLastSuccessfulUpdateTime(@NonNull Context context, @NonNull String cacheFileName) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        return prefs.getLong("last_success_" + cacheFileName, 0L);
-    }
-
     @NonNull
     public static String loadJsonData(
             @NonNull Context context,
@@ -222,15 +217,6 @@ public final class JsonDataLoader {
         } catch (Exception e) {
             return false;
         }
-    }
-
-    @Nullable
-    public static String fetchRemoteWithEtag(
-            @NonNull Context context,
-            @NonNull String remoteUrl,
-            @NonNull String cacheFileName
-    ) {
-        return fetchRemoteWithFallback(context, remoteUrl, null, cacheFileName);
     }
 
     @Nullable
@@ -396,13 +382,6 @@ public final class JsonDataLoader {
         } catch (Exception ignored) {
         }
         return null;
-    }
-
-    public static boolean writeToDiskCacheSafely(@NonNull Context context, @NonNull String fileName, @NonNull String data) {
-        if (!isValidJson(data, fileName)) {
-            return false;
-        }
-        return writeValidatedToDiskCache(context, fileName, data);
     }
 
     private static boolean writeValidatedToDiskCache(@NonNull Context context, @NonNull String fileName, @NonNull String data) {

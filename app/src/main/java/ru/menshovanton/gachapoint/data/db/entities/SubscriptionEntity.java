@@ -64,8 +64,4 @@ public class SubscriptionEntity {
     public GameType getGameTypeEnum() {
         return GameType.fromCode(gameType);
     }
-
-    public void setGameTypeEnum(GameType gameType) {
-        this.gameType = gameType != null ? gameType.getCode() : 0;
-    }
 }

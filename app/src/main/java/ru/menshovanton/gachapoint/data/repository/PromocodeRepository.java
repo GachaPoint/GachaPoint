@@ -305,29 +305,6 @@ public class PromocodeRepository {
         });
     }
 
-    public void markAllPromocodesAsViewed() {
-        AppDatabase.getExecutor().execute(() -> {
-            try {
-                String json = JsonDataLoader.loadJsonData(
-                        context,
-                        DataSyncConfig.PROMOCODES_REMOTE_URL,
-                        DataSyncConfig.CACHE_PROMOCODES,
-                        DataSyncConfig.ASSET_PROMOCODES,
-                        false
-                );
-                List<PromoCode> allCodes = parsePromoCodes(json, -1);
-                Set<String> ids = new HashSet<>();
-                for (PromoCode code : allCodes) {
-                    ids.add(code.getId());
-                    ids.add(code.getCode());
-                }
-                new Preferences(context).markPromocodesAsViewed(ids);
-            } catch (Exception e) {
-                AppLogger.e("PromocodeRepository", "Error marking all promocodes as viewed", e);
-            }
-        });
-    }
-
     @NonNull
     private List<PromoCode> parsePromoCodes(String json, int targetGameType) {
         try {
@@ -359,7 +336,7 @@ public class PromocodeRepository {
 
                 String id = obj.has("id") ? obj.get("id").getAsString() : "";
                 String rawCode = obj.has("code") ? obj.get("code").getAsString() : "";
-                if (DataSyncConfig.isValidCode(rawCode)) {
+                if (!DataSyncConfig.isValidCode(rawCode)) {
                     continue;
                 }
                 String code = DataSyncConfig.sanitizeCode(rawCode);

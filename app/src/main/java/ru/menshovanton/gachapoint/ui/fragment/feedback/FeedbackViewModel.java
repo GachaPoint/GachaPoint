@@ -45,16 +45,8 @@ public class FeedbackViewModel extends AndroidViewModel {
         super(application);
     }
 
-    public LiveData<Integer> getSelectedType() {
-        return selectedTypeLiveData;
-    }
-
     public void setSelectedType(int type) {
         selectedTypeLiveData.setValue(type);
-    }
-
-    public LiveData<Integer> getRating() {
-        return ratingLiveData;
     }
 
     public void setRating(int rating) {
@@ -73,10 +65,6 @@ public class FeedbackViewModel extends AndroidViewModel {
         return copyToClipboardEvent;
     }
 
-    public LiveData<Integer> getValidationErrorEvent() {
-        return validationErrorEvent;
-    }
-
     public LiveData<Void> getPopBackStack() {
         return popBackStackEvent;
     }
@@ -87,10 +75,6 @@ public class FeedbackViewModel extends AndroidViewModel {
 
     public void onBackTriggered() {
         popBackStackEvent.call();
-    }
-
-    public void sendErrorMessage() {
-        errorMessageEvent.call();
     }
 
     public void openTelegram() {

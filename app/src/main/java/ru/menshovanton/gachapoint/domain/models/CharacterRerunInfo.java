@@ -63,6 +63,4 @@ public class CharacterRerunInfo {
     public int getDaysSinceLastRerun() { return daysSinceLastRerun; }
     @Nullable
     public String getLastVersion() { return lastVersion; }
-    @Nullable
-    public String getLastBannerEndDate() { return lastBannerEndDate; }
 }
