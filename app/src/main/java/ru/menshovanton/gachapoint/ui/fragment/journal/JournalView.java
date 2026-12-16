@@ -11,7 +11,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
@@ -637,17 +636,17 @@ public class JournalView extends Fragment {
         MaterialButton btnApply = sheetView.findViewById(R.id.btn_apply_filters);
 
         if (chip5Star != null) {
-            chip5Star.setText(Rarity.LEGENDARY.getDisplayRank(gameType, requireContext()));
+            chip5Star.setText(RareType.LEGENDARY.getDisplayRank(gameType, requireContext()));
         }
         if (chip4Star != null) {
-            chip4Star.setText(Rarity.EPIC.getDisplayRank(gameType, requireContext()));
+            chip4Star.setText(RareType.EPIC.getDisplayRank(gameType, requireContext()));
         }
         if (chip3Star != null) {
             if (isBangbooBanner) {
                 chip3Star.setVisibility(View.GONE);
             } else {
                 chip3Star.setVisibility(View.VISIBLE);
-                chip3Star.setText(Rarity.COMMON.getDisplayRank(gameType, requireContext()));
+                chip3Star.setText(RareType.COMMON.getDisplayRank(gameType, requireContext()));
             }
         }
 
@@ -693,10 +692,10 @@ public class JournalView extends Fragment {
             }
         }
 
-        Set<Rarity> curRarities = viewModel.getSelectedRarities();
-        if (chip5Star != null) chip5Star.setChecked(curRarities.contains(Rarity.LEGENDARY));
-        if (chip4Star != null) chip4Star.setChecked(curRarities.contains(Rarity.EPIC));
-        if (chip3Star != null && !isBangbooBanner) chip3Star.setChecked(curRarities.contains(Rarity.COMMON));
+        Set<RareType> curRarities = viewModel.getSelectedRarities();
+        if (chip5Star != null) chip5Star.setChecked(curRarities.contains(RareType.LEGENDARY));
+        if (chip4Star != null) chip4Star.setChecked(curRarities.contains(RareType.EPIC));
+        if (chip3Star != null && !isBangbooBanner) chip3Star.setChecked(curRarities.contains(RareType.COMMON));
 
         Set<String> curTypes = viewModel.getSelectedDropTypes();
         if (chipCharacters != null) chipCharacters.setChecked(curTypes.contains("CHARACTER"));
@@ -721,10 +720,10 @@ public class JournalView extends Fragment {
             btnApply.setOnClickListener(v -> {
                 HapticHelper.performClickHaptic(requireContext(), v);
 
-                Set<Rarity> newRarities = new HashSet<>();
-                if (chip5Star != null && chip5Star.isChecked()) newRarities.add(Rarity.LEGENDARY);
-                if (chip4Star != null && chip4Star.isChecked()) newRarities.add(Rarity.EPIC);
-                if (chip3Star != null && !isBangbooBanner && chip3Star.isChecked()) newRarities.add(Rarity.COMMON);
+                Set<RareType> newRarities = new HashSet<>();
+                if (chip5Star != null && chip5Star.isChecked()) newRarities.add(RareType.LEGENDARY);
+                if (chip4Star != null && chip4Star.isChecked()) newRarities.add(RareType.EPIC);
+                if (chip3Star != null && !isBangbooBanner && chip3Star.isChecked()) newRarities.add(RareType.COMMON);
 
                 Set<String> newTypes = new HashSet<>();
                 if (isBangbooBanner) {
@@ -1114,8 +1113,8 @@ public class JournalView extends Fragment {
         if (getContext() == null) return;
         BannerInfo bannerInfo = viewModel.getCurrentBannerInfo();
         GameType gameType = viewModel.getCurrentGameType();
-        String rank5 = Rarity.LEGENDARY.getDisplayRank(gameType, requireContext());
-        String rank4 = Rarity.EPIC.getDisplayRank(gameType, requireContext());
+        String rank5 = RareType.LEGENDARY.getDisplayRank(gameType, requireContext());
+        String rank4 = RareType.EPIC.getDisplayRank(gameType, requireContext());
         if (tvLabel5Star != null) {
             tvLabel5Star.setText(rank5);
         }
@@ -1423,9 +1422,9 @@ public class JournalView extends Fragment {
         String name = pull.getDropType() != null ? pull.getDropType().trim() : "";
         tvName.setText(name);
 
-        RareType rareType = RareType.from(pull.getDropRare(), currentGameType, context);
+        RareType rareType = RareType.from(pull.getDropRare(), currentGameType);
         if (rareType == RareType.LEGENDARY) {
-            tvRarity.setText(Rarity.LEGENDARY.getDisplayRank(currentGameType, context));
+            tvRarity.setText(RareType.LEGENDARY.getDisplayRank(currentGameType, context));
             tvRarity.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
             cardRarity.setCardBackgroundColor(ContextCompat.getColor(context, R.color.badge_gold_bg));
             cardAvatar.setCardBackgroundColor(ContextCompat.getColor(context, R.color.badge_gold_bg));
@@ -1433,7 +1432,7 @@ public class JournalView extends Fragment {
             tvLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
             tvPity.setText(String.format(getString(R.string.pity_pull_at), pull.getPityNumber()));
         } else if (rareType == RareType.EPIC) {
-            tvRarity.setText(Rarity.EPIC.getDisplayRank(currentGameType, context));
+            tvRarity.setText(RareType.EPIC.getDisplayRank(currentGameType, context));
             tvRarity.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
             cardRarity.setCardBackgroundColor(ContextCompat.getColor(context, R.color.badge_purple_bg));
             cardAvatar.setCardBackgroundColor(ContextCompat.getColor(context, R.color.badge_purple_bg));
@@ -1441,7 +1440,7 @@ public class JournalView extends Fragment {
             tvLetter.setTextColor(ContextCompat.getColor(context, R.color.rare_epic));
             tvPity.setText(String.format(getString(R.string.pity_pull_at), pull.getPity4StarNumber()));
         } else {
-            tvRarity.setText(Rarity.COMMON.getDisplayRank(currentGameType, context));
+            tvRarity.setText(RareType.COMMON.getDisplayRank(currentGameType, context));
             tvRarity.setTextColor(ContextCompat.getColor(context, R.color.check));
             cardRarity.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_pity_badge_bg));
             cardAvatar.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_pity_badge_bg));
@@ -1581,9 +1580,9 @@ public class JournalView extends Fragment {
         MaterialButton btnRare5 = dialogView.findViewById(R.id.btn_rare_5);
         MaterialButton btnRare4 = dialogView.findViewById(R.id.btn_rare_4);
         MaterialButton btnRare3 = dialogView.findViewById(R.id.btn_rare_3);
-        if (btnRare5 != null) btnRare5.setText(ru.menshovanton.gachapoint.domain.enums.Rarity.LEGENDARY.getDisplayRank(currentGameType, requireContext()));
-        if (btnRare4 != null) btnRare4.setText(ru.menshovanton.gachapoint.domain.enums.Rarity.EPIC.getDisplayRank(currentGameType, requireContext()));
-        if (btnRare3 != null) btnRare3.setText(ru.menshovanton.gachapoint.domain.enums.Rarity.COMMON.getDisplayRank(currentGameType, requireContext()));
+        if (btnRare5 != null) btnRare5.setText(RareType.LEGENDARY.getDisplayRank(currentGameType, requireContext()));
+        if (btnRare4 != null) btnRare4.setText(RareType.EPIC.getDisplayRank(currentGameType, requireContext()));
+        if (btnRare3 != null) btnRare3.setText(RareType.COMMON.getDisplayRank(currentGameType, requireContext()));
 
         View llPityStatusSection = dialogView.findViewById(R.id.ll_pity_status_section);
         MaterialButtonToggleGroup togglePityStatus = dialogView.findViewById(R.id.toggle_pity_status);
@@ -1776,7 +1775,7 @@ public class JournalView extends Fragment {
                     if (ivAvatar != null) ivAvatar.setVisibility(View.GONE);
 
                     tvName.setText(trashName);
-                    tvLetter.setText(ru.menshovanton.gachapoint.domain.enums.Rarity.COMMON.getDisplayRank(currentGameType, requireContext()));
+                    tvLetter.setText(RareType.COMMON.getDisplayRank(currentGameType, requireContext()));
 
                     boolean isSelected = (!query.isEmpty() && query.equalsIgnoreCase(trashName));
                     if (isSelected) {
@@ -1991,7 +1990,7 @@ public class JournalView extends Fragment {
                 selectedDate[0] = LocalDate.now();
             }
 
-            RareType editRareType = RareType.from(wishToEdit.getDropRare(), currentGameType, requireContext());
+            RareType editRareType = RareType.from(wishToEdit.getDropRare(), currentGameType);
             if (editRareType == RareType.LEGENDARY) {
                 toggleRarity.check(R.id.btn_rare_5);
             } else if (editRareType == RareType.EPIC) {
@@ -2161,11 +2160,11 @@ public class JournalView extends Fragment {
 
             String dropRare;
             if (checkedToggleId == R.id.btn_rare_5) {
-                dropRare = ru.menshovanton.gachapoint.domain.enums.Rarity.LEGENDARY.getDisplayRank(currentGameType, requireContext());
+                dropRare = RareType.LEGENDARY.getDisplayRank(currentGameType, requireContext());
             } else if (checkedToggleId == R.id.btn_rare_4) {
-                dropRare = ru.menshovanton.gachapoint.domain.enums.Rarity.EPIC.getDisplayRank(currentGameType, requireContext());
+                dropRare = RareType.EPIC.getDisplayRank(currentGameType, requireContext());
             } else {
-                dropRare = ru.menshovanton.gachapoint.domain.enums.Rarity.COMMON.getDisplayRank(currentGameType, requireContext());
+                dropRare = RareType.COMMON.getDisplayRank(currentGameType, requireContext());
             }
 
             PityStatus selectedPityStatus = getSelectedPityStatus(checkedToggleId, bannerHas5050, togglePityStatus);

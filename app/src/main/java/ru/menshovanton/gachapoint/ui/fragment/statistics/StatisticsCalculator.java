@@ -17,7 +17,7 @@ import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.Pull;
@@ -143,7 +143,7 @@ public final class StatisticsCalculator {
             Integer runningObj = bannerRunningCounters.get(bKey);
             int runningPity = (runningObj != null ? runningObj : 0) + 1;
 
-            Rarity rarity = Rarity.from(pull.getDropRare(), safeGame);
+            RareType rarity = RareType.from(pull.getDropRare(), safeGame);
             BannerInfo bannerInfo = safeGame.getBannerInfo(bKey);
             boolean bannerHas5050 = bannerInfo != null && bannerInfo.hasFiftyFifty();
             int softPity = bannerInfo != null ? bannerInfo.getSoftPityStart5Star() : 74;
@@ -166,9 +166,9 @@ public final class StatisticsCalculator {
                     monthMap.put(ym, mm);
                 }
                 mm.total++;
-                if (rarity == Rarity.LEGENDARY) {
+                if (rarity == RareType.LEGENDARY) {
                     mm.fiveStar++;
-                } else if (rarity == Rarity.EPIC) {
+                } else if (rarity == RareType.EPIC) {
                     mm.fourStar++;
                 }
                 if (minMonth == null || ym.isBefore(minMonth)) minMonth = ym;
@@ -177,7 +177,7 @@ public final class StatisticsCalculator {
 
             CatalogItem item = null;
             String rawDropType = pull.getDropType();
-            if (rarity != Rarity.COMMON && catalogResolver != null && rawDropType != null && !rawDropType.trim().isEmpty()) {
+            if (rarity != RareType.COMMON && catalogResolver != null && rawDropType != null && !rawDropType.trim().isEmpty()) {
                 String cacheKey = rawDropType.trim();
                 if (localCatalogCache.containsKey(cacheKey)) {
                     item = localCatalogCache.get(cacheKey);
@@ -188,7 +188,7 @@ public final class StatisticsCalculator {
             }
             String itemName = resolveDisplayName(rawDropType, item);
 
-            if (rarity == Rarity.LEGENDARY) {
+            if (rarity == RareType.LEGENDARY) {
                 c5++;
                 PityStatus status = pull.getPityStatus();
 
@@ -239,7 +239,7 @@ public final class StatisticsCalculator {
 
                 recordFrequency(fiveStarFreq, itemName, item);
                 runningPity = 0;
-            } else if (rarity == Rarity.EPIC) {
+            } else if (rarity == RareType.EPIC) {
                 c4++;
                 recordFrequency(fourStarFreq, itemName, item);
                 if (pull.isResetPity()) {

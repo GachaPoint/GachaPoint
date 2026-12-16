@@ -21,7 +21,7 @@ import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 
 public class BannerPickerAdapter extends RecyclerView.Adapter<BannerPickerAdapter.ViewHolder> {
@@ -86,8 +86,8 @@ public class BannerPickerAdapter extends RecyclerView.Adapter<BannerPickerAdapte
         String dateStr = formatDates(item.getStartDate(), item.getEndDate());
         holder.tvDates.setText(dateStr);
 
-        holder.tvFiveStarBadge.setText(Rarity.LEGENDARY.getDisplayRank(gameType, context));
-        holder.tvFourStarBadge.setText(Rarity.EPIC.getDisplayRank(gameType, context));
+        holder.tvFiveStarBadge.setText(RareType.LEGENDARY.getDisplayRank(gameType, context));
+        holder.tvFourStarBadge.setText(RareType.EPIC.getDisplayRank(gameType, context));
 
         List<String> fiveStars = item.getFeaturedFiveStars(context);
         if (!fiveStars.isEmpty()) {

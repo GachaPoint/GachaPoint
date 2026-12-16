@@ -38,7 +38,7 @@ import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.repository.WishMergeEngine;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 
 public class GachaLogApiClient {
 
@@ -363,27 +363,27 @@ public class GachaLogApiClient {
     }
 
     @NonNull
-    public static Rarity mapRankType(@NonNull GameType gameType, @Nullable String rankType) {
+    public static RareType mapRankType(@NonNull GameType gameType, @Nullable String rankType) {
         String clean = rankType != null ? rankType.trim() : "";
         if (gameType == GameType.ZZZ) {
             switch (clean) {
                 case "4":
-                    return Rarity.LEGENDARY;
+                    return RareType.LEGENDARY;
                 case "3":
-                    return Rarity.EPIC;
+                    return RareType.EPIC;
                 case "2":
                 default:
-                    return Rarity.COMMON;
+                    return RareType.COMMON;
             }
         }
         switch (clean) {
             case "5":
-                return Rarity.LEGENDARY;
+                return RareType.LEGENDARY;
             case "4":
-                return Rarity.EPIC;
+                return RareType.EPIC;
             case "3":
             default:
-                return Rarity.COMMON;
+                return RareType.COMMON;
         }
     }
 
@@ -470,7 +470,7 @@ public class GachaLogApiClient {
                         String timeStr = optString(item, "time");
 
                         long timestamp = parseTimestampMillis(timeStr);
-                        Rarity rarity = mapRankType(gameType, rankType);
+                        RareType rarity = mapRankType(gameType, rankType);
 
                         allPulls.add(new WishMergeEngine.ImportedPull(
                                 gameType,

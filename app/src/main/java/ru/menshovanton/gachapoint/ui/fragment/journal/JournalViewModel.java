@@ -25,7 +25,6 @@ import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.domain.models.Pull;
@@ -49,7 +48,7 @@ public class JournalViewModel extends AndroidViewModel {
     private long loadGeneration = 0;
     private List<Pull> allProcessedWishes = new ArrayList<>();
     private String currentSearchQuery = "";
-    private final Set<Rarity> selectedRarities = new HashSet<>();
+    private final Set<RareType> selectedRarities = new HashSet<>();
     private final Set<String> selectedDropTypes = new HashSet<>();
     private final Set<PityStatus> selectedPityStatuses = new HashSet<>();
 
@@ -70,7 +69,7 @@ public class JournalViewModel extends AndroidViewModel {
     public String getSearchQuery() { return currentSearchQuery; }
     public boolean hasWishes() { return allProcessedWishes != null && !allProcessedWishes.isEmpty(); }
 
-    public Set<Rarity> getSelectedRarities() {
+    public Set<RareType> getSelectedRarities() {
         return Collections.unmodifiableSet(selectedRarities);
     }
 
@@ -86,7 +85,7 @@ public class JournalViewModel extends AndroidViewModel {
         return !selectedRarities.isEmpty() || !selectedDropTypes.isEmpty() || !selectedPityStatuses.isEmpty();
     }
 
-    public void setFilterCriteria(Set<Rarity> rarities, Set<String> types, Set<PityStatus> pityStatuses) {
+    public void setFilterCriteria(Set<RareType> rarities, Set<String> types, Set<PityStatus> pityStatuses) {
         selectedRarities.clear();
         if (rarities != null) {
             selectedRarities.addAll(rarities);
@@ -151,7 +150,7 @@ public class JournalViewModel extends AndroidViewModel {
         }
 
         if (!selectedRarities.isEmpty()) {
-            Rarity rarity = Rarity.from(pull.getDropRare(), currentGameType);
+            RareType rarity = RareType.from(pull.getDropRare(), currentGameType);
             if (!selectedRarities.contains(rarity)) {
                 return false;
             }
@@ -191,8 +190,8 @@ public class JournalViewModel extends AndroidViewModel {
                 return "WEAPON";
             }
         }
-        Rarity rarity = Rarity.from(pull.getDropRare(), currentGameType);
-        if (rarity == Rarity.COMMON) {
+        RareType rarity = RareType.from(pull.getDropRare(), currentGameType);
+        if (rarity == RareType.COMMON) {
             return "WEAPON";
         }
         if (bannerInfo != null && bannerInfo.getType() == BannerType.WEAPON) {
@@ -257,7 +256,7 @@ public class JournalViewModel extends AndroidViewModel {
         if (bannerInfo != null && bannerInfo.getType() == BannerType.BANGBOO) {
             selectedDropTypes.remove("CHARACTER");
             selectedDropTypes.remove("WEAPON");
-            selectedRarities.remove(Rarity.COMMON);
+            selectedRarities.remove(RareType.COMMON);
         } else {
             selectedDropTypes.remove("BANGBOO");
         }
@@ -329,7 +328,7 @@ public class JournalViewModel extends AndroidViewModel {
             counter5++;
             counter4++;
 
-            RareType rareType = RareType.from(pull.getDropRare(), getApplication());
+            RareType rareType = RareType.from(pull.getDropRare(), currentGameType);
 
             if (rareType == RareType.LEGENDARY) {
                 pull.setPityNumber(counter5);
@@ -416,7 +415,7 @@ public class JournalViewModel extends AndroidViewModel {
         int safeTotal = Math.max(1, Math.max(totalPulls, rareDrops.size()));
         String dateForDb = selectedDate.toString();
         String bannerType = getCurrentBannerType();
-        String threeStar = Rarity.COMMON.getDisplayRank(currentGameType, getApplication());
+        String threeStar = RareType.COMMON.getDisplayRank(currentGameType, getApplication());
         String defaultContent = getApplication().getString(R.string.default_pull_content);
 
         Pull[] slots = new Pull[safeTotal];
@@ -455,7 +454,7 @@ public class JournalViewModel extends AndroidViewModel {
         String finalDropType = TextUtils.isEmpty(dropType) ? getApplication().getString(R.string.default_pull_content) : dropType;
         String dateForDb = selectedDate.toString();
 
-        boolean isResetPity = (RareType.from(dropRare, getApplication()) == RareType.LEGENDARY);
+        boolean isResetPity = (RareType.from(dropRare, currentGameType) == RareType.LEGENDARY);
 
         if (wishToEdit != null) {
             String bannerType = (wishToEdit.getBannerType() != null)
@@ -527,7 +526,7 @@ public class JournalViewModel extends AndroidViewModel {
 
     public void duplicatePull(@NonNull Pull pull) {
         String rare = pull.getDropRare() != null ? pull.getDropRare() : getApplication().getString(R.string.three_star);
-        boolean isResetPity = (RareType.from(rare, getApplication()) == RareType.LEGENDARY);
+        boolean isResetPity = (RareType.from(rare, currentGameType) == RareType.LEGENDARY);
         String bannerType = pull.getBannerType() != null ? pull.getBannerType() : getCurrentBannerType();
         databaseRepository.addPulls(
                 pull.getDateTime() != null ? pull.getDateTime() : LocalDate.now().toString(),

@@ -25,7 +25,7 @@ import java.util.List;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 
@@ -76,8 +76,8 @@ public class BannersScheduleAdapter extends RecyclerView.Adapter<BannersSchedule
         }
 
         String itemTypeLabel = banner.isWeapon() ? weaponTypeLabel : characterTypeLabel;
-        holder.tvFiveStarsLabel.setText(Rarity.LEGENDARY.getDisplayRank(gameType, context) + " " + itemTypeLabel);
-        holder.tvFourStarsLabel.setText(Rarity.EPIC.getDisplayRank(gameType, context) + " " + itemTypeLabel);
+        holder.tvFiveStarsLabel.setText(RareType.LEGENDARY.getDisplayRank(gameType, context) + " " + itemTypeLabel);
+        holder.tvFourStarsLabel.setText(RareType.EPIC.getDisplayRank(gameType, context) + " " + itemTypeLabel);
 
         List<String> fiveStars = banner.getFeaturedFiveStars(context);
         String fiveStarsText = android.text.TextUtils.join(", ", fiveStars);

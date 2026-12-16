@@ -19,7 +19,7 @@ import java.util.Set;
 import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 
 public class WishMergeEngineTest {
 
@@ -103,10 +103,10 @@ public class WishMergeEngineTest {
         WishMergeEngine engine = new WishMergeEngine(store, (g, name) -> "Diluc".equals(name), null);
 
         List<WishMergeEngine.ImportedPull> source = Arrays.asList(
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1001", "700001", "11", "Debate Club", Rarity.COMMON, millisAt(2026, 5, 1, 10)),
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1002", "700001", "12", "Diluc", Rarity.LEGENDARY, millisAt(2026, 5, 2, 12)),
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1002", "700001", "12", "Diluc", Rarity.LEGENDARY, millisAt(2026, 5, 2, 12)),
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1003", "700001", "13", "Furina", Rarity.LEGENDARY, millisAt(2026, 5, 5, 15))
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1001", "700001", "11", "Debate Club", RareType.COMMON, millisAt(2026, 5, 1, 10)),
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1002", "700001", "12", "Diluc", RareType.LEGENDARY, millisAt(2026, 5, 2, 12)),
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1002", "700001", "12", "Diluc", RareType.LEGENDARY, millisAt(2026, 5, 2, 12)),
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "1003", "700001", "13", "Furina", RareType.LEGENDARY, millisAt(2026, 5, 5, 15))
         );
 
         WishMergeEngine.ImportPreview preview = engine.preview(GameType.GENSHIN, source);
@@ -128,10 +128,10 @@ public class WishMergeEngineTest {
 
         long sameTime = millisAt(2026, 5, 2, 12);
         List<WishMergeEngine.ImportedPull> source = Arrays.asList(
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "2002", "700001", "102", "Neuvillette", Rarity.LEGENDARY, sameTime),
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "2001", "700001", "101", "Furina", Rarity.LEGENDARY, sameTime),
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "2003", "700001", "103", "Diluc", Rarity.LEGENDARY, millisAt(2026, 5, 3, 12)),
-                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.STANDARD, "3001", "700001", "103", "Diluc", Rarity.LEGENDARY, millisAt(2026, 5, 3, 14))
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "2002", "700001", "102", "Neuvillette", RareType.LEGENDARY, sameTime),
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "2001", "700001", "101", "Furina", RareType.LEGENDARY, sameTime),
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.EVENT, "2003", "700001", "103", "Diluc", RareType.LEGENDARY, millisAt(2026, 5, 3, 12)),
+                new WishMergeEngine.ImportedPull(GameType.GENSHIN, BannerType.STANDARD, "3001", "700001", "103", "Diluc", RareType.LEGENDARY, millisAt(2026, 5, 3, 14))
         );
 
         WishMergeEngine.ImportResult result = engine.commit(GameType.GENSHIN, source, true);
@@ -177,7 +177,7 @@ public class WishMergeEngineTest {
 
         WishMergeEngine engine = new WishMergeEngine(store, (g, name) -> false, null);
         List<WishMergeEngine.ImportedPull> source = Collections.singletonList(
-                new WishMergeEngine.ImportedPull(GameType.HSR, BannerType.EVENT, "5001", "800001", "1205", "Blade", Rarity.LEGENDARY, millisAt(2026, 6, 1, 18))
+                new WishMergeEngine.ImportedPull(GameType.HSR, BannerType.EVENT, "5001", "800001", "1205", "Blade", RareType.LEGENDARY, millisAt(2026, 6, 1, 18))
         );
 
         WishMergeEngine.ImportResult result = engine.commit(GameType.HSR, source, false);

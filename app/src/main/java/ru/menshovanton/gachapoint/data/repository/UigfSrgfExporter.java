@@ -20,7 +20,7 @@ import java.util.Locale;
 import ru.menshovanton.gachapoint.BuildConfig;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.Pull;
 
 public class UigfSrgfExporter {
@@ -116,7 +116,7 @@ public class UigfSrgfExporter {
             }
 
             String gachaCode = mapBannerToGachaCode(gameType, pull.getBannerType());
-            String rankType = mapRarityToRankType(gameType, Rarity.from(pull.getDropRare(), gameType));
+            String rankType = mapRarityToRankType(gameType, RareType.from(pull.getDropRare(), gameType));
             String formattedTime = formatTimestamp(timestampMillis);
 
             JSONObject obj = new JSONObject();
@@ -172,7 +172,7 @@ public class UigfSrgfExporter {
     }
 
     @NonNull
-    private static String mapRarityToRankType(@NonNull GameType gameType, @NonNull Rarity rarity) {
+    private static String mapRarityToRankType(@NonNull GameType gameType, @NonNull RareType rarity) {
         if (gameType == GameType.ZZZ) {
             switch (rarity) {
                 case LEGENDARY:

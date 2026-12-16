@@ -23,7 +23,7 @@ import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 
 public class UigfSrgfParser {
 
@@ -217,7 +217,7 @@ public class UigfSrgfParser {
             }
 
             BannerType bannerType = mapBannerType(gameType, gachaCode);
-            Rarity rarity = GachaLogApiClient.mapRankType(gameType, rankType);
+            RareType rarity = GachaLogApiClient.mapRankType(gameType, rankType);
             long timestamp = parseTimestampMillis(timeStr);
 
             result.add(new WishMergeEngine.ImportedPull(

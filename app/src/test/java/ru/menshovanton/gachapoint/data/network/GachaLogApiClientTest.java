@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 
 public class GachaLogApiClientTest {
 
@@ -71,13 +71,13 @@ public class GachaLogApiClientTest {
 
     @Test
     public void mapRankType_handlesZzzShiftedRarity() {
-        assertEquals(Rarity.LEGENDARY, GachaLogApiClient.mapRankType(GameType.ZZZ, "4"));
-        assertEquals(Rarity.EPIC, GachaLogApiClient.mapRankType(GameType.ZZZ, "3"));
-        assertEquals(Rarity.COMMON, GachaLogApiClient.mapRankType(GameType.ZZZ, "2"));
+        assertEquals(RareType.LEGENDARY, GachaLogApiClient.mapRankType(GameType.ZZZ, "4"));
+        assertEquals(RareType.EPIC, GachaLogApiClient.mapRankType(GameType.ZZZ, "3"));
+        assertEquals(RareType.COMMON, GachaLogApiClient.mapRankType(GameType.ZZZ, "2"));
 
-        assertEquals(Rarity.LEGENDARY, GachaLogApiClient.mapRankType(GameType.GENSHIN, "5"));
-        assertEquals(Rarity.EPIC, GachaLogApiClient.mapRankType(GameType.GENSHIN, "4"));
-        assertEquals(Rarity.COMMON, GachaLogApiClient.mapRankType(GameType.GENSHIN, "3"));
+        assertEquals(RareType.LEGENDARY, GachaLogApiClient.mapRankType(GameType.GENSHIN, "5"));
+        assertEquals(RareType.EPIC, GachaLogApiClient.mapRankType(GameType.GENSHIN, "4"));
+        assertEquals(RareType.COMMON, GachaLogApiClient.mapRankType(GameType.GENSHIN, "3"));
     }
 
     @Test
@@ -98,7 +98,7 @@ public class GachaLogApiClientTest {
         assertEquals(GameType.ZZZ, result.getGameType());
         assertEquals("13000001", result.getUid());
         assertEquals(1, result.getPulls().size());
-        assertEquals(Rarity.LEGENDARY, result.getPulls().get(0).getRarity());
+        assertEquals(RareType.LEGENDARY, result.getPulls().get(0).getRarity());
         assertEquals(BannerType.EVENT, result.getPulls().get(0).getBannerType());
         assertEquals("Ellen", result.getPulls().get(0).getItemName());
     }

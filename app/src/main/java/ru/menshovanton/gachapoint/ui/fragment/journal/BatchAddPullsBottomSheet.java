@@ -58,7 +58,7 @@ import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
@@ -439,8 +439,8 @@ public class BatchAddPullsBottomSheet {
         MaterialButton btnFive = dialogView.findViewById(R.id.btn_add_five_star);
         MaterialButton btnFour = dialogView.findViewById(R.id.btn_add_four_star);
 
-        String fiveLabel = Rarity.LEGENDARY.getDisplayRank(gameType, context);
-        String fourLabel = Rarity.EPIC.getDisplayRank(gameType, context);
+        String fiveLabel = RareType.LEGENDARY.getDisplayRank(gameType, context);
+        String fourLabel = RareType.EPIC.getDisplayRank(gameType, context);
 
         btnFive.setText(context.getString(R.string.batch_add_rarity_format, fiveLabel));
         btnFive.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
@@ -504,7 +504,7 @@ public class BatchAddPullsBottomSheet {
 
     private void openItemPicker(boolean isFiveStar) {
         this.pickerIsFiveStar = isFiveStar;
-        String rarityRank = (isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC).getDisplayRank(gameType, context);
+        String rarityRank = (isFiveStar ? RareType.LEGENDARY : RareType.EPIC).getDisplayRank(gameType, context);
         tvPickerTitle.setText(context.getString(R.string.batch_picker_title_format, rarityRank));
 
         etPickerSearch.setText("");
@@ -916,7 +916,7 @@ public class BatchAddPullsBottomSheet {
             tvName.setText(entry.name);
             AvatarImageLoader.loadAvatar(context, entry.iconUrl, entry.name, ivAvatar, tvLetter);
 
-            Rarity rarityEnum = entry.isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC;
+            RareType rarityEnum = entry.isFiveStar ? RareType.LEGENDARY : RareType.EPIC;
             tvRarity.setText(rarityEnum.getDisplayRank(gameType, context));
             tvRarity.setTextColor(ContextCompat.getColor(context, entry.isFiveStar ? R.color.rare_legendary : R.color.rare_epic));
 
@@ -1241,21 +1241,21 @@ public class BatchAddPullsBottomSheet {
 
         llSummaryPills.removeAllViews();
         if (fiveCount > 0) {
-            String fiveLabel = Rarity.LEGENDARY.getDisplayRank(gameType, context);
+            String fiveLabel = RareType.LEGENDARY.getDisplayRank(gameType, context);
             addSummaryPill(
                     context.getString(R.string.batch_drop_count_format, fiveCount, fiveLabel),
                     ContextCompat.getColor(context, R.color.rare_legendary)
             );
         }
         if (fourCount > 0) {
-            String fourLabel = Rarity.EPIC.getDisplayRank(gameType, context);
+            String fourLabel = RareType.EPIC.getDisplayRank(gameType, context);
             addSummaryPill(
                     context.getString(R.string.batch_drop_count_format, fourCount, fourLabel),
                     ContextCompat.getColor(context, R.color.rare_epic)
             );
         }
         if (threeCount > 0) {
-            String threeLabel = Rarity.COMMON.getDisplayRank(gameType, context);
+            String threeLabel = RareType.COMMON.getDisplayRank(gameType, context);
             addSummaryPill(
                     context.getString(R.string.batch_drop_count_format, threeCount, threeLabel),
                     ContextCompat.getColor(context, R.color.check)
@@ -1295,7 +1295,7 @@ public class BatchAddPullsBottomSheet {
         btnSave.setOnClickListener(v -> {
             List<JournalViewModel.BatchDropSpec> specs = new ArrayList<>(rareDrops.size());
             for (RareDropEntry entry : rareDrops) {
-                String dropRare = (entry.isFiveStar ? Rarity.LEGENDARY : Rarity.EPIC).getDisplayRank(gameType, context);
+                String dropRare = (entry.isFiveStar ? RareType.LEGENDARY : RareType.EPIC).getDisplayRank(gameType, context);
                 specs.add(new JournalViewModel.BatchDropSpec(
                         entry.name,
                         dropRare,

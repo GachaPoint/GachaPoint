@@ -355,7 +355,7 @@ public class HomeViewModel extends AndroidViewModel {
         Pull lastLegendary = null;
 
         for (Pull pull : rawPulls) {
-            RareType rareType = RareType.from(pull.getDropRare(), getApplication());
+            RareType rareType = RareType.from(pull.getDropRare(), gameType);
             if (rareType == RareType.LEGENDARY) {
                 lastLegendary = pull;
                 break;

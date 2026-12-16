@@ -46,7 +46,7 @@ import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.ui.fragment.statistics.adapter.RecentFiveStarAdapter;
@@ -271,8 +271,8 @@ public final class StatsReportGenerator {
         float padH = 56f;
         float contentW = width - 2f * padH;
 
-        String legendaryRank = Rarity.LEGENDARY.getDisplayRank(gameType, context);
-        String epicRank = Rarity.EPIC.getDisplayRank(gameType, context);
+        String legendaryRank = RareType.LEGENDARY.getDisplayRank(gameType, context);
+        String epicRank = RareType.EPIC.getDisplayRank(gameType, context);
 
         String bannerPillText = (data == null || data.getBannerFilter().isAll())
                 ? context.getString(R.string.stat_share_all_banners)

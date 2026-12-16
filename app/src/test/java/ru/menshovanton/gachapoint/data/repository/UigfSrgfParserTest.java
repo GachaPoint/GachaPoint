@@ -13,7 +13,7 @@ import java.util.List;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.Pull;
 
 public class UigfSrgfParserTest {
@@ -36,11 +36,11 @@ public class UigfSrgfParserTest {
         assertEquals("700123456", result.getUid());
         assertEquals(3, result.getPulls().size());
         assertEquals(BannerType.EVENT, result.getPulls().get(0).getBannerType());
-        assertEquals(Rarity.LEGENDARY, result.getPulls().get(0).getRarity());
+        assertEquals(RareType.LEGENDARY, result.getPulls().get(0).getRarity());
         assertEquals("Furina", result.getPulls().get(0).getItemName());
         assertEquals(BannerType.WEAPON, result.getPulls().get(1).getBannerType());
         assertEquals(BannerType.CHRONICLE, result.getPulls().get(2).getBannerType());
-        assertEquals(Rarity.EPIC, result.getPulls().get(2).getRarity());
+        assertEquals(RareType.EPIC, result.getPulls().get(2).getRarity());
     }
 
     @Test
@@ -81,11 +81,11 @@ public class UigfSrgfParserTest {
         assertEquals("130011223", result.getUid());
         assertEquals(3, result.getPulls().size());
         assertEquals(BannerType.EVENT, result.getPulls().get(0).getBannerType());
-        assertEquals(Rarity.LEGENDARY, result.getPulls().get(0).getRarity());
+        assertEquals(RareType.LEGENDARY, result.getPulls().get(0).getRarity());
         assertEquals(BannerType.BANGBOO, result.getPulls().get(1).getBannerType());
-        assertEquals(Rarity.EPIC, result.getPulls().get(1).getRarity());
+        assertEquals(RareType.EPIC, result.getPulls().get(1).getRarity());
         assertEquals(BannerType.STANDARD, result.getPulls().get(2).getBannerType());
-        assertEquals(Rarity.COMMON, result.getPulls().get(2).getRarity());
+        assertEquals(RareType.COMMON, result.getPulls().get(2).getRarity());
     }
 
     @Test
@@ -133,7 +133,7 @@ public class UigfSrgfParserTest {
         assertNotNull(parsedZzz.getPulls().get(0).getRecordId());
         assertTrue(parsedZzz.getPulls().get(0).getRecordId().matches("\\d+"));
         assertEquals("99001", parsedZzz.getPulls().get(1).getRecordId());
-        assertEquals(Rarity.LEGENDARY, parsedZzz.getPulls().get(0).getRarity());
+        assertEquals(RareType.LEGENDARY, parsedZzz.getPulls().get(0).getRarity());
         assertEquals(BannerType.BANGBOO, parsedZzz.getPulls().get(1).getBannerType());
     }
 }

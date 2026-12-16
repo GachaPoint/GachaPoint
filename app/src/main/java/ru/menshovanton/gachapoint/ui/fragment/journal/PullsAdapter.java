@@ -76,7 +76,7 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             this.headerTitle = headerTitle;
             this.isFirstHeader = isFirstHeader;
             this.pull = null;
-            this.rareType = RareType.DEFAULT;
+            this.rareType = RareType.COMMON;
         }
 
         ListItem(Pull pull, RareType rareType) {
@@ -241,7 +241,7 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 }
             }
 
-            RareType rareType = RareType.from(pull.getDropRare(), currentGameType, appContext);
+            RareType rareType = RareType.from(pull.getDropRare(), currentGameType);
             result.add(new ListItem(pull, rareType));
         }
 
@@ -550,7 +550,7 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     private void applyRareSelectionAndStyling(@NonNull RarePullViewHolder holder, Pull pull, Context context) {
-        RareType rareType = RareType.from(pull.getDropRare(), currentGameType, context);
+        RareType rareType = RareType.from(pull.getDropRare(), currentGameType);
         boolean isSelected = isSelectionMode && selectedPullIds.contains(pull.getId());
 
         holder.ivDragHandle.setVisibility(isSelectionMode ? View.VISIBLE : View.GONE);

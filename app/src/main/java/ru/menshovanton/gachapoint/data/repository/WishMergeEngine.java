@@ -23,7 +23,7 @@ import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 
 public class WishMergeEngine {
@@ -50,7 +50,7 @@ public class WishMergeEngine {
         private final String uid;
         private final String itemId;
         private final String itemName;
-        private final Rarity rarity;
+        private final RareType rarity;
         private final long timestamp;
         private final String patch;
 
@@ -60,7 +60,7 @@ public class WishMergeEngine {
                             @Nullable String uid,
                             @Nullable String itemId,
                             @NonNull String itemName,
-                            @NonNull Rarity rarity,
+                            @NonNull RareType rarity,
                             long timestamp,
                             @Nullable String patch) {
             this.gameType = gameType;
@@ -80,7 +80,7 @@ public class WishMergeEngine {
                             @Nullable String uid,
                             @Nullable String itemId,
                             @NonNull String itemName,
-                            @NonNull Rarity rarity,
+                            @NonNull RareType rarity,
                             long timestamp) {
             this(gameType, bannerType, recordId, uid, itemId, itemName, rarity, timestamp, null);
         }
@@ -116,7 +116,7 @@ public class WishMergeEngine {
         }
 
         @NonNull
-        public Rarity getRarity() {
+        public RareType getRarity() {
             return rarity;
         }
 
@@ -513,9 +513,9 @@ public class WishMergeEngine {
         for (MergeNode node : chronologicalNodes) {
             PullEntity entity = node.entity;
             entity.orderIndex = node.sortTimestamp;
-            Rarity rarity = Rarity.from(entity.dropRare, gameType);
+            RareType rarity = RareType.from(entity.dropRare, gameType);
 
-            if (rarity == Rarity.LEGENDARY) {
+            if (rarity == RareType.LEGENDARY) {
                 entity.isResetPity = true;
                 if (bannerHas5050) {
                     PityStatus status = PityStatus.fromName(entity.pityStatus);
@@ -551,7 +551,7 @@ public class WishMergeEngine {
         entity.dropRare = formatDisplayRank(pull.getRarity(), gameType);
         entity.dropType = pull.getItemName();
         entity.bannerType = pull.getBannerType().getDbKey();
-        entity.isResetPity = pull.getRarity() == Rarity.LEGENDARY;
+        entity.isResetPity = pull.getRarity() == RareType.LEGENDARY;
         entity.pityStatus = PityStatus.NONE.name();
         entity.orderIndex = pull.getTimestamp();
         entity.recordId = normalizeNonEmpty(pull.getRecordId());
@@ -561,7 +561,7 @@ public class WishMergeEngine {
     }
 
     @NonNull
-    private String formatDisplayRank(@NonNull Rarity rarity, @NonNull GameType gameType) {
+    private String formatDisplayRank(@NonNull RareType rarity, @NonNull GameType gameType) {
         if (context != null) {
             return rarity.getDisplayRank(gameType, context);
         }

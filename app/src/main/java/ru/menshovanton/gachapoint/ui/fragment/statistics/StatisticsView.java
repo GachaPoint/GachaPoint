@@ -53,7 +53,7 @@ import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
@@ -692,8 +692,8 @@ public class StatisticsView extends Fragment {
     private void bindPullsStatistics(PullsStatisticsData data) {
         if (data == null) return;
         GameType gameType = data.getGameType();
-        String legendaryRank = Rarity.LEGENDARY.getDisplayRank(gameType, requireContext());
-        String epicRank = Rarity.EPIC.getDisplayRank(gameType, requireContext());
+        String legendaryRank = RareType.LEGENDARY.getDisplayRank(gameType, requireContext());
+        String epicRank = RareType.EPIC.getDisplayRank(gameType, requireContext());
 
         renderBannerFilters(data.getAvailableFilters(), data.getBannerFilter(), gameType);
 

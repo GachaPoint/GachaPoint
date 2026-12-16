@@ -30,7 +30,7 @@ import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
-import ru.menshovanton.gachapoint.domain.enums.Rarity;
+import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.ui.fragment.statistics.model.MonthlyPullStat;
 
 public class MonthlyPullsChartView extends View {
@@ -251,7 +251,7 @@ public class MonthlyPullsChartView extends View {
         String pullsStr = getContext().getResources().getQuantityString(R.plurals.stat_pulls_plural, item.getTotalPulls(), item.getTotalPulls());
         String text;
         if (item.getFiveStarCount() > 0) {
-            String rankLabel = Rarity.LEGENDARY.getDisplayRank(gameType, getContext());
+            String rankLabel = RareType.LEGENDARY.getDisplayRank(gameType, getContext());
             text = getContext().getString(R.string.stat_monthly_tooltip_with_drops, monthTitle, pullsStr, rankLabel, item.getFiveStarCount());
         } else {
             text = getContext().getString(R.string.stat_monthly_tooltip_no_drops, monthTitle, pullsStr);
