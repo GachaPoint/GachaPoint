@@ -289,19 +289,12 @@
                                 android:id="@+id/tv_calc_title"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/menu_calc_title"
                                 android:textColor="@color/text"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_calc_desc"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/menu_calc_desc"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
 
                         </LinearLayout>
 
@@ -647,19 +640,12 @@
                                 android:id="@+id/tv_characters_title"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:text="@string/menu_characters_title"
                                 android:textColor="@color/text"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_characters_desc"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/menu_characters_desc"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12sp" />
 
                         </LinearLayout>
 

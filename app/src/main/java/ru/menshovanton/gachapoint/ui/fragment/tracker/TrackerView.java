@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
@@ -48,7 +49,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.textfield.TextInputEditText;
 
 import java.time.LocalDate;
 import java.time.Month;
@@ -445,10 +445,15 @@ public class TrackerView extends Fragment {
         viewModel.getOpenAddSubscriptionDialogEvent().observe(getViewLifecycleOwner(), this::showAddSubscriptionDialog);
         viewModel.getOpenRestoreSubscriptionDialogEvent().observe(getViewLifecycleOwner(), unused -> showRestoreSubscriptionDialog());
 
+        getParentFragmentManager().setFragmentResultListener(
+                TrackerConfirmSheetDialog.REQUEST_KEY_ADD_SUB,
+                getViewLifecycleOwner(),
+                (requestKey, result) -> showAddSubscriptionDialog(LocalDate.now())
+        );
+
         viewModel.getOpenSubAddingDialogEvent().observe(getViewLifecycleOwner(), unused -> {
-            Context context = getContext();
-            if (context != null) {
-                showAddingSubDialog(context);
+            if (isAdded()) {
+                showAddingSubDialog(requireContext());
             }
         });
 
@@ -1121,15 +1126,13 @@ public class TrackerView extends Fragment {
     }
 
     public void showAddingSubDialog(Context context) {
-        new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                .setTitle(getString(R.string.check_button_text))
-                .setMessage(R.string.active_subs_null_question)
-                .setPositiveButton(getString(R.string.ok_button), (dialog, which) -> {
-                    showAddSubscriptionDialog(LocalDate.now());
-                    dialog.dismiss();
-                })
-                .setNegativeButton(getString(R.string.cancel_button), (dialog, which) -> dialog.dismiss())
-                .show();
+        if (!isAdded()) return;
+        if (getParentFragmentManager().findFragmentByTag("tracker_confirm_add_sub") != null) return;
+        TrackerConfirmSheetDialog.newInstance(
+                TrackerConfirmSheetDialog.REQUEST_KEY_ADD_SUB,
+                getString(R.string.check_button_text),
+                getString(R.string.active_subs_null_question)
+        ).show(getParentFragmentManager(), "tracker_confirm_add_sub");
     }
 
     public void showAddSubscriptionDialog(@Nullable LocalDate startDate) {
@@ -1156,6 +1159,11 @@ public class TrackerView extends Fragment {
         MaterialButton btnOpenRestore = dialog.findViewById(R.id.btn_open_restore_sub);
         MaterialButton btnCancel = dialog.findViewById(R.id.btn_cancel_add_sub);
         MaterialButton btnConfirm = dialog.findViewById(R.id.btn_confirm_add_sub);
+        ImageButton btnCloseAddSub = dialog.findViewById(R.id.btn_close_add_sub);
+
+        if (btnCloseAddSub != null) {
+            btnCloseAddSub.setOnClickListener(v -> dialog.dismiss());
+        }
 
         if (btnOpenRestore != null) {
             btnOpenRestore.setVisibility(currentSubs == 0 ? View.VISIBLE : View.GONE);
@@ -1296,7 +1304,7 @@ public class TrackerView extends Fragment {
         TextView tvGame = dialog.findViewById(R.id.tv_restore_game);
         MaterialButton btnDaysMinus = dialog.findViewById(R.id.btn_restore_days_minus);
         MaterialButton btnDaysPlus = dialog.findViewById(R.id.btn_restore_days_plus);
-        TextInputEditText etDays = dialog.findViewById(R.id.et_restore_remaining_days);
+        EditText etDays = dialog.findViewById(R.id.et_restore_remaining_days);
         TextView tvDaysError = dialog.findViewById(R.id.tv_restore_days_error);
         ChipGroup chipGroupToday = dialog.findViewById(R.id.chip_group_restore_today);
         LinearLayout llPastSection = dialog.findViewById(R.id.ll_restore_past_section);
@@ -1375,7 +1383,7 @@ public class TrackerView extends Fragment {
                 if (llPastSection != null) llPastSection.setVisibility(View.GONE);
                 if (tvPreviewChain != null) tvPreviewChain.setText("");
                 if (tvPreviewDates != null) tvPreviewDates.setText("");
-                if (tvPreviewPast != null) tvPreviewPast.setText("");
+                if (tvPreviewPast != null) tvPreviewPast.setVisibility(View.GONE);
                 return;
             }
 
@@ -1427,8 +1435,9 @@ public class TrackerView extends Fragment {
             }
             if (tvPreviewPast != null) {
                 if (plan.pastDaysCount == 0) {
-                    tvPreviewPast.setText(R.string.dialog_restore_sub_preview_no_past);
+                    tvPreviewPast.setVisibility(View.GONE);
                 } else {
+                    tvPreviewPast.setVisibility(View.VISIBLE);
                     tvPreviewPast.setText(getString(
                             R.string.dialog_restore_sub_preview_past,
                             plan.pastClaimedCount,

@@ -17,12 +17,10 @@ import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import androidx.appcompat.widget.ListPopupWindow;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.HashSet;
 import java.util.Set;
-import ru.menshovanton.gachapoint.ui.common.NoFilterArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -109,7 +107,6 @@ public class JournalView extends Fragment {
     private View llBannerSelector;
     private TextView tvBannerSelector;
     private ImageButton btnJournalImportExport;
-    private ListPopupWindow bannerListPopup;
     private View llSelectionBar;
     private TextView tvSelectionCount;
     private ImageButton btnCancelSelection;
@@ -131,8 +128,8 @@ public class JournalView extends Fragment {
     private TextWatcher searchTextWatcher;
     private TextView tvEmptyTitle;
     private TextView tvEmptyDesc;
-    private MaterialButton btnEmptyAddOne;
-    private MaterialButton btnEmptyAddTen;
+    private MaterialButton btnEmptyAddPulls;
+    private MaterialButton btnEmptyImport;
     private LinearProgressIndicator progressBar;
 
     private TextView tvPity5StarCounter;
@@ -206,8 +203,8 @@ public class JournalView extends Fragment {
         emptyContentView = view.findViewById(R.id.ll_empty_content);
         tvEmptyTitle = view.findViewById(R.id.tv_empty_title);
         tvEmptyDesc = view.findViewById(R.id.tv_empty_desc);
-        btnEmptyAddOne = view.findViewById(R.id.btn_empty_add_one);
-        btnEmptyAddTen = view.findViewById(R.id.btn_empty_add_ten);
+        btnEmptyAddPulls = view.findViewById(R.id.btn_empty_add_pulls);
+        btnEmptyImport = view.findViewById(R.id.btn_empty_import);
         progressBar = view.findViewById(R.id.progress_loading);
 
         tvPity5StarCounter = view.findViewById(R.id.tv_pity_5star_counter);
@@ -250,11 +247,14 @@ public class JournalView extends Fragment {
             });
         }
 
-        if (btnEmptyAddOne != null) {
-            btnEmptyAddOne.setOnClickListener(v -> viewModel.saveOneWish());
+        if (btnEmptyAddPulls != null) {
+            btnEmptyAddPulls.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1));
         }
-        if (btnEmptyAddTen != null) {
-            btnEmptyAddTen.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 10));
+        if (btnEmptyImport != null) {
+            btnEmptyImport.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                openImportExportSheet();
+            });
         }
 
         if (btnJournalImportExport != null) {
@@ -943,11 +943,6 @@ public class JournalView extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (bannerListPopup != null) {
-            bannerListPopup.dismiss();
-            bannerListPopup.setAdapter(null);
-            bannerListPopup = null;
-        }
         if (recyclerView != null) {
             recyclerView.animate().cancel();
             if (scrollListener != null) {
@@ -991,8 +986,8 @@ public class JournalView extends Fragment {
         emptyContentView = null;
         tvEmptyTitle = null;
         tvEmptyDesc = null;
-        btnEmptyAddOne = null;
-        btnEmptyAddTen = null;
+        btnEmptyAddPulls = null;
+        btnEmptyImport = null;
         llEmptyActions = null;
         if (etSearch != null && searchTextWatcher != null) {
             etSearch.removeTextChangedListener(searchTextWatcher);
@@ -1023,75 +1018,58 @@ public class JournalView extends Fragment {
     }
 
     private void setupBannerSelector() {
-        bannerListPopup = new ListPopupWindow(requireContext());
-        bannerListPopup.setAnchorView(llBannerSelector);
-        bannerListPopup.setModal(true);
-        bannerListPopup.setVerticalOffset((int) (4 * getResources().getDisplayMetrics().density));
-        bannerListPopup.setBackgroundDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_popup));
-
         updateBannerSelector(viewModel.getCurrentGameType());
+
+        getParentFragmentManager().setFragmentResultListener(
+                JournalBannerPickerSheetDialog.REQUEST_KEY,
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    String bannerKey = result.getString(JournalBannerPickerSheetDialog.RESULT_BANNER_KEY);
+                    String selectedLabel = result.getString(JournalBannerPickerSheetDialog.RESULT_BANNER_LABEL);
+                    if (bannerKey == null || selectedLabel == null) return;
+                    if (tvBannerSelector != null) {
+                        tvBannerSelector.setText(selectedLabel);
+                    }
+                    if (appbarLayout != null) {
+                        appbarLayout.setExpanded(true, true);
+                    }
+                    if (btnScrollTop != null && btnScrollTop.getVisibility() == View.VISIBLE) {
+                        btnScrollTop.hide();
+                    }
+                    if (etSearch != null) {
+                        etSearch.setText("");
+                    }
+                    closeSearchBar(false);
+                    viewModel.setBannerType(bannerKey);
+                    updateFilterButtonTint();
+                }
+        );
 
         if (llBannerSelector != null) {
             llBannerSelector.setOnClickListener(v -> {
-                if (bannerListPopup == null) return;
+                if (!isAdded()) return;
+                if (getParentFragmentManager().findFragmentByTag("journal_banner_picker") != null) return;
                 HapticHelper.performClickHaptic(requireContext(), v);
-                int popupWidth = cardBannerDashboard != null && cardBannerDashboard.getWidth() > 0
-                        ? cardBannerDashboard.getWidth() - (int) (28 * getResources().getDisplayMetrics().density)
-                        : (int) (240 * getResources().getDisplayMetrics().density);
-                bannerListPopup.setWidth(Math.max(popupWidth, (int) (220 * getResources().getDisplayMetrics().density)));
-                bannerListPopup.show();
+                List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
+                ArrayList<String> labels = new ArrayList<>(banners.size());
+                ArrayList<String> keys = new ArrayList<>(banners.size());
+                for (BannerInfo banner : banners) {
+                    labels.add(getString(banner.getLabelResId()));
+                    keys.add(banner.getDbKey());
+                }
+                JournalBannerPickerSheetDialog.newInstance(
+                        labels,
+                        keys,
+                        viewModel.getCurrentBannerType()
+                ).show(getParentFragmentManager(), "journal_banner_picker");
             });
         }
-
-        bannerListPopup.setOnItemClickListener((parent, itemView, position, id) -> {
-            String selectedLabel = (String) parent.getItemAtPosition(position);
-            String bannerKey = viewModel.getCurrentGameType().getBannerKeyByLabel(requireContext(), selectedLabel);
-            if (tvBannerSelector != null) {
-                tvBannerSelector.setText(selectedLabel);
-            }
-            if (appbarLayout != null) {
-                appbarLayout.setExpanded(true, true);
-            }
-            if (btnScrollTop != null && btnScrollTop.getVisibility() == View.VISIBLE) {
-                btnScrollTop.hide();
-            }
-            if (etSearch != null) {
-                etSearch.setText("");
-            }
-            closeSearchBar(false);
-            viewModel.setBannerType(bannerKey);
-            updateBannerSelectorAdapterSelection(selectedLabel);
-            updateFilterButtonTint();
-            bannerListPopup.dismiss();
-        });
-    }
-
-    private void updateBannerSelectorAdapterSelection(String selectedLabel) {
-        if (getContext() == null || bannerListPopup == null) return;
-        List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
-        List<String> bannerLabels = new ArrayList<>(banners.size());
-        for (BannerInfo banner : banners) {
-            bannerLabels.add(getString(banner.getLabelResId()));
-        }
-        NoFilterArrayAdapter<String> adapter = new NoFilterArrayAdapter<>(requireContext(), R.layout.item_dropdown_option, bannerLabels);
-        adapter.setSelectedItem(selectedLabel);
-        bannerListPopup.setAdapter(adapter);
     }
 
     private void updateBannerSelector(GameType gameType) {
         if (gameType == null) return;
-        List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
-        List<String> bannerLabels = new ArrayList<>(banners.size());
-        for (BannerInfo banner : banners) {
-            bannerLabels.add(getString(banner.getLabelResId()));
-        }
-        NoFilterArrayAdapter<String> adapter = new NoFilterArrayAdapter<>(requireContext(), R.layout.item_dropdown_option, bannerLabels);
         String currentKey = viewModel.getCurrentBannerType();
         String currentLabel = gameType.getBannerLabel(requireContext(), currentKey);
-        adapter.setSelectedItem(currentLabel);
-        if (bannerListPopup != null) {
-            bannerListPopup.setAdapter(adapter);
-        }
         if (tvBannerSelector != null) {
             tvBannerSelector.setText(currentLabel);
         }
@@ -1106,12 +1084,6 @@ public class JournalView extends Fragment {
         }
         if (tvEmptyDesc != null) {
             tvEmptyDesc.setText(gameType.getEmptyJournalDescResId());
-        }
-        if (btnEmptyAddOne != null) {
-            btnEmptyAddOne.setText(gameType.getAddOnePullResId());
-        }
-        if (btnEmptyAddTen != null) {
-            btnEmptyAddTen.setText(gameType.getAddTenPullsResId());
         }
     }
 
@@ -1287,7 +1259,6 @@ public class JournalView extends Fragment {
             if (tvBannerSelector != null) {
                 tvBannerSelector.setText(label);
             }
-            updateBannerSelectorAdapterSelection(label);
         });
 
         viewModel.getHasSpecialBannerPullsLiveData().observe(getViewLifecycleOwner(), hasSpecial ->

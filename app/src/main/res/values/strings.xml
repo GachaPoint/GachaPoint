@@ -429,7 +429,7 @@
     <string name="menu_savings_desc">Track savings, goals and pull conversions</string>
     <string name="menu_stats_title">Overall Statistics</string>
     <string name="menu_stats_desc">Pulls, probability and expense analytics</string>
-    <string name="menu_calc_title">Pulls &amp; Gems Calculator</string>
+    <string name="menu_calc_title">Pulls Calculator</string>
     <string name="menu_calc_desc">Savings planner for future banners</string>
     <string name="menu_promo_title">Promo Codes Hub</string>
     <string name="menu_promo_desc">Latest codes for primogems and jade</string>
@@ -608,7 +608,7 @@
     <string name="donation_tier_5_title">Legendary Pity</string>
     <string name="donation_tier_5_price">449 ₽/mo</string>
     <string name="donation_tier_5_desc">Top spot in the Hall of Fame + credit on the website and GitHub README</string>
-    <string name="donation_section_hall_of_fame">Hall of Fame</string>
+    <string name="donation_section_hall_of_fame">Project Sponsors</string>
     <string name="donation_tier_5_header">5★ Legendary Guarantors</string>
     <string name="donation_tier_4_header">4★ Epic Supporters</string>
     <string name="donation_tier_3_header">3★ Supporters</string>
@@ -817,7 +817,7 @@
     <string name="help_section_mechanics">Gacha Mechanics</string>
 
     <string name="help_feature_pulls_title">Logging Pulls &amp; Drops</string>
-    <string name="help_feature_pulls_detail">• In the Pulls Journal, tap the floating «+» button to open the action sheet:\n— «Add 1 pull» or «Add 10 pulls» — quickly increment the counter toward pity. When logging a 10-pull batch, you can mark if a 4★ or 5★ dropped.\n— «Record 5★» and «Record 4★» — log a specific character or weapon. For 5★, specify the pity status (win 50/50, loss, or guaranteed), and the banner counter automatically resets.\n\n• If the journal is empty, «+1» and «+10» shortcut buttons appear directly in the center of the screen.</string>
+    <string name="help_feature_pulls_detail">• In the Pulls Journal, tap the floating «+» button to open the «Add pulls» sheet: choose any count (1, 10, 50, 100 or custom) and optionally attach 4★ or 5★ drops.\n— When logging a 5★ drop, specify the pity status (win 50/50, loss, or guaranteed) and the banner counter automatically resets.\n\n• You can also import your history from a file or link via the «Import» button.\n\n• If the journal is empty, «Add pulls» and «Import» buttons appear directly in the center of the screen.</string>
 
 
     <string name="help_feature_calendar_title">Tracking Subscriptions &amp; Dailies</string>
@@ -981,7 +981,11 @@
         <item quantity="one">%d pull</item>
         <item quantity="other">%d pulls</item>
     </plurals>
-    <string name="pity_goal_title">5★ Pity Bar Goal</string>
+    <string name="pity_goal_title">Pity Bar Goal</string>
+    <string name="confirm">Confirm</string>
+    <string name="journal_banner_picker_title">Select banner</string>
+    <string name="empty_journal_add_pulls">Add pulls</string>
+    <string name="empty_journal_import">Import</string>
     <string name="pity_goal_sheet_desc">Affects only the 5★ progress bar and denominator in the Pull Journal</string>
     <string name="pity_goal_mode_hard">Hard Pity</string>
     <string name="pity_goal_mode_hard_desc">Standard maximums for each banner (90 / 80 / 60)</string>

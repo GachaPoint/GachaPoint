@@ -77,67 +77,73 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_restore_days_minus"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="48dp"
+                android:layout_height="42dp"
+                android:contentDescription="@null"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:padding="0dp"
-                android:text="-"
-                android:textColor="@color/text"
-                android:textSize="18sp"
-                app:backgroundTint="@color/card_bg"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/card_stroke"
+                app:icon="@drawable/icon_minus"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/check"
+                app:strokeColor="@color/check"
                 app:strokeWidth="1dp" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_restore_remaining_days"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="42dp"
                 android:layout_marginHorizontal="10dp"
                 android:layout_weight="1"
-                android:hint="@string/dialog_restore_sub_days_hint"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                app:cardBackgroundColor="@color/pull_row_bg"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/pull_row_stroke"
+                app:strokeWidth="1dp">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <EditText
                     android:id="@+id/et_restore_remaining_days"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
+                    android:background="@android:color/transparent"
                     android:fontFamily="@font/genshin_font"
                     android:gravity="center"
                     android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
                     android:inputType="number"
                     android:maxLength="3"
+                    android:maxLines="1"
                     android:text="15"
                     android:textColor="@color/text"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText,LabelFor" />
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_restore_days_plus"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="48dp"
+                android:layout_height="42dp"
+                android:contentDescription="@null"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:padding="0dp"
-                android:text="+"
-                android:textColor="@color/text"
-                android:textSize="18sp"
-                app:backgroundTint="@color/card_bg"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/card_stroke"
+                app:icon="@drawable/icon_plus"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/check"
+                app:strokeColor="@color/check"
                 app:strokeWidth="1dp" />
         </LinearLayout>
 
@@ -176,14 +182,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="@string/dialog_restore_sub_today_yes" />
+                android:text="@string/dialog_restore_sub_today_yes"
+                app:chipBackgroundColor="@color/chip_accent_bg_selector"
+                app:chipStrokeColor="@color/chip_accent_stroke_selector" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_restore_today_no"
                 style="@style/Chip.GachaPoint.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/dialog_restore_sub_today_no" />
+                android:text="@string/dialog_restore_sub_today_no"
+                app:chipBackgroundColor="@color/chip_accent_bg_selector"
+                app:chipStrokeColor="@color/chip_accent_stroke_selector" />
         </com.google.android.material.chip.ChipGroup>
 
         <LinearLayout
@@ -216,21 +226,27 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="@string/dialog_restore_sub_past_all_claimed" />
+                    android:text="@string/dialog_restore_sub_past_all_claimed"
+                    app:chipBackgroundColor="@color/chip_accent_bg_selector"
+                    app:chipStrokeColor="@color/chip_accent_stroke_selector" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_restore_past_some_missed"
                     style="@style/Chip.GachaPoint.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/dialog_restore_sub_past_some_missed" />
+                    android:text="@string/dialog_restore_sub_past_some_missed"
+                    app:chipBackgroundColor="@color/chip_accent_bg_selector"
+                    app:chipStrokeColor="@color/chip_accent_stroke_selector" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_restore_past_all_missed"
                     style="@style/Chip.GachaPoint.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/dialog_restore_sub_past_all_missed" />
+                    android:text="@string/dialog_restore_sub_past_all_missed"
+                    app:chipBackgroundColor="@color/chip_accent_bg_selector"
+                    app:chipStrokeColor="@color/chip_accent_stroke_selector" />
             </com.google.android.material.chip.ChipGroup>
 
             <LinearLayout

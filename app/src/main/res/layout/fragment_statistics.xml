@@ -128,7 +128,8 @@
         <FrameLayout
             android:id="@+id/fl_statistics_content_host"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -136,8 +137,8 @@
                 android:id="@+id/ll_statistics_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:layout_marginHorizontal="28dp"
-                android:layout_marginTop="56dp"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:visibility="gone">

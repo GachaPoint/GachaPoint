@@ -412,7 +412,7 @@
     <string name="menu_savings_desc">Прогресс круток, цели и подсчет гемов</string>
     <string name="menu_stats_title">Общая статистика</string>
     <string name="menu_stats_desc">Аналитика круток, шансов и расходов</string>
-    <string name="menu_calc_title">Калькулятор гемов и круток</string>
+    <string name="menu_calc_title">Калькулятор круток</string>
     <string name="menu_calc_desc">Расчет накоплений к баннерам</string>
     <string name="menu_promo_title">Агрегатор промокодов</string>
     <string name="menu_promo_desc">Свежие коды на гемы</string>
@@ -590,7 +590,7 @@
     <string name="donation_tier_5_title">Легендарный гарант</string>
     <string name="donation_tier_5_price">449 ₽/мес</string>
     <string name="donation_tier_5_desc">Во главе Зала Славы + упоминание на сайте и в README на GitHub</string>
-    <string name="donation_section_hall_of_fame">Зал Славы</string>
+    <string name="donation_section_hall_of_fame">Спонсоры проекта</string>
     <string name="donation_tier_5_header">5★ Легендарные гаранты</string>
     <string name="donation_tier_4_header">4★ Эпические саппорты</string>
     <string name="donation_tier_3_header">3★ Спонсоры проекта</string>
@@ -792,7 +792,7 @@
     <string name="help_section_mechanics">Механики гачи</string>
 
     <string name="help_feature_pulls_title">Внесение круток и запись дропа</string>
-    <string name="help_feature_pulls_detail">• В Журнале круток нажмите на плавающую кнопку «+», чтобы открыть меню добавления:\n— «Добавить 1 крутку» или «Добавить 10 круток» — для быстрого накручивания счетчика до гаранта. При внесении пачки из 10 можно сразу отметить выпадение 4★ или 5★ персонажа.\n— «Записать 5★» и «Записать 4★» — для фиксации выпавшего персонажа или оружия. При записи легендарки указывается статус (победа 50/50, проигрыш или гарант), после чего счетчик текущего баннера автоматически сбрасывается.\n\n• Если журнал пуст, кнопки «+1» и «+10» доступны прямо по центру экрана.</string>
+    <string name="help_feature_pulls_detail">• В Журнале круток нажмите на плавающую кнопку «+», чтобы открыть шторку «Добавить крутки»: выберите нужное количество (1, 10, 50, 100 или своё) и при желании сразу прикрепите выпавших 4★ или 5★ персонажей и оружие.\n— При записи легендарки указывается статус (победа 50/50, проигрыш или гарант), после чего счетчик текущего баннера автоматически сбрасывается.\n\n• Также историю можно загрузить из файла или по ссылке через кнопку «Импорт».\n\n• Если журнал пуст, кнопки «Добавить крутки» и «Импорт» доступны прямо по центру экрана.</string>
 
 
     <string name="help_feature_calendar_title">Отметка подписок и дейликов</string>
@@ -944,7 +944,11 @@
         <item quantity="many">%d круток</item>
         <item quantity="other">%d круток</item>
     </plurals>
-    <string name="pity_goal_title">Цель шкалы 5★</string>
+    <string name="pity_goal_title">Цель шкалы гаранта</string>
+    <string name="confirm">Подтвердить</string>
+    <string name="journal_banner_picker_title">Выбор баннера</string>
+    <string name="empty_journal_add_pulls">Добавить крутки</string>
+    <string name="empty_journal_import">Импорт</string>
     <string name="pity_goal_sheet_desc">Влияет только на прогресс-бар и знаменатель 5★ в Журнале круток</string>
     <string name="pity_goal_mode_hard">Хард-гарант</string>
     <string name="pity_goal_mode_hard_desc">Стандартные максимумы каждого баннера (90 / 80 / 60)</string>

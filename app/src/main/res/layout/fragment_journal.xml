@@ -640,17 +640,17 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_empty_add_one"
+                    android:id="@+id/btn_empty_add_pulls"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="0dp"
-                    android:text="@string/empty_journal_add_one"
+                    android:text="@string/empty_journal_add_pulls"
                     android:textColor="@color/white"
                     android:textSize="13sp"
-                    app:backgroundTint="@color/check"
+                    app:backgroundTint="@color/accent"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/icon_plus"
                     app:iconPadding="6dp"
@@ -658,7 +658,7 @@
                     app:iconTint="@color/white" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_empty_add_ten"
+                    android:id="@+id/btn_empty_import"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
@@ -666,15 +666,15 @@
                     android:minHeight="0dp"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="0dp"
-                    android:text="@string/empty_journal_add_ten"
-                    android:textColor="@color/white"
+                    android:text="@string/empty_journal_import"
+                    android:textColor="@color/text"
                     android:textSize="13sp"
-                    app:backgroundTint="@color/check"
+                    app:backgroundTint="@color/badge_blue_bg"
                     app:cornerRadius="12dp"
-                    app:icon="@drawable/icon_plus"
+                    app:icon="@drawable/icon_import_export"
                     app:iconPadding="6dp"
                     app:iconSize="14dp"
-                    app:iconTint="@color/white" />
+                    app:iconTint="@color/text" />
 
             </LinearLayout>
 
