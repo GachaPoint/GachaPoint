@@ -640,41 +640,43 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_empty_add_one"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:id="@+id/btn_empty_add_pulls"
+                    style="@style/Button.GachaPoint.Tonal"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
+                    android:layout_height="44dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="16dp"
                     android:paddingVertical="0dp"
-                    android:text="@string/empty_journal_add_one"
-                    android:textColor="@color/white"
+                    android:text="@string/empty_journal_btn_add"
                     android:textSize="13sp"
-                    app:backgroundTint="@color/check"
-                    app:cornerRadius="12dp"
                     app:icon="@drawable/icon_plus"
                     app:iconPadding="6dp"
-                    app:iconSize="14dp"
+                    app:iconSize="15dp"
                     app:iconTint="@color/white" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_empty_add_ten"
+                    android:id="@+id/btn_empty_import"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="10dp"
+                    android:fontFamily="@font/genshin_font"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="16dp"
                     android:paddingVertical="0dp"
-                    android:text="@string/empty_journal_add_ten"
-                    android:textColor="@color/white"
+                    android:text="@string/empty_journal_btn_import"
+                    android:textColor="@color/text"
                     android:textSize="13sp"
-                    app:backgroundTint="@color/check"
+                    android:textStyle="bold"
                     app:cornerRadius="12dp"
-                    app:icon="@drawable/icon_plus"
+                    app:icon="@drawable/icon_import_export"
                     app:iconPadding="6dp"
-                    app:iconSize="14dp"
-                    app:iconTint="@color/white" />
+                    app:iconSize="15dp"
+                    app:iconTint="@color/text" />
 
             </LinearLayout>
 

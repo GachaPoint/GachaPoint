@@ -9,19 +9,21 @@
     android:fillViewport="true"
     tools:context=".ui.fragment.statistics.StatisticsView">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:paddingBottom="96dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/header_statistics"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/screen_padding_horizontal"
             android:paddingTop="@dimen/screen_padding_top"
-            android:paddingBottom="4dp">
+            android:paddingBottom="4dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
             <ImageButton
                 android:id="@+id/btn_back"
@@ -78,7 +80,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_game_types"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:clipToPadding="false"
@@ -86,16 +88,22 @@
             android:paddingHorizontal="@dimen/pills_padding_horizontal"
             android:paddingVertical="@dimen/pills_padding_vertical"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/header_statistics"
             tools:listitem="@layout/item_pill" />
 
         <LinearLayout
             android:id="@+id/ll_statistics_loading"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/screen_padding_horizontal"
             android:layout_marginTop="12dp"
             android:orientation="vertical"
-            android:visibility="visible">
+            android:visibility="visible"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/rv_game_types">
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.GachaPoint.Card"
@@ -127,19 +135,24 @@
 
         <FrameLayout
             android:id="@+id/fl_statistics_content_host"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/rv_game_types"
             tools:visibility="visible">
 
             <LinearLayout
                 android:id="@+id/ll_statistics_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:layout_marginHorizontal="28dp"
-                android:layout_marginTop="56dp"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingVertical="16dp"
                 android:visibility="gone">
 
             <ImageView
@@ -1724,5 +1737,5 @@
             </LinearLayout>
         </LinearLayout>
         </FrameLayout>
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

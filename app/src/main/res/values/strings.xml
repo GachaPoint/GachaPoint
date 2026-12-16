@@ -212,8 +212,8 @@
     <string name="default_pull_content">Unknown</string>
     <string name="empty_journal_title">Wish history is empty</string>
     <string name="empty_journal_desc">Your pulls and pity counter will appear here. Tap a button below to add your first record.</string>
-    <string name="empty_journal_add_one">+1 pull</string>
-    <string name="empty_journal_add_ten">+10 pulls</string>
+    <string name="empty_journal_btn_add">Add pulls</string>
+    <string name="empty_journal_btn_import">Import</string>
 
     <string name="empty_journal_title_genshin">Wish history is empty</string>
     <string name="empty_journal_desc_genshin">Your wishes and pity counter will appear here. Tap a button below to add your first record.</string>
@@ -608,7 +608,7 @@
     <string name="donation_tier_5_title">Legendary Pity</string>
     <string name="donation_tier_5_price">449 ₽/mo</string>
     <string name="donation_tier_5_desc">Top spot in the Hall of Fame + credit on the website and GitHub README</string>
-    <string name="donation_section_hall_of_fame">Hall of Fame</string>
+    <string name="donation_section_hall_of_fame">Project Sponsors</string>
     <string name="donation_tier_5_header">5★ Legendary Guarantors</string>
     <string name="donation_tier_4_header">4★ Epic Supporters</string>
     <string name="donation_tier_3_header">3★ Supporters</string>
@@ -817,7 +817,7 @@
     <string name="help_section_mechanics">Gacha Mechanics</string>
 
     <string name="help_feature_pulls_title">Logging Pulls &amp; Drops</string>
-    <string name="help_feature_pulls_detail">• In the Pulls Journal, tap the floating «+» button to open the action sheet:\n— «Add 1 pull» or «Add 10 pulls» — quickly increment the counter toward pity. When logging a 10-pull batch, you can mark if a 4★ or 5★ dropped.\n— «Record 5★» and «Record 4★» — log a specific character or weapon. For 5★, specify the pity status (win 50/50, loss, or guaranteed), and the banner counter automatically resets.\n\n• If the journal is empty, «+1» and «+10» shortcut buttons appear directly in the center of the screen.</string>
+    <string name="help_feature_pulls_detail">• In the Pulls Journal, tap the floating «+» button (or «Add pulls» when empty) to log one or multiple pulls at once.\n\n• When adding pulls, you can mark any dropped 4★ or 5★ characters and weapons, and for 5★ drops specify the pity status (50/50 win, loss, or guaranteed), which automatically updates the banner counter.\n\n• You can also import your full history from a game link or a UIGF JSON file using the Import button.</string>
 
 
     <string name="help_feature_calendar_title">Tracking Subscriptions &amp; Dailies</string>

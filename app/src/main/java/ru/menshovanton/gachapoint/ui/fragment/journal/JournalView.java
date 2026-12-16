@@ -134,8 +134,8 @@ public class JournalView extends Fragment {
     private TextWatcher searchTextWatcher;
     private TextView tvEmptyTitle;
     private TextView tvEmptyDesc;
-    private MaterialButton btnEmptyAddOne;
-    private MaterialButton btnEmptyAddTen;
+    private MaterialButton btnEmptyAddPulls;
+    private MaterialButton btnEmptyImport;
     private LinearProgressIndicator progressBar;
 
     private TextView tvPity5StarCounter;
@@ -204,8 +204,8 @@ public class JournalView extends Fragment {
         emptyContentView = view.findViewById(R.id.ll_empty_content);
         tvEmptyTitle = view.findViewById(R.id.tv_empty_title);
         tvEmptyDesc = view.findViewById(R.id.tv_empty_desc);
-        btnEmptyAddOne = view.findViewById(R.id.btn_empty_add_one);
-        btnEmptyAddTen = view.findViewById(R.id.btn_empty_add_ten);
+        btnEmptyAddPulls = view.findViewById(R.id.btn_empty_add_pulls);
+        btnEmptyImport = view.findViewById(R.id.btn_empty_import);
         progressBar = view.findViewById(R.id.progress_loading);
 
         tvPity5StarCounter = view.findViewById(R.id.tv_pity_5star_counter);
@@ -245,11 +245,14 @@ public class JournalView extends Fragment {
             });
         }
 
-        if (btnEmptyAddOne != null) {
-            btnEmptyAddOne.setOnClickListener(v -> viewModel.saveOneWish());
+        if (btnEmptyAddPulls != null) {
+            btnEmptyAddPulls.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1));
         }
-        if (btnEmptyAddTen != null) {
-            btnEmptyAddTen.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 10));
+        if (btnEmptyImport != null) {
+            btnEmptyImport.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(requireContext(), v);
+                openImportExportSheet();
+            });
         }
 
         if (btnJournalImportExport != null) {
@@ -985,8 +988,8 @@ public class JournalView extends Fragment {
         emptyContentView = null;
         tvEmptyTitle = null;
         tvEmptyDesc = null;
-        btnEmptyAddOne = null;
-        btnEmptyAddTen = null;
+        btnEmptyAddPulls = null;
+        btnEmptyImport = null;
         llEmptyActions = null;
         if (etSearch != null && searchTextWatcher != null) {
             etSearch.removeTextChangedListener(searchTextWatcher);
@@ -1100,12 +1103,6 @@ public class JournalView extends Fragment {
         }
         if (tvEmptyDesc != null) {
             tvEmptyDesc.setText(gameType.getEmptyJournalDescResId());
-        }
-        if (btnEmptyAddOne != null) {
-            btnEmptyAddOne.setText(gameType.getAddOnePullResId());
-        }
-        if (btnEmptyAddTen != null) {
-            btnEmptyAddTen.setText(gameType.getAddTenPullsResId());
         }
     }
 
