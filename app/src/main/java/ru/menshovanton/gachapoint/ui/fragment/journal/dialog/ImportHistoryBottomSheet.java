@@ -16,6 +16,7 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -115,8 +116,8 @@ public class ImportHistoryBottomSheet {
     private MaterialButton btnCommit;
 
     private boolean isHowToExpanded = false;
-    private boolean isHowToPhoneSelected = true;
     private boolean isPreviewFromFile = false;
+    private ViewTreeObserver.OnWindowFocusChangeListener windowFocusChangeListener;
 
     private final Observer<JournalViewModel.ImportStep> stepObserver = this::onImportStepChanged;
     private final Observer<JournalViewModel.ImportProgressState> progressObserver = this::onImportProgressChanged;
@@ -214,6 +215,10 @@ public class ImportHistoryBottomSheet {
         });
 
         dialog.setOnDismissListener(d -> {
+            if (dialogView != null && windowFocusChangeListener != null) {
+                dialogView.getViewTreeObserver().removeOnWindowFocusChangeListener(windowFocusChangeListener);
+                windowFocusChangeListener = null;
+            }
             detachObservers();
             viewModel.clearImportSession();
             clearSensitiveUrlInput();
@@ -231,7 +236,13 @@ public class ImportHistoryBottomSheet {
         setupHowToSection();
         setupProgressState();
         setupPreviewState();
-        highlightPasteIfClipboardHasText();
+        updatePasteButtonState();
+        windowFocusChangeListener = hasFocus -> {
+            if (hasFocus) {
+                updatePasteButtonState();
+            }
+        };
+        dialogView.getViewTreeObserver().addOnWindowFocusChangeListener(windowFocusChangeListener);
         attachObservers();
 
         dialog.show();
@@ -347,6 +358,9 @@ public class ImportHistoryBottomSheet {
 
         llUrlContainer.setVisibility(isUrlTab ? View.VISIBLE : View.GONE);
         llFileContainer.setVisibility(isUrlTab ? View.GONE : View.VISIBLE);
+        if (isUrlTab) {
+            updatePasteButtonState();
+        }
     }
 
     private void setupFileTab() {
@@ -442,7 +456,8 @@ public class ImportHistoryBottomSheet {
                     etImportUrl.setSelection(etImportUrl.getText().length());
                 }
             } else {
-                showSheetSnackbar(context.getString(R.string.import_clipboard_empty));
+                showInputError(context.getString(R.string.import_clipboard_empty));
+                updatePasteButtonState();
             }
         });
 
@@ -453,19 +468,33 @@ public class ImportHistoryBottomSheet {
         });
     }
 
-    private void highlightPasteIfClipboardHasText() {
+    private boolean hasClipboardText() {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null || !clipboard.hasPrimaryClip()) {
-            return;
+            return false;
         }
         ClipDescription description = clipboard.getPrimaryClipDescription();
-        if (description != null && (description.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)
-                || description.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML))) {
+        return description != null && (description.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)
+                || description.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML));
+    }
+
+    private void updatePasteButtonState() {
+        if (btnPaste == null) {
+            return;
+        }
+        boolean hasText = hasClipboardText();
+        btnPaste.setEnabled(hasText);
+        btnPaste.setAlpha(hasText ? 1f : 0.45f);
+        if (hasText) {
             int accentColor = ContextCompat.getColor(context, R.color.accent);
             int whiteColor = ContextCompat.getColor(context, R.color.white);
             btnPaste.setBackgroundTintList(ColorStateList.valueOf(accentColor));
             btnPaste.setStrokeColor(ColorStateList.valueOf(accentColor));
             btnPaste.setTextColor(whiteColor);
+        } else {
+            btnPaste.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+            btnPaste.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.pull_row_stroke)));
+            btnPaste.setTextColor(ContextCompat.getColor(context, R.color.text));
         }
     }
 
@@ -515,20 +544,19 @@ public class ImportHistoryBottomSheet {
     }
 
     private void selectHowToTab(boolean phoneTab) {
-        isHowToPhoneSelected = phoneTab;
         int accentColor = ContextCompat.getColor(context, R.color.accent);
         int whiteColor = ContextCompat.getColor(context, R.color.white);
         int inactiveColor = ContextCompat.getColor(context, R.color.text_secondary);
 
-        cardHowToPhone.setCardBackgroundColor(isHowToPhoneSelected ? accentColor : Color.TRANSPARENT);
-        tvHowToPhone.setTextColor(isHowToPhoneSelected ? whiteColor : inactiveColor);
-        tvHowToPhone.setTypeface(tvHowToPhone.getTypeface(), isHowToPhoneSelected ? Typeface.BOLD : Typeface.NORMAL);
+        cardHowToPhone.setCardBackgroundColor(phoneTab ? accentColor : Color.TRANSPARENT);
+        tvHowToPhone.setTextColor(phoneTab ? whiteColor : inactiveColor);
+        tvHowToPhone.setTypeface(tvHowToPhone.getTypeface(), phoneTab ? Typeface.BOLD : Typeface.NORMAL);
 
-        cardHowToPc.setCardBackgroundColor(isHowToPhoneSelected ? Color.TRANSPARENT : accentColor);
-        tvHowToPc.setTextColor(isHowToPhoneSelected ? inactiveColor : whiteColor);
-        tvHowToPc.setTypeface(tvHowToPc.getTypeface(), isHowToPhoneSelected ? Typeface.NORMAL : Typeface.BOLD);
+        cardHowToPc.setCardBackgroundColor(phoneTab ? Color.TRANSPARENT : accentColor);
+        tvHowToPc.setTextColor(phoneTab ? inactiveColor : whiteColor);
+        tvHowToPc.setTypeface(tvHowToPc.getTypeface(), phoneTab ? Typeface.NORMAL : Typeface.BOLD);
 
-        tvHowToSteps.setText(isHowToPhoneSelected
+        tvHowToSteps.setText(phoneTab
                 ? R.string.import_howto_phone_steps
                 : R.string.import_howto_pc_steps);
     }
@@ -666,25 +694,27 @@ public class ImportHistoryBottomSheet {
         if (tvImportError == null) {
             return;
         }
+        animateTransition();
         if (message == null || message.trim().isEmpty()) {
             tvImportError.setVisibility(View.GONE);
             return;
         }
         tvImportError.setText(message);
         tvImportError.setVisibility(View.VISIBLE);
+        tvImportError.requestFocus();
     }
 
     private void showFileError(@Nullable String message) {
         if (tvFileImportError == null) {
             return;
         }
+        animateTransition();
         if (message == null || message.trim().isEmpty()) {
             tvFileImportError.setVisibility(View.GONE);
             return;
         }
         tvFileImportError.setText(message);
         tvFileImportError.setVisibility(View.VISIBLE);
-        showSheetSnackbar(message);
     }
 
     private void clearSensitiveUrlInput() {

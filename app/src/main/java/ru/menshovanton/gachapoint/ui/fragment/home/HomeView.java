@@ -1,5 +1,6 @@
 package ru.menshovanton.gachapoint.ui.fragment.home;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -10,6 +11,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -98,6 +100,8 @@ public class HomeView extends Fragment {
     private ImageView ivSavedPulls;
     private TextView tvSavedPercent;
     private LinearProgressIndicator pbSaveProgress;
+    private ValueAnimator piggyProgressAnimator;
+    private static final int PIGGY_PROGRESS_PRECISION = 1000;
     private TextView tvSavingsCurrency;
     private TextView tvSavingsForecast;
 
@@ -174,6 +178,10 @@ public class HomeView extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (piggyProgressAnimator != null) {
+            piggyProgressAnimator.cancel();
+            piggyProgressAnimator = null;
+        }
         mainActivityView = null;
         cardAppVersion = null;
         tvAppVersion = null;
@@ -741,14 +749,12 @@ public class HomeView extends Fragment {
         int curTarget = state.target;
 
         if (pbSaveProgress != null && tvSavedCounter != null) {
+            animatePiggySaveProgress(curProgress, curTarget);
             if (curTarget <= 0) {
-                NumberCountAnimator.setProgressImmediate(pbSaveProgress, 0, 1);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, 0, 0);
             } else if (isGameSwitch) {
-                NumberCountAnimator.setProgressImmediate(pbSaveProgress, curProgress, curTarget);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, curProgress, curTarget);
             } else {
-                NumberCountAnimator.animateProgress(pbSaveProgress, curProgress, curTarget);
                 NumberCountAnimator.animateFraction(tvSavedCounter, curProgress, curTarget);
             }
         }
@@ -782,6 +788,47 @@ public class HomeView extends Fragment {
         updateSavingsForecast(state);
     }
 
+    private void animatePiggySaveProgress(int curProgress, int curTarget) {
+        if (pbSaveProgress == null) return;
+        if (piggyProgressAnimator != null) {
+            piggyProgressAnimator.cancel();
+            piggyProgressAnimator = null;
+        }
+
+        int currentMax = pbSaveProgress.getMax();
+        int startProgress;
+        if (currentMax != PIGGY_PROGRESS_PRECISION) {
+            startProgress = currentMax > 0
+                    ? Math.round(((float) pbSaveProgress.getProgress() / currentMax) * PIGGY_PROGRESS_PRECISION)
+                    : 0;
+            pbSaveProgress.setProgressCompat(0, false);
+            pbSaveProgress.setMax(PIGGY_PROGRESS_PRECISION);
+            pbSaveProgress.setProgressCompat(startProgress, false);
+        } else {
+            startProgress = pbSaveProgress.getProgress();
+        }
+
+        int targetScaled = curTarget > 0
+                ? Math.round(Math.max(0f, Math.min(1f, (float) curProgress / curTarget)) * PIGGY_PROGRESS_PRECISION)
+                : 0;
+
+        if (!pbSaveProgress.isAttachedToWindow() || startProgress == targetScaled) {
+            pbSaveProgress.setProgressCompat(targetScaled, false);
+            return;
+        }
+
+        ValueAnimator animator = ValueAnimator.ofInt(startProgress, targetScaled);
+        animator.setDuration(220L);
+        animator.setInterpolator(new DecelerateInterpolator());
+        animator.addUpdateListener(anim -> {
+            if (pbSaveProgress != null) {
+                pbSaveProgress.setProgressCompat((int) anim.getAnimatedValue(), false);
+            }
+        });
+        piggyProgressAnimator = animator;
+        animator.start();
+    }
+
     private void updateSavingsForecast(@Nullable HomeViewModel.HomeSavingsState state) {
         if (tvSavingsForecast == null || getContext() == null) return;
         if (state == null || state.target <= 0 || state.progress >= state.target) {
@@ -798,7 +845,7 @@ public class HomeView extends Fragment {
         boolean hasActiveSub = subDays != null && subDays > 0;
         int dailyIncome = currentGame.getDailyReward() + (hasActiveSub ? currentGame.getCurrencyPerDay() : 0);
 
-        if (dailyIncome <= 0 || remainingGems <= 0) {
+        if (dailyIncome <= 0 || remainingGems == 0) {
             tvSavingsForecast.setVisibility(View.GONE);
             return;
         }

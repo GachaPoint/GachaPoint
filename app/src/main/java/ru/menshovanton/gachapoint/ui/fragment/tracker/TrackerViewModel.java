@@ -124,6 +124,7 @@ public class TrackerViewModel extends AndroidViewModel {
             exitSelectionMode();
             this.currentGameType = gameType;
             this.gameTypeLiveData.setValue(gameType);
+            this.renderStateLiveData.setValue(null);
             refreshData();
         }
     }
@@ -133,6 +134,7 @@ public class TrackerViewModel extends AndroidViewModel {
             exitSelectionMode();
             this.currentGameType = gameType;
             this.gameTypeLiveData.setValue(gameType);
+            this.renderStateLiveData.setValue(null);
         }
     }
 

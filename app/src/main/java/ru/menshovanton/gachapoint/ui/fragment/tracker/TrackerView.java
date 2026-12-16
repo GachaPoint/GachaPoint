@@ -62,7 +62,6 @@ import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
-import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.CalendarRepository;
 import ru.menshovanton.gachapoint.domain.enums.DayState;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
@@ -134,6 +133,7 @@ public class TrackerView extends Fragment {
     private int lastActiveRows = -1;
     private boolean isFirstRender = true;
     private boolean isFirstLaunch = true;
+    private GameType lastRenderedGame = null;
 
     private final List<View> cellViewsPool = new ArrayList<>(42);
 
@@ -333,20 +333,63 @@ public class TrackerView extends Fragment {
     public void onResume() {
         super.onResume();
         updatePillsVisibility(true);
-        if (mainActivityView != null && mainActivityView.getSubType() != null) {
-            GameType current = mainActivityView.getSubType();
-            if (pillsAdapter != null) {
-                pillsAdapter.setSelectedGame(current);
-                CarouselAnimator.alignSelectedGame(rvGameTypes, pillsAdapter, current, false);
-            }
-            if (viewModel.getCurrentGameType() != current) {
-                viewModel.setGameType(current);
-            }
-        }
-        if (!isFirstLaunch && viewModel != null) {
+        boolean gameChanged = syncGameOnVisible();
+        if (!isFirstLaunch && !gameChanged && viewModel != null) {
             viewModel.refreshData();
         }
         isFirstLaunch = false;
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            updatePillsVisibility(true);
+            syncGameOnVisible();
+        }
+    }
+
+    private boolean syncGameOnVisible() {
+        if (mainActivityView == null || mainActivityView.getSubType() == null || viewModel == null) {
+            return false;
+        }
+        GameType current = mainActivityView.getSubType();
+        if (pillsAdapter != null) {
+            pillsAdapter.setSelectedGame(current);
+            CarouselAnimator.alignSelectedGame(rvGameTypes, pillsAdapter, current, false);
+        }
+        boolean hasStaleGame = lastRenderedGame != null && lastRenderedGame != current;
+        if (hasStaleGame) {
+            hideStaleGameContent();
+            updateGameTypeUi(current);
+        }
+        if (viewModel.getCurrentGameType() != current) {
+            viewModel.setGameType(current);
+            return true;
+        }
+        if (hasStaleGame) {
+            viewModel.refreshData();
+            return true;
+        }
+        return false;
+    }
+
+    private void hideStaleGameContent() {
+        if (calendarGrid != null) {
+            calendarGrid.setVisibility(View.INVISIBLE);
+        }
+        if (mcvStatsCard != null) {
+            mcvStatsCard.setVisibility(View.INVISIBLE);
+        }
+        if (tvModeSubSubtitle != null) {
+            tvModeSubSubtitle.setText("");
+        }
+        if (tvModeDailiesSubtitle != null) {
+            tvModeDailiesSubtitle.setText("");
+        }
+        if (subsCounterView != null) {
+            subsCounterView.setText("");
+        }
     }
 
     @Override
@@ -361,6 +404,7 @@ public class TrackerView extends Fragment {
         isSlideOutFinished = false;
         pendingCells = null;
         isFirstRender = true;
+        lastRenderedGame = null;
         cellViewsPool.clear();
         if (calendarGrid != null) {
             calendarGrid.animate().cancel();
@@ -430,6 +474,14 @@ public class TrackerView extends Fragment {
         });
         viewModel.getRenderStateLiveData().observe(getViewLifecycleOwner(), state -> {
             if (state == null || !isAdded()) return;
+            if (viewModel != null && state.gameType != viewModel.getCurrentGameType()) return;
+            lastRenderedGame = state.gameType;
+            if (calendarGrid != null && calendarGrid.getVisibility() != View.VISIBLE) {
+                calendarGrid.setVisibility(View.VISIBLE);
+            }
+            if (mcvStatsCard != null && mcvStatsCard.getVisibility() != View.VISIBLE) {
+                mcvStatsCard.setVisibility(View.VISIBLE);
+            }
             updateSubsCountUi(state.subsCount);
             updateDailiesProgressUi(state.dailiesProgress);
             updateStatisticsUi(state.statistic);
@@ -477,6 +529,10 @@ public class TrackerView extends Fragment {
                 if (pillsAdapter != null) {
                     pillsAdapter.setSelectedGame(game);
                     CarouselAnimator.alignSelectedGame(rvGameTypes, pillsAdapter, game, rvGameTypes != null && rvGameTypes.isLaidOut());
+                }
+                if (lastRenderedGame != null && lastRenderedGame != game) {
+                    hideStaleGameContent();
+                    updateGameTypeUi(game);
                 }
                 if (viewModel != null && viewModel.getCurrentGameType() != game) {
                     viewModel.setGameType(game);
@@ -1371,7 +1427,6 @@ public class TrackerView extends Fragment {
                     try {
                         rawDays = Integer.parseInt(txt);
                     } catch (NumberFormatException ignored) {
-                        rawDays = -1;
                     }
                 }
             }

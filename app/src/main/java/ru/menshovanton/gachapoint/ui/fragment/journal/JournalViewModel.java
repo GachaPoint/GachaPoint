@@ -104,7 +104,6 @@ public class JournalViewModel extends AndroidViewModel {
     private final UigfSrgfExporter uigfSrgfExporter;
     private final WishMergeEngine wishMergeEngine;
     private final GachaLogApiClient gachaLogApiClient;
-    private final Preferences preferences;
 
     public static class JournalUiState {
         public final boolean isLoading;
@@ -152,7 +151,7 @@ public class JournalViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> importFileBusyLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> exportBusyLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> commitBusyLiveData = new MutableLiveData<>(false);
-    private final SingleLiveEvent<String> importUrlErrorEvent = new SingleLiveEvent<>();
+    private final MutableLiveData<String> importUrlErrorEvent = new MutableLiveData<>();
     private final SingleLiveEvent<String> importFileErrorEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<String> importSheetMessageEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<String> importCompletedEvent = new SingleLiveEvent<>();
@@ -180,7 +179,7 @@ public class JournalViewModel extends AndroidViewModel {
         this.uigfSrgfExporter = container.getUigfSrgfExporter();
         this.wishMergeEngine = container.getWishMergeEngine();
         this.gachaLogApiClient = container.getGachaLogApiClient();
-        this.preferences = container.getPreferences();
+        Preferences preferences = container.getPreferences();
     }
 
     @Override
@@ -455,8 +454,7 @@ public class JournalViewModel extends AndroidViewModel {
             if (currentGen != loadGeneration || expectedGame != currentGameType || !expectedBanner.equals(getCurrentBannerType())) {
                 return;
             }
-            List<Pull> processedList = processWishesAndCalculatePity(rawWishes);
-            allProcessedWishes = processedList;
+            allProcessedWishes = processWishesAndCalculatePity(rawWishes);
             isLoadingLiveData.setValue(false);
             applyFilter();
         });
@@ -729,7 +727,7 @@ public class JournalViewModel extends AndroidViewModel {
         return commitBusyLiveData;
     }
 
-    public SingleLiveEvent<String> getImportUrlErrorEvent() {
+    public LiveData<String> getImportUrlErrorEvent() {
         return importUrlErrorEvent;
     }
 
@@ -769,7 +767,7 @@ public class JournalViewModel extends AndroidViewModel {
         try {
             validated = gachaLogApiClient.parseAndValidateUrl(rawInput);
         } catch (GachaLogApiClient.ApiException e) {
-            importUrlErrorEvent.setValue(e.getMessage());
+            importUrlErrorEvent.setValue(resolveUrlImportErrorMessage(e, false));
             return;
         }
         GameType targetGame = validated.getGameType();
@@ -831,7 +829,7 @@ public class JournalViewModel extends AndroidViewModel {
                         return;
                     }
                     importStepLiveData.setValue(ImportStep.INPUT);
-                    importUrlErrorEvent.setValue(e.getMessage());
+                    importUrlErrorEvent.setValue(resolveUrlImportErrorMessage(e, true));
                 });
             } catch (Exception e) {
                 if (cancellation.get() || token != importRequestToken) {
@@ -980,10 +978,28 @@ public class JournalViewModel extends AndroidViewModel {
         pendingImportGameType = null;
         importPreviewLiveData.setValue(null);
         importProgressLiveData.setValue(null);
+        importUrlErrorEvent.setValue(null);
         importStepLiveData.setValue(ImportStep.INPUT);
         importFileBusyLiveData.setValue(false);
         exportBusyLiveData.setValue(false);
         commitBusyLiveData.setValue(false);
+    }
+
+    @NonNull
+    private String resolveUrlImportErrorMessage(@NonNull GachaLogApiClient.ApiException e, boolean isDuringFetch) {
+        GachaLogApiClient.ErrorCode code = e.getErrorCode();
+        if (code == GachaLogApiClient.ErrorCode.AUTHKEY_EXPIRED
+                || (isDuringFetch && code == GachaLogApiClient.ErrorCode.INVALID_URL)) {
+            return getApplication().getString(R.string.import_error_authkey_expired);
+        }
+        if (code == GachaLogApiClient.ErrorCode.MISSING_AUTHKEY) {
+            return getApplication().getString(R.string.import_error_missing_authkey);
+        }
+        String message = e.getMessage();
+        if (message != null && !message.trim().isEmpty()) {
+            return message;
+        }
+        return getApplication().getString(R.string.import_error_invalid_url);
     }
 
     @NonNull
