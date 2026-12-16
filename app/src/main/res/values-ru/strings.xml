@@ -213,8 +213,8 @@
     <string name="default_pull_content">Неизвестно</string>
     <string name="empty_journal_title">История молитв пуста</string>
     <string name="empty_journal_desc">Здесь будут отображаться ваши крутки и отсчет до легендарного предмета. Нажмите кнопку ниже, чтобы внести первую запись.</string>
-    <string name="empty_journal_btn_add">Добавить крутки</string>
-    <string name="empty_journal_btn_import">Импорт</string>
+    <string name="empty_journal_add_one">+1 крутка</string>
+    <string name="empty_journal_add_ten">+10 круток</string>
 
     <string name="empty_journal_title_genshin">История молитв пуста</string>
     <string name="empty_journal_desc_genshin">Здесь будут отображаться ваши молитвы и отсчет до легендарного предмета. Нажмите кнопку ниже, чтобы внести первую запись.</string>
@@ -590,7 +590,7 @@
     <string name="donation_tier_5_title">Легендарный гарант</string>
     <string name="donation_tier_5_price">449 ₽/мес</string>
     <string name="donation_tier_5_desc">Во главе Зала Славы + упоминание на сайте и в README на GitHub</string>
-    <string name="donation_section_hall_of_fame">Спонсоры проекта</string>
+    <string name="donation_section_hall_of_fame">Зал Славы</string>
     <string name="donation_tier_5_header">5★ Легендарные гаранты</string>
     <string name="donation_tier_4_header">4★ Эпические саппорты</string>
     <string name="donation_tier_3_header">3★ Спонсоры проекта</string>
@@ -792,7 +792,7 @@
     <string name="help_section_mechanics">Механики гачи</string>
 
     <string name="help_feature_pulls_title">Внесение круток и запись дропа</string>
-    <string name="help_feature_pulls_detail">• В Журнале круток нажмите на плавающую кнопку «+» (или «Добавить крутки» на пустом экране), чтобы внести одну или сразу несколько круток.\n\n• При добавлении можно сразу отметить выпавших 4★ или 5★ персонажей и оружие, а для 5★ указать статус гаранта (победа 50/50, проигрыш или гарант) — счетчик текущего баннера обновится автоматически.\n\n• Также вы можете загрузить готовую историю по ссылке из игры или из файла UIGF JSON через кнопку импорта.</string>
+    <string name="help_feature_pulls_detail">• В Журнале круток нажмите на плавающую кнопку «+», чтобы открыть меню добавления:\n— «Добавить 1 крутку» или «Добавить 10 круток» — для быстрого накручивания счетчика до гаранта. При внесении пачки из 10 можно сразу отметить выпадение 4★ или 5★ персонажа.\n— «Записать 5★» и «Записать 4★» — для фиксации выпавшего персонажа или оружия. При записи легендарки указывается статус (победа 50/50, проигрыш или гарант), после чего счетчик текущего баннера автоматически сбрасывается.\n\n• Если журнал пуст, кнопки «+1» и «+10» доступны прямо по центру экрана.</string>
 
 
     <string name="help_feature_calendar_title">Отметка подписок и дейликов</string>
