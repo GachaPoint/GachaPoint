@@ -33,16 +33,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Collections;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
+import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
@@ -321,8 +319,7 @@ public class PiggyBankView extends Fragment {
         MaterialButton btnUnitPulls = dialogView.findViewById(R.id.btn_unit_pulls);
         MaterialButton btnUnitGems = dialogView.findViewById(R.id.btn_unit_gems);
         MaterialButtonToggleGroup toggleOp = dialogView.findViewById(R.id.toggle_operation);
-        TextInputLayout tilAmount = dialogView.findViewById(R.id.til_amount);
-        TextInputEditText etAmount = dialogView.findViewById(R.id.et_amount);
+        EditText etAmount = dialogView.findViewById(R.id.et_amount);
         LinearLayout llPresets = dialogView.findViewById(R.id.ll_preset_chips);
         TextView tvPreview = dialogView.findViewById(R.id.tv_preview_calc);
         MaterialButton btnCancel = dialogView.findViewById(R.id.btn_cancel);
@@ -347,7 +344,7 @@ public class PiggyBankView extends Fragment {
 
             ivIcon.setImageResource(inGems ? gameType.getCurrencyIconResId() : gameType.getPullIconResId());
             tvTitle.setText(inGems ? getString(R.string.dialog_quick_add_title_gems) : getString(R.string.dialog_quick_add_title_pulls));
-            tilAmount.setHint(inGems ? getString(R.string.dialog_quick_add_hint_gems) : getString(R.string.dialog_quick_add_hint_pulls));
+            etAmount.setHint(inGems ? getString(R.string.dialog_quick_add_hint_gems) : getString(R.string.dialog_quick_add_hint_pulls));
             btnApply.setText(isAdd ? getString(R.string.action_add) : getString(R.string.action_deduct));
 
             llPresets.removeAllViews();
@@ -638,25 +635,27 @@ public class PiggyBankView extends Fragment {
             @Override public void onAddTwoPity() { viewModel.addTargetMultiplier(2); }
             @Override public void onAddSixPity() { viewModel.addTargetMultiplier(6); }
             @Override public void onClearAutoProgress() {
-                Context themeContext = new ContextThemeWrapper(requireContext(), R.style.Dialog_GachaPoint_AlertDialog);
-                new MaterialAlertDialogBuilder(themeContext, R.style.Dialog_GachaPoint_AlertDialog)
-                    .setTitle(R.string.warning)
-                    .setMessage(R.string.savings_clear_auto_confirm)
-                    .setPositiveButton(R.string.reset, (d, w) -> {
-                        viewModel.clearAutoProgress();
-                        UiMessageHelper.show(PiggyBankView.this, R.string.savings_clear_auto_success);
-                    })
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+                ConfirmBottomSheetDialog.newInstance(
+                                getString(R.string.warning),
+                                getString(R.string.savings_clear_auto_confirm),
+                                getString(R.string.reset),
+                                getString(R.string.cancel),
+                                true)
+                        .setOnConfirmListener(() -> {
+                            viewModel.clearAutoProgress();
+                            UiMessageHelper.show(PiggyBankView.this, R.string.savings_clear_auto_success);
+                        })
+                        .show(getParentFragmentManager(), "confirm_clear_auto");
             }
             @Override public void onReset() {
-                Context themeContext = new ContextThemeWrapper(requireContext(), R.style.Dialog_GachaPoint_AlertDialog);
-                new MaterialAlertDialogBuilder(themeContext, R.style.Dialog_GachaPoint_AlertDialog)
-                    .setTitle(R.string.warning)
-                    .setMessage(R.string.savings_reset_confirm)
-                    .setPositiveButton(R.string.reset, (d, w) -> viewModel.resetTarget())
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+                ConfirmBottomSheetDialog.newInstance(
+                                getString(R.string.warning),
+                                getString(R.string.savings_reset_confirm),
+                                getString(R.string.reset),
+                                getString(R.string.cancel),
+                                true)
+                        .setOnConfirmListener(() -> viewModel.resetTarget())
+                        .show(getParentFragmentManager(), "confirm_reset_target");
             }
         });
     }

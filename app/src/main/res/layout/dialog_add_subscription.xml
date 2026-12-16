@@ -197,35 +197,37 @@
         android:minHeight="36dp"
         android:paddingHorizontal="4dp"
         android:text="@string/dialog_add_sub_restore_link"
-        android:textColor="@color/check"
+        android:textColor="@color/accent"
         android:textSize="13sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="end"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_cancel_add_sub"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/genshin_font"
+            style="@style/Button.GachaPoint.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/action_button_height"
+            android:layout_weight="1"
             android:text="@string/cancel"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/text"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_confirm_add_sub"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFamily="@font/genshin_font"
+            style="@style/Button.GachaPoint.Tonal"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/action_button_height"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
             android:text="@string/dialog_add_sub_confirm"
-            android:textColor="@color/white"
-            app:backgroundTint="@color/check" />
+            app:backgroundTint="@color/accent"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 
 </LinearLayout>

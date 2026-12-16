@@ -5,10 +5,12 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -16,8 +18,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
@@ -56,12 +56,12 @@ public class FeedbackFormSheetDialog {
         TextView tvTitle = sheetView.findViewById(R.id.tv_sheet_title);
         View layoutRating = sheetView.findViewById(R.id.layout_rating_container);
         ChipGroup cgRating = sheetView.findViewById(R.id.cg_rating);
-        TextInputLayout tilSubject = sheetView.findViewById(R.id.til_feedback_subject);
-        TextInputEditText tietSubject = sheetView.findViewById(R.id.tiet_feedback_subject);
-        TextInputLayout tilMessage = sheetView.findViewById(R.id.til_feedback_message);
-        TextInputEditText tietMessage = sheetView.findViewById(R.id.tiet_feedback_message);
-        TextInputLayout tilSteps = sheetView.findViewById(R.id.til_feedback_steps);
-        TextInputEditText tietSteps = sheetView.findViewById(R.id.tiet_feedback_steps);
+        MaterialCardView tilSubject = sheetView.findViewById(R.id.til_feedback_subject);
+        EditText tietSubject = sheetView.findViewById(R.id.tiet_feedback_subject);
+        MaterialCardView tilMessage = sheetView.findViewById(R.id.til_feedback_message);
+        EditText tietMessage = sheetView.findViewById(R.id.tiet_feedback_message);
+        MaterialCardView tilSteps = sheetView.findViewById(R.id.til_feedback_steps);
+        EditText tietSteps = sheetView.findViewById(R.id.tiet_feedback_steps);
         MaterialSwitch switchDeviceInfo = sheetView.findViewById(R.id.switch_device_info);
         MaterialCardView mcvPreview = sheetView.findViewById(R.id.mcv_device_info_preview);
         TextView tvPreview = sheetView.findViewById(R.id.tv_device_info_preview);
@@ -78,8 +78,8 @@ public class FeedbackFormSheetDialog {
             case FeedbackViewModel.TYPE_FEATURE:
                 ivIcon.setImageResource(R.drawable.icon_sparkle);
                 tvTitle.setText(R.string.feedback_action_feature_title);
-                tilSubject.setHint(context.getString(R.string.feedback_subject_hint_feature));
-                tilMessage.setHint(context.getString(R.string.feedback_message_hint_feature));
+                tietSubject.setHint(context.getString(R.string.feedback_subject_hint_feature));
+                tietMessage.setHint(context.getString(R.string.feedback_message_hint_feature));
                 tilSteps.setVisibility(View.GONE);
                 layoutRating.setVisibility(View.GONE);
                 btnSendGithub.setVisibility(View.VISIBLE);
@@ -87,8 +87,8 @@ public class FeedbackFormSheetDialog {
             case FeedbackViewModel.TYPE_REVIEW:
                 ivIcon.setImageResource(R.drawable.icon_star_rounded);
                 tvTitle.setText(R.string.feedback_action_review_title);
-                tilSubject.setHint(context.getString(R.string.feedback_subject_hint_review));
-                tilMessage.setHint(context.getString(R.string.feedback_message_hint_review));
+                tietSubject.setHint(context.getString(R.string.feedback_subject_hint_review));
+                tietMessage.setHint(context.getString(R.string.feedback_message_hint_review));
                 tilSteps.setVisibility(View.GONE);
                 layoutRating.setVisibility(View.VISIBLE);
                 btnSendGithub.setVisibility(View.GONE);
@@ -97,8 +97,8 @@ public class FeedbackFormSheetDialog {
             default:
                 ivIcon.setImageResource(R.drawable.icon_feedback);
                 tvTitle.setText(R.string.feedback_action_bug_title);
-                tilSubject.setHint(context.getString(R.string.feedback_subject_hint_bug));
-                tilMessage.setHint(context.getString(R.string.feedback_message_hint_bug));
+                tietSubject.setHint(context.getString(R.string.feedback_subject_hint_bug));
+                tietMessage.setHint(context.getString(R.string.feedback_message_hint_bug));
                 tilSteps.setVisibility(View.VISIBLE);
                 layoutRating.setVisibility(View.GONE);
                 btnSendGithub.setVisibility(View.VISIBLE);
@@ -149,13 +149,15 @@ public class FeedbackFormSheetDialog {
 
     private static boolean isMessageInvalid(
             @NonNull Context context,
-            @NonNull TextInputLayout tilMessage,
-            @NonNull TextInputEditText tietMessage,
+            @NonNull MaterialCardView tilMessage,
+            @NonNull EditText tietMessage,
             @NonNull String message
     ) {
-        tilMessage.setError(null);
+        tietMessage.setError(null);
+        tilMessage.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
         if (message.trim().isEmpty()) {
-            tilMessage.setError(context.getString(R.string.feedback_error_empty_message));
+            tietMessage.setError(context.getString(R.string.feedback_error_empty_message));
+            tilMessage.setStrokeColor(ContextCompat.getColor(context, R.color.missed));
             tietMessage.requestFocus();
             return true;
         }
@@ -172,7 +174,7 @@ public class FeedbackFormSheetDialog {
     }
 
     @NonNull
-    private static String getText(TextInputEditText editText) {
+    private static String getText(EditText editText) {
         if (editText == null || editText.getText() == null) {
             return "";
         }

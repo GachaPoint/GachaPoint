@@ -35,7 +35,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.time.LocalDate;
 
@@ -109,7 +109,7 @@ public class ImportHistoryBottomSheet {
     private TextView tvPreviewTotalVal;
     private TextView tvPreviewNewVal;
     private TextView tvPreviewDuplicatesVal;
-    private MaterialCheckBox cbReplaceOverlap;
+    private MaterialSwitch cbReplaceOverlap;
     private TextView tvOverlapWarning;
     private MaterialButton btnPreviewBack;
     private MaterialButton btnCommit;

@@ -44,11 +44,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.datepicker.MaterialDatePicker;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.android.material.textfield.TextInputEditText;
 
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -59,6 +57,7 @@ import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
+import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.common.NoFilterArrayAdapter;
 
@@ -411,24 +410,17 @@ public class JournalView extends Fragment {
             Set<Integer> selectedIds = pullsAdapter.getSelectedPullIds();
             if (selectedIds.isEmpty()) return;
 
-            Context contextThemeWrapper = new ContextThemeWrapper(requireContext(), R.style.Dialog_GachaPoint_AlertDialog);
-            androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(contextThemeWrapper, R.style.Dialog_GachaPoint_AlertDialog)
-                    .setTitle(R.string.delete_batch_confirm_title)
-                    .setMessage(getString(R.string.delete_batch_confirm_message, selectedIds.size()))
-                    .setPositiveButton(R.string.delete, (d, which) -> {
+            ConfirmBottomSheetDialog.newInstance(
+                            getString(R.string.delete_batch_confirm_title),
+                            getString(R.string.delete_batch_confirm_message, selectedIds.size()),
+                            getString(R.string.delete),
+                            getString(R.string.cancel),
+                            true)
+                    .setOnConfirmListener(() -> {
                         pullsAdapter.clearSelection();
                         viewModel.deleteWishesBatch(new ArrayList<>(selectedIds));
                     })
-                    .setNegativeButton(R.string.cancel, null)
-                    .create();
-
-            dialog.setOnShowListener(d -> {
-                Button btnPositive = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
-                if (btnPositive != null) {
-                    btnPositive.setTextColor(ContextCompat.getColor(requireContext(), R.color.missed));
-                }
-            });
-            dialog.show();
+                    .show(getParentFragmentManager(), "confirm_batch_delete");
         });
     }
 
@@ -1655,25 +1647,18 @@ public class JournalView extends Fragment {
             HapticHelper.performClickHaptic(context, btnDuplicate);
         });
 
-        btnDelete.setOnClickListener(v -> {
-            Context contextThemeWrapper = new ContextThemeWrapper(context, R.style.Dialog_GachaPoint_AlertDialog);
-            androidx.appcompat.app.AlertDialog confirmDialog = new MaterialAlertDialogBuilder(contextThemeWrapper, R.style.Dialog_GachaPoint_AlertDialog)
-                    .setTitle(R.string.warning)
-                    .setMessage(R.string.delete_confirm_message)
-                    .setPositiveButton(R.string.delete, (d, w) -> {
-                        dialog.dismiss();
-                        viewModel.deleteWish(pull.getId());
-                    })
-                    .setNegativeButton(R.string.cancel, null)
-                    .create();
-            confirmDialog.setOnShowListener(cd -> {
-                Button btnPositive = confirmDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
-                if (btnPositive != null) {
-                    btnPositive.setTextColor(ContextCompat.getColor(context, R.color.missed));
-                }
-            });
-            confirmDialog.show();
-        });
+        btnDelete.setOnClickListener(v ->
+                ConfirmBottomSheetDialog.newInstance(
+                                getString(R.string.warning),
+                                getString(R.string.delete_confirm_message),
+                                getString(R.string.delete),
+                                getString(R.string.cancel),
+                                true)
+                        .setOnConfirmListener(() -> {
+                            dialog.dismiss();
+                            viewModel.deleteWish(pull.getId());
+                        })
+                        .show(getParentFragmentManager(), "confirm_delete_pull"));
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -1726,7 +1711,7 @@ public class JournalView extends Fragment {
             int dropDownHeight = (int) (200 * getResources().getDisplayMetrics().density);
             editDropType.setDropDownHeight(dropDownHeight);
         }
-        TextInputEditText editDate = dialogView.findViewById(R.id.tiet_edit_date);
+        EditText editDate = dialogView.findViewById(R.id.tiet_edit_date);
         MaterialButton btnCopyPrevDate = dialogView.findViewById(R.id.btn_copy_prev_date);
         MaterialButton btnPickBannerDate = dialogView.findViewById(R.id.btn_pick_banner_date);
         MaterialButton btnSave = dialogView.findViewById(R.id.btn_save_pull);
@@ -2257,26 +2242,18 @@ public class JournalView extends Fragment {
         btnClose.setOnClickListener(v -> dialog.dismiss());
 
         if (isEditMode) {
-            btnDelete.setOnClickListener(v -> {
-                Context contextThemeWrapper = new ContextThemeWrapper(requireContext(), R.style.Dialog_GachaPoint_AlertDialog);
-                androidx.appcompat.app.AlertDialog confirmDialog = new MaterialAlertDialogBuilder(contextThemeWrapper, R.style.Dialog_GachaPoint_AlertDialog)
-                        .setTitle(R.string.warning)
-                        .setMessage(R.string.delete_confirm_message)
-                        .setPositiveButton(R.string.delete, (d, w) -> {
-                            dialog.dismiss();
-                            viewModel.deleteWish(wishToEdit.getId());
-                        })
-                        .setNegativeButton(R.string.cancel, null)
-                        .create();
-
-                confirmDialog.setOnShowListener(d -> {
-                    Button btnPositive = confirmDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
-                    if (btnPositive != null) {
-                        btnPositive.setTextColor(ContextCompat.getColor(requireContext(), R.color.missed));
-                    }
-                });
-                confirmDialog.show();
-            });
+            btnDelete.setOnClickListener(v ->
+                    ConfirmBottomSheetDialog.newInstance(
+                                    getString(R.string.warning),
+                                    getString(R.string.delete_confirm_message),
+                                    getString(R.string.delete),
+                                    getString(R.string.cancel),
+                                    true)
+                            .setOnConfirmListener(() -> {
+                                dialog.dismiss();
+                                viewModel.deleteWish(wishToEdit.getId());
+                            })
+                            .show(getParentFragmentManager(), "confirm_delete_wish"));
         }
 
         btnSave.setOnClickListener(v -> {
@@ -2338,7 +2315,7 @@ public class JournalView extends Fragment {
                                             BannerType bannerType,
                                             LocalDate[] selectedDate,
                                             BannerScheduleItem[] selectedBannerSchedule,
-                                            TextInputEditText editDate,
+                                            EditText editDate,
                                             DateTimeFormatter displayFormatter,
                                             java.util.function.Consumer<Integer> populateChips,
                                             MaterialButtonToggleGroup toggleRarity) {

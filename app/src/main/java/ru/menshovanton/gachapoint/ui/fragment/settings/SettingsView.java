@@ -43,7 +43,6 @@ import androidx.transition.TransitionSet;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
@@ -52,6 +51,7 @@ import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
+import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.fragment.home.HomeWidgetsSheetDialog;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
@@ -394,11 +394,13 @@ public class SettingsView extends Fragment {
 
         viewModel.getImportErrorEvent().observe(getViewLifecycleOwner(), errorMessage -> {
             if (errorMessage != null && getContext() != null) {
-                new MaterialAlertDialogBuilder(requireContext(), R.style.Dialog_GachaPoint_AlertDialog)
-                        .setTitle(getString(R.string.db_import_failed))
-                        .setMessage(errorMessage)
-                        .setPositiveButton(getString(R.string.ok_button), (dialog, which) -> dialog.dismiss())
-                        .show();
+                ConfirmBottomSheetDialog.newInstance(
+                                getString(R.string.db_import_failed),
+                                errorMessage,
+                                getString(R.string.ok_button),
+                                null,
+                                false)
+                        .show(getParentFragmentManager(), "confirm_import_error");
             }
         });
 
@@ -703,27 +705,25 @@ public class SettingsView extends Fragment {
     }
 
     private void showClearCacheDialog() {
-        new MaterialAlertDialogBuilder(requireContext(), R.style.Dialog_GachaPoint_AlertDialog)
-                .setTitle(R.string.settings_cache_dialog_title)
-                .setMessage(R.string.settings_cache_dialog_msg)
-                .setPositiveButton(R.string.settings_cache_clear_button, (dialog, which) -> {
-                    viewModel.clearAppCache();
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
-                .show();
+        ConfirmBottomSheetDialog.newInstance(
+                        getString(R.string.settings_cache_dialog_title),
+                        getString(R.string.settings_cache_dialog_msg),
+                        getString(R.string.settings_cache_clear_button),
+                        getString(R.string.cancel),
+                        true)
+                .setOnConfirmListener(() -> viewModel.clearAppCache())
+                .show(getParentFragmentManager(), "confirm_clear_cache");
     }
 
     private void showResetDataDialog() {
-        new MaterialAlertDialogBuilder(requireContext(), R.style.Dialog_GachaPoint_AlertDialog)
-                .setTitle(R.string.settings_reset_dialog_title)
-                .setMessage(R.string.settings_reset_dialog_message)
-                .setPositiveButton(R.string.settings_reset_confirm_btn, (dialog, which) -> {
-                    viewModel.resetAllData();
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
-                .show();
+        ConfirmBottomSheetDialog.newInstance(
+                        getString(R.string.settings_reset_dialog_title),
+                        getString(R.string.settings_reset_dialog_message),
+                        getString(R.string.settings_reset_confirm_btn),
+                        getString(R.string.cancel),
+                        true)
+                .setOnConfirmListener(() -> viewModel.resetAllData())
+                .show(getParentFragmentManager(), "confirm_reset_data");
     }
 
     @SuppressLint("DefaultLocale")
@@ -1039,14 +1039,13 @@ public class SettingsView extends Fragment {
     }
 
     public void showQuestionDialog(Context context, Uri fileUri) {
-        new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                .setTitle(getString(R.string.db_import))
-                .setMessage(R.string.db_import_message)
-                .setPositiveButton(getString(R.string.ok_button), (dialog, which) -> {
-                    viewModel.importDatabaseFromUri(fileUri);
-                    dialog.dismiss();
-                })
-                .setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss())
-                .show();
+        ConfirmBottomSheetDialog.newInstance(
+                        getString(R.string.db_import),
+                        getString(R.string.db_import_message),
+                        getString(R.string.ok_button),
+                        getString(R.string.cancel),
+                        false)
+                .setOnConfirmListener(() -> viewModel.importDatabaseFromUri(fileUri))
+                .show(getParentFragmentManager(), "confirm_db_import");
     }
 }

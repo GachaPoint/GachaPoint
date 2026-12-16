@@ -2,6 +2,7 @@ package ru.menshovanton.gachapoint.ui.fragment.tracker;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
@@ -47,7 +48,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.time.LocalDate;
@@ -61,6 +61,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.data.repository.CalendarRepository;
 import ru.menshovanton.gachapoint.domain.enums.DayState;
@@ -446,7 +447,7 @@ public class TrackerView extends Fragment {
         viewModel.getOpenRestoreSubscriptionDialogEvent().observe(getViewLifecycleOwner(), unused -> showRestoreSubscriptionDialog());
 
         getParentFragmentManager().setFragmentResultListener(
-                TrackerConfirmSheetDialog.REQUEST_KEY_ADD_SUB,
+                "tracker_confirm_add_sub",
                 getViewLifecycleOwner(),
                 (requestKey, result) -> showAddSubscriptionDialog(LocalDate.now())
         );
@@ -1007,21 +1008,19 @@ public class TrackerView extends Fragment {
             switchDaily.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (suppressDaily[0]) return;
                 if (isFuture) {
-                    new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                            .setTitle(R.string.future_date_warning_title)
-                            .setMessage(getString(R.string.future_date_action_confirm_message, finalFormattedDate))
-                            .setPositiveButton(R.string.ok_button, (d, w) -> viewModel.toggleDailyStatus(cell.year, cell.dayOfYear, isChecked))
-                            .setNegativeButton(R.string.cancel, (d, w) -> {
+                    ConfirmBottomSheetDialog.newInstance(
+                                    getString(R.string.future_date_warning_title),
+                                    getString(R.string.future_date_action_confirm_message, finalFormattedDate),
+                                    getString(R.string.ok_button),
+                                    getString(R.string.cancel),
+                                    false)
+                            .setOnConfirmListener(() -> viewModel.toggleDailyStatus(cell.year, cell.dayOfYear, isChecked))
+                            .setOnCancelListener(() -> {
                                 suppressDaily[0] = true;
                                 switchDaily.setChecked(!isChecked);
                                 suppressDaily[0] = false;
                             })
-                            .setOnCancelListener(d -> {
-                                suppressDaily[0] = true;
-                                switchDaily.setChecked(!isChecked);
-                                suppressDaily[0] = false;
-                            })
-                            .show();
+                            .show(getParentFragmentManager(), "confirm_future_daily");
                 } else {
                     viewModel.toggleDailyStatus(cell.year, cell.dayOfYear, isChecked);
                 }
@@ -1068,21 +1067,19 @@ public class TrackerView extends Fragment {
                 switchSub.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     if (suppressSub[0]) return;
                     if (isFuture) {
-                        new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                                .setTitle(R.string.future_date_warning_title)
-                                .setMessage(getString(R.string.future_date_action_confirm_message, finalFormattedDate))
-                                .setPositiveButton(R.string.ok_button, (d, w) -> viewModel.toggleSubStatus(cell.year, cell.dayOfYear, isChecked))
-                                .setNegativeButton(R.string.cancel, (d, w) -> {
+                        ConfirmBottomSheetDialog.newInstance(
+                                        getString(R.string.future_date_warning_title),
+                                        getString(R.string.future_date_action_confirm_message, finalFormattedDate),
+                                        getString(R.string.ok_button),
+                                        getString(R.string.cancel),
+                                        false)
+                                .setOnConfirmListener(() -> viewModel.toggleSubStatus(cell.year, cell.dayOfYear, isChecked))
+                                .setOnCancelListener(() -> {
                                     suppressSub[0] = true;
                                     switchSub.setChecked(!isChecked);
                                     suppressSub[0] = false;
                                 })
-                                .setOnCancelListener(d -> {
-                                    suppressSub[0] = true;
-                                    switchSub.setChecked(!isChecked);
-                                    suppressSub[0] = false;
-                                })
-                                .show();
+                                .show(getParentFragmentManager(), "confirm_future_sub");
                     } else {
                         viewModel.toggleSubStatus(cell.year, cell.dayOfYear, isChecked);
                     }
@@ -1122,10 +1119,13 @@ public class TrackerView extends Fragment {
     public void showAddingSubDialog(Context context) {
         if (!isAdded()) return;
         if (getParentFragmentManager().findFragmentByTag("tracker_confirm_add_sub") != null) return;
-        TrackerConfirmSheetDialog.newInstance(
-                TrackerConfirmSheetDialog.REQUEST_KEY_ADD_SUB,
+        ConfirmBottomSheetDialog.newInstance(
+                "tracker_confirm_add_sub",
                 getString(R.string.check_button_text),
-                getString(R.string.active_subs_null_question)
+                getString(R.string.active_subs_null_question),
+                getString(R.string.confirm),
+                getString(R.string.cancel),
+                false
         ).show(getParentFragmentManager(), "tracker_confirm_add_sub");
     }
 
@@ -1188,8 +1188,23 @@ public class TrackerView extends Fragment {
             chips[4] = dialog.findViewById(R.id.chip_5);
             chips[5] = dialog.findViewById(R.id.chip_6);
 
+            int[][] chipStates = new int[][]{
+                    new int[]{android.R.attr.state_checked},
+                    new int[]{}
+            };
+            ColorStateList chipBgColors = new ColorStateList(chipStates, new int[]{
+                    ContextCompat.getColor(context, R.color.accent),
+                    ContextCompat.getColor(context, R.color.badge_blue_bg)
+            });
+            ColorStateList chipStrokeColors = new ColorStateList(chipStates, new int[]{
+                    ContextCompat.getColor(context, R.color.accent),
+                    ContextCompat.getColor(context, R.color.divider_color)
+            });
+
             for (int i = 0; i < 6; i++) {
                 if (chips[i] != null) {
+                    chips[i].setChipBackgroundColor(chipBgColors);
+                    chips[i].setChipStrokeColor(chipStrokeColors);
                     int countVal = i + 1;
                     if (countVal > maxSubs) {
                         chips[i].setVisibility(View.GONE);
@@ -1265,15 +1280,17 @@ public class TrackerView extends Fragment {
                             ? getString(R.string.future_sub_confirm_message, effectiveStartDate.format(formatter))
                             : getString(R.string.past_sub_confirm_message, effectiveStartDate.format(formatter), endDate.format(formatter));
 
-                    new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                            .setTitle(titleRes)
-                            .setMessage(message)
-                            .setPositiveButton(R.string.ok_button, (d, w) -> {
+                    ConfirmBottomSheetDialog.newInstance(
+                                    getString(titleRes),
+                                    message,
+                                    getString(R.string.ok_button),
+                                    getString(R.string.cancel),
+                                    false)
+                            .setOnConfirmListener(() -> {
                                 dialog.dismiss();
                                 viewModel.addSubscriptionChain(selectedCount[0], effectiveStartDate);
                             })
-                            .setNegativeButton(R.string.cancel, null)
-                            .show();
+                            .show(getParentFragmentManager(), "confirm_add_sub_date");
                 } else {
                     dialog.dismiss();
                     viewModel.addSubscriptionChain(selectedCount[0], effectiveStartDate);
@@ -1554,15 +1571,14 @@ public class TrackerView extends Fragment {
     }
 
     public void showDeletingSubDialog(Context context) {
-        new MaterialAlertDialogBuilder(context, R.style.Dialog_GachaPoint_AlertDialog)
-                .setTitle(getString(R.string.warning))
-                .setMessage(R.string.delete_sub_confirm_message)
-                .setPositiveButton(getString(R.string.ok_button), (dialog, which) -> {
-                    viewModel.deletingSub();
-                    dialog.dismiss();
-                })
-                .setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss())
-                .show();
+        ConfirmBottomSheetDialog.newInstance(
+                        getString(R.string.warning),
+                        getString(R.string.delete_sub_confirm_message),
+                        getString(R.string.delete),
+                        getString(R.string.cancel),
+                        true)
+                .setOnConfirmListener(() -> viewModel.deletingSub())
+                .show(getParentFragmentManager(), "confirm_delete_sub");
     }
 
     private void applySelectionWithFutureCheck(boolean mark) {
@@ -1579,12 +1595,14 @@ public class TrackerView extends Fragment {
         }
 
         if (hasFuture) {
-            new MaterialAlertDialogBuilder(requireContext(), R.style.Dialog_GachaPoint_AlertDialog)
-                    .setTitle(R.string.future_date_warning_title)
-                    .setMessage(R.string.future_selection_confirm_message)
-                    .setPositiveButton(R.string.ok_button, (dialog, which) -> viewModel.markSelectedDays(mark))
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+            ConfirmBottomSheetDialog.newInstance(
+                            getString(R.string.future_date_warning_title),
+                            getString(R.string.future_selection_confirm_message),
+                            getString(R.string.ok_button),
+                            getString(R.string.cancel),
+                            false)
+                    .setOnConfirmListener(() -> viewModel.markSelectedDays(mark))
+                    .show(getParentFragmentManager(), "confirm_future_selection");
         } else {
             viewModel.markSelectedDays(mark);
         }

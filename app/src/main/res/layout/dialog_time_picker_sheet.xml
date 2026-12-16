@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="12dp"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="8dp"
     android:paddingBottom="24dp">
 
     <View
@@ -284,16 +284,13 @@
         android:id="@+id/btn_save_time"
         style="@style/Button.GachaPoint.Tonal"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="@dimen/action_button_height"
         android:layout_marginTop="16dp"
-        android:fontFamily="@font/genshin_font"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="@string/time_picker_save"
-        android:textColor="@color/white"
         android:textSize="15sp"
-        android:textStyle="bold"
         app:backgroundTint="@color/accent"
-        app:cornerRadius="14dp" />
+        app:cornerRadius="12dp" />
 
 </LinearLayout>

@@ -18,13 +18,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
+import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.main.PillsAdapter;
 
@@ -194,10 +194,13 @@ public class PromocodesView extends Fragment {
                 : getString(R.string.promocode_report_message, code.getCode());
         int positiveRes = currentlyExpired ? R.string.promocode_restore_confirm : R.string.promocode_report_confirm;
 
-        new MaterialAlertDialogBuilder(requireContext(), R.style.Dialog_GachaPoint_AlertDialog)
-                .setTitle(titleRes)
-                .setMessage(message)
-                .setPositiveButton(positiveRes, (dialog, which) -> {
+        ConfirmBottomSheetDialog.newInstance(
+                        getString(titleRes),
+                        message,
+                        getString(positiveRes),
+                        getString(R.string.cancel),
+                        !currentlyExpired)
+                .setOnConfirmListener(() -> {
                     boolean newState = !currentlyExpired;
                     viewModel.setExpiredByUser(code, newState);
                     HapticHelper.performClickHaptic(requireContext(), null);
@@ -207,8 +210,7 @@ public class PromocodesView extends Fragment {
                         HapticHelper.performClickHaptic(requireContext(), null);
                     });
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .show(getParentFragmentManager(), "confirm_promocode_report");
     }
 
     private void setupSwipeToRedeem() {

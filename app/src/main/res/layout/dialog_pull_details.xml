@@ -271,7 +271,7 @@
                 android:id="@+id/btn_details_edit"
                 style="@style/Button.GachaPoint.Tonal"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="@dimen/action_button_height"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
@@ -281,6 +281,7 @@
                 android:textColor="@color/white"
                 android:textSize="13sp"
                 app:backgroundTint="@color/accent"
+                app:cornerRadius="12dp"
                 app:icon="@drawable/icon_edit"
                 app:iconGravity="textStart"
                 app:iconPadding="8dp"
@@ -289,9 +290,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_details_duplicate"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Button.GachaPoint.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="@dimen/action_button_height"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
@@ -306,16 +307,16 @@
                 app:iconPadding="8dp"
                 app:iconSize="18dp"
                 app:iconTint="@color/text"
-                app:strokeColor="@color/check"
+                app:strokeColor="@color/card_stroke"
                 app:strokeWidth="1dp" />
 
             <ImageButton
                 android:id="@+id/btn_details_delete"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="@dimen/action_button_height"
+                android:layout_height="@dimen/action_button_height"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/delete"
-                android:padding="12dp"
+                android:padding="14dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/icon_delete"
                 app:tint="@color/missed" />

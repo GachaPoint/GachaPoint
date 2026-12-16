@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="12dp"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="8dp"
     android:paddingBottom="24dp">
 
     <View
@@ -20,18 +20,16 @@
         android:id="@+id/tv_sheet_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
         android:fontFamily="@font/genshin_font"
         android:text="@string/games_sheet_title"
         android:textColor="@color/text"
-        android:textSize="22sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tv_sheet_desc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="14dp"
         android:text="@string/games_sheet_desc"

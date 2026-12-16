@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
+    android:paddingHorizontal="20dp"
     android:paddingTop="8dp"
     android:paddingBottom="24dp">
 
@@ -27,7 +27,6 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:fontFamily="@font/genshin_font"
             android:text="@string/stat_share_sheet_main_title"
@@ -37,14 +36,14 @@
 
         <ImageButton
             android:id="@+id/btn_share_close"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/a11y_btn_close"
-            android:padding="8dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/icon_cross"
-            app:tint="@color/text_secondary" />
+            app:tint="@color/text" />
     </LinearLayout>
 
     <FrameLayout
@@ -212,15 +211,14 @@
                     android:textColor="@color/text"
                     android:textSize="13.5sp" />
 
-                <com.google.android.material.checkbox.MaterialCheckBox
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/cb_share_currency"
+                    style="@style/Switch.GachaPoint.MaterialSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:clickable="false"
-                    android:focusable="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp" />
+                    android:focusable="false" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -233,18 +231,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_share_send"
-            style="@style/Widget.Material3.Button"
+            style="@style/Button.GachaPoint.Tonal"
             android:layout_width="0dp"
-            android:layout_height="46dp"
+            android:layout_height="@dimen/action_button_height"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:fontFamily="@font/genshin_font"
             android:text="@string/stat_share_btn_send"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold"
             app:backgroundTint="@color/accent"
-            app:cornerRadius="14dp"
+            app:cornerRadius="12dp"
             app:icon="@drawable/icon_share"
             app:iconGravity="textStart"
             app:iconSize="18dp"
@@ -252,18 +246,15 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_share_save"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Button.GachaPoint.Outlined"
             android:layout_width="0dp"
-            android:layout_height="46dp"
+            android:layout_height="@dimen/action_button_height"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:fontFamily="@font/genshin_font"
             android:text="@string/stat_share_btn_save"
             android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            android:textStyle="bold"
             app:backgroundTint="@android:color/transparent"
-            app:cornerRadius="14dp"
+            app:cornerRadius="12dp"
             app:icon="@drawable/icon_download"
             app:iconGravity="textStart"
             app:iconSize="18dp"

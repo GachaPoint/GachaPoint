@@ -123,85 +123,94 @@
 
         </LinearLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/til_feedback_subject"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:hint="@string/feedback_subject_hint_bug"
-            android:textColorHint="@color/text_secondary"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="@color/dropdown_stroke_color"
-            app:hintTextColor="@color/check">
+            app:cardBackgroundColor="@color/pull_row_bg"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pull_row_stroke"
+            app:strokeWidth="1dp">
 
-            <com.google.android.material.textfield.TextInputEditText
+            <EditText
                 android:id="@+id/tiet_feedback_subject"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="@font/genshin_font"
+                android:hint="@string/feedback_subject_hint_bug"
+                android:importantForAutofill="no"
                 android:inputType="textCapSentences"
                 android:maxLines="2"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp"
                 android:textColor="@color/text"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="14sp" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/til_feedback_message"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="@string/feedback_message_hint_bug"
-            android:textColorHint="@color/text_secondary"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="@color/dropdown_stroke_color"
-            app:hintTextColor="@color/check">
+            app:cardBackgroundColor="@color/pull_row_bg"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pull_row_stroke"
+            app:strokeWidth="1dp">
 
-            <com.google.android.material.textfield.TextInputEditText
+            <EditText
                 android:id="@+id/tiet_feedback_message"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="@font/genshin_font"
                 android:gravity="top"
+                android:hint="@string/feedback_message_hint_bug"
+                android:importantForAutofill="no"
                 android:inputType="textMultiLine|textCapSentences"
                 android:minLines="3"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp"
                 android:textColor="@color/text"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="14sp" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/til_feedback_steps"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:hint="@string/feedback_steps_hint"
-            android:textColorHint="@color/text_secondary"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="@color/dropdown_stroke_color"
-            app:hintTextColor="@color/check">
+            app:cardBackgroundColor="@color/pull_row_bg"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pull_row_stroke"
+            app:strokeWidth="1dp">
 
-            <com.google.android.material.textfield.TextInputEditText
+            <EditText
                 android:id="@+id/tiet_feedback_steps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="@font/genshin_font"
                 android:gravity="top"
+                android:hint="@string/feedback_steps_hint"
+                android:importantForAutofill="no"
                 android:inputType="textMultiLine|textCapSentences"
                 android:minLines="2"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp"
                 android:textColor="@color/text"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="14sp" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/layout_device_info_switch"
@@ -274,9 +283,11 @@
             android:id="@+id/btn_send_email"
             style="@style/Button.GachaPoint.Tonal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/action_button_height"
             android:layout_marginTop="16dp"
-            android:text="@string/feedback_btn_send_email" />
+            android:text="@string/feedback_btn_send_email"
+            app:backgroundTint="@color/accent"
+            app:cornerRadius="12dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -288,19 +299,27 @@
                 android:id="@+id/btn_send_github"
                 style="@style/Button.GachaPoint.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/action_button_height"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="@string/feedback_btn_github_short" />
+                android:text="@string/feedback_btn_github_short"
+                android:textColor="@color/text"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/card_stroke"
+                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_copy_telegram"
                 style="@style/Button.GachaPoint.Outlined"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/action_button_height"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:text="@string/feedback_btn_copy_short" />
+                android:text="@string/feedback_btn_copy_short"
+                android:textColor="@color/text"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/card_stroke"
+                app:strokeWidth="1dp" />
 
         </LinearLayout>
 
