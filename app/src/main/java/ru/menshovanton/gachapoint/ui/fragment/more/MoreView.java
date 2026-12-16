@@ -234,6 +234,11 @@ public class MoreView extends Fragment {
         TextView tvFeature3 = sheetView.findViewById(R.id.tv_coming_soon_feature_3);
         View btnSuggest = sheetView.findViewById(R.id.btn_coming_soon_suggest);
         View btnOk = sheetView.findViewById(R.id.btn_coming_soon_ok);
+        View btnClose = sheetView.findViewById(R.id.btn_coming_soon_close);
+
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> dialog.dismiss());
+        }
 
         if (ivIcon != null) ivIcon.setImageResource(iconRes);
         if (tvTitle != null) tvTitle.setText(titleRes);

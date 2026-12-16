@@ -84,9 +84,11 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/three_star"
+                android:textColor="@color/text"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:strokeColor="@color/check"
+                app:backgroundTint="@color/pull_row_bg"
+                app:strokeColor="@color/pull_row_stroke"
                 app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -99,9 +101,11 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/four_star"
+                android:textColor="@color/text"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:strokeColor="@color/check"
+                app:backgroundTint="@color/pull_row_bg"
+                app:strokeColor="@color/pull_row_stroke"
                 app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -114,9 +118,11 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/five_star"
+                android:textColor="@color/text"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:strokeColor="@color/check"
+                app:backgroundTint="@color/pull_row_bg"
+                app:strokeColor="@color/pull_row_stroke"
                 app:strokeWidth="1dp" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -188,9 +194,11 @@
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="0dp"
                     android:text="@string/pity_status_win"
+                    android:textColor="@color/text"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    app:strokeColor="@color/check"
+                    app:backgroundTint="@color/pull_row_bg"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -207,9 +215,11 @@
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="0dp"
                     android:text="@string/pity_status_loss"
+                    android:textColor="@color/text"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    app:strokeColor="@color/check"
+                    app:backgroundTint="@color/pull_row_bg"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -226,9 +236,11 @@
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="0dp"
                     android:text="@string/pity_status_guaranteed"
+                    android:textColor="@color/text"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    app:strokeColor="@color/check"
+                    app:backgroundTint="@color/pull_row_bg"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
 
             </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -459,13 +471,14 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:padding="0dp"
+                app:backgroundTint="@color/pull_row_bg"
                 app:cornerRadius="14dp"
                 app:icon="@drawable/icon_arrow_up"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="22dp"
-                app:iconTint="@color/check"
-                app:strokeColor="@color/check"
+                app:iconTint="@color/text"
+                app:strokeColor="@color/pull_row_stroke"
                 app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -478,13 +491,14 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:padding="0dp"
+                app:backgroundTint="@color/pull_row_bg"
                 app:cornerRadius="14dp"
                 app:icon="@drawable/icon_star_rounded"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="22dp"
-                app:iconTint="@color/check"
-                app:strokeColor="@color/check"
+                app:iconTint="@color/text"
+                app:strokeColor="@color/pull_row_stroke"
                 app:strokeWidth="1dp" />
         </LinearLayout>
 

@@ -355,6 +355,11 @@ public class BannersView extends Fragment {
         @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_banners_filter_sheet, null);
         dialog.setContentView(sheetView);
 
+        View btnClose = sheetView.findViewById(R.id.btn_sheet_close);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> dialog.dismiss());
+        }
+
         boolean isRerunsMode = viewModel.getDisplayMode().getValue() == BannersViewModel.DisplayMode.RERUNS;
         GameType gameType = viewModel.getSelectedGameType().getValue();
 
@@ -447,34 +452,14 @@ public class BannersView extends Fragment {
             btnApply.setOnClickListener(v -> {
                 HapticHelper.performClickHaptic(requireContext(), v);
                 if (isRerunsMode) {
-                    BannersViewModel.RerunFilter selectedRerun = BannersViewModel.RerunFilter.ALL;
-                    if (cgRerunStatus != null) {
-                        int checkedId = cgRerunStatus.getCheckedChipId();
-                        if (checkedId == R.id.chip_sheet_rerun_active) {
-                            selectedRerun = BannersViewModel.RerunFilter.ACTIVE;
-                        } else if (checkedId == R.id.chip_sheet_rerun_overdue) {
-                            selectedRerun = BannersViewModel.RerunFilter.OVERDUE;
-                        } else if (checkedId == R.id.chip_sheet_rerun_never) {
-                            selectedRerun = BannersViewModel.RerunFilter.NEVER;
-                        }
-                    }
+                    BannersViewModel.RerunFilter selectedRerun = getSelectedRerun(cgRerunStatus);
                     viewModel.setRerunFilter(selectedRerun);
                 } else {
                     BannersViewModel.ScheduleCategory selectedCategory = BannersViewModel.ScheduleCategory.CHARACTERS;
                     if (cgCategory != null && cgCategory.getCheckedChipId() == R.id.chip_sheet_weapons) {
                         selectedCategory = BannersViewModel.ScheduleCategory.WEAPONS;
                     }
-                    BannersViewModel.ScheduleFilter selectedStatus = BannersViewModel.ScheduleFilter.ALL;
-                    if (cgScheduleStatus != null) {
-                        int checkedId = cgScheduleStatus.getCheckedChipId();
-                        if (checkedId == R.id.chip_sheet_schedule_current) {
-                            selectedStatus = BannersViewModel.ScheduleFilter.CURRENT;
-                        } else if (checkedId == R.id.chip_sheet_schedule_future) {
-                            selectedStatus = BannersViewModel.ScheduleFilter.FUTURE;
-                        } else if (checkedId == R.id.chip_sheet_schedule_past) {
-                            selectedStatus = BannersViewModel.ScheduleFilter.PAST;
-                        }
-                    }
+                    BannersViewModel.ScheduleFilter selectedStatus = getSelectedStatus(cgScheduleStatus);
                     viewModel.setScheduleFilters(selectedCategory, selectedStatus);
                 }
                 updateFilterButtonTint();
@@ -484,6 +469,38 @@ public class BannersView extends Fragment {
         }
 
         dialog.show();
+    }
+
+    @NonNull
+    private static BannersViewModel.ScheduleFilter getSelectedStatus(ChipGroup cgScheduleStatus) {
+        BannersViewModel.ScheduleFilter selectedStatus = BannersViewModel.ScheduleFilter.ALL;
+        if (cgScheduleStatus != null) {
+            int checkedId = cgScheduleStatus.getCheckedChipId();
+            if (checkedId == R.id.chip_sheet_schedule_current) {
+                selectedStatus = BannersViewModel.ScheduleFilter.CURRENT;
+            } else if (checkedId == R.id.chip_sheet_schedule_future) {
+                selectedStatus = BannersViewModel.ScheduleFilter.FUTURE;
+            } else if (checkedId == R.id.chip_sheet_schedule_past) {
+                selectedStatus = BannersViewModel.ScheduleFilter.PAST;
+            }
+        }
+        return selectedStatus;
+    }
+
+    @NonNull
+    private static BannersViewModel.RerunFilter getSelectedRerun(ChipGroup cgRerunStatus) {
+        BannersViewModel.RerunFilter selectedRerun = BannersViewModel.RerunFilter.ALL;
+        if (cgRerunStatus != null) {
+            int checkedId = cgRerunStatus.getCheckedChipId();
+            if (checkedId == R.id.chip_sheet_rerun_active) {
+                selectedRerun = BannersViewModel.RerunFilter.ACTIVE;
+            } else if (checkedId == R.id.chip_sheet_rerun_overdue) {
+                selectedRerun = BannersViewModel.RerunFilter.OVERDUE;
+            } else if (checkedId == R.id.chip_sheet_rerun_never) {
+                selectedRerun = BannersViewModel.RerunFilter.NEVER;
+            }
+        }
+        return selectedRerun;
     }
 
     private void observeViewModel() {

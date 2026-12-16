@@ -117,13 +117,14 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
+                    app:backgroundTint="@color/pull_row_bg"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/icon_arrow_up"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="20dp"
-                    app:iconTint="@color/check"
-                    app:strokeColor="@color/check"
+                    app:iconTint="@color/text"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -136,13 +137,14 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
+                    app:backgroundTint="@color/pull_row_bg"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/icon_star_rounded"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="20dp"
-                    app:iconTint="@color/check"
-                    app:strokeColor="@color/check"
+                    app:iconTint="@color/text"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
             </LinearLayout>
 
@@ -172,13 +174,14 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
+                    app:backgroundTint="@color/pull_row_bg"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/icon_minus"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="18dp"
-                    app:iconTint="@color/check"
-                    app:strokeColor="@color/check"
+                    app:iconTint="@color/text"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.card.MaterialCardView
@@ -220,13 +223,14 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
+                    app:backgroundTint="@color/pull_row_bg"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/icon_plus"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="18dp"
-                    app:iconTint="@color/check"
-                    app:strokeColor="@color/check"
+                    app:iconTint="@color/text"
+                    app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
             </LinearLayout>
 

@@ -1249,12 +1249,12 @@ public class TrackerView extends Fragment {
                     new int[]{}
             };
             ColorStateList chipBgColors = new ColorStateList(chipStates, new int[]{
-                    ContextCompat.getColor(context, R.color.accent),
-                    ContextCompat.getColor(context, R.color.badge_blue_bg)
+                    ContextCompat.getColor(context, R.color.check),
+                    ContextCompat.getColor(context, R.color.card_bg)
             });
             ColorStateList chipStrokeColors = new ColorStateList(chipStates, new int[]{
-                    ContextCompat.getColor(context, R.color.accent),
-                    ContextCompat.getColor(context, R.color.divider_color)
+                    ContextCompat.getColor(context, R.color.check),
+                    ContextCompat.getColor(context, R.color.card_stroke)
             });
 
             for (int i = 0; i < 6; i++) {

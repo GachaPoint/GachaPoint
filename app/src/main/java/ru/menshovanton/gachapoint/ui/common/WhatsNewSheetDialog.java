@@ -69,13 +69,6 @@ public final class WhatsNewSheetDialog {
                     R.string.whats_new_item_tracker_desc
             ),
             new Entry(
-                    R.drawable.icon_heart,
-                    R.color.badge_gold_bg,
-                    R.color.rare_legendary,
-                    R.string.whats_new_item_support_title,
-                    R.string.whats_new_item_support_desc
-            ),
-            new Entry(
                     R.drawable.icon_palette,
                     R.color.badge_blue_bg,
                     R.color.check,
@@ -124,13 +117,14 @@ public final class WhatsNewSheetDialog {
         });
 
         String versionLabel = getCurrentVersionLabel(context);
-        TextView tvSubtitle = sheetView.findViewById(R.id.tv_whats_new_subtitle);
         TextView tvBadge = sheetView.findViewById(R.id.tv_whats_new_version_badge);
-        if (tvSubtitle != null) {
-            tvSubtitle.setText(context.getString(R.string.whats_new_subtitle, versionLabel));
-        }
         if (tvBadge != null) {
             tvBadge.setText(versionLabel);
+        }
+
+        View btnHeaderClose = sheetView.findViewById(R.id.btn_whats_new_header_close);
+        if (btnHeaderClose != null) {
+            btnHeaderClose.setOnClickListener(v -> dialog.dismiss());
         }
 
         LinearLayout entriesContainer = sheetView.findViewById(R.id.ll_whats_new_entries);
@@ -138,22 +132,10 @@ public final class WhatsNewSheetDialog {
             populateEntries(context, inflater, entriesContainer);
         }
 
-        View rowFullChangelog = sheetView.findViewById(R.id.row_whats_new_full_changelog);
-        if (rowFullChangelog != null) {
-            rowFullChangelog.setOnClickListener(v ->
-                    ChromeCustomTabsHelper.openUrl(context, context.getString(R.string.changelog_url)));
-        }
-
         View rowTelegram = sheetView.findViewById(R.id.row_whats_new_telegram);
         if (rowTelegram != null) {
             rowTelegram.setOnClickListener(v ->
                     ChromeCustomTabsHelper.openUrl(context, context.getString(R.string.telegram_url)));
-        }
-
-        View rowBoosty = sheetView.findViewById(R.id.row_whats_new_boosty);
-        if (rowBoosty != null) {
-            rowBoosty.setOnClickListener(v ->
-                    ChromeCustomTabsHelper.openUrl(context, context.getString(R.string.boosty_url)));
         }
 
         MaterialButton btnClose = sheetView.findViewById(R.id.btn_whats_new_close);

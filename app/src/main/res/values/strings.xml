@@ -435,7 +435,7 @@
     <string name="menu_promo_desc">Latest codes for primogems and jade</string>
     <string name="menu_characters_title">Character Gallery</string>
     <string name="menu_characters_desc">Hero catalog, rarity and banner history</string>
-    <string name="coming_soon_btn_suggest">Suggest an idea</string>
+    <string name="coming_soon_btn_suggest">Suggest</string>
     <string name="coming_soon_btn_ok">Got it</string>
     <string name="coming_soon_calc_desc">This section is planned. It will help you estimate your pull budget for upcoming patches and banners:</string>
     <string name="coming_soon_calc_feature_1">Primogem and pull forecast until a chosen banner including subscriptions</string>
@@ -961,13 +961,13 @@
     <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
     <string name="whats_new_full_changelog">Full update history</string>
     <string name="whats_new_item_banners_title">Collab Banners &amp; Accurate Reruns</string>
-    <string name="whats_new_item_banners_desc">Added a dedicated Collaboration label for collab banners and excluded future banners from rerun history calculations.</string>
+    <string name="whats_new_item_banners_desc">Added a Collaboration badge and excluded future banners from rerun history.</string>
     <string name="whats_new_item_tracker_title">Past Subscription Warning</string>
-    <string name="whats_new_item_tracker_desc">Tracker now warns before saving a backdated subscription that has already expired.</string>
+    <string name="whats_new_item_tracker_desc">Tracker warns before saving a backdated subscription that already expired.</string>
     <string name="whats_new_item_support_title">Refreshed Support Screen</string>
     <string name="whats_new_item_support_desc">Simplified project support via Boosty with a one-time tip button and updated subscription tier cards.</string>
     <string name="whats_new_item_ui_title">Polished Layout &amp; Spacing</string>
-    <string name="whats_new_item_ui_desc">Increased scroll clearance in Journal and Statistics so floating buttons no longer overlap content, and aligned items in Settings, Piggy Bank, and Home.</string>
+    <string name="whats_new_item_ui_desc">Improved scroll clearance in Journal &amp; Statistics and aligned cards across screens.</string>
     <string name="batch_add_pulls_title">Add pulls</string>
     <string name="batch_pulls_count_label">Pulls count</string>
     <string name="batch_rare_drops_label">Dropped rarities</string>

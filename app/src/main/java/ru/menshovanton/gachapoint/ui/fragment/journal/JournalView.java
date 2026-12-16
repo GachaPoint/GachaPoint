@@ -10,7 +10,6 @@ import android.text.TextWatcher;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
-import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,7 +20,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.HashSet;
 import java.util.Set;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -622,6 +620,11 @@ public class JournalView extends Fragment {
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
         @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_journal_filter_sheet, null);
         dialog.setContentView(sheetView);
+
+        View btnClose = sheetView.findViewById(R.id.btn_sheet_close);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> dialog.dismiss());
+        }
 
         GameType gameType = viewModel.getCurrentGameType();
         BannerInfo bannerInfo = viewModel.getCurrentBannerInfo();
@@ -2304,8 +2307,8 @@ public class JournalView extends Fragment {
             button.setStrokeColor(ColorStateList.valueOf(activeColor));
             button.setTextColor(Color.WHITE);
         } else {
-            button.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
-            button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.check)));
+            button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.pull_row_bg)));
+            button.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.pull_row_stroke)));
             button.setTextColor(ContextCompat.getColor(ctx, R.color.text));
         }
     }

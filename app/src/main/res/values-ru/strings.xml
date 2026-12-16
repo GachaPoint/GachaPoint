@@ -418,7 +418,7 @@
     <string name="menu_promo_desc">Свежие коды на гемы</string>
     <string name="menu_characters_title">Галерея персонажей</string>
     <string name="menu_characters_desc">Каталог героев, редкость и история баннеров</string>
-    <string name="coming_soon_btn_suggest">Предложить идею</string>
+    <string name="coming_soon_btn_suggest">Предложить</string>
     <string name="coming_soon_btn_ok">Понятно</string>
     <string name="coming_soon_calc_desc">Раздел в планах. Здесь можно будет прикинуть бюджет круток на будущие патчи и баннеры:</string>
     <string name="coming_soon_calc_feature_1">Прогноз гемов и круток до выбранного баннера с учётом подписок</string>
@@ -922,13 +922,13 @@
     <string name="whats_new_btn_close">Понятно</string>
     <string name="whats_new_full_changelog">Полная история обновлений</string>
     <string name="whats_new_item_banners_title">Коллаборации и точные рераны</string>
-    <string name="whats_new_item_banners_desc">Добавили отдельную метку «Коллаборация» для коллаб-баннеров и исключили будущие баннеры из расчёта истории реранов.</string>
+    <string name="whats_new_item_banners_desc">Добавили метку «Коллаборация» и исключили будущие баннеры из расчёта реранов.</string>
     <string name="whats_new_item_tracker_title">Защита для прошлых подписок</string>
-    <string name="whats_new_item_tracker_desc">Трекер теперь предупреждает перед сохранением подписки, добавленной задним числом с уже истёкшим сроком.</string>
+    <string name="whats_new_item_tracker_desc">Трекер предупреждает перед сохранением истёкшей подписки задним числом.</string>
     <string name="whats_new_item_support_title">Обновлённый экран поддержки</string>
     <string name="whats_new_item_support_desc">Упростили поддержку проекта через Boosty: добавили кнопку разового доната и обновили карточки уровней подписки.</string>
     <string name="whats_new_item_ui_title">Аккуратная вёрстка и отступы</string>
-    <string name="whats_new_item_ui_desc">Увеличили отступы прокрутки в Журнале и Статистике, чтобы плавающие кнопки не перекрывали контент, и выровняли элементы в Настройках, Копилке и на Главной.</string>
+    <string name="whats_new_item_ui_desc">Увеличили отступы прокрутки в Журнале и Статистике и выровняли карточки.</string>
     <string name="batch_add_pulls_title">Добавить крутки</string>
     <string name="batch_pulls_count_label">Количество круток</string>
     <string name="batch_rare_drops_label">Выпавшие редкости</string>
