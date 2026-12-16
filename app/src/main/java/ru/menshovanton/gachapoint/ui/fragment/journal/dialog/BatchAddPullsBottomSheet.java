@@ -99,6 +99,7 @@ public class BatchAddPullsBottomSheet {
     private View dialogView;
     private View llMainView;
     private View llPickerView;
+    private View llBannerPickerView;
 
     private TextView tvDate;
     private MaterialButton btnCountMinus;
@@ -125,6 +126,8 @@ public class BatchAddPullsBottomSheet {
     private ImageButton btnPickerSearchClear;
     private RecyclerView rvPickerDrops;
     private PickerDropAdapter pickerDropAdapter;
+    private RecyclerView rvBannerPicker;
+    private BannerPickerAdapter bannerPickerAdapter;
     private final List<PickerEntry> allPickerEntries = new ArrayList<>();
 
     private LocalDate selectedDate = LocalDate.now();
@@ -189,6 +192,7 @@ public class BatchAddPullsBottomSheet {
         setupCountSection();
         setupRareDropButtons();
         setupPickerView();
+        setupBannerPickerView();
         setupSaveButton();
 
         syncCountUi();
@@ -201,6 +205,7 @@ public class BatchAddPullsBottomSheet {
     private void bindViews() {
         llMainView = dialogView.findViewById(R.id.ll_batch_main_view);
         llPickerView = dialogView.findViewById(R.id.ll_batch_picker_view);
+        llBannerPickerView = dialogView.findViewById(R.id.ll_batch_banner_picker_view);
 
         ImageButton btnClose = dialogView.findViewById(R.id.btn_batch_close);
         btnClose.setOnClickListener(v -> dialog.dismiss());
@@ -227,6 +232,7 @@ public class BatchAddPullsBottomSheet {
         etPickerSearch = dialogView.findViewById(R.id.et_picker_search);
         btnPickerSearchClear = dialogView.findViewById(R.id.btn_picker_search_clear);
         rvPickerDrops = dialogView.findViewById(R.id.rv_picker_drops);
+        rvBannerPicker = dialogView.findViewById(R.id.rv_batch_banner_picker);
     }
 
     private void setupDateSection() {
@@ -274,36 +280,18 @@ public class BatchAddPullsBottomSheet {
                 || !bannerRepo.getBanners(gameType).isEmpty();
         btnPickBannerDate.setEnabled(hasBanners);
         btnPickBannerDate.setAlpha(hasBanners ? 1f : 0.45f);
-        btnPickBannerDate.setOnClickListener(v -> showBannerDatePickerDialog());
+        btnPickBannerDate.setOnClickListener(v -> openBannerPicker());
     }
 
-    private void showBannerDatePickerDialog() {
-        BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(context);
-        List<BannerScheduleItem> banners = bannerRepo.getBanners(gameType, resolvedBannerType);
-        if (banners.isEmpty()) {
-            banners = bannerRepo.getBanners(gameType);
-        }
-        if (banners.isEmpty()) {
-            return;
-        }
+    private void setupBannerPickerView() {
+        ImageButton btnBack = dialogView.findViewById(R.id.btn_banner_picker_back);
+        ImageButton btnClose = dialogView.findViewById(R.id.btn_banner_picker_close);
 
-        BottomSheetDialog pickerDialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-        @SuppressLint("InflateParams") View sheetView = LayoutInflater.from(context).inflate(R.layout.dialog_banner_picker, null);
-        pickerDialog.setContentView(sheetView);
+        btnBack.setOnClickListener(v -> closeBannerPicker());
+        btnClose.setOnClickListener(v -> dialog.dismiss());
 
-        RecyclerView rvBanners = sheetView.findViewById(R.id.rv_banner_picker);
-        ImageButton btnClose = sheetView.findViewById(R.id.btn_picker_close);
-        if (btnClose != null) btnClose.setOnClickListener(v -> pickerDialog.dismiss());
-
-        BannerPickerAdapter adapter = createAdapter(pickerDialog, banners);
-        rvBanners.setAdapter(adapter);
-
-        pickerDialog.show();
-    }
-
-    @NonNull
-    private BannerPickerAdapter createAdapter(BottomSheetDialog pickerDialog, List<BannerScheduleItem> banners) {
-        BannerPickerAdapter adapter = new BannerPickerAdapter(gameType, chosen -> {
+        rvBannerPicker.setLayoutManager(new LinearLayoutManager(context));
+        bannerPickerAdapter = new BannerPickerAdapter(gameType, chosen -> {
             selectedBannerSchedule = chosen;
             try {
                 LocalDate start = LocalDate.parse(chosen.getStartDate(), dbFormatter);
@@ -318,10 +306,33 @@ public class BatchAddPullsBottomSheet {
                 selectedDate = LocalDate.now();
             }
             tvDate.setText(selectedDate.format(displayFormatter));
-            pickerDialog.dismiss();
+            closeBannerPicker();
         });
-        adapter.setItems(banners);
-        return adapter;
+        rvBannerPicker.setAdapter(bannerPickerAdapter);
+    }
+
+    private void openBannerPicker() {
+        BannerScheduleRepository bannerRepo = BannerScheduleRepository.getInstance(context);
+        List<BannerScheduleItem> banners = bannerRepo.getBanners(gameType, resolvedBannerType);
+        if (banners.isEmpty()) {
+            banners = bannerRepo.getBanners(gameType);
+        }
+        if (banners.isEmpty()) {
+            return;
+        }
+        bannerPickerAdapter.setItems(banners);
+        rvBannerPicker.scrollToPosition(0);
+
+        beginSheetTransition();
+        llMainView.setVisibility(View.GONE);
+        llPickerView.setVisibility(View.GONE);
+        llBannerPickerView.setVisibility(View.VISIBLE);
+    }
+
+    private void closeBannerPicker() {
+        beginSheetTransition();
+        llBannerPickerView.setVisibility(View.GONE);
+        llMainView.setVisibility(View.VISIBLE);
     }
 
     private void setupCountSection() {

@@ -27,6 +27,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.ListPopupWindow;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -59,6 +60,7 @@ import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
+import ru.menshovanton.gachapoint.ui.common.NoFilterArrayAdapter;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -106,6 +108,8 @@ public class JournalView extends Fragment {
     private View llBannerHeaderRow;
     private View llBannerSelector;
     private TextView tvBannerSelector;
+    private ImageView ivBannerChevron;
+    private ListPopupWindow bannerListPopup;
     private ImageButton btnJournalImportExport;
     private View llSelectionBar;
     private TextView tvSelectionCount;
@@ -192,6 +196,7 @@ public class JournalView extends Fragment {
         llBannerHeaderRow = view.findViewById(R.id.ll_banner_header_row);
         llBannerSelector = view.findViewById(R.id.ll_banner_selector);
         tvBannerSelector = view.findViewById(R.id.tv_banner_selector);
+        ivBannerChevron = view.findViewById(R.id.iv_banner_chevron);
         btnJournalImportExport = view.findViewById(R.id.btn_journal_import_export);
         llSelectionBar = view.findViewById(R.id.ll_selection_bar);
         tvSelectionCount = view.findViewById(R.id.tv_selection_count);
@@ -974,8 +979,13 @@ public class JournalView extends Fragment {
         btnAdd = null;
         btnScrollTop = null;
         llBannerHeaderRow = null;
+        if (bannerListPopup != null && bannerListPopup.isShowing()) {
+            bannerListPopup.dismiss();
+        }
+        bannerListPopup = null;
         llBannerSelector = null;
         tvBannerSelector = null;
+        ivBannerChevron = null;
         btnJournalImportExport = null;
         llSelectionBar = null;
         tvSelectionCount = null;
@@ -1020,48 +1030,78 @@ public class JournalView extends Fragment {
     private void setupBannerSelector() {
         updateBannerSelector(viewModel.getCurrentGameType());
 
-        getParentFragmentManager().setFragmentResultListener(
-                JournalBannerPickerSheetDialog.REQUEST_KEY,
-                getViewLifecycleOwner(),
-                (requestKey, result) -> {
-                    String bannerKey = result.getString(JournalBannerPickerSheetDialog.RESULT_BANNER_KEY);
-                    String selectedLabel = result.getString(JournalBannerPickerSheetDialog.RESULT_BANNER_LABEL);
-                    if (bannerKey == null || selectedLabel == null) return;
-                    if (tvBannerSelector != null) {
-                        tvBannerSelector.setText(selectedLabel);
-                    }
-                    if (appbarLayout != null) {
-                        appbarLayout.setExpanded(true, true);
-                    }
-                    if (btnScrollTop != null && btnScrollTop.getVisibility() == View.VISIBLE) {
-                        btnScrollTop.hide();
-                    }
-                    if (etSearch != null) {
-                        etSearch.setText("");
-                    }
-                    closeSearchBar(false);
-                    viewModel.setBannerType(bannerKey);
-                    updateFilterButtonTint();
-                }
-        );
-
         if (llBannerSelector != null) {
             llBannerSelector.setOnClickListener(v -> {
                 if (!isAdded()) return;
-                if (getParentFragmentManager().findFragmentByTag("journal_banner_picker") != null) return;
                 HapticHelper.performClickHaptic(requireContext(), v);
-                List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
-                ArrayList<String> labels = new ArrayList<>(banners.size());
-                ArrayList<String> keys = new ArrayList<>(banners.size());
-                for (BannerInfo banner : banners) {
-                    labels.add(getString(banner.getLabelResId()));
-                    keys.add(banner.getDbKey());
+                if (bannerListPopup != null && bannerListPopup.isShowing()) {
+                    bannerListPopup.dismiss();
+                    return;
                 }
-                JournalBannerPickerSheetDialog.newInstance(
-                        labels,
-                        keys,
-                        viewModel.getCurrentBannerType()
-                ).show(getParentFragmentManager(), "journal_banner_picker");
+                List<BannerInfo> banners = viewModel.getVisibleBannersForCurrentGame();
+                if (banners.isEmpty()) return;
+
+                List<String> labels = new ArrayList<>(banners.size());
+                String currentKey = viewModel.getCurrentBannerType();
+                String currentLabel = null;
+                for (BannerInfo banner : banners) {
+                    String label = getString(banner.getLabelResId());
+                    labels.add(label);
+                    if (banner.getDbKey().equals(currentKey)) {
+                        currentLabel = label;
+                    }
+                }
+
+                bannerListPopup = new ListPopupWindow(requireContext());
+                bannerListPopup.setAnchorView(llBannerSelector);
+                bannerListPopup.setModal(true);
+                bannerListPopup.setVerticalOffset(Math.round(4f * getResources().getDisplayMetrics().density));
+                bannerListPopup.setBackgroundDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.bg_dropdown_popup));
+
+                NoFilterArrayAdapter<String> adapter = new NoFilterArrayAdapter<>(requireContext(), R.layout.item_dropdown_option, labels);
+                if (currentLabel != null) {
+                    adapter.setSelectedItem(currentLabel);
+                }
+                bannerListPopup.setAdapter(adapter);
+
+                int minWidth = Math.round(200f * getResources().getDisplayMetrics().density);
+                bannerListPopup.setWidth(Math.max(llBannerSelector.getWidth(), minWidth));
+
+                bannerListPopup.setOnDismissListener(() -> {
+                    if (ivBannerChevron != null) {
+                        ivBannerChevron.animate().rotation(0f).setDuration(200L).start();
+                    }
+                });
+
+                bannerListPopup.setOnItemClickListener((parent, itemView, position, id) -> {
+                    if (position >= 0 && position < banners.size()) {
+                        BannerInfo selected = banners.get(position);
+                        String selectedLabel = labels.get(position);
+                        if (tvBannerSelector != null) {
+                            tvBannerSelector.setText(selectedLabel);
+                        }
+                        if (appbarLayout != null) {
+                            appbarLayout.setExpanded(true, true);
+                        }
+                        if (btnScrollTop != null && btnScrollTop.getVisibility() == View.VISIBLE) {
+                            btnScrollTop.hide();
+                        }
+                        if (etSearch != null) {
+                            etSearch.setText("");
+                        }
+                        closeSearchBar(false);
+                        viewModel.setBannerType(selected.getDbKey());
+                        updateFilterButtonTint();
+                    }
+                    if (bannerListPopup != null) {
+                        bannerListPopup.dismiss();
+                    }
+                });
+
+                if (ivBannerChevron != null) {
+                    ivBannerChevron.animate().rotation(180f).setDuration(200L).start();
+                }
+                bannerListPopup.show();
             });
         }
     }
@@ -2312,12 +2352,58 @@ public class JournalView extends Fragment {
         }
 
         BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-        View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_banner_picker, null);
-        dialog.setContentView(sheetView);
+        Context ctx = requireContext();
+        float density = ctx.getResources().getDisplayMetrics().density;
 
-        RecyclerView rvBanners = sheetView.findViewById(R.id.rv_banner_picker);
-        ImageButton btnClose = sheetView.findViewById(R.id.btn_picker_close);
-        if (btnClose != null) btnClose.setOnClickListener(v -> dialog.dismiss());
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(0, 0, 0, Math.round(16f * density));
+
+        View handle = new View(ctx);
+        LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams(
+                ctx.getResources().getDimensionPixelSize(R.dimen.sheet_drag_handle_width),
+                ctx.getResources().getDimensionPixelSize(R.dimen.sheet_drag_handle_height));
+        handleLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        handleLp.topMargin = Math.round(12f * density);
+        handleLp.bottomMargin = Math.round(12f * density);
+        handle.setBackgroundResource(R.drawable.sheet_drag_handle);
+        root.addView(handle, handleLp);
+
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setPadding(Math.round(20f * density), 0, Math.round(20f * density), Math.round(8f * density));
+
+        TextView title = new TextView(ctx);
+        title.setText(R.string.journal_banners_dialog_title);
+        title.setTextColor(ContextCompat.getColor(ctx, R.color.text));
+        title.setTextSize(18f);
+        title.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.genshin_font), android.graphics.Typeface.BOLD);
+        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageButton btnClose = new ImageButton(ctx);
+        android.util.TypedValue outValue = new android.util.TypedValue();
+        ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true);
+        btnClose.setBackgroundResource(outValue.resourceId);
+        btnClose.setContentDescription(getString(R.string.a11y_btn_close));
+        int closePad = Math.round(8f * density);
+        btnClose.setPadding(closePad, closePad, closePad, closePad);
+        btnClose.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        btnClose.setImageResource(R.drawable.icon_cross);
+        btnClose.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.text_secondary)));
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+        int closeSize = Math.round(36f * density);
+        header.addView(btnClose, new LinearLayout.LayoutParams(closeSize, closeSize));
+
+        root.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        RecyclerView rvBanners = new RecyclerView(ctx);
+        rvBanners.setLayoutManager(new LinearLayoutManager(ctx));
+        rvBanners.setClipToPadding(false);
+        rvBanners.setPadding(0, Math.round(4f * density), 0, Math.round(8f * density));
+        root.addView(rvBanners, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        dialog.setContentView(root);
 
         DateTimeFormatter dbFormatter = DateTimeFormatter.ISO_LOCAL_DATE;
 

@@ -586,6 +586,7 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never"
+        android:paddingBottom="88dp"
         android:visibility="gone"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:visibility="visible">
@@ -659,7 +660,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_empty_import"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/Button.GachaPoint.Outlined"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
                     android:layout_marginStart="10dp"
@@ -669,12 +670,14 @@
                     android:text="@string/empty_journal_import"
                     android:textColor="@color/text"
                     android:textSize="13sp"
-                    app:backgroundTint="@color/badge_blue_bg"
+                    app:backgroundTint="@android:color/transparent"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/icon_import_export"
                     app:iconPadding="6dp"
                     app:iconSize="14dp"
-                    app:iconTint="@color/text" />
+                    app:iconTint="@color/text"
+                    app:strokeColor="@color/card_stroke"
+                    app:strokeWidth="1dp" />
 
             </LinearLayout>
 

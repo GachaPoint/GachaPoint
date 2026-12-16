@@ -618,13 +618,10 @@ public class StatisticsView extends Fragment {
         if (state.getGameType() != viewModel.getCurrentGameType()) return;
 
         if (state.getUiState() == StatisticsScreenState.UiState.LOADING) {
-            ++transitionToken;
-            flContentHost.animate().cancel();
-            flContentHost.setAlpha(0f);
-            flContentHost.setVisibility(View.GONE);
-            llStatisticsLoading.setVisibility(View.VISIBLE);
-            btnShare.setVisibility(View.GONE);
-            if (svStatistics != null) svStatistics.scrollTo(0, 0);
+            if (lastRenderedGame == null && flContentHost.getVisibility() != View.VISIBLE) {
+                llStatisticsLoading.setVisibility(View.VISIBLE);
+                btnShare.setVisibility(View.GONE);
+            }
             return;
         }
 
@@ -633,7 +630,7 @@ public class StatisticsView extends Fragment {
         lastRenderedGame = state.getGameType();
         llStatisticsLoading.setVisibility(View.GONE);
 
-        if (isNewGameRender || flContentHost.getVisibility() != View.VISIBLE) {
+        if (flContentHost.getVisibility() != View.VISIBLE) {
             flContentHost.animate().cancel();
             flContentHost.setAlpha(0f);
             flContentHost.setVisibility(View.VISIBLE);

@@ -734,7 +734,7 @@ public class HomeView extends Fragment {
         GameType currentGame = viewModel != null ? viewModel.getGameTypeLiveData().getValue() : null;
         if (state == null || (currentGame != null && state.gameType != currentGame)) return;
 
-        boolean isFirstOrGameSwitch = (lastRenderedSavingsGame == null || lastRenderedSavingsGame != state.gameType);
+        boolean isGameSwitch = (lastRenderedSavingsGame != null && lastRenderedSavingsGame != state.gameType);
         lastRenderedSavingsGame = state.gameType;
 
         int curProgress = state.progress;
@@ -744,7 +744,7 @@ public class HomeView extends Fragment {
             if (curTarget <= 0) {
                 NumberCountAnimator.setProgressImmediate(pbSaveProgress, 0, 1);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, 0, 0);
-            } else if (isFirstOrGameSwitch) {
+            } else if (isGameSwitch) {
                 NumberCountAnimator.setProgressImmediate(pbSaveProgress, curProgress, curTarget);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, curProgress, curTarget);
             } else {
@@ -758,7 +758,7 @@ public class HomeView extends Fragment {
                 NumberCountAnimator.setImmediatePercent(tvSavedPercent, 0);
             } else {
                 int percent = (int) Math.min(100, Math.round((curProgress * 100.0) / curTarget));
-                if (isFirstOrGameSwitch) {
+                if (isGameSwitch) {
                     NumberCountAnimator.setImmediatePercent(tvSavedPercent, percent);
                 } else {
                     NumberCountAnimator.animatePercent(tvSavedPercent, percent);
@@ -773,7 +773,7 @@ public class HomeView extends Fragment {
                 String formatted = NumberFormat.getIntegerInstance().format(progressVal);
                 return getString(R.string.savings_currency_approx_format, formatted, getString(R.string.home_savings_in_currency));
             };
-            if (isFirstOrGameSwitch) {
+            if (isGameSwitch) {
                 NumberCountAnimator.setImmediate(tvSavingsCurrency, effectiveGems, currencyFormatter);
             } else {
                 NumberCountAnimator.animate(tvSavingsCurrency, effectiveGems, currencyFormatter);

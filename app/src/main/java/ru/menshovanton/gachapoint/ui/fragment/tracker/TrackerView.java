@@ -600,12 +600,6 @@ public class TrackerView extends Fragment {
         boolean isSubMode = (mode == TrackerMode.SUBSCRIPTION);
         boolean isSubEmpty = isSubMode && (cnt <= 0);
 
-        boolean wasEmpty = llTrackerSubEmpty != null && llTrackerSubEmpty.getVisibility() == View.VISIBLE;
-        if (mcvStatsCard != null && wasEmpty != isSubEmpty && !isFirstRender) {
-            android.transition.TransitionManager.beginDelayedTransition(mcvStatsCard,
-                    new android.transition.AutoTransition().setDuration(240));
-        }
-
         if (isSubMode) {
             if (isSubEmpty) {
                 if (llTrackerSubEmpty != null) llTrackerSubEmpty.setVisibility(View.VISIBLE);

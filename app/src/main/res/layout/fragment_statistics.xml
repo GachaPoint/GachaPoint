@@ -141,6 +141,7 @@
                 android:layout_marginHorizontal="28dp"
                 android:gravity="center"
                 android:orientation="vertical"
+                android:paddingBottom="88dp"
                 android:visibility="gone">
 
             <ImageView
