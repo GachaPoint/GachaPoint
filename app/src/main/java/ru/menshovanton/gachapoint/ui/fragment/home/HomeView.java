@@ -4,11 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Paint;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -53,6 +49,7 @@ import ru.menshovanton.gachapoint.domain.models.Statistic;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
 import ru.menshovanton.gachapoint.ui.common.AvatarImageLoader;
+import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.common.WhatsNewSheetDialog;
 import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
 import ru.menshovanton.gachapoint.ui.fragment.journal.dialog.BatchAddPullsBottomSheet;
@@ -854,21 +851,7 @@ public class HomeView extends Fragment {
     private void triggerVibration() {
         Context context = getContext();
         if (context == null) return;
-
-        Preferences preferences = new Preferences(context);
-        if (!preferences.getBooleanPreference(Preferences.VIBRATION_MODE)) return;
-
-        Vibrator vibrator;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-            vibrator = vibratorManager != null ? vibratorManager.getDefaultVibrator() : null;
-        } else {
-            vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-        }
-
-        if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE));
-        }
+        HapticHelper.vibrate(context, 50);
     }
 
     private void renderMultiCheckin() {

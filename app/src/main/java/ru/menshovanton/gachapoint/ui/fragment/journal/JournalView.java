@@ -62,6 +62,7 @@ import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.models.BannerScheduleItem;
 import ru.menshovanton.gachapoint.domain.models.CatalogItem;
+import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 
 import java.time.Instant;
@@ -554,7 +555,7 @@ public class JournalView extends Fragment {
                     if (ctx != null) {
                         InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
                         if (imm != null) {
-                            imm.showSoftInput(etSearch, InputMethodManager.SHOW_IMPLICIT);
+                            imm.showSoftInput(etSearch, 0);
                         }
                     }
                 }
@@ -1401,9 +1402,7 @@ public class JournalView extends Fragment {
         @SuppressLint("InflateParams") View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_pull_details, null);
         dialog.setContentView(view);
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
+        BottomSheetHelper.applyImeInsets(dialog, view);
 
         dialog.setOnShowListener(d -> {
             BottomSheetDialog bsd = (BottomSheetDialog) d;
@@ -1575,9 +1574,7 @@ public class JournalView extends Fragment {
         @SuppressLint("InflateParams") View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_pull_record, null);
         dialog.setContentView(dialogView);
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
+        BottomSheetHelper.applyImeInsets(dialog, dialogView);
 
         dialog.setOnShowListener(d -> {
             BottomSheetDialog bsd = (BottomSheetDialog) d;

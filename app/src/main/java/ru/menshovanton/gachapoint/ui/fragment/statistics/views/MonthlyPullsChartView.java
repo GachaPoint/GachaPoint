@@ -6,6 +6,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -52,6 +53,11 @@ public class MonthlyPullsChartView extends View {
     private final Path barPath = new Path();
     private final RectF rectF = new RectF();
     private final List<RectF> barHitRects = new ArrayList<>();
+    private final float[] cornerRadii = new float[8];
+    private final Matrix shaderMatrix = new Matrix();
+    private LinearGradient barGradient;
+    private DateTimeFormatter shortMonthFmt;
+    private DateTimeFormatter tooltipMonthFmt;
 
     private List<MonthlyPullStat> stats = Collections.emptyList();
     private GameType gameType = GameType.GENSHIN;
@@ -115,6 +121,19 @@ public class MonthlyPullsChartView extends View {
         tooltipTextPaint.setColor(textColor);
         tooltipTextPaint.setFakeBoldText(true);
         if (appFont != null) tooltipTextPaint.setTypeface(appFont);
+
+        float cornerRadius = 5f * density;
+        cornerRadii[0] = cornerRadius;
+        cornerRadii[1] = cornerRadius;
+        cornerRadii[2] = cornerRadius;
+        cornerRadii[3] = cornerRadius;
+
+        int topColor = Color.argb(255, Color.red(COLOR_BAR), Color.green(COLOR_BAR), Color.blue(COLOR_BAR));
+        int bottomColor = Color.argb(95, Color.red(COLOR_BAR), Color.green(COLOR_BAR), Color.blue(COLOR_BAR));
+        barGradient = new LinearGradient(0f, 0f, 0f, 1f, topColor, bottomColor, Shader.TileMode.CLAMP);
+
+        shortMonthFmt = DateTimeFormatter.ofPattern("LLL", Locale.getDefault());
+        tooltipMonthFmt = DateTimeFormatter.ofPattern("LLL yyyy", Locale.getDefault());
     }
 
     public void setMonthlyStats(List<MonthlyPullStat> newStats, GameType gameType, boolean animate) {
@@ -127,6 +146,7 @@ public class MonthlyPullsChartView extends View {
                 maxPulls = s.getTotalPulls();
             }
         }
+        updateBarHitRects(getWidth(), getHeight());
 
         if (animator != null) {
             animator.cancel();
@@ -143,6 +163,27 @@ public class MonthlyPullsChartView extends View {
         } else {
             animationProgress = 1f;
             invalidate();
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        updateBarHitRects(w, h);
+    }
+
+    private void updateBarHitRects(int w, int h) {
+        barHitRects.clear();
+        if (w <= 0 || h <= 0 || stats.isEmpty()) return;
+        float topReserve = 30f * density;
+        float sidePad = 4f * density;
+        float chartLeft = sidePad;
+        float chartRight = w - sidePad;
+        float chartTop = topReserve + 26f * density;
+        int n = stats.size();
+        float slotWidth = (chartRight - chartLeft) / n;
+        for (int i = 0; i < n; i++) {
+            barHitRects.add(new RectF(chartLeft + slotWidth * i, chartTop - 22f * density, chartLeft + slotWidth * (i + 1), h));
         }
     }
 
@@ -175,13 +216,9 @@ public class MonthlyPullsChartView extends View {
         int n = stats.size();
         float slotWidth = (chartRight - chartLeft) / n;
         float barWidth = Math.min(26f * density, slotWidth * 0.56f);
-        float cornerRadius = 5f * density;
-        float[] cornerRadii = new float[]{cornerRadius, cornerRadius, cornerRadius, cornerRadius, 0f, 0f, 0f, 0f};
 
-        DateTimeFormatter shortMonthFmt = DateTimeFormatter.ofPattern("LLL", Locale.getDefault());
         int labelStep = slotWidth < 34f * density ? 2 : 1;
 
-        barHitRects.clear();
         Paint.FontMetrics labelFm = labelPaint.getFontMetrics();
         float labelBaseline = chartBottom + 14f * density - (labelFm.ascent + labelFm.descent) / 2f;
         Paint.FontMetrics countFm = countPaint.getFontMetrics();
@@ -191,8 +228,6 @@ public class MonthlyPullsChartView extends View {
             float centerX = chartLeft + slotWidth * (i + 0.5f);
             float barLeft = centerX - barWidth / 2f;
             float barRight = centerX + barWidth / 2f;
-
-            barHitRects.add(new RectF(chartLeft + slotWidth * i, chartTop - 22f * density, chartLeft + slotWidth * (i + 1), h));
 
             boolean isDimmed = selectedIndex >= 0 && selectedIndex != i;
             float alphaFactor = isDimmed ? 0.45f : 1f;
@@ -207,9 +242,11 @@ public class MonthlyPullsChartView extends View {
                 float barH = targetH * animationProgress;
                 float barTop = chartBottom - barH;
 
-                int topColor = Color.argb(Math.round(255 * alphaFactor), Color.red(COLOR_BAR), Color.green(COLOR_BAR), Color.blue(COLOR_BAR));
-                int bottomColor = Color.argb(Math.round(95 * alphaFactor), Color.red(COLOR_BAR), Color.green(COLOR_BAR), Color.blue(COLOR_BAR));
-                barPaint.setShader(new LinearGradient(0f, barTop, 0f, chartBottom, topColor, bottomColor, Shader.TileMode.CLAMP));
+                shaderMatrix.setScale(1f, Math.max(1f, barH));
+                shaderMatrix.postTranslate(0f, barTop);
+                barGradient.setLocalMatrix(shaderMatrix);
+                barPaint.setShader(barGradient);
+                barPaint.setAlpha(Math.round(255 * alphaFactor));
 
                 barPath.reset();
                 rectF.set(barLeft, barTop, barRight, chartBottom);
@@ -246,8 +283,7 @@ public class MonthlyPullsChartView extends View {
     }
 
     private void drawTooltip(Canvas canvas, float viewWidth, MonthlyPullStat item, float anchorX) {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("LLL yyyy", Locale.getDefault());
-        String monthTitle = capitalizeShort(YearMonth.of(item.getYear(), item.getMonth()).format(fmt));
+        String monthTitle = capitalizeShort(YearMonth.of(item.getYear(), item.getMonth()).format(tooltipMonthFmt));
         String pullsStr = getContext().getResources().getQuantityString(R.plurals.stat_pulls_plural, item.getTotalPulls(), item.getTotalPulls());
         String text;
         if (item.getFiveStarCount() > 0) {

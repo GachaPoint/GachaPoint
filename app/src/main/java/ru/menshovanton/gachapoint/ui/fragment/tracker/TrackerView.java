@@ -6,12 +6,8 @@ import android.graphics.Typeface;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.transition.ChangeBounds;
@@ -32,6 +28,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 
 import androidx.activity.OnBackPressedCallback;
@@ -630,21 +627,7 @@ public class TrackerView extends Fragment {
     private void triggerVibration() {
         Context context = getContext();
         if (context == null) return;
-
-        Preferences preferences = new Preferences(context);
-        if (!preferences.getBooleanPreference(Preferences.VIBRATION_MODE)) return;
-
-        Vibrator vibrator;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-            vibrator = vibratorManager != null ? vibratorManager.getDefaultVibrator() : null;
-        } else {
-            vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-        }
-
-        if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
-        }
+        HapticHelper.vibrate(context, 60);
     }
 
     private void initGameTypePills(View view) {

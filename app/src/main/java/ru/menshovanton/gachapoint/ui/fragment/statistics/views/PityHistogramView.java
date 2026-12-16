@@ -6,6 +6,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -48,6 +49,12 @@ public class PityHistogramView extends View {
     private final Path barPath = new Path();
     private final RectF rectF = new RectF();
     private final List<RectF> barHitRects = new ArrayList<>();
+    private final float[] cornerRadii = new float[8];
+    private final Matrix shaderMatrix = new Matrix();
+    private LinearGradient earlyGradient;
+    private LinearGradient normalGradient;
+    private LinearGradient softGradient;
+    private LinearGradient hardGradient;
 
     private List<PityBucket> buckets = Collections.emptyList();
     private int totalDrops = 0;
@@ -110,6 +117,23 @@ public class PityHistogramView extends View {
         tooltipTextPaint.setColor(textColor);
         tooltipTextPaint.setFakeBoldText(true);
         if (appFont != null) tooltipTextPaint.setTypeface(appFont);
+
+        float cornerRadius = 6f * density;
+        cornerRadii[0] = cornerRadius;
+        cornerRadii[1] = cornerRadius;
+        cornerRadii[2] = cornerRadius;
+        cornerRadii[3] = cornerRadius;
+
+        earlyGradient = createBarGradient(COLOR_EARLY);
+        normalGradient = createBarGradient(COLOR_NORMAL);
+        softGradient = createBarGradient(COLOR_SOFT);
+        hardGradient = createBarGradient(COLOR_HARD);
+    }
+
+    private LinearGradient createBarGradient(int baseColor) {
+        int topColor = Color.argb(255, Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor));
+        int bottomColor = Color.argb(100, Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor));
+        return new LinearGradient(0f, 0f, 0f, 1f, topColor, bottomColor, Shader.TileMode.CLAMP);
     }
 
     public void setBuckets(List<PityBucket> newBuckets, boolean animate) {
@@ -123,6 +147,7 @@ public class PityHistogramView extends View {
                 maxCount = b.getCount();
             }
         }
+        updateBarHitRects(getWidth(), getHeight());
 
         if (animator != null) {
             animator.cancel();
@@ -139,6 +164,27 @@ public class PityHistogramView extends View {
         } else {
             animationProgress = 1f;
             invalidate();
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        updateBarHitRects(w, h);
+    }
+
+    private void updateBarHitRects(int w, int h) {
+        barHitRects.clear();
+        if (w <= 0 || h <= 0 || buckets.isEmpty()) return;
+        float topReserve = 28f * density;
+        float sidePad = 6f * density;
+        float chartLeft = sidePad;
+        float chartRight = w - sidePad;
+        float chartTop = topReserve + 12f * density;
+        int n = buckets.size();
+        float slotWidth = (chartRight - chartLeft) / n;
+        for (int i = 0; i < n; i++) {
+            barHitRects.add(new RectF(chartLeft + slotWidth * i, chartTop - 18f * density, chartLeft + slotWidth * (i + 1), h));
         }
     }
 
@@ -173,10 +219,6 @@ public class PityHistogramView extends View {
         int n = buckets.size();
         float slotWidth = (chartRight - chartLeft) / n;
         float barWidth = Math.min(34f * density, slotWidth * 0.58f);
-        float cornerRadius = 6f * density;
-
-        barHitRects.clear();
-        float[] cornerRadii = new float[]{cornerRadius, cornerRadius, cornerRadius, cornerRadius, 0f, 0f, 0f, 0f};
 
         float fitLabelSize = computeMaxLabelTextSize(slotWidth * 0.92f);
         labelPaint.setTextSize(fitLabelSize);
@@ -191,8 +233,6 @@ public class PityHistogramView extends View {
             float barLeft = centerX - barWidth / 2f;
             float barRight = centerX + barWidth / 2f;
 
-            barHitRects.add(new RectF(chartLeft + slotWidth * i, chartTop - 18f * density, chartLeft + slotWidth * (i + 1), h));
-
             boolean isDimmed = selectedIndex >= 0 && selectedIndex != i;
             float alphaFactor = isDimmed ? 0.45f : 1f;
 
@@ -206,11 +246,13 @@ public class PityHistogramView extends View {
                 float barH = targetH * animationProgress;
                 float barTop = chartBottom - barH;
 
-                int baseColor = getTierColor(bucket.getTier());
-                int topColor = Color.argb(Math.round(255 * alphaFactor), Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor));
-                int bottomColor = Color.argb(Math.round(100 * alphaFactor), Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor));
+                LinearGradient gradient = getTierGradient(bucket.getTier());
+                shaderMatrix.setScale(1f, Math.max(1f, barH));
+                shaderMatrix.postTranslate(0f, barTop);
+                gradient.setLocalMatrix(shaderMatrix);
+                barPaint.setShader(gradient);
+                barPaint.setAlpha(Math.round(255 * alphaFactor));
 
-                barPaint.setShader(new LinearGradient(0f, barTop, 0f, chartBottom, topColor, bottomColor, Shader.TileMode.CLAMP));
                 barPath.reset();
                 rectF.set(barLeft, barTop, barRight, chartBottom);
                 barPath.addRoundRect(rectF, cornerRadii, Path.Direction.CW);
@@ -265,17 +307,17 @@ public class PityHistogramView extends View {
         return size;
     }
 
-    private int getTierColor(PityBucket.Tier tier) {
+    private LinearGradient getTierGradient(PityBucket.Tier tier) {
         switch (tier) {
             case EARLY:
-                return COLOR_EARLY;
+                return earlyGradient;
             case SOFT_PITY:
-                return COLOR_SOFT;
+                return softGradient;
             case HARD_PITY:
-                return COLOR_HARD;
+                return hardGradient;
             case NORMAL:
             default:
-                return COLOR_NORMAL;
+                return normalGradient;
         }
     }
 

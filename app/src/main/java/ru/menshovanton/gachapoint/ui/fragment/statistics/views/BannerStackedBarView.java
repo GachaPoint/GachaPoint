@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
@@ -53,6 +54,7 @@ public class BannerStackedBarView extends View {
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Paint valuePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    private final TextPaint ellipsizePaint = new TextPaint();
     private final Path clipPath = new Path();
     private final RectF barRect = new RectF();
     private final RectF segRect = new RectF();
@@ -97,6 +99,8 @@ public class BannerStackedBarView extends View {
         valuePaint.setColor(secondaryColor);
         valuePaint.setTextSize(11.5f * density);
         if (appFont != null) valuePaint.setTypeface(appFont);
+
+        ellipsizePaint.set(labelPaint);
     }
 
     public void setSegments(List<Segment> newSegments, int totalPulls, boolean animate) {
@@ -182,8 +186,7 @@ public class BannerStackedBarView extends View {
             float countWidth = valuePaint.measureText(countPart);
             float maxTitleW = Math.max(40f * density, w - 24f * density - countWidth);
 
-            android.text.TextPaint tp = new android.text.TextPaint(labelPaint);
-            String title = TextUtils.ellipsize(seg.label, tp, maxTitleW, TextUtils.TruncateAt.END).toString();
+            String title = TextUtils.ellipsize(seg.label, ellipsizePaint, maxTitleW, TextUtils.TruncateAt.END).toString();
 
             canvas.drawText(title, 16f * density, baseline, labelPaint);
             canvas.drawText(countPart, w, baseline, valuePaint);

@@ -2,10 +2,6 @@ package ru.menshovanton.gachapoint.ui.fragment.home;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.os.Build;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
 import android.view.LayoutInflater;
 import android.view.View;
 
@@ -22,6 +18,7 @@ import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
 
 public class HomeWidgetsSheetDialog {
@@ -75,7 +72,7 @@ public class HomeWidgetsSheetDialog {
         rv.setAdapter(adapter);
 
         sheetView.findViewById(R.id.btn_reset_widgets).setOnClickListener(v -> {
-            triggerVibration(context, preferences);
+            HapticHelper.vibrate(context, 50);
             preferences.saveHomeWidgetsConfig(Preferences.DEFAULT_HOME_WIDGETS);
             List<HomeWidgetItem> resetList = HomeWidgetItem.parseConfig(Preferences.DEFAULT_HOME_WIDGETS);
             workingList.clear();
@@ -89,7 +86,7 @@ public class HomeWidgetsSheetDialog {
         });
 
         sheetView.findViewById(R.id.btn_done_widgets).setOnClickListener(v -> {
-            triggerVibration(context, preferences);
+            HapticHelper.vibrate(context, 50);
             String savedConfig = HomeWidgetItem.toConfigString(adapter.getItems());
             preferences.saveHomeWidgetsConfig(savedConfig);
             if (onSaveOrDismiss != null) {
@@ -126,21 +123,5 @@ public class HomeWidgetsSheetDialog {
         };
 
         return new ItemTouchHelper(callback);
-    }
-
-    private static void triggerVibration(Context context, Preferences preferences) {
-        if (!preferences.getBooleanPreference(Preferences.VIBRATION_MODE)) return;
-
-        Vibrator vibrator;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-            vibrator = vibratorManager != null ? vibratorManager.getDefaultVibrator() : null;
-        } else {
-            vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-        }
-
-        if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE));
-        }
     }
 }

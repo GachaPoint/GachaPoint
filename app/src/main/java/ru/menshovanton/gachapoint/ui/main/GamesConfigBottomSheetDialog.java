@@ -2,10 +2,6 @@ package ru.menshovanton.gachapoint.ui.main;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.os.Build;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +27,7 @@ import java.util.List;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
+import ru.menshovanton.gachapoint.ui.common.HapticHelper;
 
 public class GamesConfigBottomSheetDialog {
 
@@ -64,7 +61,7 @@ public class GamesConfigBottomSheetDialog {
                     tvGamesError.setVisibility(View.GONE);
                 }
 
-                triggerVibration(context, preferences);
+                HapticHelper.vibrate(context, 40);
                 if (isChecked) {
                     if (!enabledGames.contains(game)) {
                         enabledGames.add(game);
@@ -94,7 +91,7 @@ public class GamesConfigBottomSheetDialog {
 
             @Override
             public void onDefaultGameSelected(GameType game) {
-                triggerVibration(context, preferences);
+                HapticHelper.vibrate(context, 40);
                 defaultGame[0] = game;
                 if (!enabledGames.contains(game)) {
                     enabledGames.add(game);
@@ -110,7 +107,7 @@ public class GamesConfigBottomSheetDialog {
         rv.setAdapter(adapter);
 
         sheetView.findViewById(R.id.btn_done_games).setOnClickListener(v -> {
-            triggerVibration(context, preferences);
+            HapticHelper.vibrate(context, 40);
             dialog.dismiss();
         });
 
@@ -121,22 +118,6 @@ public class GamesConfigBottomSheetDialog {
         });
 
         dialog.show();
-    }
-
-    private static void triggerVibration(Context context, Preferences preferences) {
-        if (!preferences.getBooleanPreference(Preferences.VIBRATION_MODE)) return;
-
-        Vibrator vibrator;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-            vibrator = vibratorManager != null ? vibratorManager.getDefaultVibrator() : null;
-        } else {
-            vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-        }
-
-        if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(40, VibrationEffect.DEFAULT_AMPLITUDE));
-        }
     }
 
     private static class GamesAdapter extends RecyclerView.Adapter<GamesAdapter.GameViewHolder> {

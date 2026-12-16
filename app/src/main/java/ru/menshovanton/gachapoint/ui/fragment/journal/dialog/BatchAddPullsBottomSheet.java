@@ -10,7 +10,6 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -53,6 +52,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
 import ru.menshovanton.gachapoint.data.repository.BannerScheduleRepository;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
@@ -170,9 +170,7 @@ public class BatchAddPullsBottomSheet {
         dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_batch_add_pulls, null);
         dialog.setContentView(dialogView);
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
+        BottomSheetHelper.applyImeInsets(dialog, dialogView);
 
         dialog.setOnShowListener(d -> {
             BottomSheetDialog bsd = (BottomSheetDialog) d;

@@ -369,8 +369,17 @@ public class OnboardingActivity extends AppCompatActivity {
         Intent intent = new Intent(this, MainActivityView.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, android.R.anim.fade_in, android.R.anim.fade_out);
+        } else {
+            applyLegacyPendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        }
         finish();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyLegacyPendingTransition(int enterAnim, int exitAnim) {
+        overridePendingTransition(enterAnim, exitAnim);
     }
 
     private class OnboardingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {

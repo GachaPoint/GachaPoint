@@ -16,7 +16,6 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -41,6 +40,7 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import java.time.LocalDate;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
@@ -199,9 +199,7 @@ public class ImportHistoryBottomSheet {
         dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_import_history, null);
         dialog.setContentView(dialogView);
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
+        BottomSheetHelper.applyImeInsets(dialog, dialogView);
 
         dialog.setOnShowListener(d -> {
             BottomSheetDialog bsd = (BottomSheetDialog) d;

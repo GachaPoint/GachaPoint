@@ -42,6 +42,7 @@ import java.util.Collections;
 import java.util.List;
 
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.animation.CarouselAnimator;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
@@ -300,9 +301,7 @@ public class PiggyBankView extends Fragment {
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_quick_add_gems, null);
         dialog.setContentView(dialogView);
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
+        BottomSheetHelper.applyImeInsets(dialog, dialogView);
 
         dialog.setOnShowListener(d -> {
             BottomSheetDialog bsd = (BottomSheetDialog) d;

@@ -30,17 +30,35 @@ public final class HapticHelper {
         }
 
         try {
-            Vibrator vibrator;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                VibratorManager manager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-                vibrator = manager != null ? manager.getDefaultVibrator() : null;
-            } else {
-                vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-            }
+            vibrate(context, 25);
+        } catch (Exception ignored) {}
+    }
 
+    public static void vibrate(@NonNull Context context, long durationMs) {
+        Preferences prefs = new Preferences(context);
+        if (!prefs.getBooleanPreference(Preferences.VIBRATION_MODE, true)) {
+            return;
+        }
+        try {
+            Vibrator vibrator = getVibrator(context);
             if (vibrator != null && vibrator.hasVibrator()) {
-                vibrator.vibrate(VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE));
+                vibrator.vibrate(VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE));
             }
         } catch (Exception ignored) {}
+    }
+
+    @Nullable
+    private static Vibrator getVibrator(@NonNull Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            VibratorManager manager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+            return manager != null ? manager.getDefaultVibrator() : null;
+        }
+        return getLegacyVibrator(context);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Nullable
+    private static Vibrator getLegacyVibrator(@NonNull Context context) {
+        return (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
     }
 }
