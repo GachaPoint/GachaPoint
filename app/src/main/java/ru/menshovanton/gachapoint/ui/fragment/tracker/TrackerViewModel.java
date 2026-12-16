@@ -28,21 +28,46 @@ import ru.menshovanton.gachapoint.ui.fragment.tracker.model.CalendarCellUiModel;
 
 public class TrackerViewModel extends AndroidViewModel {
 
+    public static class TrackerRenderState {
+        public final GameType gameType;
+        public final TrackerMode mode;
+        public final int subsCount;
+        public final int[] dailiesProgress;
+        public final List<CalendarCellUiModel> cells;
+        public final Statistic statistic;
+
+        public TrackerRenderState(@NonNull GameType gameType,
+                                  @NonNull TrackerMode mode,
+                                  int subsCount,
+                                  @NonNull int[] dailiesProgress,
+                                  @NonNull List<CalendarCellUiModel> cells,
+                                  @Nullable Statistic statistic) {
+            this.gameType = gameType;
+            this.mode = mode;
+            this.subsCount = subsCount;
+            this.dailiesProgress = dailiesProgress;
+            this.cells = cells;
+            this.statistic = statistic;
+        }
+    }
+
     private final CalendarRepository calendarRepository;
 
     private GameType currentGameType = GameType.GENSHIN;
     private TrackerMode currentMode = TrackerMode.SUBSCRIPTION;
     private int selectedMonth;
     private int selectedYear;
+    private long loadGeneration = 0;
 
     private final MutableLiveData<GameType> gameTypeLiveData = new MutableLiveData<>(GameType.GENSHIN);
     private final MutableLiveData<TrackerMode> trackerModeLiveData = new MutableLiveData<>(TrackerMode.SUBSCRIPTION);
     private final MutableLiveData<Integer> selectedMonthLiveData = new MutableLiveData<>();
     private final MutableLiveData<Integer> selectedYearLiveData = new MutableLiveData<>();
-    private final MutableLiveData<Integer> subsCountLiveData = new MutableLiveData<>(0);
+    private final MutableLiveData<Integer> subsCountLiveData = new MutableLiveData<>();
     private final MutableLiveData<int[]> dailiesProgressLiveData = new MutableLiveData<>(new int[]{0, YearMonth.now().lengthOfMonth()});
     private final MutableLiveData<Statistic> statisticLiveData = new MutableLiveData<>();
     private final MutableLiveData<List<CalendarCellUiModel>> calendarCellsLiveData = new MutableLiveData<>();
+    private final MutableLiveData<TrackerRenderState> renderStateLiveData = new MutableLiveData<>();
 
     private final MutableLiveData<Boolean> isSelectionModeLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<Set<LocalDate>> selectedDatesLiveData = new MutableLiveData<>(new HashSet<>());
@@ -77,6 +102,7 @@ public class TrackerViewModel extends AndroidViewModel {
     public LiveData<int[]> getDailiesProgressLiveData() { return dailiesProgressLiveData; }
     public LiveData<Statistic> getStatisticLiveData() { return statisticLiveData; }
     public LiveData<List<CalendarCellUiModel>> getCalendarCellsLiveData() { return calendarCellsLiveData; }
+    public LiveData<TrackerRenderState> getRenderStateLiveData() { return renderStateLiveData; }
     public LiveData<Boolean> getIsSelectionModeLiveData() { return isSelectionModeLiveData; }
     public LiveData<Set<LocalDate>> getSelectedDatesLiveData() { return selectedDatesLiveData; }
     public boolean isSelectionMode() { return Boolean.TRUE.equals(isSelectionModeLiveData.getValue()); }
@@ -123,29 +149,73 @@ public class TrackerViewModel extends AndroidViewModel {
             exitSelectionMode();
             this.currentMode = mode;
             this.trackerModeLiveData.setValue(mode);
-            loadCalendarGrid();
-            loadStatistics();
+            loadGeneration++;
+            int subsCount = subsCountLiveData.getValue() != null
+                    ? subsCountLiveData.getValue()
+                    : calendarRepository.getSubsCount(currentGameType);
+            loadGridAndStatistics(loadGeneration, currentGameType, currentMode, selectedYear, selectedMonth, subsCount);
         }
     }
 
     public void refreshData() {
-        calendarRepository.init(currentGameType, selectedYear, () -> {
-            int count = calendarRepository.getSubsCount(currentGameType);
-            subsCountLiveData.setValue(count);
+        loadGeneration++;
+        final long currentGen = loadGeneration;
+        final GameType targetGame = currentGameType;
+        final TrackerMode targetMode = currentMode;
+        final int targetYear = selectedYear;
+        final int targetMonth = selectedMonth;
 
-            loadCalendarGrid();
-            loadStatistics();
+        calendarRepository.init(targetGame, targetYear, () -> {
+            if (currentGen != loadGeneration || targetGame != currentGameType) {
+                return;
+            }
+            int count = calendarRepository.getSubsCount(targetGame);
+            loadGridAndStatistics(currentGen, targetGame, targetMode, targetYear, targetMonth, count);
         });
     }
 
-    private void loadCalendarGrid() {
+    private void loadGridAndStatistics(long currentGen,
+                                       GameType targetGame,
+                                       TrackerMode targetMode,
+                                       int targetYear,
+                                       int targetMonth,
+                                       int subsCount) {
         LocalDate today = LocalDate.now();
-
-        int firstDayOfWeek = LocalDate.of(selectedYear, selectedMonth, 1).getDayOfWeek().getValue();
+        int firstDayOfWeek = LocalDate.of(targetYear, targetMonth, 1).getDayOfWeek().getValue();
         int offset = firstDayOfWeek - 1;
-        int daysInMonth = YearMonth.of(selectedYear, selectedMonth).lengthOfMonth();
+        int daysInMonth = YearMonth.of(targetYear, targetMonth).lengthOfMonth();
 
-        calendarRepository.getMonthDates(selectedYear, selectedMonth, currentGameType, monthDates -> {
+        @SuppressWarnings("unchecked")
+        final List<CalendarCellUiModel>[] cellsHolder = new List[1];
+        final int[][] dailiesHolder = new int[1][];
+        final Statistic[] statHolder = new Statistic[1];
+        final boolean[] statReady = new boolean[]{false};
+
+        Runnable tryEmit = () -> {
+            if (currentGen != loadGeneration || targetGame != currentGameType || targetMode != currentMode) {
+                return;
+            }
+            if (cellsHolder[0] == null || dailiesHolder[0] == null || !statReady[0]) {
+                return;
+            }
+            subsCountLiveData.setValue(subsCount);
+            dailiesProgressLiveData.setValue(dailiesHolder[0]);
+            statisticLiveData.setValue(statHolder[0]);
+            calendarCellsLiveData.setValue(cellsHolder[0]);
+            renderStateLiveData.setValue(new TrackerRenderState(
+                    targetGame,
+                    targetMode,
+                    subsCount,
+                    dailiesHolder[0],
+                    cellsHolder[0],
+                    statHolder[0]
+            ));
+        };
+
+        calendarRepository.getMonthDates(targetYear, targetMonth, targetGame, monthDates -> {
+            if (currentGen != loadGeneration || targetGame != currentGameType || targetMode != currentMode) {
+                return;
+            }
             List<CalendarCellUiModel> cells = new ArrayList<>(42);
             int dailiesCompleted = 0;
 
@@ -154,7 +224,6 @@ public class TrackerViewModel extends AndroidViewModel {
                     if (d.dailyStatus == 1) dailiesCompleted++;
                 }
             }
-            dailiesProgressLiveData.setValue(new int[]{dailiesCompleted, daysInMonth});
 
             for (int i = 0; i < 42; i++) {
                 if (i < offset || i >= (offset + daysInMonth)) {
@@ -173,7 +242,7 @@ public class TrackerViewModel extends AndroidViewModel {
                         int bg;
                         int textColor;
 
-                        if (currentMode == TrackerMode.SUBSCRIPTION) {
+                        if (targetMode == TrackerMode.SUBSCRIPTION) {
                             boolean isClaimed = (dateObj.subDaysRemaining > 0) && (dateObj.status == DayState.STATUS_RECEIVED || dateObj.status == DayState.STATUS_OLD_RECEIVED);
                             if (isClaimed) {
                                 bg = isToday ? R.drawable.bg_calendar_cell_today_checked : R.drawable.bg_calendar_cell_checked;
@@ -225,15 +294,23 @@ public class TrackerViewModel extends AndroidViewModel {
                     }
                 }
             }
-            calendarCellsLiveData.setValue(cells);
+            dailiesHolder[0] = new int[]{dailiesCompleted, daysInMonth};
+            cellsHolder[0] = cells;
+            tryEmit.run();
         });
-    }
 
-    private void loadStatistics() {
-        if (currentMode == TrackerMode.SUBSCRIPTION) {
-            calendarRepository.getStatistic(currentGameType, selectedYear, statisticLiveData::setValue);
+        if (targetMode == TrackerMode.SUBSCRIPTION) {
+            calendarRepository.getStatistic(targetGame, targetYear, stat -> {
+                statHolder[0] = stat;
+                statReady[0] = true;
+                tryEmit.run();
+            });
         } else {
-            calendarRepository.getDailiesStatistic(currentGameType, selectedYear, selectedMonth, statisticLiveData::setValue);
+            calendarRepository.getDailiesStatistic(targetGame, targetYear, targetMonth, stat -> {
+                statHolder[0] = stat;
+                statReady[0] = true;
+                tryEmit.run();
+            });
         }
     }
 
@@ -261,8 +338,11 @@ public class TrackerViewModel extends AndroidViewModel {
         exitSelectionMode();
         selectedMonthLiveData.setValue(selectedMonth);
         selectedYearLiveData.setValue(selectedYear);
-        loadCalendarGrid();
-        loadStatistics();
+        loadGeneration++;
+        int subsCount = subsCountLiveData.getValue() != null
+                ? subsCountLiveData.getValue()
+                : calendarRepository.getSubsCount(currentGameType);
+        loadGridAndStatistics(loadGeneration, currentGameType, currentMode, selectedYear, selectedMonth, subsCount);
     }
 
     public void enterSelectionMode(@Nullable LocalDate initialDate) {

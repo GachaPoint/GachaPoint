@@ -106,7 +106,37 @@ public class JournalViewModel extends AndroidViewModel {
     private final GachaLogApiClient gachaLogApiClient;
     private final Preferences preferences;
 
+    public static class JournalUiState {
+        public final boolean isLoading;
+        public final GameType gameType;
+        public final String bannerType;
+        public final List<Pull> wishes;
+        public final boolean hasAnyWishes;
+        public final int pity5Star;
+        public final int pity4Star;
+        public final boolean isGuaranteed;
+
+        public JournalUiState(boolean isLoading,
+                              @NonNull GameType gameType,
+                              @NonNull String bannerType,
+                              @NonNull List<Pull> wishes,
+                              boolean hasAnyWishes,
+                              int pity5Star,
+                              int pity4Star,
+                              boolean isGuaranteed) {
+            this.isLoading = isLoading;
+            this.gameType = gameType;
+            this.bannerType = bannerType;
+            this.wishes = wishes;
+            this.hasAnyWishes = hasAnyWishes;
+            this.pity5Star = pity5Star;
+            this.pity4Star = pity4Star;
+            this.isGuaranteed = isGuaranteed;
+        }
+    }
+
     private final MutableLiveData<List<Pull>> wishesLiveData = new MutableLiveData<>();
+    private final MutableLiveData<JournalUiState> uiStateLiveData = new MutableLiveData<>();
     private final MutableLiveData<Integer> pity5StarLiveData = new MutableLiveData<>(0);
     private final MutableLiveData<Integer> pity4StarLiveData = new MutableLiveData<>(0);
     private final MutableLiveData<Boolean> isGuaranteedLiveData = new MutableLiveData<>(false);
@@ -160,6 +190,7 @@ public class JournalViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<Pull>> getWishesLiveData() { return wishesLiveData; }
+    public LiveData<JournalUiState> getUiStateLiveData() { return uiStateLiveData; }
     public LiveData<Integer> getPity5StarLiveData() { return pity5StarLiveData; }
     public LiveData<Integer> getPity4StarLiveData() { return pity4StarLiveData; }
     public LiveData<Boolean> getIsGuaranteedLiveData() { return isGuaranteedLiveData; }
@@ -215,24 +246,37 @@ public class JournalViewModel extends AndroidViewModel {
     }
 
     private void applyFilter() {
+        List<Pull> result;
         if (allProcessedWishes == null || allProcessedWishes.isEmpty()) {
-            wishesLiveData.setValue(new ArrayList<>());
-            return;
-        }
-
-        if (currentSearchQuery.isEmpty() && !isFilterActive()) {
-            wishesLiveData.setValue(allProcessedWishes);
-            return;
-        }
-
-        String query = currentSearchQuery.toLowerCase(Locale.ROOT);
-        List<Pull> filtered = new ArrayList<>();
-        for (Pull pull : allProcessedWishes) {
-            if (matchesPull(pull, query)) {
-                filtered.add(pull);
+            result = new ArrayList<>();
+        } else if (currentSearchQuery.isEmpty() && !isFilterActive()) {
+            result = allProcessedWishes;
+        } else {
+            String query = currentSearchQuery.toLowerCase(Locale.ROOT);
+            List<Pull> filtered = new ArrayList<>();
+            for (Pull pull : allProcessedWishes) {
+                if (matchesPull(pull, query)) {
+                    filtered.add(pull);
+                }
             }
+            result = filtered;
         }
-        wishesLiveData.setValue(filtered);
+        wishesLiveData.setValue(result);
+        if (!Boolean.TRUE.equals(isLoadingLiveData.getValue())) {
+            int pity5 = pity5StarLiveData.getValue() != null ? pity5StarLiveData.getValue() : 0;
+            int pity4 = pity4StarLiveData.getValue() != null ? pity4StarLiveData.getValue() : 0;
+            boolean guaranteed = Boolean.TRUE.equals(isGuaranteedLiveData.getValue());
+            uiStateLiveData.setValue(new JournalUiState(
+                    false,
+                    currentGameType,
+                    getCurrentBannerType(),
+                    result,
+                    hasWishes(),
+                    pity5,
+                    pity4,
+                    guaranteed
+            ));
+        }
     }
 
     private boolean matchesPull(Pull pull, String query) {
@@ -302,6 +346,9 @@ public class JournalViewModel extends AndroidViewModel {
 
     public void setGameType(GameType gameType) {
         if (gameType != null) {
+            if (this.currentGameType == gameType && uiStateLiveData.getValue() != null) {
+                return;
+            }
             this.currentGameType = gameType;
             List<BannerInfo> bannersInfo = gameType.getBanners();
             boolean banners = false;
@@ -315,7 +362,7 @@ public class JournalViewModel extends AndroidViewModel {
                 currentBannerTypeLiveData.setValue(bannersInfo.get(0).getDbKey());
             }
             validateFiltersForCurrentBanner();
-            refreshData();
+            refreshData(true);
         }
     }
 
@@ -374,6 +421,17 @@ public class JournalViewModel extends AndroidViewModel {
     public void refreshData(boolean showLoading) {
         if (showLoading) {
             isLoadingLiveData.setValue(true);
+            allProcessedWishes = new ArrayList<>();
+            uiStateLiveData.setValue(new JournalUiState(
+                    true,
+                    currentGameType,
+                    getCurrentBannerType(),
+                    Collections.emptyList(),
+                    false,
+                    0,
+                    0,
+                    false
+            ));
         }
         loadGeneration++;
         final long currentGen = loadGeneration;
@@ -398,10 +456,8 @@ public class JournalViewModel extends AndroidViewModel {
                 return;
             }
             List<Pull> processedList = processWishesAndCalculatePity(rawWishes);
-            if (showLoading) {
-                isLoadingLiveData.setValue(false);
-            }
             allProcessedWishes = processedList;
+            isLoadingLiveData.setValue(false);
             applyFilter();
         });
     }

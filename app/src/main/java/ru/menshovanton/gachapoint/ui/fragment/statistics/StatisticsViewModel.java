@@ -58,6 +58,7 @@ public class StatisticsViewModel extends AndroidViewModel {
     private final SingleLiveEvent<String> errorEvent = new SingleLiveEvent<>();
 
     private volatile GameType currentGameType = GameType.GENSHIN;
+    private volatile GameType activeLoadingGame = null;
     private volatile BannerFilter selectedBannerFilter = BannerFilter.all();
     private volatile List<Pull> cachedPulls = Collections.emptyList();
     private volatile List<SubscriptionEntity> cachedSubs = Collections.emptyList();
@@ -81,7 +82,7 @@ public class StatisticsViewModel extends AndroidViewModel {
 
     public void initAndLoad(GameType initialGame) {
         GameType targetGame = initialGame != null ? initialGame : GameType.GENSHIN;
-        if (hasLoadedOnce && currentGameType == targetGame) {
+        if (currentGameType == targetGame && (hasLoadedOnce || activeLoadingGame == targetGame)) {
             return;
         }
         currentGameType = targetGame;
@@ -90,7 +91,7 @@ public class StatisticsViewModel extends AndroidViewModel {
     }
 
     public void setGameType(GameType gameType) {
-        if (gameType != null && gameType != currentGameType) {
+        if (gameType != null && (gameType != currentGameType || (!hasLoadedOnce && activeLoadingGame != gameType))) {
             currentGameType = gameType;
             selectedBannerFilter = BannerFilter.all();
             loadStatistics(gameType);
@@ -134,16 +135,15 @@ public class StatisticsViewModel extends AndroidViewModel {
     public void loadStatistics(GameType gameType) {
         GameType targetGame = gameType != null ? gameType : GameType.GENSHIN;
         int gen = loadGeneration.incrementAndGet();
-        if (!hasLoadedOnce) {
-            screenStateLiveData.setValue(new StatisticsScreenState(
-                    StatisticsScreenState.UiState.LOADING,
-                    targetGame,
-                    selectedBannerFilter,
-                    Collections.emptyList(),
-                    null,
-                    null
-            ));
-        }
+        activeLoadingGame = targetGame;
+        screenStateLiveData.setValue(new StatisticsScreenState(
+                StatisticsScreenState.UiState.LOADING,
+                targetGame,
+                selectedBannerFilter,
+                Collections.emptyList(),
+                null,
+                null
+        ));
 
         AppDatabase.getExecutor().execute(() -> {
             if (gen != loadGeneration.get()) return;
@@ -201,6 +201,7 @@ public class StatisticsViewModel extends AndroidViewModel {
 
                 cachedEconomyData = economyData;
                 hasLoadedOnce = true;
+                activeLoadingGame = null;
 
                 StatisticsScreenState.UiState nextState = (cachedPulls.isEmpty() && cachedSubs.isEmpty() && totalProgress == 0)
                         ? StatisticsScreenState.UiState.EMPTY

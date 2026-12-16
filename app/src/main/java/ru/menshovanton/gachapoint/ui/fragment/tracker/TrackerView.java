@@ -331,7 +331,7 @@ public class TrackerView extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        updatePillsVisibility();
+        updatePillsVisibility(true);
         if (mainActivityView != null && mainActivityView.getSubType() != null) {
             GameType current = mainActivityView.getSubType();
             if (pillsAdapter != null) {
@@ -427,10 +427,13 @@ public class TrackerView extends Fragment {
                 yearHeader.setText(yearStr);
             }
         });
-        viewModel.getSubsCountLiveData().observe(getViewLifecycleOwner(), this::updateSubsCountUi);
-        viewModel.getDailiesProgressLiveData().observe(getViewLifecycleOwner(), this::updateDailiesProgressUi);
-        viewModel.getStatisticLiveData().observe(getViewLifecycleOwner(), this::updateStatisticsUi);
-        viewModel.getCalendarCellsLiveData().observe(getViewLifecycleOwner(), this::renderCalendarGrid);
+        viewModel.getRenderStateLiveData().observe(getViewLifecycleOwner(), state -> {
+            if (state == null || !isAdded()) return;
+            updateSubsCountUi(state.subsCount);
+            updateDailiesProgressUi(state.dailiesProgress);
+            updateStatisticsUi(state.statistic);
+            renderCalendarGrid(state.cells);
+        });
         viewModel.getOpenDayDetailsEvent().observe(getViewLifecycleOwner(), this::showDayDetailsSheet);
 
         viewModel.getToastMessageEvent().observe(getViewLifecycleOwner(), resId -> {
@@ -463,7 +466,7 @@ public class TrackerView extends Fragment {
 
         if (mainActivityView != null) {
             mainActivityView.getMainActivityViewModel().getEnabledGamesLiveData().observe(getViewLifecycleOwner(), games ->
-                    updatePillsVisibility());
+                    updatePillsVisibility(true));
             mainActivityView.getMainActivityViewModel().getSubTypeLiveData().observe(getViewLifecycleOwner(), game -> {
                 if (pillsAdapter != null) {
                     pillsAdapter.setSelectedGame(game);
@@ -566,7 +569,9 @@ public class TrackerView extends Fragment {
                 subsCounterView.setText(getString(R.string.tracker_mode_dailies_subtitle, progress[0], progress[1]));
             }
         }
-        updateTrackerSubscriptionStateUi();
+        if (viewModel.getSubsCountLiveData().getValue() != null) {
+            updateTrackerSubscriptionStateUi();
+        }
     }
 
     private void updateSubsCountUi(Integer count) {
@@ -575,7 +580,9 @@ public class TrackerView extends Fragment {
         if (viewModel.getCurrentMode() == TrackerMode.SUBSCRIPTION) {
             subsCounterView.setText(String.valueOf(cnt));
         }
-        updateTrackerSubscriptionStateUi();
+        if (viewModel.getSubsCountLiveData().getValue() != null) {
+            updateTrackerSubscriptionStateUi();
+        }
     }
 
     private void updateTrackerSubscriptionStateUi() {
@@ -658,10 +665,10 @@ public class TrackerView extends Fragment {
         CarouselAnimator.setupItemAnimator(rvGameTypes);
         rvGameTypes.setAdapter(pillsAdapter);
         viewModel.setGameTypeSilently(currentType);
-        updatePillsVisibility();
+        updatePillsVisibility(false);
     }
 
-    private void updatePillsVisibility() {
+    private void updatePillsVisibility(boolean allowRefresh) {
         if (rvGameTypes == null || mainActivityView == null) return;
         List<GameType> enabled = mainActivityView.getEnabledGames();
         ViewGroup root = (getView() instanceof ViewGroup) ? (ViewGroup) getView() : null;
@@ -675,7 +682,11 @@ public class TrackerView extends Fragment {
                 mainActivityView.setSubType(monoGame);
             }
             if (viewModel != null && viewModel.getCurrentGameType() != monoGame) {
-                viewModel.setGameType(monoGame);
+                if (allowRefresh) {
+                    viewModel.setGameType(monoGame);
+                } else {
+                    viewModel.setGameTypeSilently(monoGame);
+                }
             }
         }
         if (pillsAdapter != null) {
@@ -798,7 +809,16 @@ public class TrackerView extends Fragment {
             }
         }
         lastActiveRows = activeRows;
+        boolean wasFirstRender = isFirstRender;
         isFirstRender = false;
+
+        if (wasFirstRender && !isAnimatingMonth && calendarGrid.getAlpha() < 0.99f) {
+            calendarGrid.animate()
+                    .alpha(1f)
+                    .setDuration(160)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        }
 
         Set<LocalDate> selectedDates = viewModel.getSelectedDatesLiveData().getValue();
         boolean isSelectionMode = viewModel.isSelectionMode();
@@ -940,9 +960,11 @@ public class TrackerView extends Fragment {
             params.setMargins(marginInPx, marginInPx, marginInPx, marginInPx);
             cellView.setLayoutParams(params);
 
+            cellView.setVisibility(i < 35 ? View.INVISIBLE : View.GONE);
             calendarGrid.addView(cellView);
             cellViewsPool.add(cellView);
         }
+        calendarGrid.setAlpha(0f);
     }
 
     private void showDayDetailsSheet(CalendarCellUiModel cell) {

@@ -57,11 +57,13 @@ import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
 public class HomeViewModel extends AndroidViewModel {
 
     public static class HomeSavingsState {
+        public final GameType gameType;
         public final int progress;
         public final int target;
         public final int totalGems;
 
-        public HomeSavingsState(int progress, int target, int totalGems) {
+        public HomeSavingsState(@NonNull GameType gameType, int progress, int target, int totalGems) {
+            this.gameType = gameType;
             this.progress = progress;
             this.target = target;
             this.totalGems = totalGems;
@@ -167,6 +169,7 @@ public class HomeViewModel extends AndroidViewModel {
     private final Map<GameType, HomePityState> pityCache = new EnumMap<>(GameType.class);
 
     private long loadGeneration = 0;
+    private boolean hasLoadedOnce = false;
 
     private final JsonDataLoader.OnDataUpdatedListener dataUpdatedListener;
 
@@ -198,7 +201,6 @@ public class HomeViewModel extends AndroidViewModel {
         );
         loadDailyChecklist();
         loadWidgetsConfig();
-        loadData();
     }
 
     @Override
@@ -208,8 +210,11 @@ public class HomeViewModel extends AndroidViewModel {
     }
 
     public void setGameType(GameType gameType) {
-        gameTypeLiveData.setValue(gameType);
-        loadData();
+        if (gameType == null) return;
+        if (gameTypeLiveData.getValue() != gameType || !hasLoadedOnce) {
+            gameTypeLiveData.setValue(gameType);
+            loadData();
+        }
     }
 
     public void loadWidgetsConfig() {
@@ -222,6 +227,7 @@ public class HomeViewModel extends AndroidViewModel {
     }
 
     public void loadData() {
+        hasLoadedOnce = true;
         GameType gameType = gameTypeLiveData.getValue();
         if (gameType == null) gameType = GameType.GENSHIN;
         final GameType finalGameType = gameType;
@@ -232,15 +238,6 @@ public class HomeViewModel extends AndroidViewModel {
         LocalDate today = LocalDate.now();
         int currentYear = today.getYear();
         int dayOfYear = today.getDayOfYear();
-
-        if (piggyBankRepository.isLoaded()) {
-            int totalProgress = piggyBankRepository.getTotalProgress(gameType);
-            int target = piggyBankRepository.getTarget(gameType);
-            int totalGems = piggyBankRepository.getTotalGems(gameType);
-            int initialProgress = target > 0 ? totalProgress : 0;
-            int initialGems = target > 0 ? totalGems : 0;
-            savingsStateLiveData.setValue(new HomeSavingsState(initialProgress, target, initialGems));
-        }
 
         HomePityState cachedPity = pityCache.get(gameType);
         if (cachedPity != null) {
@@ -261,12 +258,22 @@ public class HomeViewModel extends AndroidViewModel {
                 return;
             }
             subsCountLiveData.setValue(calendarRepository.getSubsCount(finalGameType));
-            int total = piggyBankRepository.getTotalProgress(finalGameType);
-            int updatedTarget = piggyBankRepository.getTarget(finalGameType);
-            int updatedGems = piggyBankRepository.getTotalGems(finalGameType);
-            int newProgress = updatedTarget > 0 ? total : 0;
-            int newGems = updatedTarget > 0 ? updatedGems : 0;
-            savingsStateLiveData.setValue(new HomeSavingsState(newProgress, updatedTarget, newGems));
+            Runnable emitSavings = () -> {
+                if (currentGen != loadGeneration || gameTypeLiveData.getValue() != finalGameType) {
+                    return;
+                }
+                int total = piggyBankRepository.getTotalProgress(finalGameType);
+                int updatedTarget = piggyBankRepository.getTarget(finalGameType);
+                int updatedGems = piggyBankRepository.getTotalGems(finalGameType);
+                int newProgress = updatedTarget > 0 ? total : 0;
+                int newGems = updatedTarget > 0 ? updatedGems : 0;
+                savingsStateLiveData.setValue(new HomeSavingsState(finalGameType, newProgress, updatedTarget, newGems));
+            };
+            if (piggyBankRepository.isLoaded()) {
+                emitSavings.run();
+            } else {
+                piggyBankRepository.loadFromDatabase(emitSavings);
+            }
         });
 
         calendarRepository.getStatistic(gameType, currentYear, stat -> {

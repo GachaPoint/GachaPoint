@@ -573,8 +573,8 @@ public class StatisticsView extends Fragment {
                 ? mainActivityView.getSubType()
                 : GameType.GENSHIN;
 
-        observeViewModel();
         viewModel.initAndLoad(initialGame);
+        observeViewModel();
     }
 
     private void observeViewModel() {
@@ -614,20 +614,27 @@ public class StatisticsView extends Fragment {
     }
 
     private void onScreenStateChanged(StatisticsScreenState state) {
-        if (state == null) return;
+        if (state == null || viewModel == null) return;
+        if (state.getGameType() != viewModel.getCurrentGameType()) return;
 
         if (state.getUiState() == StatisticsScreenState.UiState.LOADING) {
-            llStatisticsLoading.setVisibility(View.VISIBLE);
+            ++transitionToken;
+            flContentHost.animate().cancel();
+            flContentHost.setAlpha(0f);
             flContentHost.setVisibility(View.GONE);
+            llStatisticsLoading.setVisibility(View.VISIBLE);
             btnShare.setVisibility(View.GONE);
             if (svStatistics != null) svStatistics.scrollTo(0, 0);
             return;
         }
 
-        if (lastRenderedGame == null) {
-            bindScreenState(state);
-            lastRenderedGame = state.getGameType();
-            llStatisticsLoading.setVisibility(View.GONE);
+        boolean isNewGameRender = (lastRenderedGame == null || state.getGameType() != lastRenderedGame);
+        bindScreenState(state, !isNewGameRender);
+        lastRenderedGame = state.getGameType();
+        llStatisticsLoading.setVisibility(View.GONE);
+
+        if (isNewGameRender || flContentHost.getVisibility() != View.VISIBLE) {
+            flContentHost.animate().cancel();
             flContentHost.setAlpha(0f);
             flContentHost.setVisibility(View.VISIBLE);
             flContentHost.animate()
@@ -635,34 +642,10 @@ public class StatisticsView extends Fragment {
                     .setDuration(220L)
                     .setInterpolator(new DecelerateInterpolator())
                     .start();
-            return;
         }
-
-        if (state.getGameType() != lastRenderedGame) {
-            int token = ++transitionToken;
-            flContentHost.animate().cancel();
-            flContentHost.animate()
-                    .alpha(0f)
-                    .setDuration(110L)
-                    .setInterpolator(new AccelerateInterpolator())
-                    .withEndAction(() -> {
-                        if (token != transitionToken || !isAdded() || flContentHost == null) return;
-                        bindScreenState(state);
-                        lastRenderedGame = state.getGameType();
-                        flContentHost.animate()
-                                .alpha(1f)
-                                .setDuration(210L)
-                                .setInterpolator(new DecelerateInterpolator())
-                                .start();
-                    })
-                    .start();
-            return;
-        }
-
-        bindScreenState(state);
     }
 
-    private void bindScreenState(StatisticsScreenState state) {
+    private void bindScreenState(StatisticsScreenState state, boolean animateNumbers) {
         if (state.getUiState() == StatisticsScreenState.UiState.EMPTY) {
             llStatisticsEmpty.setVisibility(View.VISIBLE);
             llStatisticsMain.setVisibility(View.GONE);
@@ -682,14 +665,14 @@ public class StatisticsView extends Fragment {
         btnShare.setVisibility(View.VISIBLE);
 
         if (pulls != null) {
-            bindPullsStatistics(pulls);
+            bindPullsStatistics(pulls, animateNumbers);
         }
         if (state.getEconomyData() != null) {
-            bindEconomyStatistics(state.getEconomyData());
+            bindEconomyStatistics(state.getEconomyData(), animateNumbers);
         }
     }
 
-    private void bindPullsStatistics(PullsStatisticsData data) {
+    private void bindPullsStatistics(PullsStatisticsData data, boolean animateNumbers) {
         if (data == null) return;
         GameType gameType = data.getGameType();
         String legendaryRank = RareType.LEGENDARY.getDisplayRank(gameType, requireContext());
@@ -705,16 +688,31 @@ public class StatisticsView extends Fragment {
         llPullsEmpty.setVisibility(View.GONE);
         llPullsContent.setVisibility(View.VISIBLE);
 
-        NumberCountAnimator.animate(tvTotalPullsCount, data.getTotalPulls(),
-                val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        if (animateNumbers) {
+            NumberCountAnimator.animate(tvTotalPullsCount, data.getTotalPulls(),
+                    val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        } else {
+            NumberCountAnimator.setImmediate(tvTotalPullsCount, data.getTotalPulls(),
+                    val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        }
         ivHeroCurrencyIcon.setImageResource(gameType.getCurrencyIconResId());
-        NumberCountAnimator.animate(tvTotalCurrencySpent, (int) Math.min(Integer.MAX_VALUE, data.getCurrencySpent()),
-                val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        if (animateNumbers) {
+            NumberCountAnimator.animate(tvTotalCurrencySpent, (int) Math.min(Integer.MAX_VALUE, data.getCurrencySpent()),
+                    val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        } else {
+            NumberCountAnimator.setImmediate(tvTotalCurrencySpent, (int) Math.min(Integer.MAX_VALUE, data.getCurrencySpent()),
+                    val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        }
 
         tvAvgPityLabel.setText(getString(R.string.stat_avg_pity_rank_label, legendaryRank));
         if (data.getFiveStarCount() > 0) {
-            NumberCountAnimator.animate(tvAvgPityValue, Math.round(data.getAvgFiveStarPity() * 10f),
-                    val -> String.format(Locale.getDefault(), "%.1f", val / 10f));
+            if (animateNumbers) {
+                NumberCountAnimator.animate(tvAvgPityValue, Math.round(data.getAvgFiveStarPity() * 10f),
+                        val -> String.format(Locale.getDefault(), "%.1f", val / 10f));
+            } else {
+                NumberCountAnimator.setImmediate(tvAvgPityValue, Math.round(data.getAvgFiveStarPity() * 10f),
+                        val -> String.format(Locale.getDefault(), "%.1f", val / 10f));
+            }
             tvAvgPityValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
             tvPityRangeValue.setText(getString(R.string.stat_pity_min_max, data.getMinPity(), data.getMaxPity()));
         } else {
@@ -733,8 +731,13 @@ public class StatisticsView extends Fragment {
         if (bannerSupports5050) {
             tvWinrateLabel.setText(R.string.stat_winrate_5050_label);
             if (data.hasFiftyFiftyData()) {
-                NumberCountAnimator.animate(tvWinratePercent, Math.round(data.getWinRate5050() * 10f),
-                        val -> String.format(Locale.getDefault(), "%.1f%%", val / 10f));
+                if (animateNumbers) {
+                    NumberCountAnimator.animate(tvWinratePercent, Math.round(data.getWinRate5050() * 10f),
+                            val -> String.format(Locale.getDefault(), "%.1f%%", val / 10f));
+                } else {
+                    NumberCountAnimator.setImmediate(tvWinratePercent, Math.round(data.getWinRate5050() * 10f),
+                            val -> String.format(Locale.getDefault(), "%.1f%%", val / 10f));
+                }
                 tvWinratePercent.setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
                 String wlText = String.format(Locale.getDefault(), "%dW / %dL", data.getWin5050(), data.getLoss5050());
                 int streak = data.getRecords().getCurrentStreak5050();
@@ -1102,13 +1105,18 @@ public class StatisticsView extends Fragment {
         bannerStackedBar.setSegments(segments, totalP, true);
     }
 
-    private void bindEconomyStatistics(EconomyStatisticsData data) {
+    private void bindEconomyStatistics(EconomyStatisticsData data, boolean animateNumbers) {
         if (data == null) return;
         GameType gameType = data.getGameType();
 
         ivEconomyCurrencyIcon.setImageResource(gameType.getCurrencyIconResId());
-        NumberCountAnimator.animate(tvTotalTrackedWealth, (int) Math.min(Integer.MAX_VALUE, data.getTotalTrackedCurrency()),
-                val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        if (animateNumbers) {
+            NumberCountAnimator.animate(tvTotalTrackedWealth, (int) Math.min(Integer.MAX_VALUE, data.getTotalTrackedCurrency()),
+                    val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        } else {
+            NumberCountAnimator.setImmediate(tvTotalTrackedWealth, (int) Math.min(Integer.MAX_VALUE, data.getTotalTrackedCurrency()),
+                    val -> String.format(Locale.getDefault(), "%,d", val).replace(',', ' '));
+        }
 
         long savedCurrency = (long) data.getTotalProgressPulls() * gameType.getPullCost();
         long spentCurrency = Math.max(0L, data.getTotalTrackedCurrency() - savedCurrency);
@@ -1121,22 +1129,36 @@ public class StatisticsView extends Fragment {
                 data.getTotalProgressPulls(), data.getTargetPulls());
         tvSavingsProgressSummary.setText(savingsSummary);
 
-        savingsSourceBar.setSourceData(data.getManualPulls(), data.getSubsPulls(), data.getDailiesPulls(), true);
+        savingsSourceBar.setSourceData(data.getManualPulls(), data.getSubsPulls(), data.getDailiesPulls(), animateNumbers);
 
-        NumberCountAnimator.animate(tvSourceManualVal, data.getManualPulls(),
-                val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
-        NumberCountAnimator.animate(tvSourceSubsVal, data.getSubsPulls(),
-                val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
-        NumberCountAnimator.animate(tvSourceDailiesVal, data.getDailiesPulls(),
-                val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+        if (animateNumbers) {
+            NumberCountAnimator.animate(tvSourceManualVal, data.getManualPulls(),
+                    val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+            NumberCountAnimator.animate(tvSourceSubsVal, data.getSubsPulls(),
+                    val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+            NumberCountAnimator.animate(tvSourceDailiesVal, data.getDailiesPulls(),
+                    val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+        } else {
+            NumberCountAnimator.setImmediate(tvSourceManualVal, data.getManualPulls(),
+                    val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+            NumberCountAnimator.setImmediate(tvSourceSubsVal, data.getSubsPulls(),
+                    val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+            NumberCountAnimator.setImmediate(tvSourceDailiesVal, data.getDailiesPulls(),
+                    val -> getResources().getQuantityString(R.plurals.stat_pulls_plural, val, val));
+        }
 
         String subsStr = getResources().getQuantityString(R.plurals.stat_subs_plural, data.getTotalSubsPurchased(), data.getTotalSubsPurchased());
         String daysStr = getResources().getQuantityString(R.plurals.stat_days_plural, data.getTotalSubDays(), data.getTotalSubDays());
         tvSubsPurchasedCount.setText(subsStr);
         tvSubsDaysSub.setText(daysStr);
 
-        NumberCountAnimator.animate(tvSubsAttendanceRate, Math.round(data.getSubAttendanceRate() * 10f),
-                val -> String.format(Locale.getDefault(), "%.1f%%", val / 10f));
+        if (animateNumbers) {
+            NumberCountAnimator.animate(tvSubsAttendanceRate, Math.round(data.getSubAttendanceRate() * 10f),
+                    val -> String.format(Locale.getDefault(), "%.1f%%", val / 10f));
+        } else {
+            NumberCountAnimator.setImmediate(tvSubsAttendanceRate, Math.round(data.getSubAttendanceRate() * 10f),
+                    val -> String.format(Locale.getDefault(), "%.1f%%", val / 10f));
+        }
 
         fullHistoryList = data.getSubscriptionHistory();
         updateHistoryListDisplay();

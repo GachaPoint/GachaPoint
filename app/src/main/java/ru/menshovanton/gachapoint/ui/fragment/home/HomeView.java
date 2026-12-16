@@ -65,6 +65,8 @@ public class HomeView extends Fragment {
     private JournalViewModel journalViewModel;
     private boolean hasPendingBatchAdd = false;
     private boolean isStatisticsWidgetEnabled = false;
+    private boolean isFirstLaunch = true;
+    private GameType lastRenderedSavingsGame = null;
 
     private MaterialCardView cardAppVersion;
     private TextView tvAppVersion;
@@ -157,6 +159,8 @@ public class HomeView extends Fragment {
         if (mainActivityView != null && mainActivityView.getSubType() != null) {
             viewModel.setGameType(mainActivityView.getSubType());
             journalViewModel.setGameType(mainActivityView.getSubType());
+        } else {
+            viewModel.loadData();
         }
         journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
 
@@ -230,6 +234,8 @@ public class HomeView extends Fragment {
         llChecklistAddRow = null;
         etChecklistNew = null;
         btnChecklistAdd = null;
+        lastRenderedSavingsGame = null;
+        isFirstLaunch = true;
     }
 
     private void initViews(View view) {
@@ -478,10 +484,15 @@ public class HomeView extends Fragment {
         updatePillsVisibility();
         if (mainActivityView != null && mainActivityView.getSubType() != null) {
             GameType current = mainActivityView.getSubType();
-            viewModel.setGameType(current);
-        } else if (viewModel != null) {
+            if (viewModel != null && viewModel.getGameTypeLiveData().getValue() != current) {
+                viewModel.setGameType(current);
+            } else if (!isFirstLaunch && viewModel != null) {
+                viewModel.loadData();
+            }
+        } else if (!isFirstLaunch && viewModel != null) {
             viewModel.loadData();
         }
+        isFirstLaunch = false;
     }
 
     private void initGameTypePills(View view) {
@@ -709,12 +720,22 @@ public class HomeView extends Fragment {
     private void updateSubRemainingUi(Integer remaining) {
         updateSubClaimStatusUi();
         updateStatisticsVisibility();
-        updateSavingsForecast(viewModel != null ? viewModel.getSavingsStateLiveData().getValue() : null);
+        HomeViewModel.HomeSavingsState savingsState = viewModel != null ? viewModel.getSavingsStateLiveData().getValue() : null;
+        GameType currentGame = viewModel != null ? viewModel.getGameTypeLiveData().getValue() : null;
+        if (savingsState != null && (currentGame == null || savingsState.gameType == currentGame)) {
+            updateSavingsForecast(savingsState);
+        } else if (tvSavingsForecast != null) {
+            tvSavingsForecast.setVisibility(View.GONE);
+        }
     }
 
     @SuppressLint("SetTextI18n")
     private void updatePiggyProgress(@Nullable HomeViewModel.HomeSavingsState state) {
-        if (state == null) return;
+        GameType currentGame = viewModel != null ? viewModel.getGameTypeLiveData().getValue() : null;
+        if (state == null || (currentGame != null && state.gameType != currentGame)) return;
+
+        boolean isFirstOrGameSwitch = (lastRenderedSavingsGame == null || lastRenderedSavingsGame != state.gameType);
+        lastRenderedSavingsGame = state.gameType;
 
         int curProgress = state.progress;
         int curTarget = state.target;
@@ -723,6 +744,9 @@ public class HomeView extends Fragment {
             if (curTarget <= 0) {
                 NumberCountAnimator.setProgressImmediate(pbSaveProgress, 0, 1);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, 0, 0);
+            } else if (isFirstOrGameSwitch) {
+                NumberCountAnimator.setProgressImmediate(pbSaveProgress, curProgress, curTarget);
+                NumberCountAnimator.setImmediateFraction(tvSavedCounter, curProgress, curTarget);
             } else {
                 NumberCountAnimator.animateProgress(pbSaveProgress, curProgress, curTarget);
                 NumberCountAnimator.animateFraction(tvSavedCounter, curProgress, curTarget);
@@ -734,18 +758,26 @@ public class HomeView extends Fragment {
                 NumberCountAnimator.setImmediatePercent(tvSavedPercent, 0);
             } else {
                 int percent = (int) Math.min(100, Math.round((curProgress * 100.0) / curTarget));
-                NumberCountAnimator.animatePercent(tvSavedPercent, percent);
+                if (isFirstOrGameSwitch) {
+                    NumberCountAnimator.setImmediatePercent(tvSavedPercent, percent);
+                } else {
+                    NumberCountAnimator.animatePercent(tvSavedPercent, percent);
+                }
             }
         }
 
         if (tvSavingsCurrency != null) {
-            GameType currentGame = viewModel != null ? viewModel.getGameTypeLiveData().getValue() : null;
-            int pullCost = (currentGame != null) ? currentGame.getPullCost() : GameType.GENSHIN.getPullCost();
+            int pullCost = state.gameType.getPullCost();
             int effectiveGems = state.totalGems > 0 ? state.totalGems : (curProgress * pullCost);
-            NumberCountAnimator.animate(tvSavingsCurrency, effectiveGems, progressVal -> {
+            NumberCountAnimator.Formatter currencyFormatter = progressVal -> {
                 String formatted = NumberFormat.getIntegerInstance().format(progressVal);
                 return getString(R.string.savings_currency_approx_format, formatted, getString(R.string.home_savings_in_currency));
-            });
+            };
+            if (isFirstOrGameSwitch) {
+                NumberCountAnimator.setImmediate(tvSavingsCurrency, effectiveGems, currencyFormatter);
+            } else {
+                NumberCountAnimator.animate(tvSavingsCurrency, effectiveGems, currencyFormatter);
+            }
         }
         updateSavingsForecast(state);
     }
