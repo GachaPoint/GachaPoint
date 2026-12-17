@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GachaPoint/GachaPoint/releases"><img src="https://img.shields.io/badge/version-v0.3.4-blue?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/GachaPoint/GachaPoint/releases"><img src="https://img.shields.io/badge/version-v0.4.0-blue?style=flat-square" alt="Version"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-green?style=flat-square&logo=android" alt="Android 8.0+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square" alt="License"></a>
   <a href="https://t.me/GachaPoint_official"><img src="https://img.shields.io/badge/Telegram-@GachaPoint__official-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram"></a>
@@ -36,9 +36,9 @@
 - **Promo Codes Aggregator:** Up-to-date codes across all supported titles (including limited livestream giveaways), status filtering, 1-tap clipboard copying, and direct links to official web redemption portals.
 - **Banner Schedule & Rerun Archive:** Timeline of active and upcoming character/weapon banners, real-time countdown timers, visual character rosters with colorful avatars, and historical rerun intervals.
 - **Subscriptions & Dailies Calendar:** Keep track of daily pass claims (Welkin Moon, Express Supply Pass, Inter-Knot Membership, Monthly Card) and daily commissions, monitor missed days, and forecast upcoming resource yields.
-- **Pulls & Pity Tracker:** Save summon/wish history across all banner types (event, weapon, standard, and bangboo), with visual character icons, automated patch version tagging, intuitive pity gauges (5★ and 4★), and 50/50 win-rate calculation.
+- **Pulls & Pity Tracker:** Save summon/wish history across all banner types (event, weapon, standard, and bangboo) with batch entry, UIGF/SRGF import & export, `getGachaLog` link import, visual character icons, automated patch version tagging, configurable 5★ pity goals, and 50/50 win-rate calculation.
 - **Savings & Goals:** Monitor saved resources both in raw pulls and currency equivalents with precise remainder tracking, define saving goals, and use the quick conversion calculator.
-- **Analytics & Statistics:** Detailed insights including currency expenditure, 50/50 win-rate percentages, average pulls per 5-star drop, and banner roll distribution.
+- **Analytics & Statistics:** Detailed insights across Pulls and Economy tabs with banner filters, currency expenditure, 50/50 win-rate percentages, luck assessment, 5★ pity distribution chart, and average pulls per 5-star drop.
 - **Shareable Stats Card:** Generate and export an attractive summary card showing your personal stats for any selected game to share with friends.
 - **Customizable Modern Interface:** Floating Island Bottom Navigation Bar, modular home dashboard widgets with Drag-and-Drop ordering, and fast initial onboarding.
 - **Smart Reminders:** Configurable daily system notifications with deep links to jump straight into the relevant game section.
@@ -98,7 +98,7 @@ Requirements:
 
 - **Language:** Java 11
 - **Platform:** Android SDK (Compile SDK 37, Min SDK 26)
-- **Architecture:** MVVM, Android Jetpack (ViewModel, LiveData, ViewBinding, Navigation Component)
+- **Architecture:** MVVM, Android Jetpack (ViewModel, LiveData, Navigation Component)
 - **Database:** Room SQLite
 - **Background Tasks:** WorkManager
 - **UI:** Material Components (Material 3/2), ConstraintLayout

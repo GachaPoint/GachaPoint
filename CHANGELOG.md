@@ -113,3 +113,24 @@
 ### Fixed
 - **Rerun History Calculation**: excluded announced/not-yet-started future banners from `BannerScheduleRepository.getDaysSinceLastRerun()` and `calculateCharacterRerunHistory()` (including the fallback branch), and added unit tests in `BannerScheduleRepositoryTest`.
 - **UI & Layout Spacing**: increased Settings card row vertical padding to `@dimen/card_inner_padding` (`16dp`), increased bottom scroll clearance in Statistics (`96dp`) and Journal (`160dp`) to prevent floating buttons from overlapping content, anchored game pill carousels below wrapped headers in Statistics and Piggy Bank, and vertically centered the widget customization button label on Home.
+
+# v0.4.0
+### Added
+- **UIGF/SRGF Import & Export**: added pull history import and export in UIGF and SRGF JSON formats (`UigfSrgfParser`, `UigfSrgfExporter`, `ImportHistoryBottomSheet`), backed by Room migration `6 → 7` (`record_id`, `uid`, `item_id`) and `WishMergeEngine` for previewing, deduplicating overlapping pulls, and recalculating 50/50 pity.
+- **HoYoverse `getGachaLog` URL Import**: added direct pull history fetching via HoYoverse authkey links (`GachaLogApiClient`) with strict HTTPS and `.hoyoverse.com` / `.mihoyo.com` allowlist validation, disabled redirects, and a 4 MB response limit.
+- **Batch Pull Entry**: added `BatchAddPullsBottomSheet` with configurable pull counts, rare drop slots, a full-width searchable character/weapon picker (`PickerDropAdapter`), and transactional batch inserts (`DatabaseRepository.addPullsBatch`).
+- **Configurable 5★ Pity Goal**: added Hard, Soft, and Custom 5★ pity bar targets in Settings, reflected in the Journal pity dashboard and sticky collapsed bar.
+- **Unit Test Coverage**: added unit tests for `WishMergeEngine`, `GachaLogApiClient`, `UigfSrgfParser`, `JsonDataLoader`, `DatabaseRepository` batch chunking, and `DailyChecklistItem`.
+
+### Changed
+- **Pull Journal Redesign**: refreshed the Journal screen with a sticky collapsed pity bar, collapsible header search bar, borderless banner selector (`ListPopupWindow`), date/patch-grouped pull cards with contiguous 3★ blocks, crossfade transitions on game/banner switches, and automatic hiding of empty `SPECIAL` banners.
+- **Statistics Screen Redesign**: rebuilt Overall Statistics with Pulls and Economy tabs, banner-type filter chips, Pity & 50/50 luck assessment bars, 5★ pity distribution chart, and an updated `StatsReportGenerator` share card.
+- **Settings & Unified Bottom Sheets**: reorganized Settings into General, Notifications, and Data sections with compact value badges and `Games & Order`; replaced framework `AlertDialog`, `NumberPicker`, and `MaterialDatePicker` with unified modal bottom sheets (`ConfirmBottomSheetDialog`, `WheelPickerView`, custom option/time/subscription sheets).
+- **Home & Localization**: renamed the Home banner widget to `Current Banner` (`Текущий баннер`), updated What's New entries and `versionCode` 15 (`v0.4.0`), unified Project Sponsors terminology, and added Honkai Impact 3rd details in Help & Pity Goal.
+
+### Fixed
+- **Lifecycle, Insets & Flicker**: replaced `ConfirmBottomSheetDialog` `Runnable` callbacks with the `FragmentResult` API to survive configuration changes, fixed combined IME and navigation bar bottom sheet insets (`BottomSheetHelper`), eliminated screen/tab/game-switch flicker, and restored Piggy Bank / Home `NumberCountAnimator` progress animations.
+- **Data, Threading & Stability**: added `BannerScheduleRepository.ensureLoaded()` startup guard, enforced 16 MB import / 8 MB JSON stream limits, hardened Gson `@SerializedName` annotations for R8, chunked `deletePullsBatch` in batches of 500, and fixed `StatisticsCalculator` luck-index alignment.
+
+### Optimization
+- **Architecture & Rendering**: reorganized `data`, `domain`, and `journal` packages, unified `RareType`, removed main-thread blocking calls, eliminated `DrawAllocation` in custom chart views, and cached item-type lookups during pull imports.

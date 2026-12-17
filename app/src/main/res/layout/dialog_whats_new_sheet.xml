@@ -75,7 +75,7 @@
                     android:textColor="@color/check"
                     android:textSize="11sp"
                     android:textStyle="bold"
-                    tools:text="v0.3.4" />
+                    tools:text="v0.4.0" />
 
             </com.google.android.material.card.MaterialCardView>
 
