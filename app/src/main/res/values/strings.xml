@@ -1029,8 +1029,8 @@
     <string name="import_howto_title">How to get the link?</string>
     <string name="import_howto_tab_phone">On Phone</string>
     <string name="import_howto_tab_pc">On PC</string>
-    <string name="import_howto_phone_steps">1. Open the game and go to the Wish / Warp / Signal Search history screen.\n2. Flip through a couple of pages so the game refreshes the temporary link.\n3. Copy the getGachaLog URL from your device log or traffic inspector and paste it above.</string>
-    <string name="import_howto_pc_steps">1. Open the game and open the pull history screen, then flip a couple of pages.\n2. Find the latest getGachaLog URL in the game cache file (data_2 inside webCaches) or via a local network inspector.\n3. Copy the full https:// link and paste it above.</string>
+    <string name="import_howto_phone_steps">1. On Android without root access, there is usually no safe way to grab the link directly because the system isolates app caches and logs.\n2. The easiest option is to get the link on the PC version (see the PC method) and send it to yourself — delete the message after importing.\n3. If you do not have a PC, import a UIGF / SRGF file or start tracking from your current pity.</string>
+    <string name="import_howto_pc_steps">1. Open the game, go to the Wish / Warp / Signal Search history screen, and flip through 1–2 pages.\n2. Find the latest getGachaLog URL in the game cache file (data_2 inside webCaches) using the Knowledge Base command or manually in Notepad++ / VS Code.\n3. Copy the full https:// link and paste it above. Do not share the link with others.</string>
     <string name="import_btn_knowledge_base">Open Knowledge Base</string>
     <string name="import_progress_starting">Preparing import for %s…</string>
     <string name="import_progress_banner">Loading: %s</string>
