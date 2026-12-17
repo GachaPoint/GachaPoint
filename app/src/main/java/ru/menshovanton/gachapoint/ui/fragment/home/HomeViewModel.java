@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -205,7 +206,6 @@ public class HomeViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
-        super.onCleared();
         JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
     }
 
@@ -559,7 +559,7 @@ public class HomeViewModel extends AndroidViewModel {
             Matcher m = GEM_AMOUNT_PATTERN.matcher(text);
             if (m.find()) {
                 try {
-                    return Integer.parseInt(m.group(1));
+                    return Integer.parseInt(Objects.requireNonNull(m.group(1)));
                 } catch (NumberFormatException ignored) {}
             }
         }
@@ -611,7 +611,7 @@ public class HomeViewModel extends AndroidViewModel {
         if (current == null) return;
         List<DailyChecklistItem> updated = new ArrayList<>(current.size());
         for (DailyChecklistItem item : current) {
-            boolean nextChecked = item.id.equals(id) ? !item.checked : item.checked;
+            boolean nextChecked = item.id.equals(id) != item.checked;
             updated.add(new DailyChecklistItem(item.id, item.title, nextChecked));
         }
         saveDailyChecklist(updated, LocalDate.now().toString());

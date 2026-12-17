@@ -105,7 +105,6 @@ public class BannersViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         JsonDataLoader.removeSyncResultListener(syncResultListener);
-        super.onCleared();
     }
 
     public LiveData<GameType> getSelectedGameType() { return selectedGameType; }

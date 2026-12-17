@@ -52,7 +52,6 @@ import java.util.Map;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
-import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
 import ru.menshovanton.gachapoint.domain.models.BannerInfo;
@@ -664,10 +663,8 @@ public class StatisticsView extends Fragment {
             llStatisticsMain.setVisibility(View.GONE);
             btnShare.setVisibility(View.GONE);
             GameType gt = state.getGameType();
-            if (gt != null) {
-                tvEmptyStatsTitle.setText(gt.getEmptyStatsTitleResId());
-                tvEmptyStatsDesc.setText(gt.getEmptyStatsDescResId());
-            }
+            tvEmptyStatsTitle.setText(gt.getEmptyStatsTitleResId());
+            tvEmptyStatsDesc.setText(gt.getEmptyStatsDescResId());
             return;
         }
 
@@ -846,12 +843,13 @@ public class StatisticsView extends Fragment {
     }
 
     private void bindLuckAssessment(LuckAssessment luck, int fiveStarCount, String legendaryRank) {
-        if (fiveStarCount <= 0 && (luck == null || (luck.getPityLuckPercentile() == null && luck.getWinRateLuckPercentile() == null))) {
+        boolean hasNoLuckData = luck == null || (luck.getPityLuckPercentile() == null && luck.getWinRateLuckPercentile() == null);
+        if (fiveStarCount <= 0 && hasNoLuckData) {
             mcvLuckAssessment.setVisibility(View.GONE);
             return;
         }
         mcvLuckAssessment.setVisibility(View.VISIBLE);
-        if (luck == null || (luck.getPityLuckPercentile() == null && luck.getWinRateLuckPercentile() == null)) {
+        if (hasNoLuckData) {
             cardLuckTierBadge.setVisibility(View.GONE);
             tvLuckNotEnough.setVisibility(View.VISIBLE);
             tvLuckNotEnough.setText(getString(R.string.stat_luck_not_enough_data, legendaryRank));
@@ -924,8 +922,6 @@ public class StatisticsView extends Fragment {
             case GODLIKE:
             case LUCKY:
                 return ContextCompat.getColor(requireContext(), R.color.checked);
-            case UNLUCKY:
-                return ContextCompat.getColor(requireContext(), R.color.rare_legendary);
             case CURSED:
                 return ContextCompat.getColor(requireContext(), R.color.missed);
             default:
@@ -1058,7 +1054,7 @@ public class StatisticsView extends Fragment {
 
     private void bindRecentDrops(PullsStatisticsData data, String legendaryRank) {
         fullRecentList = data.getRecentFiveStars();
-        if (fullRecentList == null || fullRecentList.isEmpty()) {
+        if (fullRecentList.isEmpty()) {
             mcvRecentDrops.setVisibility(View.GONE);
             return;
         }
@@ -1089,7 +1085,7 @@ public class StatisticsView extends Fragment {
     }
 
     private void bindMonthlyChart(PullsStatisticsData data, String legendaryRank) {
-        if (data.getMonthlyStats() == null || data.getMonthlyStats().size() < 2) {
+        if (data.getMonthlyStats().size() < 2) {
             mcvMonthlyChart.setVisibility(View.GONE);
             return;
         }
@@ -1100,7 +1096,7 @@ public class StatisticsView extends Fragment {
 
     private void bindBannerDistribution(PullsStatisticsData data) {
         Map<String, Integer> breakdown = data.getBannerBreakdown();
-        if (!data.getBannerFilter().isAll() || breakdown == null || breakdown.size() < 2) {
+        if (!data.getBannerFilter().isAll() || breakdown.size() < 2) {
             mcvBannerDistribution.setVisibility(View.GONE);
             return;
         }

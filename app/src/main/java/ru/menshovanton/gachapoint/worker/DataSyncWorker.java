@@ -243,7 +243,7 @@ public class DataSyncWorker extends Worker {
 
             for (BannerScheduleItem banner : banners) {
                 String bannerId = banner.getId();
-                if (bannerId == null || bannerId.isEmpty()) {
+                if (bannerId.isEmpty()) {
                     continue;
                 }
                 LocalDate start = null;

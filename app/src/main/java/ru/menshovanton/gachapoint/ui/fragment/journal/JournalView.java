@@ -2062,10 +2062,10 @@ public class JournalView extends Fragment {
         boolean isWeaponBanner = resolvedBannerType == BannerType.WEAPON;
         boolean isCharacterBanner = resolvedBannerType == BannerType.EVENT;
 
-        List<String> featuredFives = (activeBanner != null && !isStandardBanner)
+        List<String> featuredFives = activeBanner != null
                 ? activeBanner.getFeaturedFiveStars(context)
                 : Collections.emptyList();
-        List<String> featuredFours = (activeBanner != null && !isStandardBanner)
+        List<String> featuredFours = activeBanner != null
                 ? activeBanner.getFeaturedFourStars(context)
                 : Collections.emptyList();
 
@@ -2323,6 +2323,7 @@ public class JournalView extends Fragment {
             return new ViewHolder(v);
         }
 
+        @SuppressLint("SetTextI18n")
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             boolean hasCustom = customActionName != null;

@@ -209,14 +209,14 @@ public class MainActivityView extends AppCompatActivity {
             overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
             overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0);
         } else {
-            applyLegacyPendingTransition(0, 0);
+            applyLegacyPendingTransition();
         }
         super.recreate();
     }
 
     @SuppressWarnings("deprecation")
-    private void applyLegacyPendingTransition(int enterAnim, int exitAnim) {
-        overridePendingTransition(enterAnim, exitAnim);
+    private void applyLegacyPendingTransition() {
+        overridePendingTransition(0, 0);
     }
 
     private void checkAndRequestPermissions() {

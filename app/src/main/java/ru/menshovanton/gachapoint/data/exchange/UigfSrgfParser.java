@@ -43,7 +43,6 @@ public class UigfSrgfParser {
         private final GameType gameType;
         private final String uid;
         private final List<WishMergeEngine.ImportedPull> pulls;
-        private final String formatName;
 
         public ParseResult(@NonNull GameType gameType,
                            @Nullable String uid,
@@ -52,7 +51,6 @@ public class UigfSrgfParser {
             this.gameType = gameType;
             this.uid = uid;
             this.pulls = pulls;
-            this.formatName = formatName;
         }
 
         @NonNull
@@ -147,7 +145,7 @@ public class UigfSrgfParser {
     @NonNull
     private ParseResult parseUigfV4(@NonNull JSONObject root, @Nullable GameType preferredGameType) throws ParseException {
         List<GameType> candidates = new ArrayList<>();
-        if (preferredGameType != null && (preferredGameType == GameType.GENSHIN || preferredGameType == GameType.HSR || preferredGameType == GameType.ZZZ)) {
+        if ((preferredGameType == GameType.GENSHIN || preferredGameType == GameType.HSR || preferredGameType == GameType.ZZZ)) {
             candidates.add(preferredGameType);
         }
         for (GameType gt : Arrays.asList(GameType.GENSHIN, GameType.HSR, GameType.ZZZ)) {

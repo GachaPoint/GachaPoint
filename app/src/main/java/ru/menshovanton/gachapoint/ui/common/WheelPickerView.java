@@ -1,5 +1,6 @@
 package ru.menshovanton.gachapoint.ui.common;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -36,7 +37,6 @@ public class WheelPickerView extends RecyclerView {
     private static final int LOOP_MULTIPLIER = 1000;
 
     private final LinearLayoutManager layoutManager;
-    private final LinearSnapHelper snapHelper;
     private final WheelAdapter adapter;
 
     private int minValue = 0;
@@ -49,8 +49,8 @@ public class WheelPickerView extends RecyclerView {
 
     private float textSizeSp = 20f;
     private int itemHeightPx;
-    private int textColor;
-    private Typeface wheelTypeface;
+    private final int textColor;
+    private final Typeface wheelTypeface;
     private boolean suppressScrollCallback = false;
 
     public WheelPickerView(@NonNull Context context) {
@@ -74,7 +74,7 @@ public class WheelPickerView extends RecyclerView {
         layoutManager = new LinearLayoutManager(context, VERTICAL, false);
         setLayoutManager(layoutManager);
 
-        snapHelper = new LinearSnapHelper();
+        LinearSnapHelper snapHelper = new LinearSnapHelper();
         snapHelper.attachToRecyclerView(this);
 
         adapter = new WheelAdapter();
@@ -134,7 +134,7 @@ public class WheelPickerView extends RecyclerView {
         super.onSizeChanged(w, h, oldw, oldh);
         if (h != oldh) {
             applyCenterPadding(h);
-            scrollToCurrentValue(false);
+            scrollToCurrentValue();
         }
     }
 
@@ -146,16 +146,17 @@ public class WheelPickerView extends RecyclerView {
         this.textSizeSp = sp;
         this.itemHeightPx = computeItemHeightPx();
         applyCenterPadding(getHeight());
-        adapter.notifyDataSetChanged();
-        scrollToCurrentValue(false);
+        adapter.notifyItemRangeChanged(0, adapter.getItemCount());
+        scrollToCurrentValue();
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void setRange(int min, int max) {
         this.minValue = min;
         this.maxValue = Math.max(min, max);
         this.currentValue = clampValue(this.currentValue);
         adapter.notifyDataSetChanged();
-        scrollToCurrentValue(false);
+        scrollToCurrentValue();
     }
 
     public void setMinValue(int min) {
@@ -176,23 +177,24 @@ public class WheelPickerView extends RecyclerView {
 
     public void setDisplayedValues(@Nullable String[] values) {
         this.displayedValues = values;
-        adapter.notifyDataSetChanged();
+        adapter.notifyItemRangeChanged(0, adapter.getItemCount());
         post(this::updateChildTransforms);
     }
 
     public void setFormatter(@Nullable ValueFormatter formatter) {
         this.formatter = formatter;
-        adapter.notifyDataSetChanged();
+        adapter.notifyItemRangeChanged(0, adapter.getItemCount());
         post(this::updateChildTransforms);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void setWrapSelectorWheel(boolean wrap) {
         if (this.wrapSelectorWheel == wrap) {
             return;
         }
         this.wrapSelectorWheel = wrap;
         adapter.notifyDataSetChanged();
-        scrollToCurrentValue(false);
+        scrollToCurrentValue();
     }
 
     public void setValue(int value) {
@@ -208,7 +210,7 @@ public class WheelPickerView extends RecyclerView {
             suppressScrollCallback = false;
             smoothScrollToPosition(targetPos);
         } else {
-            scrollToCurrentValue(false);
+            scrollToCurrentValue();
         }
     }
 
@@ -258,9 +260,9 @@ public class WheelPickerView extends RecyclerView {
         return candidate;
     }
 
-    private void scrollToCurrentValue(boolean notify) {
+    private void scrollToCurrentValue() {
         int targetPos = adapterPosForValue(currentValue);
-        suppressScrollCallback = !notify;
+        suppressScrollCallback = true;
         layoutManager.scrollToPositionWithOffset(targetPos, 0);
         post(() -> {
             updateChildTransforms();

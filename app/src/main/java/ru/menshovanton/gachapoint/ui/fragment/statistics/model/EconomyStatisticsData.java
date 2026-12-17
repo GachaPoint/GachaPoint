@@ -12,8 +12,6 @@ public final class EconomyStatisticsData {
     private final int totalSubsPurchased;
     private final int totalSubDays;
     private final int totalSubClaimedCurrency;
-    private final int totalSubMissedCurrency;
-    private final int totalSubWaitingCurrency;
     private final float subAttendanceRate;
     private final List<SubscriptionEntity> subscriptionHistory;
 
@@ -23,7 +21,6 @@ public final class EconomyStatisticsData {
     private final int subsPulls;
     private final int dailiesPulls;
     private final int completedDailiesCount;
-    private final int dailiesCurrencyEarned;
     private final long totalTrackedCurrency;
 
     public EconomyStatisticsData(
@@ -48,8 +45,6 @@ public final class EconomyStatisticsData {
         this.totalSubsPurchased = totalSubsPurchased;
         this.totalSubDays = totalSubDays;
         this.totalSubClaimedCurrency = totalSubClaimedCurrency;
-        this.totalSubMissedCurrency = totalSubMissedCurrency;
-        this.totalSubWaitingCurrency = totalSubWaitingCurrency;
         this.subAttendanceRate = subAttendanceRate;
         this.subscriptionHistory = subscriptionHistory != null ? Collections.unmodifiableList(subscriptionHistory) : Collections.emptyList();
         this.targetPulls = targetPulls;
@@ -58,7 +53,6 @@ public final class EconomyStatisticsData {
         this.subsPulls = subsPulls;
         this.dailiesPulls = dailiesPulls;
         this.completedDailiesCount = completedDailiesCount;
-        this.dailiesCurrencyEarned = dailiesCurrencyEarned;
         int pullCost = gameType != null ? gameType.getPullCost() : 160;
         this.totalTrackedCurrency = pullsCurrencySpent + ((long) totalProgressPulls * pullCost);
     }

@@ -280,9 +280,9 @@ public final class StatsReportGenerator {
         LuckAssessment luck = data != null ? data.getLuck() : null;
         drawHeader(canvas, context, font, gameType, padH, contentW, bannerPillText, luck);
 
-        drawPullsHeroRow(canvas, context, font, gameType, data, config.isShowCurrency(), legendaryRank, epicRank, padH, 196f, contentW, 190f);
+        drawPullsHeroRow(canvas, context, font, gameType, data, config.isShowCurrency(), legendaryRank, epicRank, padH, contentW);
 
-        drawHistogramCard(canvas, context, font, gameType, data, legendaryRank, padH, 410f, contentW, 270f);
+        drawHistogramCard(canvas, context, font, gameType, data, legendaryRank, padH, contentW);
 
         if (showShowcase) {
             Map<String, Bitmap> avatarMap = loadAvatarsForPullsCard(appContext, showcaseItems, records);
@@ -404,9 +404,9 @@ public final class StatsReportGenerator {
         }
 
         float colW = sBarW / 3f;
-        drawEconomySourceColumn(canvas, context, font, sBarLeft, 594f, COLOR_NORMAL, context.getString(R.string.stat_source_manual), data.getManualPulls());
-        drawEconomySourceColumn(canvas, context, font, sBarLeft + colW, 594f, COLOR_SOFT, context.getString(R.string.stat_source_subs), data.getSubsPulls());
-        drawEconomySourceColumn(canvas, context, font, sBarLeft + colW * 2f, 594f, COLOR_EARLY, context.getString(R.string.stat_source_dailies), data.getDailiesPulls());
+        drawEconomySourceColumn(canvas, context, font, sBarLeft, COLOR_NORMAL, context.getString(R.string.stat_source_manual), data.getManualPulls());
+        drawEconomySourceColumn(canvas, context, font, sBarLeft + colW, COLOR_SOFT, context.getString(R.string.stat_source_subs), data.getSubsPulls());
+        drawEconomySourceColumn(canvas, context, font, sBarLeft + colW * 2f, COLOR_EARLY, context.getString(R.string.stat_source_dailies), data.getDailiesPulls());
 
         RectF subsRect = new RectF(padH, 740f, padH + contentW, 948f);
         drawGlassCard(canvas, subsRect, 26f);
@@ -456,11 +456,11 @@ public final class StatsReportGenerator {
             Context context,
             Typeface font,
             float x,
-            float y,
             int dotColor,
             String label,
             int pulls
     ) {
+        float y = 594f;
         Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotPaint.setColor(dotColor);
         canvas.drawCircle(x + 8f, y - 6f, 7f, dotPaint);
@@ -599,10 +599,10 @@ public final class StatsReportGenerator {
             String legendaryRank,
             String epicRank,
             float left,
-            float top,
-            float totalW,
-            float cardH
+            float totalW
     ) {
+        float top = 196f;
+        float cardH = 190f;
         float gap = 18f;
         float cardW = (totalW - 2f * gap) / 3f;
         Paint labelPaint = createTextPaint(font);
@@ -706,10 +706,10 @@ public final class StatsReportGenerator {
             PullsStatisticsData data,
             String legendaryRank,
             float left,
-            float top,
-            float totalW,
-            float cardH
+            float totalW
     ) {
+        float top = 410f;
+        float cardH = 270f;
         RectF cardRect = new RectF(left, top, left + totalW, top + cardH);
         drawGlassCard(canvas, cardRect, 26f);
 
@@ -725,11 +725,7 @@ public final class StatsReportGenerator {
         rightPaint.setTextSize(20f);
         rightPaint.setTextAlign(Paint.Align.RIGHT);
 
-        boolean showBannerFallback = (fiveCount <= 0 || data == null || data.getPityBuckets().isEmpty())
-                && data != null
-                && data.getBannerFilter().isAll()
-                && data.getBannerBreakdown().size() >= 2
-                && data.getTotalPulls() > 0;
+        boolean showBannerFallback = (fiveCount <= 0 || data.getPityBuckets().isEmpty()) && data != null && data.getBannerFilter().isAll() && data.getBannerBreakdown().size() >= 2 && data.getTotalPulls() > 0;
 
         if (showBannerFallback) {
             canvas.drawText(context.getString(R.string.stat_section_banners_title), left + innerPad, top + 46f, titlePaint);
@@ -745,7 +741,7 @@ public final class StatsReportGenerator {
                 : context.getString(R.string.stat_total_rank_label, legendaryRank) + ": " + fiveCount;
         canvas.drawText(rightText, left + totalW - innerPad, top + 46f, rightPaint);
 
-        if (fiveCount <= 0 || data == null || data.getPityBuckets().isEmpty()) {
+        if (fiveCount <= 0 || data.getPityBuckets().isEmpty()) {
             Paint emptyPaint = createTextPaint(font);
             emptyPaint.setColor(TEXT_MUTED);
             emptyPaint.setTextSize(22f);
@@ -1079,32 +1075,31 @@ public final class StatsReportGenerator {
         float midX = left + halfW;
         canvas.drawLine(midX, stripTop + 16f, midX, stripTop + stripH - 16f, divPaint);
 
-        float rx = midX;
         if (hasDistinctUnluckiest) {
             String unluckName = resolveDropName(context, unluckiest.getName(), unluckiest.getCatalogItem());
-            drawAvatarCircle(canvas, font, avatarMap.get(avatarKey(unluckiest.getCatalogItem(), unluckName)), unluckName, rx + 18f, avatarTop, avatarSize, COLOR_GOLD_RING, COLOR_SOFT, true);
-            canvas.drawText(context.getString(R.string.stat_record_unluckiest), rx + 76f, stripTop + 34f, lblPaint);
+            drawAvatarCircle(canvas, font, avatarMap.get(avatarKey(unluckiest.getCatalogItem(), unluckName)), unluckName, midX + 18f, avatarTop, avatarSize, COLOR_GOLD_RING, COLOR_SOFT, true);
+            canvas.drawText(context.getString(R.string.stat_record_unluckiest), midX + 76f, stripTop + 34f, lblPaint);
             String unluckPulls = context.getResources().getQuantityString(R.plurals.stat_pulls_plural, unluckiest.getPity(), unluckiest.getPity());
             valPaint.setColor(COLOR_HARD);
             float uSpace = valPaint.measureText(unluckPulls) + 28f;
-            canvas.drawText(ellipsize(unluckName, namePaint, halfW - 76f - uSpace), rx + 76f, stripTop + 66f, namePaint);
-            canvas.drawText(unluckPulls, rx + halfW - 18f, stripTop + 56f, valPaint);
+            canvas.drawText(ellipsize(unluckName, namePaint, halfW - 76f - uSpace), midX + 76f, stripTop + 66f, namePaint);
+            canvas.drawText(unluckPulls, midX + halfW - 18f, stripTop + 56f, valPaint);
         } else if (records.getMostFrequentFourStar() != null) {
             CharacterRecords.FrequentItem fav4 = records.getMostFrequentFourStar();
             String favName = resolveDropName(context, fav4.getName(), fav4.getCatalogItem());
-            drawAvatarCircle(canvas, font, avatarMap.get(avatarKey(fav4.getCatalogItem(), favName)), favName, rx + 18f, avatarTop, avatarSize, COLOR_PURPLE_RING, COLOR_PURPLE_TEXT, false);
-            canvas.drawText(context.getString(R.string.stat_record_most_freq_4, epicRank), rx + 76f, stripTop + 34f, lblPaint);
+            drawAvatarCircle(canvas, font, avatarMap.get(avatarKey(fav4.getCatalogItem(), favName)), favName, midX + 18f, avatarTop, avatarSize, COLOR_PURPLE_RING, COLOR_PURPLE_TEXT, false);
+            canvas.drawText(context.getString(R.string.stat_record_most_freq_4, epicRank), midX + 76f, stripTop + 34f, lblPaint);
             String badge = context.getString(R.string.stat_record_count_badge, fav4.getCount());
             valPaint.setColor(COLOR_PURPLE_TEXT);
             float fSpace = valPaint.measureText(badge) + 28f;
-            canvas.drawText(ellipsize(favName, namePaint, halfW - 76f - fSpace), rx + 76f, stripTop + 66f, namePaint);
-            canvas.drawText(badge, rx + halfW - 18f, stripTop + 56f, valPaint);
-        } else if (records.getBestWinStreak5050() >= 2) {
-            canvas.drawText(context.getString(R.string.stat_record_best_streak_label), rx + 22f, stripTop + 36f, lblPaint);
+            canvas.drawText(ellipsize(favName, namePaint, halfW - 76f - fSpace), midX + 76f, stripTop + 66f, namePaint);
+            canvas.drawText(badge, midX + halfW - 18f, stripTop + 56f, valPaint);
+        } else {
+            canvas.drawText(context.getString(R.string.stat_record_best_streak_label), midX + 22f, stripTop + 36f, lblPaint);
             valPaint.setTextAlign(Paint.Align.LEFT);
             valPaint.setColor(COLOR_EARLY);
             valPaint.setTextSize(22f);
-            canvas.drawText(context.getResources().getQuantityString(R.plurals.stat_streak_wins_plural, records.getBestWinStreak5050(), records.getBestWinStreak5050()), rx + 22f, stripTop + 68f, valPaint);
+            canvas.drawText(context.getResources().getQuantityString(R.plurals.stat_streak_wins_plural, records.getBestWinStreak5050(), records.getBestWinStreak5050()), midX + 22f, stripTop + 68f, valPaint);
         }
     }
 

@@ -23,7 +23,6 @@ public class AppContainer {
     private final Preferences preferences;
     private final DatabaseRepository databaseRepository;
     private final PiggyBankRepository piggyBankRepository;
-    private final Calendar calendar;
     private final CalendarRepository calendarRepository;
     private final CatalogRepository catalogRepository;
     private final BannerScheduleRepository bannerScheduleRepository;
@@ -39,9 +38,9 @@ public class AppContainer {
         this.preferences = new Preferences(appContext);
         this.databaseRepository = new DatabaseRepository(appContext);
         this.piggyBankRepository = new PiggyBankRepository(appContext, this.databaseRepository, this.preferences);
-        this.calendar = new Calendar(this.databaseRepository);
+        Calendar calendar = new Calendar(this.databaseRepository);
         this.calendarRepository = new CalendarRepository(
-                this.calendar,
+                calendar,
                 this.piggyBankRepository,
                 this.databaseRepository,
                 this.preferences

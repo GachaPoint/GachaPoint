@@ -1,5 +1,7 @@
 package ru.menshovanton.gachapoint.domain.calculator;
 
+import androidx.annotation.NonNull;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -93,8 +95,7 @@ public final class StatisticsCalculator {
         }
         for (Pull pull : chronological) {
             String bKey = resolveBannerKey(pull);
-            Integer c = allBannerCounts.get(bKey);
-            allBannerCounts.put(bKey, (c != null ? c : 0) + 1);
+            allBannerCounts.compute(bKey, (k, c) -> (c != null ? c : 0) + 1);
         }
 
         List<BannerFilter> availableFilters = BannerFilter.availableFilters(safeGame, allBannerCounts);
@@ -137,8 +138,7 @@ public final class StatisticsCalculator {
             }
 
             totalPulls++;
-            Integer fbCount = filteredBannerCounts.get(bKey);
-            filteredBannerCounts.put(bKey, (fbCount != null ? fbCount : 0) + 1);
+            filteredBannerCounts.compute(bKey, (k, fbCount) -> (fbCount != null ? fbCount : 0) + 1);
 
             Integer runningObj = bannerRunningCounters.get(bKey);
             int runningPity = (runningObj != null ? runningObj : 0) + 1;
@@ -485,11 +485,7 @@ public final class StatisticsCalculator {
     private static void recordFrequency(Map<String, MutableFreq> freqMap, String name, CatalogItem item) {
         if (name == null || name.isEmpty()) return;
         String key = item != null ? item.getName().toLowerCase(Locale.ROOT) : name.toLowerCase(Locale.ROOT);
-        MutableFreq freq = freqMap.get(key);
-        if (freq == null) {
-            freq = new MutableFreq(name, item);
-            freqMap.put(key, freq);
-        }
+        MutableFreq freq = freqMap.computeIfAbsent(key, k -> new MutableFreq(name, item));
         freq.count++;
     }
 
@@ -681,6 +677,13 @@ public final class StatisticsCalculator {
             winRatePercentile = Math.max(0.1f, Math.min(99.9f, (float) (midP * 100.0)));
         }
 
+        LuckAssessment.LuckTier tier = getTier(pityPercentile, winRatePercentile);
+
+        return new LuckAssessment(pityPercentile, winRatePercentile, tier);
+    }
+
+    @NonNull
+    private static LuckAssessment.LuckTier getTier(Float pityPercentile, Float winRatePercentile) {
         LuckAssessment.LuckTier tier;
         if (pityPercentile == null && winRatePercentile == null) {
             tier = LuckAssessment.LuckTier.NOT_ENOUGH_DATA;
@@ -688,10 +691,8 @@ public final class StatisticsCalculator {
             double combined;
             if (pityPercentile != null && winRatePercentile != null) {
                 combined = pityPercentile * 0.6 + winRatePercentile * 0.4;
-            } else if (pityPercentile != null) {
-                combined = pityPercentile;
             } else {
-                combined = winRatePercentile;
+                combined = pityPercentile != null ? pityPercentile : winRatePercentile;
             }
             if (combined >= 85.0) {
                 tier = LuckAssessment.LuckTier.GODLIKE;
@@ -705,8 +706,7 @@ public final class StatisticsCalculator {
                 tier = LuckAssessment.LuckTier.CURSED;
             }
         }
-
-        return new LuckAssessment(pityPercentile, winRatePercentile, tier);
+        return tier;
     }
 
     private static double normalCdf(double z) {

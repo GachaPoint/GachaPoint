@@ -185,7 +185,6 @@ public class JournalViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         cancelPendingImport();
-        super.onCleared();
     }
 
     public LiveData<List<Pull>> getWishesLiveData() { return wishesLiveData; }

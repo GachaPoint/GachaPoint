@@ -56,7 +56,6 @@ public class MainActivityViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
-        super.onCleared();
     }
 
     public int getAppTheme() {

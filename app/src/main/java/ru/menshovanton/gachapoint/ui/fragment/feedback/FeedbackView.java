@@ -165,9 +165,7 @@ public class FeedbackView extends Fragment {
             }
         });
 
-        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), unused -> {
-            UiMessageHelper.show(this, R.string.form_load_error);
-        });
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), unused -> UiMessageHelper.show(this, R.string.form_load_error));
     }
 
     private void setupBackPressed() {

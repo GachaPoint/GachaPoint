@@ -25,7 +25,6 @@ import androidx.core.content.res.ResourcesCompat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.fragment.statistics.model.PityBucket;
@@ -63,8 +62,6 @@ public class PityHistogramView extends View {
     private float animationProgress = 1f;
     private ValueAnimator animator;
     private float density;
-    private int textColor;
-    private int secondaryTextColor;
 
     public PityHistogramView(Context context) {
         super(context);
@@ -83,11 +80,11 @@ public class PityHistogramView extends View {
 
     private void init(Context context) {
         density = context.getResources().getDisplayMetrics().density;
-        textColor = ContextCompat.getColor(context, R.color.text);
-        secondaryTextColor = ContextCompat.getColor(context, R.color.text_secondary);
+        int textColor = ContextCompat.getColor(context, R.color.text);
+        int secondaryTextColor = ContextCompat.getColor(context, R.color.text_secondary);
 
         gridPaint.setColor(Color.argb(28, Color.red(textColor), Color.green(textColor), Color.blue(textColor)));
-        gridPaint.setStrokeWidth(1f * density);
+        gridPaint.setStrokeWidth(density);
 
         basePillPaint.setColor(Color.argb(30, Color.red(textColor), Color.green(textColor), Color.blue(textColor)));
 
@@ -109,7 +106,7 @@ public class PityHistogramView extends View {
 
         tooltipBgPaint.setColor(ContextCompat.getColor(context, R.color.pull_pity_badge_bg));
         tooltipStrokePaint.setStyle(Paint.Style.STROKE);
-        tooltipStrokePaint.setStrokeWidth(1f * density);
+        tooltipStrokePaint.setStrokeWidth(density);
         tooltipStrokePaint.setColor(ContextCompat.getColor(context, R.color.card_stroke));
 
         tooltipTextPaint.setTextAlign(Paint.Align.CENTER);
@@ -178,13 +175,12 @@ public class PityHistogramView extends View {
         if (w <= 0 || h <= 0 || buckets.isEmpty()) return;
         float topReserve = 28f * density;
         float sidePad = 6f * density;
-        float chartLeft = sidePad;
         float chartRight = w - sidePad;
         float chartTop = topReserve + 12f * density;
         int n = buckets.size();
-        float slotWidth = (chartRight - chartLeft) / n;
+        float slotWidth = (chartRight - sidePad) / n;
         for (int i = 0; i < n; i++) {
-            barHitRects.add(new RectF(chartLeft + slotWidth * i, chartTop - 18f * density, chartLeft + slotWidth * (i + 1), h));
+            barHitRects.add(new RectF(sidePad + slotWidth * i, chartTop - 18f * density, sidePad + slotWidth * (i + 1), h));
         }
     }
 
@@ -205,7 +201,6 @@ public class PityHistogramView extends View {
         float topReserve = 28f * density;
         float bottomReserve = 24f * density;
         float sidePad = 6f * density;
-        float chartLeft = sidePad;
         float chartRight = w - sidePad;
         float chartTop = topReserve + 12f * density;
         float chartBottom = h - bottomReserve;
@@ -213,11 +208,11 @@ public class PityHistogramView extends View {
 
         for (int i = 0; i <= 2; i++) {
             float gy = chartTop + (chartHeight * i / 2f);
-            canvas.drawLine(chartLeft, gy, chartRight, gy, gridPaint);
+            canvas.drawLine(sidePad, gy, chartRight, gy, gridPaint);
         }
 
         int n = buckets.size();
-        float slotWidth = (chartRight - chartLeft) / n;
+        float slotWidth = (chartRight - sidePad) / n;
         float barWidth = Math.min(34f * density, slotWidth * 0.58f);
 
         float fitLabelSize = computeMaxLabelTextSize(slotWidth * 0.92f);
@@ -229,7 +224,7 @@ public class PityHistogramView extends View {
 
         for (int i = 0; i < n; i++) {
             PityBucket bucket = buckets.get(i);
-            float centerX = chartLeft + slotWidth * (i + 0.5f);
+            float centerX = sidePad + slotWidth * (i + 0.5f);
             float barLeft = centerX - barWidth / 2f;
             float barRight = centerX + barWidth / 2f;
 
@@ -269,7 +264,7 @@ public class PityHistogramView extends View {
         }
 
         if (selectedIndex >= 0 && selectedIndex < n) {
-            drawTooltip(canvas, w, buckets.get(selectedIndex), chartLeft + slotWidth * (selectedIndex + 0.5f));
+            drawTooltip(canvas, w, buckets.get(selectedIndex), sidePad + slotWidth * (selectedIndex + 0.5f));
         }
     }
 

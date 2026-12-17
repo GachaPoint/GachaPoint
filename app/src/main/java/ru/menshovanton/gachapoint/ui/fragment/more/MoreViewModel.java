@@ -53,7 +53,6 @@ public class MoreViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
-        super.onCleared();
     }
 
     public LiveData<Integer> getUnviewedPromocodesCount() {

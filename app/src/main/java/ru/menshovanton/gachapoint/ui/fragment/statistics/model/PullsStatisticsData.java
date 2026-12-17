@@ -19,7 +19,6 @@ public final class PullsStatisticsData {
     private final int threeStarCount;
     private final float fiveStarPercent;
     private final float fourStarPercent;
-    private final float threeStarPercent;
 
     private final float avgFiveStarPity;
     private final int minPity;
@@ -75,7 +74,6 @@ public final class PullsStatisticsData {
         this.threeStarCount = threeStarCount;
         this.fiveStarPercent = fiveStarPercent;
         this.fourStarPercent = fourStarPercent;
-        this.threeStarPercent = threeStarPercent;
         this.avgFiveStarPity = avgFiveStarPity;
         this.minPity = minPity;
         this.maxPity = maxPity;

@@ -104,7 +104,6 @@ public class PromocodesViewModel extends AndroidViewModel {
     protected void onCleared() {
         JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
         JsonDataLoader.removeSyncResultListener(syncResultListener);
-        super.onCleared();
     }
 
     public LiveData<GameType> getSelectedGameType() { return selectedGameType; }

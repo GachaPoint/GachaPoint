@@ -56,7 +56,7 @@ public class NoFilterArrayAdapter<T> extends ArrayAdapter<T> {
         }
     }
 
-    public void setSelectedItem(@Nullable Object item) {
+    public void setSelectedItem(@Nullable T item) {
         if (item == null) {
             setSelectedPosition(-1);
         } else {

@@ -5,7 +5,6 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -25,7 +24,7 @@ public class CatalogItem {
         this.name = name;
         this.nameRu = nameRu != null ? nameRu : name;
         this.nameEn = nameEn != null ? nameEn : name;
-        this.aliases = aliases != null ? Collections.unmodifiableList(new ArrayList<>(aliases)) : Collections.emptyList();
+        this.aliases = aliases != null ? List.copyOf(aliases) : Collections.emptyList();
         this.rarity = rarity;
         this.type = type;
         this.isStandard = isStandard;

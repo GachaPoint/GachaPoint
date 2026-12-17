@@ -12,8 +12,6 @@ public class CharacterRerunInfo {
     private final int daysSinceLastRerun;
     @Nullable
     private final String lastVersion;
-    @Nullable
-    private final String lastBannerEndDate;
 
     public CharacterRerunInfo(
             @NonNull String characterName,
@@ -38,7 +36,6 @@ public class CharacterRerunInfo {
         this.gameType = gameType;
         this.daysSinceLastRerun = daysSinceLastRerun;
         this.lastVersion = lastVersion;
-        this.lastBannerEndDate = lastBannerEndDate;
     }
 
     @NonNull

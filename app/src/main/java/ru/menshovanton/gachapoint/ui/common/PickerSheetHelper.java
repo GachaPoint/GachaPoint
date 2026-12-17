@@ -114,7 +114,7 @@ public final class PickerSheetHelper {
                 maxItemHeight = Math.max(maxItemHeight, wheel.getItemHeightPx());
             }
         }
-        if (maxItemHeight <= 0) {
+        if (maxItemHeight == 0) {
             return;
         }
 

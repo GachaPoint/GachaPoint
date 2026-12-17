@@ -236,7 +236,8 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
             if (!groupSignature.equals(lastGroupSignature)) {
                 lastGroupSignature = groupSignature;
-                int occurrence = headerOccurrences.getOrDefault(groupSignature, 0);
+                Integer prevOccurrence = headerOccurrences.get(groupSignature);
+                int occurrence = prevOccurrence != null ? prevOccurrence : 0;
                 headerOccurrences.put(groupSignature, occurrence + 1);
                 String headerKey = groupSignature + "#" + occurrence;
                 String headerTitle;

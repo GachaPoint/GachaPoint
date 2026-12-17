@@ -449,7 +449,7 @@ public class GachaLogApiClient {
                     }
 
                     JsonArray list = dataObj.getAsJsonArray("list");
-                    if (list.size() == 0) {
+                    if (list.isEmpty()) {
                         break;
                     }
 

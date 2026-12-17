@@ -10,7 +10,7 @@ public class Pull {
     private final String bannerType;
     private int pityNumber;
     private int pity4StarNumber;
-    private boolean isResetPity;
+    private final boolean isResetPity;
     private PityStatus pityStatus;
     private long orderIndex;
     private final String recordId;

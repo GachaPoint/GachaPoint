@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class SlideInItemAnimator extends DefaultItemAnimator {
@@ -68,7 +69,7 @@ public class SlideInItemAnimator extends DefaultItemAnimator {
         initialRevealEnabled = false;
         List<RecyclerView.ViewHolder> adds = new ArrayList<>(pendingSlideAdds);
         pendingSlideAdds.clear();
-        adds.sort((a, b) -> Integer.compare(a.getBindingAdapterPosition(), b.getBindingAdapterPosition()));
+        adds.sort(Comparator.comparingInt(RecyclerView.ViewHolder::getBindingAdapterPosition));
 
         for (int i = 0; i < adds.size(); i++) {
             RecyclerView.ViewHolder holder = adds.get(i);

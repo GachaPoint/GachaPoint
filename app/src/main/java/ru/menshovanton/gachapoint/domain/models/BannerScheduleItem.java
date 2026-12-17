@@ -24,7 +24,6 @@ public class BannerScheduleItem {
     private final List<String> featuredFiveStarsEn;
     private final List<String> featuredFourStarsRu;
     private final List<String> featuredFourStarsEn;
-    private final String bannerImageUrl;
 
     public BannerScheduleItem(
             @NonNull String id,
@@ -63,7 +62,6 @@ public class BannerScheduleItem {
         this.featuredFiveStarsEn = featuredFiveStarsEn != null ? featuredFiveStarsEn : this.featuredFiveStars;
         this.featuredFourStarsRu = featuredFourStarsRu != null ? featuredFourStarsRu : this.featuredFourStars;
         this.featuredFourStarsEn = featuredFourStarsEn != null ? featuredFourStarsEn : this.featuredFourStars;
-        this.bannerImageUrl = bannerImageUrl;
     }
 
     public BannerScheduleItem(

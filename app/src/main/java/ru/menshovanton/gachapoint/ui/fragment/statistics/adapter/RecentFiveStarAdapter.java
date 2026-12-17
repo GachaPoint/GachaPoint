@@ -80,7 +80,7 @@ public class RecentFiveStarAdapter extends RecyclerView.Adapter<RecentFiveStarAd
         BannerInfo bannerInfo = gameType.getBannerInfo(item.getBannerType());
         boolean hasFiftyFifty = bannerInfo != null && bannerInfo.hasFiftyFifty();
         PityStatus status = item.getPityStatus();
-        if (hasFiftyFifty && status != null && status != PityStatus.NONE) {
+        if (hasFiftyFifty && status != PityStatus.NONE) {
             holder.cardDropStatus.setVisibility(View.VISIBLE);
             if (status == PityStatus.WIN_50_50) {
                 holder.tvDropStatus.setText(R.string.stat_status_win_5050);

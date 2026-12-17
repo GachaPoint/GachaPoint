@@ -22,10 +22,6 @@ public final class AvatarImageLoader {
 
     private AvatarImageLoader() {}
 
-    /**
-     * Safely loads an avatar icon using Glide with graceful fallback to an uppercase letter badge.
-     * Prevents empty/blank cards if image loading fails, is offline, or is missing.
-     */
     public static void loadAvatar(
             @NonNull Context context,
             @Nullable String iconUrl,

@@ -66,7 +66,6 @@ public class MonthlyPullsChartView extends View {
     private float animationProgress = 1f;
     private ValueAnimator animator;
     private float density;
-    private int textColor;
 
     public MonthlyPullsChartView(Context context) {
         super(context);
@@ -85,11 +84,11 @@ public class MonthlyPullsChartView extends View {
 
     private void init(Context context) {
         density = context.getResources().getDisplayMetrics().density;
-        textColor = ContextCompat.getColor(context, R.color.text);
+        int textColor = ContextCompat.getColor(context, R.color.text);
         int secondaryColor = ContextCompat.getColor(context, R.color.text_secondary);
 
         gridPaint.setColor(Color.argb(28, Color.red(textColor), Color.green(textColor), Color.blue(textColor)));
-        gridPaint.setStrokeWidth(1f * density);
+        gridPaint.setStrokeWidth(density);
 
         basePillPaint.setColor(Color.argb(30, Color.red(textColor), Color.green(textColor), Color.blue(textColor)));
         dotPaint.setColor(COLOR_FIVE_STAR);
@@ -113,7 +112,7 @@ public class MonthlyPullsChartView extends View {
 
         tooltipBgPaint.setColor(ContextCompat.getColor(context, R.color.pull_pity_badge_bg));
         tooltipStrokePaint.setStyle(Paint.Style.STROKE);
-        tooltipStrokePaint.setStrokeWidth(1f * density);
+        tooltipStrokePaint.setStrokeWidth(density);
         tooltipStrokePaint.setColor(ContextCompat.getColor(context, R.color.card_stroke));
 
         tooltipTextPaint.setTextAlign(Paint.Align.CENTER);
@@ -177,13 +176,12 @@ public class MonthlyPullsChartView extends View {
         if (w <= 0 || h <= 0 || stats.isEmpty()) return;
         float topReserve = 30f * density;
         float sidePad = 4f * density;
-        float chartLeft = sidePad;
         float chartRight = w - sidePad;
         float chartTop = topReserve + 26f * density;
         int n = stats.size();
-        float slotWidth = (chartRight - chartLeft) / n;
+        float slotWidth = (chartRight - sidePad) / n;
         for (int i = 0; i < n; i++) {
-            barHitRects.add(new RectF(chartLeft + slotWidth * i, chartTop - 22f * density, chartLeft + slotWidth * (i + 1), h));
+            barHitRects.add(new RectF(sidePad + slotWidth * i, chartTop - 22f * density, sidePad + slotWidth * (i + 1), h));
         }
     }
 
@@ -204,17 +202,16 @@ public class MonthlyPullsChartView extends View {
         float topReserve = 30f * density;
         float bottomReserve = 24f * density;
         float sidePad = 4f * density;
-        float chartLeft = sidePad;
         float chartRight = w - sidePad;
         float chartTop = topReserve + 26f * density;
         float chartBottom = h - bottomReserve;
         float chartHeight = Math.max(20f * density, chartBottom - chartTop);
 
-        canvas.drawLine(chartLeft, chartBottom, chartRight, chartBottom, gridPaint);
-        canvas.drawLine(chartLeft, chartTop + chartHeight * 0.5f, chartRight, chartTop + chartHeight * 0.5f, gridPaint);
+        canvas.drawLine(sidePad, chartBottom, chartRight, chartBottom, gridPaint);
+        canvas.drawLine(sidePad, chartTop + chartHeight * 0.5f, chartRight, chartTop + chartHeight * 0.5f, gridPaint);
 
         int n = stats.size();
-        float slotWidth = (chartRight - chartLeft) / n;
+        float slotWidth = (chartRight - sidePad) / n;
         float barWidth = Math.min(26f * density, slotWidth * 0.56f);
 
         int labelStep = slotWidth < 34f * density ? 2 : 1;
@@ -225,7 +222,7 @@ public class MonthlyPullsChartView extends View {
 
         for (int i = 0; i < n; i++) {
             MonthlyPullStat item = stats.get(i);
-            float centerX = chartLeft + slotWidth * (i + 0.5f);
+            float centerX = sidePad + slotWidth * (i + 0.5f);
             float barLeft = centerX - barWidth / 2f;
             float barRight = centerX + barWidth / 2f;
 
@@ -278,7 +275,7 @@ public class MonthlyPullsChartView extends View {
         }
 
         if (selectedIndex >= 0 && selectedIndex < n) {
-            drawTooltip(canvas, w, stats.get(selectedIndex), chartLeft + slotWidth * (selectedIndex + 0.5f));
+            drawTooltip(canvas, w, stats.get(selectedIndex), sidePad + slotWidth * (selectedIndex + 0.5f));
         }
     }
 

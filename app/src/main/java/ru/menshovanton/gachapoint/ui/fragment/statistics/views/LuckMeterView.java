@@ -31,7 +31,6 @@ public class LuckMeterView extends View {
     private final Paint markerStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF trackRect = new RectF();
 
-    private float targetPercentile = 50f;
     private float animatedPercentile = 0f;
     private ValueAnimator animator;
     private float density;
@@ -66,7 +65,6 @@ public class LuckMeterView extends View {
 
     public void setPercentile(float percentile, boolean animate) {
         float clamped = Math.max(0f, Math.min(100f, percentile));
-        this.targetPercentile = clamped;
 
         if (animator != null) {
             animator.cancel();
@@ -117,18 +115,17 @@ public class LuckMeterView extends View {
         float padH = 10f * density;
         float trackH = 10f * density;
         float cy = h / 2f;
-        float left = padH;
         float right = w - padH;
         float radius = trackH / 2f;
 
-        trackRect.set(left, cy - radius, right, cy + radius);
+        trackRect.set(padH, cy - radius, right, cy + radius);
         canvas.drawRoundRect(trackRect, radius, radius, trackPaint);
 
-        float midX = (left + right) / 2f;
+        float midX = (padH + right) / 2f;
         canvas.drawLine(midX, cy - trackH * 0.85f, midX, cy + trackH * 0.85f, tickPaint);
 
         float ratio = Math.max(0f, Math.min(1f, animatedPercentile / 100f));
-        float markerX = left + ratio * (right - left);
+        float markerX = padH + ratio * (right - padH);
 
         int markerColor = interpolateMarkerColor(ratio);
         glowPaint.setColor(Color.argb(65, Color.red(markerColor), Color.green(markerColor), Color.blue(markerColor)));

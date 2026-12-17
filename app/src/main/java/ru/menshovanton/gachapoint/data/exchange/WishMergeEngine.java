@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,7 +52,6 @@ public class WishMergeEngine {
         private final String itemName;
         private final RareType rarity;
         private final long timestamp;
-        private final String patch;
 
         public ImportedPull(@NonNull GameType gameType,
                             @NonNull BannerType bannerType,
@@ -72,7 +70,6 @@ public class WishMergeEngine {
             this.itemName = itemName;
             this.rarity = rarity;
             this.timestamp = timestamp;
-            this.patch = patch;
         }
 
         public ImportedPull(@NonNull GameType gameType,
@@ -131,8 +128,6 @@ public class WishMergeEngine {
         private final int newUniqueCount;
         private final int duplicateCount;
         private final int overlappingManualCount;
-        private final long minTimestamp;
-        private final long maxTimestamp;
 
         public ImportPreview(int totalInSource,
                              int newUniqueCount,
@@ -144,8 +139,6 @@ public class WishMergeEngine {
             this.newUniqueCount = newUniqueCount;
             this.duplicateCount = duplicateCount;
             this.overlappingManualCount = overlappingManualCount;
-            this.minTimestamp = minTimestamp;
-            this.maxTimestamp = maxTimestamp;
         }
 
         public int getTotalInSource() {
@@ -170,7 +163,6 @@ public class WishMergeEngine {
         private final int addedCount;
         private final int duplicateCount;
         private final int removedManualCount;
-        private final int updatedExistingCount;
 
         public ImportResult(int totalInSource,
                             int addedCount,
@@ -181,7 +173,6 @@ public class WishMergeEngine {
             this.addedCount = addedCount;
             this.duplicateCount = duplicateCount;
             this.removedManualCount = removedManualCount;
-            this.updatedExistingCount = updatedExistingCount;
         }
 
         public int getTotalInSource() {
