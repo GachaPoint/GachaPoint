@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import ru.menshovanton.gachapoint.App;
+import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
@@ -252,7 +253,7 @@ public class StatisticsViewModel extends AndroidViewModel {
 
             @Override
             public void onError(Exception e) {
-                errorEvent.setValue(e != null ? e.getMessage() : "Error generating report");
+                errorEvent.setValue(e != null ? e.getMessage() : getApplication().getString(R.string.error_generating_report));
             }
         });
     }
@@ -266,7 +267,7 @@ public class StatisticsViewModel extends AndroidViewModel {
 
             @Override
             public void onError(Exception e) {
-                errorEvent.setValue(e != null ? e.getMessage() : "Error saving report to gallery");
+                errorEvent.setValue(e != null ? e.getMessage() : getApplication().getString(R.string.error_saving_report_to_gallery));
             }
         });
     }

@@ -55,18 +55,18 @@ public final class WhatsNewSheetDialog {
 
     private static final List<Entry> CURRENT_RELEASE_ENTRIES = Arrays.asList(
             new Entry(
-                    R.drawable.icon_star_rounded,
+                    R.drawable.icon_import_export,
                     R.color.badge_green_bg,
                     R.color.checked,
-                    R.string.whats_new_item_banners_title,
-                    R.string.whats_new_item_banners_desc
+                    R.string.whats_new_item_import_export_title,
+                    R.string.whats_new_item_import_export_desc
             ),
             new Entry(
-                    R.drawable.icon_subscription,
+                    R.drawable.icon_statistics,
                     R.color.badge_blue_bg,
                     R.color.check,
-                    R.string.whats_new_item_tracker_title,
-                    R.string.whats_new_item_tracker_desc
+                    R.string.whats_new_item_stats_title,
+                    R.string.whats_new_item_stats_desc
             ),
             new Entry(
                     R.drawable.icon_palette,

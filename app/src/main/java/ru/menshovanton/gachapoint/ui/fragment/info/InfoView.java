@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +16,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
+import ru.menshovanton.gachapoint.BuildConfig;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper;
 
@@ -22,6 +24,7 @@ public class InfoView extends Fragment {
 
     private InfoViewModel viewModel;
     private ImageButton back;
+    private TextView tvAppVersion;
 
     private View rowDataSources;
     private View rowWebsite;
@@ -40,6 +43,7 @@ public class InfoView extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_info, container, false);
         back = view.findViewById(R.id.btn_back);
+        tvAppVersion = view.findViewById(R.id.tv_app_version);
         rowDataSources = view.findViewById(R.id.row_data_sources);
         rowWebsite = view.findViewById(R.id.row_website);
         rowGithub = view.findViewById(R.id.row_github);
@@ -56,6 +60,9 @@ public class InfoView extends Fragment {
         viewModel = new ViewModelProvider(this).get(InfoViewModel.class);
 
         back.setOnClickListener(v -> viewModel.onBackToMenuClicked());
+        if (tvAppVersion != null) {
+            tvAppVersion.setText(getString(R.string.about_version_badge_format, BuildConfig.VERSION_NAME));
+        }
         if (rowDataSources != null) {
             rowDataSources.setOnClickListener(v -> showDataSourcesSheet());
         }
@@ -112,6 +119,7 @@ public class InfoView extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         back = null;
+        tvAppVersion = null;
         rowDataSources = null;
         rowWebsite = null;
         rowGithub = null;

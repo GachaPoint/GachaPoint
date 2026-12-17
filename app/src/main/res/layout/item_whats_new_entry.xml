@@ -52,7 +52,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:lineSpacingExtra="2dp"
-            android:maxLines="2"
+            android:maxLines="3"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             tools:text="Обновили экран знакомства: теперь можно выбрать игры в компактной сетке и сразу восстановить свой бэкап." />
