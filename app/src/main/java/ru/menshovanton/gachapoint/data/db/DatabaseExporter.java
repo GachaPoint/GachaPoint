@@ -19,6 +19,9 @@ public final class DatabaseExporter {
     private DatabaseExporter() {}
 
     public static boolean export(Context context, Uri targetUri) {
+        if (targetUri == null) {
+            return false;
+        }
         AppLogger.i("DatabaseExporter", "Starting database export to: " + targetUri);
         AppDatabase room = AppDatabase.getInstance(context);
 
@@ -58,13 +61,13 @@ public final class DatabaseExporter {
         }
     }
 
-    private static void checkpoint(RoomDatabase room) {
+    private static void checkpoint(RoomDatabase room) throws IOException {
         SupportSQLiteDatabase db = room.getOpenHelper().getWritableDatabase();
 
         try (android.database.Cursor cursor = db.query(new androidx.sqlite.db.SimpleSQLiteQuery("PRAGMA wal_checkpoint(TRUNCATE)"))) {
-            cursor.moveToFirst();
-        } catch (Exception e) {
-            AppLogger.e("DatabaseExporter", "WAL checkpoint failed", e);
+            if (!cursor.moveToFirst() || cursor.getInt(0) != 0) {
+                throw new IOException("WAL checkpoint incomplete or busy");
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package ru.menshovanton.gachapoint.data.repository;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -137,5 +138,25 @@ public class UigfSrgfParserTest {
         assertEquals("99001", parsedZzz.getPulls().get(1).getRecordId());
         assertEquals(RareType.LEGENDARY, parsedZzz.getPulls().get(0).getRarity());
         assertEquals(BannerType.BANGBOO, parsedZzz.getPulls().get(1).getBannerType());
+    }
+
+    @Test
+    public void parse_explicitJsonNullFields_areTreatedAsNullInsteadOfLiteralNull() throws Exception {
+        String json = "{"
+                + "\"info\":{\"uid\":null,\"uigf_version\":\"v3.0\"},"
+                + "\"list\":["
+                + "{\"id\":null,\"uid\":null,\"item_id\":null,\"gacha_type\":\"301\",\"name\":\"Diluc\",\"rank_type\":\"5\",\"time\":\"2026-05-01 12:30:00\"}"
+                + "]"
+                + "}";
+
+        UigfSrgfParser parser = new UigfSrgfParser(null);
+        UigfSrgfParser.ParseResult result = parser.parse(json, GameType.GENSHIN);
+
+        assertNull(result.getUid());
+        assertEquals(1, result.getPulls().size());
+        assertNull(result.getPulls().get(0).getRecordId());
+        assertNull(result.getPulls().get(0).getItemId());
+        assertNull(result.getPulls().get(0).getUid());
+        assertEquals("Diluc", result.getPulls().get(0).getItemName());
     }
 }

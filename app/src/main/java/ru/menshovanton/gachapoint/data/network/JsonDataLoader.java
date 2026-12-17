@@ -12,10 +12,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -33,6 +36,7 @@ public final class JsonDataLoader {
     private static final String PREFS_NAME = "json_data_cache_prefs";
     private static final int TIMEOUT_MS = 8000;
     private static final long BACKGROUND_CHECK_COOLDOWN_MS = 15 * 60 * 1000L;
+    static final int MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 
     public enum SyncStatus {
         SUCCESS,
@@ -129,7 +133,7 @@ public final class JsonDataLoader {
         String cachedJson = readFromDiskCache(context, cacheFileName);
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
-        if (!forceRemote && isCachedJsonPlausible(cachedJson, cacheFileName)) {
+        if (!forceRemote && isValidCachedJson(cachedJson, cacheFileName)) {
             long lastCheck = prefs.getLong("last_check_" + cacheFileName, 0L);
             long now = System.currentTimeMillis();
             if (now - lastCheck > BACKGROUND_CHECK_COOLDOWN_MS) {
@@ -145,7 +149,7 @@ public final class JsonDataLoader {
             }
         }
 
-        if (isCachedJsonPlausible(cachedJson, cacheFileName)) {
+        if (isValidCachedJson(cachedJson, cacheFileName)) {
             if (forceRemote) {
                 notifySyncResult(cacheFileName, isNetworkAvailable(context) ? SyncStatus.ERROR : SyncStatus.OFFLINE);
             }
@@ -180,20 +184,18 @@ public final class JsonDataLoader {
         });
     }
 
-    private static boolean isCachedJsonPlausible(@Nullable String json, @NonNull String cacheFileName) {
+    static boolean isValidCachedJson(@Nullable String json, @NonNull String cacheFileName) {
         if (json == null) return false;
         String trimmed = json.trim();
-        if (trimmed.length() < 4 || !trimmed.startsWith("{") || !trimmed.endsWith("}")) {
+        if (trimmed.isEmpty() || trimmed.equals("{}")) {
             return false;
         }
-        if (cacheFileName.contains("promocode")) {
-            return trimmed.contains("\"codes\"");
-        } else if (cacheFileName.contains("banner") || cacheFileName.contains("catalog")) {
-            return trimmed.contains("\"games\"");
-        } else if (cacheFileName.contains("supporter")) {
-            return trimmed.contains("\"supporters\"");
+        try {
+            new JSONObject(trimmed);
+        } catch (Exception e) {
+            return false;
         }
-        return true;
+        return isValidJson(trimmed, cacheFileName);
     }
 
     public static boolean isValidJson(@Nullable String json, @NonNull String cacheFileName) {
@@ -276,7 +278,7 @@ public final class JsonDataLoader {
             if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
                 AppLogger.d("JsonDataLoader", "HTTP 304 Not Modified for: " + cacheFileName);
                 String cached = readFromDiskCache(context, cacheFileName);
-                if (isCachedJsonPlausible(cached, cacheFileName)) {
+                if (isValidCachedJson(cached, cacheFileName)) {
                     prefs.edit().putLong("last_success_" + cacheFileName, System.currentTimeMillis()).apply();
                     notifySyncResult(cacheFileName, SyncStatus.NOT_MODIFIED);
                     return cached;
@@ -325,6 +327,7 @@ public final class JsonDataLoader {
                     notifySyncResult(cacheFileName, SyncStatus.ERROR);
                 }
             } else {
+                closeQuietly(connection.getErrorStream());
                 AppLogger.d("JsonDataLoader", "Non-OK HTTP code " + responseCode + " for " + cacheFileName);
                 notifySyncResult(cacheFileName, SyncStatus.ERROR);
             }
@@ -453,14 +456,30 @@ public final class JsonDataLoader {
         return total;
     }
 
-    @NonNull
-    private static String readStream(@NonNull InputStream is) throws Exception {
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream(16384);
-        byte[] chunk = new byte[8192];
-        int bytesRead;
-        while ((bytesRead = is.read(chunk)) != -1) {
-            buffer.write(chunk, 0, bytesRead);
+    private static void closeQuietly(@Nullable InputStream is) {
+        if (is != null) {
+            try {
+                is.close();
+            } catch (Exception ignored) {
+            }
         }
-        return buffer.toString(StandardCharsets.UTF_8.name());
+    }
+
+    @NonNull
+    static String readStream(@NonNull InputStream is) throws IOException {
+        try (InputStream stream = is) {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream(16384);
+            byte[] chunk = new byte[8192];
+            int totalBytes = 0;
+            int bytesRead;
+            while ((bytesRead = stream.read(chunk)) != -1) {
+                totalBytes += bytesRead;
+                if (totalBytes > MAX_RESPONSE_BYTES) {
+                    throw new IOException("Response exceeds maximum allowed size");
+                }
+                buffer.write(chunk, 0, bytesRead);
+            }
+            return buffer.toString(StandardCharsets.UTF_8.name());
+        }
     }
 }

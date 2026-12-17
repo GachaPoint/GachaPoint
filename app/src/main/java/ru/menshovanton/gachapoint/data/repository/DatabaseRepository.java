@@ -3,6 +3,8 @@ package ru.menshovanton.gachapoint.data.repository;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabaseCorruptException;
 
+import androidx.annotation.NonNull;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -241,6 +243,16 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> getDb().pullDao().deletePull(id), onComplete);
     }
 
+    static final int DELETE_BATCH_SIZE = 500;
+
+    static List<List<Integer>> chunkIds(@NonNull List<Integer> ids) {
+        List<List<Integer>> chunks = new ArrayList<>();
+        for (int i = 0; i < ids.size(); i += DatabaseRepository.DELETE_BATCH_SIZE) {
+            chunks.add(ids.subList(i, Math.min(i + DatabaseRepository.DELETE_BATCH_SIZE, ids.size())));
+        }
+        return chunks;
+    }
+
     public void deletePullsBatch(List<Integer> ids, Runnable onComplete) {
         if (ids == null || ids.isEmpty()) {
             if (onComplete != null) {
@@ -248,7 +260,11 @@ public class DatabaseRepository {
             }
             return;
         }
-        executeAsyncSafe(() -> getDb().pullDao().deletePullsBatch(ids), onComplete);
+        executeAsyncSafe(() -> getDb().runInTransaction(() -> {
+            for (List<Integer> chunk : chunkIds(ids)) {
+                getDb().pullDao().deletePullsBatch(chunk);
+            }
+        }), onComplete);
     }
 
     public void hasDataForYear(int year, Callback<Boolean> callback) {

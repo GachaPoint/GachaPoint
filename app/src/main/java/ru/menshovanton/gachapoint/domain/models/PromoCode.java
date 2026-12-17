@@ -97,6 +97,26 @@ public class PromoCode {
     }
 
     @NonNull
+    public PromoCode copyWithStatus(boolean isRedeemed, boolean isExpiredByUser) {
+        return new PromoCode(
+                id,
+                gameType,
+                code,
+                rewardsDescription,
+                rewardsDescriptionRu,
+                rewardsDescriptionEn,
+                rewardTypes,
+                status,
+                expiresAt,
+                createdAt,
+                isStream,
+                isActive,
+                isRedeemed,
+                isExpiredByUser
+        );
+    }
+
+    @NonNull
     public String getId() { return id; }
     public int getGameType() { return gameType; }
     @NonNull

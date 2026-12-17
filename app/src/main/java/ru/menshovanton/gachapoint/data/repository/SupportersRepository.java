@@ -69,6 +69,9 @@ public class SupportersRepository {
 
     private void loadSupporters(boolean forceRemote) {
         synchronized (loadLock) {
+            if (!forceRemote && isLoaded) {
+                return;
+            }
             String json = JsonDataLoader.loadJsonData(
                     context,
                     DataSyncConfig.SUPPORTERS_REMOTE_URL,

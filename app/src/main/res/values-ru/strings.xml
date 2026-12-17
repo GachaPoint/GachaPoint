@@ -1017,6 +1017,8 @@
     <string name="export_file_success_toast">Экспортировано круток: %d</string>
     <string name="export_file_error_write">Не удалось сохранить JSON-файл.</string>
     <string name="import_file_error_read">Не удалось прочитать выбранный файл.</string>
+    <string name="import_file_error_too_large">Файл слишком большой (максимум 16 МБ).</string>
+    <string name="import_commit_error">Не удалось сохранить импортированные крутки.</string>
     <string name="import_file_error_invalid_json">Некорректный JSON-файл.</string>
     <string name="import_file_error_unsupported_format">Неподдерживаемый формат файла. Ожидается UIGF или SRGF JSON.</string>
     <string name="import_file_error_empty_list">В файле нет записей о крутках.</string>

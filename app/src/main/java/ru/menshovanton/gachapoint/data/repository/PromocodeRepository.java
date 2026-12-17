@@ -54,7 +54,9 @@ public class PromocodeRepository {
         this.preferences = preferences;
         JsonDataLoader.addDataUpdatedListener(cacheFileName -> {
             if (DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
-                cachedAllCodes = null;
+                synchronized (loadLock) {
+                    cachedAllCodes = null;
+                }
             }
         });
         NetworkExecutor.execute(() -> getAllCodesCached(false));
@@ -140,9 +142,9 @@ public class PromocodeRepository {
                     continue;
                 }
                 PromocodeStatusEntity st = statusMap.get(code.getId());
-                code.setRedeemed(st != null && st.isRedeemed);
-                code.setExpiredByUser(st != null && st.isExpiredByUser);
-                result.add(code);
+                boolean isRedeemed = st != null && st.isRedeemed;
+                boolean isExpiredByUser = st != null && st.isExpiredByUser;
+                result.add(code.copyWithStatus(isRedeemed, isExpiredByUser));
             }
         } catch (Exception e) {
             AppLogger.e("PromocodeRepository", "Error syncing promocode statuses from DB", e);

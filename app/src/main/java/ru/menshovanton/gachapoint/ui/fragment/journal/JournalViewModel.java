@@ -1,7 +1,9 @@
 package ru.menshovanton.gachapoint.ui.fragment.journal;
 
 import android.app.Application;
+import android.database.Cursor;
 import android.net.Uri;
+import android.provider.OpenableColumns;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
@@ -10,18 +12,19 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -96,6 +99,8 @@ public class JournalViewModel extends AndroidViewModel {
             this.fromFile = fromFile;
         }
     }
+
+    private static final int MAX_IMPORT_FILE_BYTES = 16 * 1024 * 1024;
 
     private final DatabaseRepository databaseRepository;
     private final CatalogRepository catalogRepository;
@@ -252,8 +257,9 @@ public class JournalViewModel extends AndroidViewModel {
         } else {
             String query = currentSearchQuery.toLowerCase(Locale.ROOT);
             List<Pull> filtered = new ArrayList<>();
+            Map<String, String> itemTypeCache = new HashMap<>();
             for (Pull pull : allProcessedWishes) {
-                if (matchesPull(pull, query)) {
+                if (matchesPull(pull, query, itemTypeCache)) {
                     filtered.add(pull);
                 }
             }
@@ -277,7 +283,7 @@ public class JournalViewModel extends AndroidViewModel {
         }
     }
 
-    private boolean matchesPull(Pull pull, String query) {
+    private boolean matchesPull(Pull pull, String query, Map<String, String> itemTypeCache) {
         if (!query.isEmpty()) {
             boolean textMatch = false;
             if (pull.getDropType() != null && pull.getDropType().toLowerCase(Locale.ROOT).contains(query)) {
@@ -300,7 +306,7 @@ public class JournalViewModel extends AndroidViewModel {
         }
 
         if (!selectedDropTypes.isEmpty()) {
-            String itemType = getItemTypeForPull(pull);
+            String itemType = getItemTypeForPull(pull, itemTypeCache);
             if (!selectedDropTypes.contains(itemType)) {
                 return false;
             }
@@ -313,33 +319,69 @@ public class JournalViewModel extends AndroidViewModel {
         return true;
     }
 
-    private String getItemTypeForPull(Pull pull) {
-        BannerInfo bannerInfo = getCurrentBannerInfo();
+    interface CatalogItemLookup {
+        @Nullable
+        CatalogItem findItemByName(GameType gameType, String name);
+    }
+
+    private String getItemTypeForPull(Pull pull, Map<String, String> cache) {
+        return resolveItemTypeForPull(pull, currentGameType, getCurrentBannerInfo(), catalogRepository::findItemByName, cache);
+    }
+
+    @NonNull
+    static String resolveItemTypeForPull(
+            @NonNull Pull pull,
+            @NonNull GameType gameType,
+            @Nullable BannerInfo bannerInfo,
+            @NonNull CatalogItemLookup catalogLookup,
+            @NonNull Map<String, String> cache
+    ) {
         if (bannerInfo != null && bannerInfo.getType() == BannerType.BANGBOO) {
             return "BANGBOO";
         }
 
-        CatalogItem item = catalogRepository.findItemByName(currentGameType, pull.getDropType());
-        if (item != null) {
-            if (item.isCompanion()) {
-                return "BANGBOO";
-            }
-            String type = item.getType();
-            if ("CHARACTER".equalsIgnoreCase(type)) {
-                return "CHARACTER";
-            }
-            if ("WEAPON".equalsIgnoreCase(type)) {
-                return "WEAPON";
-            }
-        }
-        RareType rarity = RareType.from(pull.getDropRare(), currentGameType);
+        RareType rarity = RareType.from(pull.getDropRare(), gameType);
         if (rarity == RareType.COMMON) {
             return "WEAPON";
         }
-        if (bannerInfo != null && bannerInfo.getType() == BannerType.WEAPON) {
-            return "WEAPON";
+
+        String dropType = pull.getDropType();
+        String bannerKey = bannerInfo != null ? bannerInfo.getType().name() : "";
+        String cacheKey = gameType.name() + "|" + bannerKey + "|" + (dropType != null ? dropType : "");
+        String cached = cache.get(cacheKey);
+        if (cached != null) {
+            return cached;
         }
-        return "CHARACTER";
+
+        CatalogItem item = catalogLookup.findItemByName(gameType, dropType);
+        String resolved = getResolved(bannerInfo, item);
+        cache.put(cacheKey, resolved);
+        return resolved;
+    }
+
+    @NonNull
+    private static String getResolved(@Nullable BannerInfo bannerInfo, CatalogItem item) {
+        String resolved = null;
+        if (item != null) {
+            if (item.isCompanion()) {
+                resolved = "BANGBOO";
+            } else {
+                String type = item.getType();
+                if ("CHARACTER".equalsIgnoreCase(type)) {
+                    resolved = "CHARACTER";
+                } else if ("WEAPON".equalsIgnoreCase(type)) {
+                    resolved = "WEAPON";
+                }
+            }
+        }
+        if (resolved == null) {
+            if (bannerInfo != null && bannerInfo.getType() == BannerType.WEAPON) {
+                resolved = "WEAPON";
+            } else {
+                resolved = "CHARACTER";
+            }
+        }
+        return resolved;
     }
 
     public void setGameType(GameType gameType) {
@@ -961,18 +1003,25 @@ public class JournalViewModel extends AndroidViewModel {
 
         commitBusyLiveData.setValue(true);
         AppDatabase.getExecutor().execute(() -> {
-            WishMergeEngine.ImportResult result = wishMergeEngine.commit(gameToCommit, pullsToCommit, replaceOverlap);
-            AppDatabase.postToMain(() -> {
-                commitBusyLiveData.setValue(false);
-                if (currentGameType != gameToCommit) {
-                    setGameType(gameToCommit);
-                } else {
-                    refreshData();
-                }
-                String successMsg = getApplication().getString(R.string.import_success_toast, result.getAddedCount());
-                clearImportSession();
-                importCompletedEvent.setValue(successMsg);
-            });
+            try {
+                WishMergeEngine.ImportResult result = wishMergeEngine.commit(gameToCommit, pullsToCommit, replaceOverlap);
+                AppDatabase.postToMain(() -> {
+                    commitBusyLiveData.setValue(false);
+                    if (currentGameType != gameToCommit) {
+                        setGameType(gameToCommit);
+                    } else {
+                        refreshData();
+                    }
+                    String successMsg = getApplication().getString(R.string.import_success_toast, result.getAddedCount());
+                    clearImportSession();
+                    importCompletedEvent.setValue(successMsg);
+                });
+            } catch (Exception e) {
+                AppDatabase.postToMain(() -> {
+                    commitBusyLiveData.setValue(false);
+                    importSheetMessageEvent.setValue(getApplication().getString(R.string.import_commit_error));
+                });
+            }
         });
     }
 
@@ -1016,17 +1065,39 @@ public class JournalViewModel extends AndroidViewModel {
 
     @NonNull
     private String readTextFromUri(@NonNull Uri uri) throws Exception {
+        try (Cursor cursor = getApplication().getContentResolver().query(
+                uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+                    long size = cursor.getLong(sizeIndex);
+                    if (size > MAX_IMPORT_FILE_BYTES) {
+                        throw new UigfSrgfParser.ParseException(
+                                getApplication().getString(R.string.import_file_error_too_large)
+                        );
+                    }
+                }
+            }
+        }
+
         try (InputStream is = getApplication().getContentResolver().openInputStream(uri)) {
             if (is == null) {
                 throw new IllegalStateException("Cannot open input stream");
             }
-            BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line).append('\n');
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream(16384);
+            byte[] chunk = new byte[8192];
+            int totalBytes = 0;
+            int bytesRead;
+            while ((bytesRead = is.read(chunk)) != -1) {
+                totalBytes += bytesRead;
+                if (totalBytes > MAX_IMPORT_FILE_BYTES) {
+                    throw new UigfSrgfParser.ParseException(
+                            getApplication().getString(R.string.import_file_error_too_large)
+                    );
+                }
+                buffer.write(chunk, 0, bytesRead);
             }
-            return sb.toString();
+            return new String(buffer.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 }

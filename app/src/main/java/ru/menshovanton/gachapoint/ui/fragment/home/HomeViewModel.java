@@ -10,6 +10,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
@@ -120,8 +121,11 @@ public class HomeViewModel extends AndroidViewModel {
     }
 
     public static class DailyChecklistItem {
+        @SerializedName("id")
         public final String id;
+        @SerializedName("title")
         public final String title;
+        @SerializedName("checked")
         public boolean checked;
 
         public DailyChecklistItem(String id, String title, boolean checked) {
@@ -611,7 +615,7 @@ public class HomeViewModel extends AndroidViewModel {
         if (current == null) return;
         List<DailyChecklistItem> updated = new ArrayList<>(current.size());
         for (DailyChecklistItem item : current) {
-            boolean nextChecked = item.id.equals(id) != item.checked;
+            boolean nextChecked = Objects.equals(item.id, id) != item.checked;
             updated.add(new DailyChecklistItem(item.id, item.title, nextChecked));
         }
         saveDailyChecklist(updated, LocalDate.now().toString());
@@ -623,7 +627,7 @@ public class HomeViewModel extends AndroidViewModel {
         if (current == null) return;
         List<DailyChecklistItem> updated = new ArrayList<>(current.size());
         for (DailyChecklistItem item : current) {
-            if (!item.id.equals(id)) {
+            if (!Objects.equals(item.id, id)) {
                 updated.add(new DailyChecklistItem(item.id, item.title, item.checked));
             }
         }

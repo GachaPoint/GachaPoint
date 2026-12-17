@@ -1054,6 +1054,8 @@
     <string name="export_file_success_toast">Exported pulls: %d</string>
     <string name="export_file_error_write">Failed to save JSON file.</string>
     <string name="import_file_error_read">Failed to read selected file.</string>
+    <string name="import_file_error_too_large">File is too large (max 16 MB).</string>
+    <string name="import_commit_error">Failed to save imported pulls.</string>
     <string name="import_file_error_invalid_json">Invalid JSON file.</string>
     <string name="import_file_error_unsupported_format">Unsupported file format. Expected UIGF or SRGF JSON.</string>
     <string name="import_file_error_empty_list">The file contains no pull records.</string>

@@ -233,9 +233,7 @@ public final class StatisticsCalculator {
                 );
                 chronologicalFiveStars.add(dropItem);
                 indexedFiveStars.add(new IndexedFiveStar(dropItem, parseEpochSeconds(rawDate), pull.getOrderIndex(), pull.getId()));
-                if (bannerInfo != null) {
-                    fiveStarBanners.add(bannerInfo);
-                }
+                fiveStarBanners.add(bannerInfo);
 
                 recordFrequency(fiveStarFreq, itemName, item);
                 runningPity = 0;

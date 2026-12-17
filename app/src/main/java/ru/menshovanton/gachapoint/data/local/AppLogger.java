@@ -19,6 +19,8 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import ru.menshovanton.gachapoint.BuildConfig;
+
 public final class AppLogger {
 
     private static final String TAG = "AppLogger";
@@ -31,6 +33,7 @@ public final class AppLogger {
             java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
                     .withZone(java.time.ZoneId.systemDefault());
     private static final ExecutorService LOG_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final Object FILE_LOCK = new Object();
 
     private static volatile Context appContext;
     private static volatile File logFile;
@@ -45,16 +48,18 @@ public final class AppLogger {
         LOG_EXECUTOR.execute(AppLogger::ensureInitialized);
     }
 
-    private static synchronized void ensureInitialized() {
-        if (appContext == null) return;
-        if (logFile == null) {
-            File logsDir = new File(appContext.getCacheDir(), LOG_DIR_NAME);
-            if (!logsDir.exists()) {
-                logsDir.mkdirs();
-            }
-            logFile = new File(logsDir, LOG_FILE_NAME);
-            if (!logFile.exists() || logFile.length() == 0) {
-                writeSessionHeader();
+    private static void ensureInitialized() {
+        synchronized (FILE_LOCK) {
+            if (appContext == null) return;
+            if (logFile == null) {
+                File logsDir = new File(appContext.getCacheDir(), LOG_DIR_NAME);
+                if (!logsDir.exists()) {
+                    logsDir.mkdirs();
+                }
+                logFile = new File(logsDir, LOG_FILE_NAME);
+                if (!logFile.exists() || logFile.length() == 0) {
+                    writeSessionHeader();
+                }
             }
         }
     }
@@ -93,41 +98,45 @@ public final class AppLogger {
                 break;
         }
 
-        String logcatMsg = message;
-        if (throwable != null) {
-            logcatMsg += "\n" + Log.getStackTraceString(throwable);
+        if (!"DEBUG".equals(level) || BuildConfig.DEBUG) {
+            String logcatMsg = message;
+            if (throwable != null) {
+                logcatMsg += "\n" + Log.getStackTraceString(throwable);
+            }
+            Log.println(priority, tag != null ? tag : TAG, logcatMsg);
         }
-        Log.println(priority, tag != null ? tag : TAG, logcatMsg);
 
         LOG_EXECUTOR.execute(() -> {
-            try {
-                if (logFile == null && appContext != null) {
-                    ensureInitialized();
+            synchronized (FILE_LOCK) {
+                try {
+                    if (logFile == null && appContext != null) {
+                        ensureInitialized();
+                    }
+                    if (logFile == null) return;
+
+                    checkAndRotateLogFile();
+
+                    String time = DATE_FORMATTER.format(java.time.Instant.now());
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("[").append(time).append("] [").append(level).append("] [")
+                            .append(tag != null ? tag : "App").append("] ")
+                            .append(message).append("\n");
+
+                    if (throwable != null) {
+                        StringWriter sw = new StringWriter();
+                        throwable.printStackTrace(new PrintWriter(sw));
+                        sb.append(sw).append("\n");
+                    }
+
+                    try (FileOutputStream fos = new FileOutputStream(logFile, true);
+                         OutputStreamWriter osw = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
+                         BufferedWriter writer = new BufferedWriter(osw)) {
+                        writer.write(sb.toString());
+                        writer.flush();
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to write diagnostic log entry", e);
                 }
-                if (logFile == null) return;
-
-                checkAndRotateLogFile();
-
-                String time = DATE_FORMATTER.format(java.time.Instant.now());
-                StringBuilder sb = new StringBuilder();
-                sb.append("[").append(time).append("] [").append(level).append("] [")
-                        .append(tag != null ? tag : "App").append("] ")
-                        .append(message).append("\n");
-
-                if (throwable != null) {
-                    StringWriter sw = new StringWriter();
-                    throwable.printStackTrace(new PrintWriter(sw));
-                    sb.append(sw).append("\n");
-                }
-
-                try (FileOutputStream fos = new FileOutputStream(logFile, true);
-                     OutputStreamWriter osw = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
-                     BufferedWriter writer = new BufferedWriter(osw)) {
-                    writer.write(sb.toString());
-                    writer.flush();
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to write diagnostic log entry", e);
             }
         });
     }
@@ -194,13 +203,15 @@ public final class AppLogger {
     }
 
     public static File getLogFile(Context context) {
-        if (context != null && appContext == null) {
-            appContext = context.getApplicationContext();
+        synchronized (FILE_LOCK) {
+            if (context != null && appContext == null) {
+                appContext = context.getApplicationContext();
+            }
+            ensureInitialized();
+            if (logFile != null && (!logFile.exists() || logFile.length() == 0)) {
+                writeSessionHeader();
+            }
+            return logFile;
         }
-        ensureInitialized();
-        if (logFile != null && (!logFile.exists() || logFile.length() == 0)) {
-            writeSessionHeader();
-        }
-        return logFile;
     }
 }

@@ -94,11 +94,11 @@ public class UigfSrgfParser {
             return parseUigfV4(root, preferredGameType);
         }
 
-        if (info != null && !info.optString("uigf_version", "").trim().isEmpty()) {
+        if (info != null && !optNonNullString(info, "uigf_version", "").trim().isEmpty()) {
             return parseUigfLegacy(root, info);
         }
 
-        if (info != null && !info.optString("srgf_version", "").trim().isEmpty()) {
+        if (info != null && !optNonNullString(info, "srgf_version", "").trim().isEmpty()) {
             return parseSrgf(root, info);
         }
 
@@ -106,7 +106,7 @@ public class UigfSrgfParser {
     }
 
     private boolean isUigfV4(@NonNull JSONObject root, @Nullable JSONObject info) {
-        if (info != null && info.optString("version", "").trim().toLowerCase(Locale.ROOT).startsWith("v4")) {
+        if (info != null && optNonNullString(info, "version", "").trim().toLowerCase(Locale.ROOT).startsWith("v4")) {
             return true;
         }
         return root.has("hk4e") || root.has("hkrpg") || root.has("nap");
@@ -114,8 +114,8 @@ public class UigfSrgfParser {
 
     @NonNull
     private ParseResult parseUigfLegacy(@NonNull JSONObject root, @NonNull JSONObject info) throws ParseException {
-        String uid = normalizeUid(info.optString("uid", ""));
-        String version = info.optString("uigf_version", "v3.0").trim();
+        String uid = normalizeUid(optNonNullString(info, "uid", ""));
+        String version = optNonNullString(info, "uigf_version", "v3.0").trim();
         JSONArray list = root.optJSONArray("list");
         if (list == null || list.length() == 0) {
             throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
@@ -129,8 +129,8 @@ public class UigfSrgfParser {
 
     @NonNull
     private ParseResult parseSrgf(@NonNull JSONObject root, @NonNull JSONObject info) throws ParseException {
-        String uid = normalizeUid(info.optString("uid", ""));
-        String version = info.optString("srgf_version", "v1.0").trim();
+        String uid = normalizeUid(optNonNullString(info, "uid", ""));
+        String version = optNonNullString(info, "srgf_version", "v1.0").trim();
         JSONArray list = root.optJSONArray("list");
         if (list == null || list.length() == 0) {
             throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
@@ -169,7 +169,7 @@ public class UigfSrgfParser {
                 if (list == null || list.length() == 0) {
                     continue;
                 }
-                String uid = normalizeUid(accountObj.optString("uid", ""));
+                String uid = normalizeUid(optNonNullString(accountObj, "uid", ""));
                 List<WishMergeEngine.ImportedPull> pulls = parsePullArray(gameType, uid, list, true);
                 if (!pulls.isEmpty()) {
                     return new ParseResult(gameType, uid, pulls, "UIGF v4.0");
@@ -191,22 +191,22 @@ public class UigfSrgfParser {
             if (item == null) {
                 continue;
             }
-            String recordId = normalizeEmpty(item.optString("id", ""));
-            String uid = normalizeUid(item.optString("uid", ""));
+            String recordId = normalizeEmpty(optNonNullString(item, "id", ""));
+            String uid = normalizeUid(optNonNullString(item, "uid", ""));
             if (uid == null) {
                 uid = defaultUid;
             }
-            String itemId = normalizeEmpty(item.optString("item_id", ""));
-            String itemName = item.optString("name", "");
-            String rankType = item.optString("rank_type", "");
-            String timeStr = item.optString("time", "");
+            String itemId = normalizeEmpty(optNonNullString(item, "item_id", ""));
+            String itemName = optNonNullString(item, "name", "");
+            String rankType = optNonNullString(item, "rank_type", "");
+            String timeStr = optNonNullString(item, "time", "");
 
             String gachaCode = null;
             if (preferUigfGachaType) {
-                gachaCode = normalizeEmpty(item.optString("uigf_gacha_type", ""));
+                gachaCode = normalizeEmpty(optNonNullString(item, "uigf_gacha_type", ""));
             }
             if (gachaCode == null) {
-                gachaCode = normalizeEmpty(item.optString("gacha_type", ""));
+                gachaCode = normalizeEmpty(optNonNullString(item, "gacha_type", ""));
             }
 
             BannerType bannerType = mapBannerType(gameType, gachaCode);
@@ -313,6 +313,14 @@ public class UigfSrgfParser {
         } catch (Exception ignored) {
         }
         return System.currentTimeMillis();
+    }
+
+    @NonNull
+    private static String optNonNullString(@NonNull JSONObject obj, @NonNull String key, @NonNull String fallback) {
+        if (obj.isNull(key)) {
+            return fallback;
+        }
+        return obj.optString(key, fallback);
     }
 
     @Nullable
