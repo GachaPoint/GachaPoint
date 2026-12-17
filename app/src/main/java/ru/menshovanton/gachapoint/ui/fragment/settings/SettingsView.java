@@ -11,14 +11,12 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.NumberPicker;
 import android.widget.RadioButton;
 import android.widget.TextView;
 
@@ -52,6 +50,7 @@ import java.util.Locale;
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.ui.common.ConfirmBottomSheetDialog;
+import ru.menshovanton.gachapoint.ui.common.TimePickerBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.fragment.home.HomeWidgetsSheetDialog;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
@@ -736,122 +735,16 @@ public class SettingsView extends Fragment {
         timeChip.setText(String.format("%02d:%02d", h, m));
     }
 
-    @SuppressLint({"SetTextI18n", "DefaultLocale"})
     public void showTimePicker() {
         if (!isAdded() || getContext() == null || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
             return;
         }
-
-        BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(requireContext(), R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-        @SuppressLint("InflateParams") View sheetView = getLayoutInflater().inflate(R.layout.dialog_time_picker_sheet, null);
-        bottomSheetDialog.setContentView(sheetView);
-
-        NumberPicker npHours = sheetView.findViewById(R.id.np_hours);
-        NumberPicker npMinutes = sheetView.findViewById(R.id.np_minutes);
-        Button btnSave = sheetView.findViewById(R.id.btn_save_time);
-
-        npHours.setMinValue(0);
-        npHours.setMaxValue(23);
-        npHours.setFormatter(val -> String.format("%02d", val));
-
-        npMinutes.setMinValue(0);
-        npMinutes.setMaxValue(59);
-        npMinutes.setFormatter(val -> String.format("%02d", val));
-
         Integer currentHour = viewModel.getAlarmHour().getValue();
         Integer currentMinute = viewModel.getAlarmMinute().getValue();
         int initHour = currentHour != null ? currentHour : 12;
         int initMinute = currentMinute != null ? currentMinute : 0;
-        npHours.setValue(initHour);
-        npMinutes.setValue(initMinute);
-
-        setupNumberPicker(npHours);
-        setupNumberPicker(npMinutes);
-
-        MaterialCardView mcvPreset09 = sheetView.findViewById(R.id.mcv_preset_09);
-        MaterialCardView mcvPreset13 = sheetView.findViewById(R.id.mcv_preset_13);
-        MaterialCardView mcvPreset18 = sheetView.findViewById(R.id.mcv_preset_18);
-        MaterialCardView mcvPreset21 = sheetView.findViewById(R.id.mcv_preset_21);
-
-        TextView tvTime09 = sheetView.findViewById(R.id.tv_preset_time_09);
-        TextView tvTime13 = sheetView.findViewById(R.id.tv_preset_time_13);
-        TextView tvTime18 = sheetView.findViewById(R.id.tv_preset_time_18);
-        TextView tvTime21 = sheetView.findViewById(R.id.tv_preset_time_21);
-
-        TextView tvPeriod09 = sheetView.findViewById(R.id.tv_preset_period_09);
-        TextView tvPeriod13 = sheetView.findViewById(R.id.tv_preset_period_13);
-        TextView tvPeriod18 = sheetView.findViewById(R.id.tv_preset_period_18);
-        TextView tvPeriod21 = sheetView.findViewById(R.id.tv_preset_period_21);
-
-        Runnable syncPresets = () -> {
-            int h = npHours.getValue();
-            int m = npMinutes.getValue();
-            applyTimePresetStyle(mcvPreset09, tvTime09, tvPeriod09, h == 9 && m == 0);
-            applyTimePresetStyle(mcvPreset13, tvTime13, tvPeriod13, h == 13 && m == 0);
-            applyTimePresetStyle(mcvPreset18, tvTime18, tvPeriod18, h == 18 && m == 0);
-            applyTimePresetStyle(mcvPreset21, tvTime21, tvPeriod21, h == 21 && m == 0);
-        };
-        syncPresets.run();
-
-        int[] presetHours = {9, 13, 18, 21};
-        MaterialCardView[] presetCards = {mcvPreset09, mcvPreset13, mcvPreset18, mcvPreset21};
-        for (int i = 0; i < presetCards.length; i++) {
-            MaterialCardView card = presetCards[i];
-            if (card == null) continue;
-            final int targetHour = presetHours[i];
-            card.setOnClickListener(v -> {
-                npHours.setValue(targetHour);
-                npMinutes.setValue(0);
-                syncPresets.run();
-            });
-        }
-
-        npHours.setOnValueChangedListener((picker, oldVal, newVal) -> syncPresets.run());
-        npMinutes.setOnValueChangedListener((picker, oldVal, newVal) -> syncPresets.run());
-
-        btnSave.setOnClickListener(v -> {
-            viewModel.onAlarmTimeChanged(npHours.getValue(), npMinutes.getValue());
-            bottomSheetDialog.dismiss();
-        });
-
-        bottomSheetDialog.show();
-    }
-
-    private void applyTimePresetStyle(@Nullable MaterialCardView card,
-                                      @Nullable TextView tvTime,
-                                      @Nullable TextView tvPeriod,
-                                      boolean isSelected) {
-        if (card == null || tvTime == null || tvPeriod == null || getContext() == null) return;
-        Context context = requireContext();
-        if (isSelected) {
-            card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.accent));
-            card.setStrokeWidth(0);
-            tvTime.setTextColor(ContextCompat.getColor(context, R.color.white));
-            tvPeriod.setTextColor(ContextCompat.getColor(context, R.color.white));
-        } else {
-            card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_bg));
-            card.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
-            card.setStrokeWidth(1);
-            tvTime.setTextColor(ContextCompat.getColor(context, R.color.text));
-            tvPeriod.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-        }
-    }
-
-    private void setupNumberPicker(NumberPicker np) {
-        if (getContext() == null) return;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            np.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 24, getResources().getDisplayMetrics()));
-            np.setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
-            np.setSelectionDividerHeight(0);
-        } else {
-            for (int i = 0; i < np.getChildCount(); i++) {
-                View child = np.getChildAt(i);
-                if (child instanceof EditText) {
-                    ((EditText) child).setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-                    ((EditText) child).setTextColor(ContextCompat.getColor(requireContext(), R.color.text));
-                }
-            }
-        }
+        TimePickerBottomSheetDialog.show(requireContext(), initHour, initMinute,
+                (hour, minute) -> viewModel.onAlarmTimeChanged(hour, minute));
     }
 
     private void updatePityGoalDisplay() {

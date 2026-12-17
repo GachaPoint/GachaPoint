@@ -9,15 +9,11 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -36,7 +32,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -56,6 +51,8 @@ import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.ui.animation.NumberCountAnimator;
 import ru.menshovanton.gachapoint.ui.common.HapticHelper;
+import ru.menshovanton.gachapoint.ui.common.PickerSheetHelper;
+import ru.menshovanton.gachapoint.ui.common.TimePickerBottomSheetDialog;
 import ru.menshovanton.gachapoint.ui.common.UiMessageHelper;
 import ru.menshovanton.gachapoint.ui.main.MainActivityView;
 import ru.menshovanton.gachapoint.worker.NotificationScheduler;
@@ -724,77 +721,20 @@ public class OnboardingActivity extends AppCompatActivity {
             NumberCountAnimator.animate(tvSelectedHour, alarmHour, val -> String.format(Locale.US, "%02d", val));
             NumberCountAnimator.animate(tvSelectedMinute, alarmMinute, val -> String.format(Locale.US, "%02d", val));
 
-            applyPresetStyle(mcvPreset09, tvTime09, tvPeriod09, alarmHour == 9 && alarmMinute == 0);
-            applyPresetStyle(mcvPreset13, tvTime13, tvPeriod13, alarmHour == 13 && alarmMinute == 0);
-            applyPresetStyle(mcvPreset18, tvTime18, tvPeriod18, alarmHour == 18 && alarmMinute == 0);
-            applyPresetStyle(mcvPreset21, tvTime21, tvPeriod21, alarmHour == 21 && alarmMinute == 0);
-        }
-
-        private void applyPresetStyle(MaterialCardView card, TextView tvTime, TextView tvPeriod, boolean isSelected) {
             Context context = itemView.getContext();
-            if (isSelected) {
-                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.accent));
-                card.setStrokeWidth(0);
-                tvTime.setTextColor(ContextCompat.getColor(context, R.color.white));
-                tvPeriod.setTextColor(ContextCompat.getColor(context, R.color.white));
-            } else {
-                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.pull_row_bg));
-                card.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
-                card.setStrokeWidth(1);
-                tvTime.setTextColor(ContextCompat.getColor(context, R.color.text));
-                tvPeriod.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-            }
+            PickerSheetHelper.applyPresetChipStyle(context, mcvPreset09, tvTime09, tvPeriod09, alarmHour == 9 && alarmMinute == 0);
+            PickerSheetHelper.applyPresetChipStyle(context, mcvPreset13, tvTime13, tvPeriod13, alarmHour == 13 && alarmMinute == 0);
+            PickerSheetHelper.applyPresetChipStyle(context, mcvPreset18, tvTime18, tvPeriod18, alarmHour == 18 && alarmMinute == 0);
+            PickerSheetHelper.applyPresetChipStyle(context, mcvPreset21, tvTime21, tvPeriod21, alarmHour == 21 && alarmMinute == 0);
         }
 
-        @SuppressLint({"InflateParams", "DefaultLocale"})
         private void showCustomTimePicker() {
-            Context context = itemView.getContext();
-            BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-            View sheetView = LayoutInflater.from(context).inflate(R.layout.dialog_time_picker_sheet, null);
-            dialog.setContentView(sheetView);
-
-            NumberPicker npHours = sheetView.findViewById(R.id.np_hours);
-            NumberPicker npMinutes = sheetView.findViewById(R.id.np_minutes);
-            Button btnSave = sheetView.findViewById(R.id.btn_save_time);
-
-            npHours.setMinValue(0);
-            npHours.setMaxValue(23);
-            npHours.setFormatter(val -> String.format("%02d", val));
-
-            npMinutes.setMinValue(0);
-            npMinutes.setMaxValue(59);
-            npMinutes.setFormatter(val -> String.format("%02d", val));
-
-            npHours.setValue(alarmHour);
-            npMinutes.setValue(alarmMinute);
-
-            setupNumberPicker(npHours, context);
-            setupNumberPicker(npMinutes, context);
-
-            btnSave.setOnClickListener(v -> {
-                alarmHour = npHours.getValue();
-                alarmMinute = npMinutes.getValue();
-                updateTimeDisplay();
-                dialog.dismiss();
-            });
-
-            dialog.show();
-        }
-
-        private void setupNumberPicker(NumberPicker np, Context context) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                np.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 24, context.getResources().getDisplayMetrics()));
-                np.setTextColor(ContextCompat.getColor(context, R.color.text));
-                np.setSelectionDividerHeight(0);
-            } else {
-                for (int i = 0; i < np.getChildCount(); i++) {
-                    View child = np.getChildAt(i);
-                    if (child instanceof EditText) {
-                        ((EditText) child).setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-                        ((EditText) child).setTextColor(ContextCompat.getColor(context, R.color.text));
-                    }
-                }
-            }
+            TimePickerBottomSheetDialog.show(itemView.getContext(), alarmHour, alarmMinute,
+                    (hour, minute) -> {
+                        alarmHour = hour;
+                        alarmMinute = minute;
+                        updateTimeDisplay();
+                    });
         }
     }
 }

@@ -32,6 +32,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="14dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="@string/home_customize_widgets_desc"
         android:textColor="@color/text_secondary"
         android:textSize="13sp" />

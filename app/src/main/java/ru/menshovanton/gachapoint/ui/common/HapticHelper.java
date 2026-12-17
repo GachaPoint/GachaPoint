@@ -34,6 +34,17 @@ public final class HapticHelper {
         } catch (Exception ignored) {}
     }
 
+    public static void performWheelTick(@NonNull Context context, @Nullable View view) {
+        Preferences prefs = new Preferences(context);
+        if (!prefs.getBooleanPreference(Preferences.VIBRATION_MODE, true) || view == null) {
+            return;
+        }
+        int constant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                ? HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
+                : HapticFeedbackConstants.CLOCK_TICK;
+        view.performHapticFeedback(constant);
+    }
+
     public static void vibrate(@NonNull Context context, long durationMs) {
         Preferences prefs = new Preferences(context);
         if (!prefs.getBooleanPreference(Preferences.VIBRATION_MODE, true)) {

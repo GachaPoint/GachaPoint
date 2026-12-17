@@ -42,17 +42,17 @@
     <string name="widget_current_banners">Current Banners</string>
     <string name="widget_promo_codes">Promo Codes</string>
     <string name="widget_daily_checklist">My Tasks</string>
-    <string name="widget_quick_actions_desc">One-tap dailies and subscription check-in</string>
-    <string name="widget_savings_desc">Goal progress and days forecast</string>
-    <string name="widget_statistics_desc">Monthly gems and pulls (shown with active subscription)</string>
-    <string name="widget_pity_desc">5★ counter, guarantee status, and quick pull entry</string>
-    <string name="widget_multi_checkin_desc">Check in across all games from one list</string>
-    <string name="widget_current_banners_desc">Active 5★ banners and phase countdown</string>
-    <string name="widget_promo_codes_desc">Available promo codes and total gem rewards</string>
-    <string name="widget_daily_checklist_desc">Custom daily tasks with automatic daily reset</string>
+    <string name="widget_quick_actions_desc">Dailies &amp; sub check-in</string>
+    <string name="widget_savings_desc">Goal &amp; days forecast</string>
+    <string name="widget_statistics_desc">Monthly gems and pulls</string>
+    <string name="widget_pity_desc">Pull counter &amp; guarantee</string>
+    <string name="widget_multi_checkin_desc">All-games check-in</string>
+    <string name="widget_current_banners_desc">Active banners &amp; timer</string>
+    <string name="widget_promo_codes_desc">Codes and gem rewards</string>
+    <string name="widget_daily_checklist_desc">Daily tasks checklist</string>
     <string name="home_customize_widgets">Home Widgets</string>
-    <string name="home_customize_widgets_desc">Toggle widgets and drag to reorder</string>
-    <string name="home_reset_default">Reset to default</string>
+    <string name="home_customize_widgets_desc">Toggle and drag widgets to reorder</string>
+    <string name="home_reset_default">Reset</string>
     <string name="home_done">Done</string>
     <string name="home_action_daily">Dailies</string>
     <string name="home_action_daily_done">Completed</string>
@@ -212,7 +212,7 @@
     <!-- Pulls Journal Screen -->
     <string name="add_pull">Add record</string>
     <string name="scroll_to_top">Scroll to top</string>
-    <string name="edit_pull">Edit record</string>
+    <string name="edit_pull">Edit pull</string>
     <string name="hint_input_content">Character/Weapon</string>
     <string name="default_pull_content">Unknown</string>
     <string name="empty_journal_title">Wish history is empty</string>

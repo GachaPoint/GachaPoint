@@ -224,6 +224,12 @@ public class BannersView extends Fragment {
 
     private void updateEmptyState() {
         if (emptySearchState == null || rvContent == null) return;
+        boolean isLoading = viewModel != null && Boolean.TRUE.equals(viewModel.getIsLoading().getValue());
+        if (isLoading) {
+            emptySearchState.setVisibility(View.GONE);
+            rvContent.setVisibility(View.VISIBLE);
+            return;
+        }
         boolean hasQuery = viewModel != null && !viewModel.getSearchQuery().isEmpty();
         boolean isFilterActive = false;
         boolean isEmpty = false;
@@ -540,6 +546,7 @@ public class BannersView extends Fragment {
             if (srlBanners != null) {
                 srlBanners.setRefreshing(Boolean.TRUE.equals(loading));
             }
+            updateEmptyState();
         });
 
         viewModel.getIsOfflineNotice().observe(getViewLifecycleOwner(), offline -> {

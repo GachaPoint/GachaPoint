@@ -43,9 +43,11 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -138,6 +140,9 @@ public class TrackerView extends Fragment {
 
     private SoundPool soundPool;
     private int successSound;
+    private BottomSheetDialog activeCalendarSheet;
+    private FrameLayout activeCalendarSheetContainer;
+    private boolean isCalendarMoreMenuInStack = false;
 
     public TrackerView() {}
 
@@ -375,10 +380,12 @@ public class TrackerView extends Fragment {
 
     private void hideStaleGameContent() {
         if (calendarGrid != null) {
-            calendarGrid.setVisibility(View.INVISIBLE);
+            calendarGrid.animate().cancel();
+            calendarGrid.setAlpha(0f);
         }
         if (mcvStatsCard != null) {
-            mcvStatsCard.setVisibility(View.INVISIBLE);
+            mcvStatsCard.animate().cancel();
+            mcvStatsCard.setAlpha(0f);
         }
         if (tvModeSubSubtitle != null) {
             tvModeSubSubtitle.setText("");
@@ -410,6 +417,15 @@ public class TrackerView extends Fragment {
             calendarGrid.removeCallbacks(null);
             calendarGrid = null;
         }
+        if (mcvStatsCard != null) {
+            mcvStatsCard.animate().cancel();
+        }
+        if (activeCalendarSheet != null) {
+            activeCalendarSheet.dismiss();
+            activeCalendarSheet = null;
+        }
+        activeCalendarSheetContainer = null;
+        isCalendarMoreMenuInStack = false;
         mainActivityView = null;
         subsCounterView = null;
         rvGameTypes = null;
@@ -474,6 +490,7 @@ public class TrackerView extends Fragment {
         viewModel.getRenderStateLiveData().observe(getViewLifecycleOwner(), state -> {
             if (state == null || !isAdded()) return;
             if (viewModel != null && state.gameType != viewModel.getCurrentGameType()) return;
+            boolean isGameSwitch = lastRenderedGame != null && lastRenderedGame != state.gameType;
             lastRenderedGame = state.gameType;
             if (calendarGrid != null && calendarGrid.getVisibility() != View.VISIBLE) {
                 calendarGrid.setVisibility(View.VISIBLE);
@@ -485,6 +502,22 @@ public class TrackerView extends Fragment {
             updateDailiesProgressUi(state.dailiesProgress);
             updateStatisticsUi(state.statistic);
             renderCalendarGrid(state.cells);
+            if (isGameSwitch || (mcvStatsCard != null && mcvStatsCard.getAlpha() < 0.99f)) {
+                if (calendarGrid != null && !isAnimatingMonth) {
+                    calendarGrid.animate()
+                            .alpha(1f)
+                            .setDuration(280)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                }
+                if (mcvStatsCard != null) {
+                    mcvStatsCard.animate()
+                            .alpha(1f)
+                            .setDuration(280)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                }
+            }
         });
         viewModel.getOpenDayDetailsEvent().observe(getViewLifecycleOwner(), this::showDayDetailsSheet);
 
@@ -1158,17 +1191,126 @@ public class TrackerView extends Fragment {
         dialog.show();
     }
 
-    private void showMoreMenu(View view) {
-        if (getActivity() instanceof MainActivityView) {
-            ((MainActivityView) getActivity()).showCalendarMenu(new MainActivityView.OnCalendarMenuClickListener() {
-                @Override public void onAdd() { viewModel.onAddClick(); }
-                @Override public void onRestore() { viewModel.onRestoreClick(); }
-                @Override public void onDel() { viewModel.onDelClick(); }
-                @Override public void onRecovery() { viewModel.recoveryMissDay(); }
-                @Override public void onCancel() { viewModel.onCancelCheck(); }
-                @Override public void onMultiSelect() { viewModel.enterSelectionMode(null); }
+    private boolean ensureCalendarSheet(@NonNull Context context) {
+        if (activeCalendarSheet != null && activeCalendarSheet.isShowing() && activeCalendarSheetContainer != null) {
+            return true;
+        }
+        BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        FrameLayout container = new FrameLayout(context);
+        container.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+        dialog.setContentView(container);
+        dialog.setOnShowListener(d -> {
+            BottomSheetDialog bsd = (BottomSheetDialog) d;
+            FrameLayout bottomSheet = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+            }
+        });
+        dialog.setOnDismissListener(d -> {
+            if (activeCalendarSheet == dialog) {
+                activeCalendarSheet = null;
+                activeCalendarSheetContainer = null;
+                isCalendarMoreMenuInStack = false;
+            }
+        });
+        activeCalendarSheet = dialog;
+        activeCalendarSheetContainer = container;
+        return false;
+    }
+
+    private void setCalendarSheetContent(@NonNull View nextView, boolean animateTransition) {
+        if (activeCalendarSheet == null || activeCalendarSheetContainer == null) return;
+        if (animateTransition) {
+            FrameLayout bottomSheet = activeCalendarSheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            ViewGroup target = bottomSheet != null ? bottomSheet : activeCalendarSheetContainer;
+            TransitionSet transition = new TransitionSet()
+                    .addTransition(new ChangeBounds())
+                    .addTransition(new Fade(Fade.IN | Fade.OUT))
+                    .setDuration(240)
+                    .setInterpolator(new AccelerateDecelerateInterpolator());
+            TransitionManager.beginDelayedTransition(target, transition);
+        }
+        activeCalendarSheetContainer.removeAllViews();
+        activeCalendarSheetContainer.addView(nextView);
+        if (!activeCalendarSheet.isShowing()) {
+            activeCalendarSheet.show();
+        }
+    }
+
+    private void showMoreMenu(@Nullable View view) {
+        if (!isAdded()) return;
+        Context context = requireContext();
+        boolean isTransition = ensureCalendarSheet(context);
+        isCalendarMoreMenuInStack = true;
+        View sheetView = LayoutInflater.from(context).inflate(R.layout.calendar_more_sheet, activeCalendarSheetContainer, false);
+
+        View btnClose = sheetView.findViewById(R.id.btn_close_calendar_more);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> {
+                if (activeCalendarSheet != null) activeCalendarSheet.dismiss();
             });
         }
+
+        View llMultiSelect = sheetView.findViewById(R.id.ll_multi_select);
+        if (llMultiSelect != null) {
+            llMultiSelect.setOnClickListener(v -> {
+                if (activeCalendarSheet != null) activeCalendarSheet.dismiss();
+                viewModel.enterSelectionMode(null);
+            });
+        }
+
+        View llAdd = sheetView.findViewById(R.id.ll_add);
+        if (llAdd != null) {
+            llAdd.setOnClickListener(v -> {
+                int subsCount = viewModel.getSubsCountLiveData().getValue() != null ? viewModel.getSubsCountLiveData().getValue() : 0;
+                if (subsCount >= viewModel.getCurrentGameType().getMaxSubs() && activeCalendarSheet != null) {
+                    activeCalendarSheet.dismiss();
+                }
+                viewModel.onAddClick();
+            });
+        }
+
+        View llRestore = sheetView.findViewById(R.id.ll_restore_sub);
+        if (llRestore != null) {
+            llRestore.setOnClickListener(v -> {
+                int subsCount = viewModel.getSubsCountLiveData().getValue() != null ? viewModel.getSubsCountLiveData().getValue() : 0;
+                if (subsCount > 0 && activeCalendarSheet != null) {
+                    activeCalendarSheet.dismiss();
+                }
+                viewModel.onRestoreClick();
+            });
+        }
+
+        View llDelete = sheetView.findViewById(R.id.ll_delete);
+        if (llDelete != null) {
+            llDelete.setOnClickListener(v -> {
+                if (activeCalendarSheet != null) activeCalendarSheet.dismiss();
+                viewModel.onDelClick();
+            });
+        }
+
+        View llRecovery = sheetView.findViewById(R.id.ll_mark_up_missed_day);
+        if (llRecovery != null) {
+            llRecovery.setOnClickListener(v -> {
+                if (activeCalendarSheet != null) activeCalendarSheet.dismiss();
+                viewModel.recoveryMissDay();
+            });
+        }
+
+        View llCancel = sheetView.findViewById(R.id.ll_cancel_mark);
+        if (llCancel != null) {
+            llCancel.setOnClickListener(v -> {
+                if (activeCalendarSheet != null) activeCalendarSheet.dismiss();
+                viewModel.onCancelCheck();
+            });
+        }
+
+        setCalendarSheetContent(sheetView, isTransition);
     }
 
     public void showAddingSubDialog(Context context) {
@@ -1194,20 +1336,21 @@ public class TrackerView extends Fragment {
         int maxSubs = currentGame.getMaxSubs();
         int maxAllowed = Math.max(1, maxSubs - currentSubs);
 
-        BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-        dialog.setContentView(R.layout.dialog_add_subscription);
+        boolean isTransition = ensureCalendarSheet(context);
+        BottomSheetDialog dialog = activeCalendarSheet;
+        View sheetView = LayoutInflater.from(context).inflate(R.layout.dialog_add_subscription, activeCalendarSheetContainer, false);
 
-        ImageView ivCurrency = dialog.findViewById(R.id.iv_dialog_currency);
-        TextView tvTitle = dialog.findViewById(R.id.tv_dialog_title);
-        TextView tvGame = dialog.findViewById(R.id.tv_dialog_game);
-        TextView tvChainStatus = dialog.findViewById(R.id.tv_dialog_chain_status);
-        TextView tvDuration = dialog.findViewById(R.id.tv_preview_duration);
-        TextView tvReward = dialog.findViewById(R.id.tv_preview_reward);
-        TextView tvStartDate = dialog.findViewById(R.id.tv_preview_start_date);
-        View btnOpenRestore = dialog.findViewById(R.id.btn_open_restore_sub);
-        MaterialButton btnCancel = dialog.findViewById(R.id.btn_cancel_add_sub);
-        MaterialButton btnConfirm = dialog.findViewById(R.id.btn_confirm_add_sub);
-        ImageButton btnCloseAddSub = dialog.findViewById(R.id.btn_close_add_sub);
+        ImageView ivCurrency = sheetView.findViewById(R.id.iv_dialog_currency);
+        TextView tvTitle = sheetView.findViewById(R.id.tv_dialog_title);
+        TextView tvGame = sheetView.findViewById(R.id.tv_dialog_game);
+        TextView tvChainStatus = sheetView.findViewById(R.id.tv_dialog_chain_status);
+        TextView tvDuration = sheetView.findViewById(R.id.tv_preview_duration);
+        TextView tvReward = sheetView.findViewById(R.id.tv_preview_reward);
+        TextView tvStartDate = sheetView.findViewById(R.id.tv_preview_start_date);
+        View btnOpenRestore = sheetView.findViewById(R.id.btn_open_restore_sub);
+        MaterialButton btnCancel = sheetView.findViewById(R.id.btn_cancel_add_sub);
+        MaterialButton btnConfirm = sheetView.findViewById(R.id.btn_confirm_add_sub);
+        ImageButton btnCloseAddSub = sheetView.findViewById(R.id.btn_close_add_sub);
 
         if (btnCloseAddSub != null) {
             btnCloseAddSub.setOnClickListener(v -> dialog.dismiss());
@@ -1215,10 +1358,7 @@ public class TrackerView extends Fragment {
 
         if (btnOpenRestore != null) {
             btnOpenRestore.setVisibility(currentSubs == 0 ? View.VISIBLE : View.GONE);
-            btnOpenRestore.setOnClickListener(v -> {
-                dialog.dismiss();
-                viewModel.onRestoreClick();
-            });
+            btnOpenRestore.setOnClickListener(v -> viewModel.onRestoreClick());
         }
 
         if (ivCurrency != null) ivCurrency.setImageResource(currentGame.getCurrencyIconResId());
@@ -1234,12 +1374,12 @@ public class TrackerView extends Fragment {
         }
 
         Chip[] chips = new Chip[6];
-        chips[0] = dialog.findViewById(R.id.chip_1);
-        chips[1] = dialog.findViewById(R.id.chip_2);
-        chips[2] = dialog.findViewById(R.id.chip_3);
-        chips[3] = dialog.findViewById(R.id.chip_4);
-        chips[4] = dialog.findViewById(R.id.chip_5);
-        chips[5] = dialog.findViewById(R.id.chip_6);
+        chips[0] = sheetView.findViewById(R.id.chip_1);
+        chips[1] = sheetView.findViewById(R.id.chip_2);
+        chips[2] = sheetView.findViewById(R.id.chip_3);
+        chips[3] = sheetView.findViewById(R.id.chip_4);
+        chips[4] = sheetView.findViewById(R.id.chip_5);
+        chips[5] = sheetView.findViewById(R.id.chip_6);
 
         int[][] chipStates = new int[][]{
                 new int[]{android.R.attr.state_checked},
@@ -1274,21 +1414,37 @@ public class TrackerView extends Fragment {
         }
 
         final int[] selectedCount = {1};
+        final boolean[] animateNumbers = {false};
 
         Runnable updatePreview = () -> {
             int count = selectedCount[0];
             int subDays = currentGame.getSubscriptionDurationDays();
             int addedDays = count * subDays;
-            int totalChainDays = (currentSubs + count) * subDays;
             int totalGems = count * currentGame.getSubscriptionTotalCurrency();
-            int totalPulls = totalGems / currentGame.getPullCost();
+            int pullCost = currentGame.getPullCost();
 
             if (tvDuration != null) {
-                tvDuration.setText(getString(R.string.dialog_add_sub_preview_duration, addedDays, totalChainDays));
+                NumberCountAnimator.Formatter durationFormatter = val -> {
+                    int totalChainDays = currentSubs * subDays + val;
+                    return getString(R.string.dialog_add_sub_preview_duration, val, totalChainDays);
+                };
+                if (animateNumbers[0]) {
+                    NumberCountAnimator.animate(tvDuration, addedDays, durationFormatter);
+                } else {
+                    NumberCountAnimator.setImmediate(tvDuration, addedDays, durationFormatter);
+                }
             }
             if (tvReward != null) {
-                String formattedGems = String.format(Locale.getDefault(), "%,d", totalGems).replace(',', ' ');
-                tvReward.setText(getString(R.string.dialog_add_sub_preview_reward, formattedGems, totalPulls));
+                NumberCountAnimator.Formatter rewardFormatter = val -> {
+                    String formattedGems = String.format(Locale.getDefault(), "%,d", val).replace(',', ' ');
+                    int pulls = val / pullCost;
+                    return getString(R.string.dialog_add_sub_preview_reward, formattedGems, pulls);
+                };
+                if (animateNumbers[0]) {
+                    NumberCountAnimator.animate(tvReward, totalGems, rewardFormatter);
+                } else {
+                    NumberCountAnimator.setImmediate(tvReward, totalGems, rewardFormatter);
+                }
             }
             if (tvStartDate != null) {
                 Locale locale = LocaleList.getDefault().get(0);
@@ -1313,9 +1469,16 @@ public class TrackerView extends Fragment {
         }
 
         updatePreview.run();
+        animateNumbers[0] = true;
 
         if (btnCancel != null) {
-            btnCancel.setOnClickListener(v -> dialog.dismiss());
+            btnCancel.setOnClickListener(v -> {
+                if (isCalendarMoreMenuInStack) {
+                    showMoreMenu(null);
+                } else {
+                    dialog.dismiss();
+                }
+            });
         }
 
         if (btnConfirm != null) {
@@ -1351,7 +1514,7 @@ public class TrackerView extends Fragment {
             });
         }
 
-        dialog.show();
+        setCalendarSheetContent(sheetView, isTransition);
     }
 
     public void showRestoreSubscriptionDialog() {
@@ -1360,36 +1523,42 @@ public class TrackerView extends Fragment {
         GameType currentGame = viewModel.getCurrentGameType();
         int maxTotalDays = currentGame.getMaxSubs() * currentGame.getSubscriptionDurationDays();
 
-        BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
-        dialog.setContentView(R.layout.dialog_restore_subscription);
+        boolean isTransition = ensureCalendarSheet(context);
+        BottomSheetDialog dialog = activeCalendarSheet;
+        View sheetView = LayoutInflater.from(context).inflate(R.layout.dialog_restore_subscription, activeCalendarSheetContainer, false);
 
-        ViewGroup llRestoreRoot = dialog.findViewById(R.id.ll_restore_root);
-        View btnClose = dialog.findViewById(R.id.btn_close_restore_sub);
+        ViewGroup llRestoreRoot = sheetView.findViewById(R.id.ll_restore_root);
+        View btnClose = sheetView.findViewById(R.id.btn_close_restore_sub);
         if (btnClose != null) {
             btnClose.setOnClickListener(v -> dialog.dismiss());
         }
-        ImageView ivCurrency = dialog.findViewById(R.id.iv_restore_currency);
-        TextView tvGame = dialog.findViewById(R.id.tv_restore_game);
-        MaterialButton btnDaysMinus = dialog.findViewById(R.id.btn_restore_days_minus);
-        MaterialButton btnDaysPlus = dialog.findViewById(R.id.btn_restore_days_plus);
-        EditText etDays = dialog.findViewById(R.id.et_restore_remaining_days);
-        TextView tvDaysError = dialog.findViewById(R.id.tv_restore_days_error);
-        View llPastSection = dialog.findViewById(R.id.ll_restore_past_section);
-        Chip chipTodayYes = dialog.findViewById(R.id.chip_restore_today_yes);
-        Chip chipTodayNo = dialog.findViewById(R.id.chip_restore_today_no);
-        Chip chipPastAllClaimed = dialog.findViewById(R.id.chip_restore_past_all_claimed);
-        Chip chipPastSomeMissed = dialog.findViewById(R.id.chip_restore_past_some_missed);
-        Chip chipPastAllMissed = dialog.findViewById(R.id.chip_restore_past_all_missed);
-        LinearLayout llMissedStepper = dialog.findViewById(R.id.ll_restore_missed_stepper);
-        MaterialButton btnMissedMinus = dialog.findViewById(R.id.btn_restore_missed_minus);
-        TextView tvMissedCount = dialog.findViewById(R.id.tv_restore_missed_count);
-        MaterialButton btnMissedPlus = dialog.findViewById(R.id.btn_restore_missed_plus);
-        MaterialSwitch switchPiggyBank = dialog.findViewById(R.id.switch_restore_piggy_bank);
-        TextView tvPreviewChain = dialog.findViewById(R.id.tv_restore_preview_chain);
-        TextView tvPreviewDates = dialog.findViewById(R.id.tv_restore_preview_dates);
-        TextView tvPreviewPast = dialog.findViewById(R.id.tv_restore_preview_past);
-        MaterialButton btnCancel = dialog.findViewById(R.id.btn_cancel_restore_sub);
-        MaterialButton btnConfirm = dialog.findViewById(R.id.btn_confirm_restore_sub);
+        ImageView ivCurrency = sheetView.findViewById(R.id.iv_restore_currency);
+        TextView tvGame = sheetView.findViewById(R.id.tv_restore_game);
+        MaterialButton btnDaysMinus = sheetView.findViewById(R.id.btn_restore_days_minus);
+        MaterialButton btnDaysPlus = sheetView.findViewById(R.id.btn_restore_days_plus);
+        EditText etDays = sheetView.findViewById(R.id.et_restore_remaining_days);
+        TextView tvDaysError = sheetView.findViewById(R.id.tv_restore_days_error);
+        View llPastSection = sheetView.findViewById(R.id.ll_restore_past_section);
+        Chip chipTodayYes = sheetView.findViewById(R.id.chip_restore_today_yes);
+        Chip chipTodayNo = sheetView.findViewById(R.id.chip_restore_today_no);
+        Chip chipPastAllClaimed = sheetView.findViewById(R.id.chip_restore_past_all_claimed);
+        Chip chipPastSomeMissed = sheetView.findViewById(R.id.chip_restore_past_some_missed);
+        Chip chipPastAllMissed = sheetView.findViewById(R.id.chip_restore_past_all_missed);
+        LinearLayout llMissedStepper = sheetView.findViewById(R.id.ll_restore_missed_stepper);
+        MaterialButton btnMissedMinus = sheetView.findViewById(R.id.btn_restore_missed_minus);
+        TextView tvMissedCount = sheetView.findViewById(R.id.tv_restore_missed_count);
+        MaterialButton btnMissedPlus = sheetView.findViewById(R.id.btn_restore_missed_plus);
+        View llPiggyBankRow = sheetView.findViewById(R.id.ll_restore_piggy_bank_row);
+        MaterialCheckBox cbPiggyBank = sheetView.findViewById(R.id.cb_restore_piggy_bank);
+        TextView tvPreviewChain = sheetView.findViewById(R.id.tv_restore_preview_chain);
+        TextView tvPreviewDates = sheetView.findViewById(R.id.tv_restore_preview_dates);
+        TextView tvPreviewPast = sheetView.findViewById(R.id.tv_restore_preview_past);
+        MaterialButton btnCancel = sheetView.findViewById(R.id.btn_cancel_restore_sub);
+        MaterialButton btnConfirm = sheetView.findViewById(R.id.btn_confirm_restore_sub);
+
+        if (llPiggyBankRow != null && cbPiggyBank != null) {
+            llPiggyBankRow.setOnClickListener(v -> cbPiggyBank.toggle());
+        }
 
         if (ivCurrency != null) ivCurrency.setImageResource(currentGame.getCurrencyIconResId());
         if (tvGame != null) tvGame.setText(currentGame.getNameResId());
@@ -1400,6 +1569,8 @@ public class TrackerView extends Fragment {
         final int[] customMissed = {1};
         final boolean[] updatingText = {false};
         final boolean[] animateTransitions = {false};
+        final boolean[] animateNumbers = {false};
+        final int subDays = currentGame.getSubscriptionDurationDays();
 
         Locale locale = LocaleList.getDefault().get(0);
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", locale);
@@ -1473,7 +1644,11 @@ public class TrackerView extends Fragment {
                 if (customMissed[0] < 1) customMissed[0] = 1;
             }
             if (tvMissedCount != null) {
-                tvMissedCount.setText(String.valueOf(customMissed[0]));
+                if (animateNumbers[0]) {
+                    NumberCountAnimator.animate(tvMissedCount, customMissed[0]);
+                } else {
+                    NumberCountAnimator.setImmediate(tvMissedCount, customMissed[0]);
+                }
             }
             if (llMissedStepper != null) {
                 llMissedStepper.setVisibility(pastMode[0] == 1 && pastDays > 0 ? View.VISIBLE : View.GONE);
@@ -1494,7 +1669,15 @@ public class TrackerView extends Fragment {
             if (plan == null) return;
 
             if (tvPreviewChain != null) {
-                tvPreviewChain.setText(getString(R.string.dialog_restore_sub_preview_chain, plan.subCount, plan.totalDays));
+                NumberCountAnimator.Formatter chainFormatter = val -> {
+                    int subs = Math.max(1, (val + subDays - 1) / subDays);
+                    return getString(R.string.dialog_restore_sub_preview_chain, subs, val);
+                };
+                if (animateNumbers[0]) {
+                    NumberCountAnimator.animate(tvPreviewChain, plan.totalDays, chainFormatter);
+                } else {
+                    NumberCountAnimator.setImmediate(tvPreviewChain, plan.totalDays, chainFormatter);
+                }
             }
             if (tvPreviewDates != null) {
                 tvPreviewDates.setText(getString(
@@ -1508,11 +1691,17 @@ public class TrackerView extends Fragment {
                     tvPreviewPast.setVisibility(View.GONE);
                 } else {
                     tvPreviewPast.setVisibility(View.VISIBLE);
-                    tvPreviewPast.setText(getString(
+                    final int totalPast = plan.pastDaysCount;
+                    NumberCountAnimator.Formatter pastFormatter = val -> getString(
                             R.string.dialog_restore_sub_preview_past,
-                            plan.pastClaimedCount,
-                            plan.pastMissedCount
-                    ));
+                            val,
+                            Math.max(0, totalPast - val)
+                    );
+                    if (animateNumbers[0]) {
+                        NumberCountAnimator.animate(tvPreviewPast, plan.pastClaimedCount, pastFormatter);
+                    } else {
+                        NumberCountAnimator.setImmediate(tvPreviewPast, plan.pastClaimedCount, pastFormatter);
+                    }
                 }
             }
         };
@@ -1613,9 +1802,16 @@ public class TrackerView extends Fragment {
 
         refreshUi.run();
         animateTransitions[0] = true;
+        animateNumbers[0] = true;
 
         if (btnCancel != null) {
-            btnCancel.setOnClickListener(v -> dialog.dismiss());
+            btnCancel.setOnClickListener(v -> {
+                if (isCalendarMoreMenuInStack) {
+                    showMoreMenu(null);
+                } else {
+                    dialog.dismiss();
+                }
+            });
         }
 
         if (btnConfirm != null) {
@@ -1632,13 +1828,13 @@ public class TrackerView extends Fragment {
                         missed = basePlan.pastDaysCount;
                     }
                 }
-                boolean addToPiggy = switchPiggyBank != null && switchPiggyBank.isChecked();
+                boolean addToPiggy = cbPiggyBank != null && cbPiggyBank.isChecked();
                 dialog.dismiss();
                 viewModel.restoreSubscription(remainingDays[0], claimedToday[0], missed, addToPiggy);
             });
         }
 
-        dialog.show();
+        setCalendarSheetContent(sheetView, isTransition);
     }
 
     public void showDeletingSubDialog(Context context) {

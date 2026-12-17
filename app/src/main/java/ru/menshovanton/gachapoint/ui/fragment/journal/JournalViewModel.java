@@ -601,11 +601,24 @@ public class JournalViewModel extends AndroidViewModel {
     public void saveWishFromUi(@Nullable Pull wishToEdit, @NonNull LocalDate selectedDate,
                                @Nullable String dropType, @NonNull String dropRare,
                                @NonNull PityStatus pityStatus) {
+        saveWishFromUi(wishToEdit, selectedDate, dropType, dropRare, pityStatus, null);
+    }
+
+    public void saveWishFromUi(@Nullable Pull wishToEdit, @NonNull LocalDate selectedDate,
+                               @Nullable String dropType, @NonNull String dropRare,
+                               @NonNull PityStatus pityStatus, @Nullable Runnable onSaved) {
 
         String finalDropType = TextUtils.isEmpty(dropType) ? getApplication().getString(R.string.default_pull_content) : dropType;
         String dateForDb = selectedDate.toString();
 
         boolean isResetPity = (RareType.from(dropRare, currentGameType) == RareType.LEGENDARY);
+
+        Runnable onComplete = () -> {
+            refreshData(false);
+            if (onSaved != null) {
+                onSaved.run();
+            }
+        };
 
         if (wishToEdit != null) {
             String bannerType = (wishToEdit.getBannerType() != null)
@@ -620,7 +633,7 @@ public class JournalViewModel extends AndroidViewModel {
                     bannerType,
                     isResetPity,
                     pityStatus,
-                    () -> refreshData(false)
+                    onComplete
             );
         } else {
             databaseRepository.addPulls(
@@ -632,7 +645,7 @@ public class JournalViewModel extends AndroidViewModel {
                     getCurrentBannerType(),
                     isResetPity,
                     pityStatus,
-                    () -> refreshData(false)
+                    onComplete
             );
         }
     }

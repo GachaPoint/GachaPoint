@@ -37,17 +37,17 @@
     <string name="widget_current_banners">Текущие баннеры</string>
     <string name="widget_promo_codes">Промокоды</string>
     <string name="widget_daily_checklist">Мои задачи</string>
-    <string name="widget_quick_actions_desc">Отметка дейликов и подписки в один тап</string>
-    <string name="widget_savings_desc">Прогресс цели и прогноз по дням</string>
-    <string name="widget_statistics_desc">Гемы и крутки за месяц (показывается при активной подписке)</string>
-    <string name="widget_pity_desc">Счётчик 5★, статус гаранта и быстрая запись</string>
-    <string name="widget_multi_checkin_desc">Чек-ин сразу по всем играм в одном списке</string>
-    <string name="widget_current_banners_desc">Текущие 5★ баннеры и таймер до конца фазы</string>
-    <string name="widget_promo_codes_desc">Доступные промокоды и сумма наград</string>
-    <string name="widget_daily_checklist_desc">Свои ежедневные задачи с авто-сбросом</string>
+    <string name="widget_quick_actions_desc">Дейлики и подписка</string>
+    <string name="widget_savings_desc">Цель и прогноз дней</string>
+    <string name="widget_statistics_desc">Гемы и крутки за месяц</string>
+    <string name="widget_pity_desc">Счётчик круток и гарант</string>
+    <string name="widget_multi_checkin_desc">Чек-ин по всем играм</string>
+    <string name="widget_current_banners_desc">Баннеры и таймер фазы</string>
+    <string name="widget_promo_codes_desc">Промокоды и награды</string>
+    <string name="widget_daily_checklist_desc">Задачи с авто-сбросом</string>
     <string name="home_customize_widgets">Настройка виджетов</string>
-    <string name="home_customize_widgets_desc">Включайте виджеты и перетаскивайте для смены порядка</string>
-    <string name="home_reset_default">Сбросить по умолчанию</string>
+    <string name="home_customize_widgets_desc">Включайте и перетаскивайте виджеты</string>
+    <string name="home_reset_default">Сброс</string>
     <string name="home_done">Готово</string>
     <string name="home_action_daily">Дейлики</string>
     <string name="home_action_daily_done">Выполнены</string>
@@ -213,7 +213,7 @@
     <!-- Pulls Journal Screen -->
     <string name="add_pull">Добавить запись</string>
     <string name="scroll_to_top">Наверх</string>
-    <string name="edit_pull">Редактировать запись</string>
+    <string name="edit_pull">Редактирование крутки</string>
     <string name="hint_input_content">Персонаж/Оружие</string>
     <string name="default_pull_content">Неизвестно</string>
     <string name="empty_journal_title">История молитв пуста</string>

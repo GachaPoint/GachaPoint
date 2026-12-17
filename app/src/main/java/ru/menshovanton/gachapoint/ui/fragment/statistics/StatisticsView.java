@@ -21,8 +21,9 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
+
+import androidx.core.widget.NestedScrollView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -87,7 +88,7 @@ public class StatisticsView extends Fragment {
     private static final int HISTORY_PREVIEW_LIMIT = 2;
 
     private StatisticsViewModel viewModel;
-    private ScrollView svStatistics;
+    private NestedScrollView svStatistics;
     private RecyclerView rvGameTypes;
     private PillsAdapter pillsAdapter;
     private ImageButton btnShare;
@@ -457,6 +458,11 @@ public class StatisticsView extends Fragment {
                             outgoing.setAlpha(1f);
                             incoming.setAlpha(0f);
                             incoming.setVisibility(View.VISIBLE);
+                            if (incoming == llTabEconomy && rvSubsHistory != null) {
+                                rvSubsHistory.post(() -> {
+                                    if (rvSubsHistory != null) rvSubsHistory.requestLayout();
+                                });
+                            }
                             incoming.animate()
                                     .alpha(1f)
                                     .setDuration(200L)
@@ -484,11 +490,21 @@ public class StatisticsView extends Fragment {
 
     private void setupLists() {
         recentAdapter = new RecentFiveStarAdapter();
-        rvRecentDrops.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvRecentDrops.setLayoutManager(new LinearLayoutManager(requireContext()) {
+            @Override
+            public boolean canScrollVertically() {
+                return false;
+            }
+        });
         rvRecentDrops.setAdapter(recentAdapter);
 
         historyAdapter = new SubscriptionHistoryAdapter();
-        rvSubsHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvSubsHistory.setLayoutManager(new LinearLayoutManager(requireContext()) {
+            @Override
+            public boolean canScrollVertically() {
+                return false;
+            }
+        });
         rvSubsHistory.setAdapter(historyAdapter);
     }
 

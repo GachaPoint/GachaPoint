@@ -244,4 +244,11 @@
         <item name="pressedTranslationZ">8dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
+    <style name="Widget.GachaPoint.SheetSectionLabel" parent="Widget.GachaPoint.TextView">
+        <item name="fontFamily">@font/genshin_font</item>
+        <item name="android:fontFamily">@font/genshin_font</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:letterSpacing">0.05</item>
+    </style>
 </resources>

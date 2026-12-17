@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -9,62 +8,41 @@
     android:paddingTop="8dp"
     android:paddingBottom="24dp">
 
-    <View
-        android:layout_width="@dimen/sheet_drag_handle_width"
-        android:layout_height="@dimen/sheet_drag_handle_height"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="@dimen/sheet_drag_handle_margin_bottom"
-        android:background="@drawable/sheet_drag_handle" />
-
-    <TextView
-        android:id="@+id/tv_time_sheet_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:fontFamily="@font/genshin_font"
-        android:text="@string/time_picker_title"
-        android:textColor="@color/text"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+    <include layout="@layout/include_picker_sheet_header" />
 
     <TextView
         android:id="@+id/tv_time_presets_label"
+        style="@style/Widget.GachaPoint.SheetSectionLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:fontFamily="@font/genshin_font"
-        android:text="@string/onboarding_notif_quick_presets"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        android:layout_marginTop="16dp"
+        android:text="@string/onboarding_notif_quick_presets" />
 
     <LinearLayout
         android:id="@+id/ll_time_presets"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/mcv_preset_09"
+            style="@style/Widget.GachaPoint.Card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/pull_row_bg"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:rippleColor="@color/check_30"
-            app:strokeColor="@color/pull_row_stroke"
-            app:strokeWidth="1dp">
+            app:cardCornerRadius="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="4dp"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -72,17 +50,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/genshin_font"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_time_morning"
                     android:textColor="@color/text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_preset_period_09"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:ellipsize="end"
                     android:fontFamily="@font/genshin_font"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_period_morning"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
@@ -93,25 +79,21 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/mcv_preset_13"
+            style="@style/Widget.GachaPoint.Card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/pull_row_bg"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:rippleColor="@color/check_30"
-            app:strokeColor="@color/pull_row_stroke"
-            app:strokeWidth="1dp">
+            app:cardCornerRadius="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="4dp"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -119,17 +101,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/genshin_font"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_time_noon"
                     android:textColor="@color/text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_preset_period_13"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:ellipsize="end"
                     android:fontFamily="@font/genshin_font"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_period_noon"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
@@ -140,25 +130,21 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/mcv_preset_18"
+            style="@style/Widget.GachaPoint.Card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/pull_row_bg"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:rippleColor="@color/check_30"
-            app:strokeColor="@color/pull_row_stroke"
-            app:strokeWidth="1dp">
+            app:cardCornerRadius="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="4dp"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -166,17 +152,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/genshin_font"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_time_evening"
                     android:textColor="@color/text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_preset_period_18"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:ellipsize="end"
                     android:fontFamily="@font/genshin_font"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_period_evening"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
@@ -187,25 +181,20 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/mcv_preset_21"
+            style="@style/Widget.GachaPoint.Card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/pull_row_bg"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:rippleColor="@color/check_30"
-            app:strokeColor="@color/pull_row_stroke"
-            app:strokeWidth="1dp">
+            app:cardCornerRadius="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="4dp"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="10dp">
 
                 <TextView
@@ -213,17 +202,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/genshin_font"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_time_night"
                     android:textColor="@color/text"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_preset_period_21"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:ellipsize="end"
                     android:fontFamily="@font/genshin_font"
+                    android:gravity="center"
+                    android:maxLines="1"
                     android:text="@string/onboarding_notif_period_night"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
@@ -238,45 +235,68 @@
         style="@style/Widget.GachaPoint.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp">
+        android:layout_marginTop="16dp">
 
-        <LinearLayout
+        <FrameLayout
+            android:id="@+id/fl_time_wheel_container"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="24dp"
-            android:paddingVertical="8dp">
+            android:layout_height="@dimen/wheel_container_height">
 
-            <NumberPicker
-                android:id="@+id/np_hours"
-                android:layout_width="wrap_content"
-                android:layout_height="136dp"
-                android:descendantFocusability="blocksDescendants"
-                android:selectionDividerHeight="0dp"
-                android:theme="@style/ThemeOverlay.GachaPoint.NumberPicker"
-                tools:targetApi="q" />
+            <View
+                android:id="@+id/view_time_selection_lens"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/wheel_item_height"
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="10dp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:fontFamily="@font/genshin_font"
-                android:text=":"
-                android:textColor="@color/check"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal">
 
-            <NumberPicker
-                android:id="@+id/np_minutes"
-                android:layout_width="wrap_content"
-                android:layout_height="136dp"
-                android:descendantFocusability="blocksDescendants"
-                android:selectionDividerHeight="0dp"
-                android:theme="@style/ThemeOverlay.GachaPoint.NumberPicker"
-                tools:targetApi="q" />
+                <ru.menshovanton.gachapoint.ui.common.WheelPickerView
+                    android:id="@+id/np_hours"
+                    android:layout_width="76dp"
+                    android:layout_height="match_parent" />
 
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:alpha="0.8"
+                    android:fontFamily="@font/genshin_font"
+                    android:includeFontPadding="false"
+                    android:text=":"
+                    android:textColor="@color/text"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:translationY="-1dp" />
+
+                <ru.menshovanton.gachapoint.ui.common.WheelPickerView
+                    android:id="@+id/np_minutes"
+                    android:layout_width="76dp"
+                    android:layout_height="match_parent" />
+
+            </LinearLayout>
+
+            <View
+                android:id="@+id/view_time_fade_top"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/wheel_fade_height"
+                android:layout_gravity="top"
+                android:clickable="false"
+                android:focusable="false" />
+
+            <View
+                android:id="@+id/view_time_fade_bottom"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/wheel_fade_height"
+                android:layout_gravity="bottom"
+                android:clickable="false"
+                android:focusable="false" />
+
+        </FrameLayout>
 
     </com.google.android.material.card.MaterialCardView>
 
@@ -285,12 +305,10 @@
         style="@style/Button.GachaPoint.Tonal"
         android:layout_width="match_parent"
         android:layout_height="@dimen/action_button_height"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="@string/time_picker_save"
-        android:textSize="15sp"
-        app:backgroundTint="@color/accent"
-        app:cornerRadius="12dp" />
+        android:textSize="15sp" />
 
 </LinearLayout>

@@ -92,6 +92,7 @@ public class HomeWidgetsReorderAdapter extends RecyclerView.Adapter<HomeWidgetsR
 
         holder.switchVisibility.setOnCheckedChangeListener(null);
         holder.switchVisibility.setChecked(item.isVisible);
+        holder.switchVisibility.jumpDrawablesToCurrentState();
         holder.switchVisibility.setOnCheckedChangeListener((buttonView, isChecked) -> {
             item.isVisible = isChecked;
             if (changedListener != null) {

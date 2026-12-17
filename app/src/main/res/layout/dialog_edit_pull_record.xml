@@ -27,133 +27,126 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageButton
+                android:id="@+id/btn_edit_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a11y_btn_back"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/icon_left_arrow"
+                app:tint="@color/text" />
+
             <TextView
                 android:id="@+id/tv_dialog_header"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:fontFamily="@font/genshin_font"
                 android:includeFontPadding="false"
-                android:text="@string/add_pull"
+                android:text="@string/edit_pull"
                 android:textColor="@color/text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <ImageButton
-                android:id="@+id/btn_dialog_delete"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/delete"
-                android:padding="8dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/icon_delete"
-                android:visibility="gone"
-                app:tint="@color/missed"
-                tools:visibility="visible" />
-
-            <ImageButton
-                android:id="@+id/btn_dialog_close"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/a11y_btn_close"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/icon_cross"
-                app:tint="@color/text" />
-
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/toggle_rarity"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_selected_drop"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_rare_3"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:fontFamily="@font/genshin_font"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/three_star"
-                android:textColor="@color/text"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/pull_row_bg"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_rare_4"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:fontFamily="@font/genshin_font"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/four_star"
-                android:textColor="@color/text"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/pull_row_bg"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_rare_5"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:fontFamily="@font/genshin_font"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/five_star"
-                android:textColor="@color/text"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/pull_row_bg"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp" />
-
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <TextView
-            android:id="@+id/tv_select_drop_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="@font/genshin_font"
-            android:text="@string/journal_select_drop_chip"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-        <HorizontalScrollView
-            android:id="@+id/hsv_drop_chips"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:clipToPadding="false"
-            android:scrollbars="none">
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/pull_row_bg"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/pull_row_stroke"
+            app:strokeWidth="1dp">
 
             <LinearLayout
-                android:id="@+id/ll_drop_chips"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp">
 
-        <!-- Outcome Section (50/50, Loss, Guaranteed) with semantic styling -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_selected_drop_avatar"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/pull_row_stroke"
+                    app:strokeWidth="1dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <TextView
+                            android:id="@+id/tv_selected_drop_letter"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:fontFamily="@font/genshin_font"
+                            android:gravity="center"
+                            android:textColor="@color/text"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            tools:text="Ф" />
+
+                        <ImageView
+                            android:id="@+id/iv_selected_drop_avatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@null"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tv_selected_drop_name"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/genshin_font"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="@color/text"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Фурина" />
+
+                <TextView
+                    android:id="@+id/tv_selected_drop_rarity"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/genshin_font"
+                    android:includeFontPadding="false"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="5★"
+                    tools:textColor="@color/rare_legendary" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/icon_right_arrow"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <LinearLayout
             android:id="@+id/ll_pity_status_section"
             android:layout_width="match_parent"
@@ -164,19 +157,19 @@
             tools:visibility="visible">
 
             <TextView
-                android:id="@+id/tv_pity_status_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:fontFamily="@font/genshin_font"
                 android:text="@string/dialog_select_drop_outcome"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/toggle_pity_status"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="38dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">
 
@@ -192,7 +185,6 @@
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:paddingHorizontal="6dp"
-                    android:paddingVertical="0dp"
                     android:text="@string/pity_status_win"
                     android:textColor="@color/text"
                     android:textSize="12sp"
@@ -213,7 +205,6 @@
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:paddingHorizontal="6dp"
-                    android:paddingVertical="0dp"
                     android:text="@string/pity_status_loss"
                     android:textColor="@color/text"
                     android:textSize="12sp"
@@ -234,7 +225,6 @@
                     android:insetBottom="0dp"
                     android:maxLines="1"
                     android:paddingHorizontal="6dp"
-                    android:paddingVertical="0dp"
                     android:text="@string/pity_status_guaranteed"
                     android:textColor="@color/text"
                     android:textSize="12sp"
@@ -242,183 +232,20 @@
                     app:backgroundTint="@color/pull_row_bg"
                     app:strokeColor="@color/pull_row_stroke"
                     app:strokeWidth="1dp" />
-
             </com.google.android.material.button.MaterialButtonToggleGroup>
-
         </LinearLayout>
 
-        <!-- Custom Name Input Toggle -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/btn_toggle_custom_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@android:color/transparent"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="40dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="6dp">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/icon_edit"
-                    app:tint="@color/check" />
-
-                <TextView
-                    android:id="@+id/tv_toggle_custom_name"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/genshin_font"
-                    android:text="@string/journal_custom_name"
-                    android:textColor="@color/check"
-                    android:textSize="12sp" />
-
-                <ImageView
-                    android:id="@+id/iv_custom_name_chevron"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/icon_chevron_down"
-                    app:tint="@color/check" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-            android:id="@+id/ll_custom_input_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/til_drop_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:cardBackgroundColor="@color/pull_row_bg"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/pull_row_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/icon_edit"
-                        app:tint="@color/text_secondary" />
-
-                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                        android:id="@+id/tiet_drop_name_edit"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:background="@null"
-                        android:dropDownHeight="200dp"
-                        android:dropDownVerticalOffset="6dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:gravity="center_vertical"
-                        android:hint="@string/hint_input_content"
-                        android:importantForAutofill="no"
-                        android:inputType="textCapWords|textNoSuggestions"
-                        android:maxLines="1"
-                        android:popupBackground="@drawable/bg_dropdown_popup"
-                        android:textColor="@color/text"
-                        android:textColorHint="@color/text_secondary"
-                        android:textSize="15sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:id="@+id/ll_catalog_match_info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="4dp"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_match_avatar"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    app:cardCornerRadius="11dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/pull_row_stroke"
-                    app:strokeWidth="1dp">
-
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <TextView
-                            android:id="@+id/tv_match_letter"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:fontFamily="@font/genshin_font"
-                            android:gravity="center"
-                            android:textColor="@color/text"
-                            android:textSize="10sp" />
-
-                        <ImageView
-                            android:id="@+id/iv_match_avatar"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="@null"
-                            android:scaleType="centerCrop" />
-                    </FrameLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:id="@+id/tv_match_info"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/genshin_font"
-                    android:textColor="@color/check"
-                    android:textSize="11sp"
-                    tools:text="В каталоге: Муалани (5★)" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Date Row with Copy Previous Date and Pick by Banner -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/til_date"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 app:cardBackgroundColor="@color/pull_row_bg"
                 app:cardCornerRadius="12dp"
@@ -428,7 +255,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="14dp">
@@ -443,7 +270,7 @@
                     <EditText
                         android:id="@+id/tiet_edit_date"
                         android:layout_width="0dp"
-                        android:layout_height="48dp"
+                        android:layout_height="match_parent"
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:background="@null"
@@ -464,8 +291,8 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_copy_prev_date"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="52dp"
-                android:layout_height="56dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:contentDescription="@string/journal_date_prev_pull"
                 android:insetTop="0dp"
@@ -484,8 +311,8 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_pick_banner_date"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="52dp"
-                android:layout_height="56dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:contentDescription="@string/journal_pick_banner_date"
                 android:insetTop="0dp"
@@ -502,14 +329,45 @@
                 app:strokeWidth="1dp" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_save_pull"
-            style="@style/Button.GachaPoint.Tonal"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/save"
-            android:textSize="16sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save_pull"
+                style="@style/Button.GachaPoint.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/save"
+                android:textSize="15sp"
+                app:backgroundTint="@color/accent"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_dialog_delete"
+                style="@style/Button.GachaPoint.Outlined"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/delete"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/icon_delete"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:iconTint="@color/missed"
+                app:strokeColor="@color/card_stroke"
+                app:strokeWidth="1dp" />
+        </LinearLayout>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -73,16 +73,24 @@ public class HomeWidgetsSheetDialog {
 
         sheetView.findViewById(R.id.btn_reset_widgets).setOnClickListener(v -> {
             HapticHelper.vibrate(context, 50);
-            preferences.saveHomeWidgetsConfig(Preferences.DEFAULT_HOME_WIDGETS);
-            List<HomeWidgetItem> resetList = HomeWidgetItem.parseConfig(Preferences.DEFAULT_HOME_WIDGETS);
-            workingList.clear();
-            for (HomeWidgetItem item : resetList) {
-                workingList.add(new HomeWidgetItem(item.type, item.isVisible));
-            }
-            adapter.setItems(workingList);
-            if (onSaveOrDismiss != null) {
-                onSaveOrDismiss.run();
-            }
+            rv.animate().cancel();
+            rv.animate()
+                    .alpha(0f)
+                    .setDuration(120)
+                    .withEndAction(() -> {
+                        preferences.saveHomeWidgetsConfig(Preferences.DEFAULT_HOME_WIDGETS);
+                        List<HomeWidgetItem> resetList = HomeWidgetItem.parseConfig(Preferences.DEFAULT_HOME_WIDGETS);
+                        workingList.clear();
+                        for (HomeWidgetItem item : resetList) {
+                            workingList.add(new HomeWidgetItem(item.type, item.isVisible));
+                        }
+                        adapter.setItems(workingList);
+                        if (onSaveOrDismiss != null) {
+                            onSaveOrDismiss.run();
+                        }
+                        rv.animate().alpha(1f).setDuration(150).start();
+                    })
+                    .start();
         });
 
         sheetView.findViewById(R.id.btn_done_widgets).setOnClickListener(v -> {
