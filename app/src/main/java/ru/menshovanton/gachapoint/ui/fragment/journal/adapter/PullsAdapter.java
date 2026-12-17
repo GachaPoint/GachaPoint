@@ -448,6 +448,11 @@ public class PullsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        holder.itemView.setAlpha(1f);
+        holder.itemView.setTranslationX(0f);
+        holder.itemView.setTranslationY(0f);
+        holder.itemView.setScaleX(1f);
+        holder.itemView.setScaleY(1f);
         ListItem item = items.get(position);
         if (holder instanceof HeaderViewHolder) {
             HeaderViewHolder headerHolder = (HeaderViewHolder) holder;

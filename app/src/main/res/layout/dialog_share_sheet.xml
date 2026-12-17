@@ -211,9 +211,8 @@
                     android:textColor="@color/text"
                     android:textSize="13.5sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/cb_share_currency"
-                    style="@style/Switch.GachaPoint.MaterialSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"

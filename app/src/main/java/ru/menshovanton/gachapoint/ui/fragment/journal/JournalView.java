@@ -149,8 +149,14 @@ public class JournalView extends Fragment {
 
     private PullsAdapter pullsAdapter;
     private SlideInItemAnimator slideInItemAnimator;
+    private final Runnable restoreItemAnimatorRunnable = () -> {
+        if (isAdded() && recyclerView != null && slideInItemAnimator != null && recyclerView.getItemAnimator() == null) {
+            recyclerView.setItemAnimator(slideInItemAnimator);
+        }
+    };
     private String lastLoadedBannerKey = null;
     private GameType lastLoadedGameType = null;
+    private String lastAppliedSearchQuery = "";
     private boolean isFirstLaunch = true;
     private boolean isSearchExpanded = false;
     private boolean isCrossfadingOut = false;
@@ -1095,10 +1101,14 @@ public class JournalView extends Fragment {
         activePullSheetContainer = null;
         activeDetailsPull = null;
         activeDetailsPityView = null;
+        if (recyclerView != null) {
+            recyclerView.removeCallbacks(restoreItemAnimatorRunnable);
+        }
         pullsAdapter = null;
         slideInItemAnimator = null;
         lastLoadedBannerKey = null;
         lastLoadedGameType = null;
+        lastAppliedSearchQuery = "";
         isSearchExpanded = false;
         isCrossfadingOut = false;
         switchGeneration = 0;
@@ -1461,14 +1471,29 @@ public class JournalView extends Fragment {
 
         String currentBannerKey = state.bannerType;
         GameType currentGameType = state.gameType;
+        String currentSearchQuery = viewModel != null ? viewModel.getSearchQuery() : "";
+        boolean searchChanged = !Objects.equals(lastAppliedSearchQuery, currentSearchQuery);
+        boolean wasRecyclerHidden = recyclerView.getVisibility() != View.VISIBLE;
+        boolean disableItemAnimations = searchChanged || fromCrossfade || (wasRecyclerHidden && !isEmpty);
         boolean isFirstReveal = (lastLoadedGameType == null);
         boolean bannerChanged = !Objects.equals(lastLoadedBannerKey, currentBannerKey);
         boolean gameChanged = (lastLoadedGameType != null && lastLoadedGameType != currentGameType);
         int previousSize = pullsAdapter.getPullsCount();
 
-        if (slideInItemAnimator != null) {
+        recyclerView.removeCallbacks(restoreItemAnimatorRunnable);
+        if (disableItemAnimations) {
+            RecyclerView.ItemAnimator currentAnimator = recyclerView.getItemAnimator();
+            if (currentAnimator != null) {
+                currentAnimator.endAnimations();
+            }
+            resetRecyclerChildrenTransforms();
+            recyclerView.setItemAnimator(null);
+        } else if (slideInItemAnimator != null) {
+            if (recyclerView.getItemAnimator() == null) {
+                recyclerView.setItemAnimator(slideInItemAnimator);
+            }
             slideInItemAnimator.setInitialRevealEnabled(isFirstReveal && !isEmpty);
-            slideInItemAnimator.setSuppressAddAnimations(fromCrossfade);
+            slideInItemAnimator.setSuppressAddAnimations(false);
         }
 
         pullsAdapter.setCurrentGameType(currentGameType);
@@ -1492,12 +1517,17 @@ public class JournalView extends Fragment {
 
             lastLoadedBannerKey = currentBannerKey;
             lastLoadedGameType = currentGameType;
+            lastAppliedSearchQuery = currentSearchQuery;
             progressBar.setVisibility(View.GONE);
 
             boolean animatePity = !isFirstReveal && !bannerChanged && !gameChanged;
             updatePityTexts(state, animatePity);
 
             if (isEmpty) {
+                RecyclerView.ItemAnimator activeAnimator = recyclerView.getItemAnimator();
+                if (activeAnimator != null) {
+                    activeAnimator.endAnimations();
+                }
                 if (isFilteredEmpty) {
                     tvEmptyTitle.setText(R.string.search_no_results_title);
                     tvEmptyDesc.setText(R.string.search_no_results_desc);
@@ -1570,7 +1600,25 @@ public class JournalView extends Fragment {
             }
 
             updateStickyPityBarVisibility();
+            if (disableItemAnimations && slideInItemAnimator != null) {
+                recyclerView.post(restoreItemAnimatorRunnable);
+            }
         });
+    }
+
+    private void resetRecyclerChildrenTransforms() {
+        if (recyclerView == null) return;
+        for (int i = 0; i < recyclerView.getChildCount(); i++) {
+            View child = recyclerView.getChildAt(i);
+            if (child != null) {
+                child.animate().cancel();
+                child.setAlpha(1f);
+                child.setTranslationX(0f);
+                child.setTranslationY(0f);
+                child.setScaleX(1f);
+                child.setScaleY(1f);
+            }
+        }
     }
 
     private void showEmptyStateAnimated() {

@@ -109,19 +109,21 @@ public class SlideInItemAnimator extends DefaultItemAnimator {
 
     @Override
     public void endAnimation(@NonNull RecyclerView.ViewHolder item) {
+        boolean cancelledSlide = false;
         if (pendingSlideAdds.remove(item)) {
-            item.itemView.setAlpha(1f);
-            item.itemView.setTranslationY(0f);
+            cancelledSlide = true;
             dispatchAddFinished(item);
         }
-        item.itemView.animate().setListener(null);
-        item.itemView.animate().cancel();
-        item.itemView.setAlpha(1f);
-        item.itemView.setTranslationY(0f);
         if (runningSlideAdds.remove(item)) {
+            cancelledSlide = true;
+            item.itemView.animate().setListener(null);
+            item.itemView.animate().cancel();
             dispatchAddFinished(item);
         }
         super.endAnimation(item);
+        if (cancelledSlide || !isRunning()) {
+            resetViewState(item.itemView);
+        }
         if (!isRunning()) {
             dispatchAnimationsFinished();
         }
@@ -131,8 +133,7 @@ public class SlideInItemAnimator extends DefaultItemAnimator {
     public void endAnimations() {
         for (int i = pendingSlideAdds.size() - 1; i >= 0; i--) {
             RecyclerView.ViewHolder holder = pendingSlideAdds.get(i);
-            holder.itemView.setAlpha(1f);
-            holder.itemView.setTranslationY(0f);
+            resetViewState(holder.itemView);
             dispatchAddFinished(holder);
         }
         pendingSlideAdds.clear();
@@ -142,11 +143,18 @@ public class SlideInItemAnimator extends DefaultItemAnimator {
         for (RecyclerView.ViewHolder holder : runningCopy) {
             holder.itemView.animate().setListener(null);
             holder.itemView.animate().cancel();
-            holder.itemView.setAlpha(1f);
-            holder.itemView.setTranslationY(0f);
+            resetViewState(holder.itemView);
             dispatchAddFinished(holder);
         }
         super.endAnimations();
+    }
+
+    private void resetViewState(@NonNull View view) {
+        view.setAlpha(1f);
+        view.setTranslationX(0f);
+        view.setTranslationY(0f);
+        view.setScaleX(1f);
+        view.setScaleY(1f);
     }
 
     @Override

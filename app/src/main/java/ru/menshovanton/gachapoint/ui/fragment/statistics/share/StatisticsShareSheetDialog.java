@@ -33,7 +33,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.checkbox.MaterialCheckBox;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,7 +79,7 @@ public class StatisticsShareSheetDialog extends BottomSheetDialogFragment {
     private ImageView ivBannerChevron;
     private View divOptions;
     private View rowCurrency;
-    private MaterialSwitch cbCurrency;
+    private MaterialCheckBox cbCurrency;
     private MaterialButton btnSave;
     private MaterialButton btnSend;
 

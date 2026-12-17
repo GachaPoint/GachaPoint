@@ -17,7 +17,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.checkbox.MaterialCheckBox;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.ui.common.BottomSheetHelper;
@@ -62,7 +62,7 @@ public class FeedbackFormSheetDialog {
         EditText tietMessage = sheetView.findViewById(R.id.tiet_feedback_message);
         MaterialCardView tilSteps = sheetView.findViewById(R.id.til_feedback_steps);
         EditText tietSteps = sheetView.findViewById(R.id.tiet_feedback_steps);
-        MaterialSwitch switchDeviceInfo = sheetView.findViewById(R.id.switch_device_info);
+        MaterialCheckBox switchDeviceInfo = sheetView.findViewById(R.id.switch_device_info);
         MaterialCardView mcvPreview = sheetView.findViewById(R.id.mcv_device_info_preview);
         TextView tvPreview = sheetView.findViewById(R.id.tv_device_info_preview);
         MaterialButton btnSendEmail = sheetView.findViewById(R.id.btn_send_email);
