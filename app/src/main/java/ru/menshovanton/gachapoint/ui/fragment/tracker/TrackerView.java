@@ -142,6 +142,9 @@ public class TrackerView extends Fragment {
     private int successSound;
     private BottomSheetDialog activeCalendarSheet;
     private FrameLayout activeCalendarSheetContainer;
+    private BottomSheetDialog activeDayDetailsSheet;
+    private boolean suppressDailySwitchChange = false;
+    private boolean suppressSubSwitchChange = false;
     private boolean isCalendarMoreMenuInStack = false;
 
     public TrackerView() {}
@@ -228,7 +231,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.96f)
                     .scaleY(0.96f)
                     .setDuration(70)
-                    .withEndAction(() -> checkButton.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && checkButton != null) {
+                            checkButton.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
+                        }
+                    })
                     .start();
             viewModel.onCheckClick();
         });
@@ -238,7 +245,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.92f)
                     .scaleY(0.92f)
                     .setDuration(70)
-                    .withEndAction(() -> moreButton.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && moreButton.isAttachedToWindow()) {
+                            moreButton.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
+                        }
+                    })
                     .start();
             showMoreMenu(v);
         });
@@ -248,7 +259,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.85f)
                     .scaleY(0.85f)
                     .setDuration(60)
-                    .withEndAction(() -> btnPrevMonth.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && btnPrevMonth.isAttachedToWindow()) {
+                            btnPrevMonth.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                        }
+                    })
                     .start();
             animateMonthChange(false);
         });
@@ -258,7 +273,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.85f)
                     .scaleY(0.85f)
                     .setDuration(60)
-                    .withEndAction(() -> btnNextMonth.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && btnNextMonth.isAttachedToWindow()) {
+                            btnNextMonth.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                        }
+                    })
                     .start();
             animateMonthChange(true);
         });
@@ -279,7 +298,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.96f)
                     .scaleY(0.96f)
                     .setDuration(70)
-                    .withEndAction(() -> btnSelectionMark.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && btnSelectionMark != null) {
+                            btnSelectionMark.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
+                        }
+                    })
                     .start();
             applySelectionWithFutureCheck(true);
         });
@@ -289,7 +312,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.96f)
                     .scaleY(0.96f)
                     .setDuration(70)
-                    .withEndAction(() -> btnSelectionUnmark.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && btnSelectionUnmark != null) {
+                            btnSelectionUnmark.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
+                        }
+                    })
                     .start();
             applySelectionWithFutureCheck(false);
         });
@@ -299,7 +326,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.88f)
                     .scaleY(0.88f)
                     .setDuration(60)
-                    .withEndAction(() -> btnSelectAll.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && btnSelectAll != null) {
+                            btnSelectAll.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                        }
+                    })
                     .start();
             viewModel.selectAllCurrentMonth(viewModel.getCalendarCellsLiveData().getValue());
         });
@@ -309,7 +340,11 @@ public class TrackerView extends Fragment {
                     .scaleX(0.88f)
                     .scaleY(0.88f)
                     .setDuration(60)
-                    .withEndAction(() -> btnCloseSelection.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                    .withEndAction(() -> {
+                        if (isAdded() && btnCloseSelection != null) {
+                            btnCloseSelection.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                        }
+                    })
                     .start();
             viewModel.exitSelectionMode();
         });
@@ -420,11 +455,30 @@ public class TrackerView extends Fragment {
         if (mcvStatsCard != null) {
             mcvStatsCard.animate().cancel();
         }
+        if (checkButton != null) {
+            checkButton.animate().cancel();
+        }
+        if (btnSelectionMark != null) {
+            btnSelectionMark.animate().cancel();
+        }
+        if (btnSelectionUnmark != null) {
+            btnSelectionUnmark.animate().cancel();
+        }
+        if (btnSelectAll != null) {
+            btnSelectAll.animate().cancel();
+        }
+        if (btnCloseSelection != null) {
+            btnCloseSelection.animate().cancel();
+        }
         if (activeCalendarSheet != null) {
             activeCalendarSheet.dismiss();
             activeCalendarSheet = null;
         }
         activeCalendarSheetContainer = null;
+        if (activeDayDetailsSheet != null) {
+            activeDayDetailsSheet.dismiss();
+            activeDayDetailsSheet = null;
+        }
         isCalendarMoreMenuInStack = false;
         mainActivityView = null;
         subsCounterView = null;
@@ -533,7 +587,89 @@ public class TrackerView extends Fragment {
         getParentFragmentManager().setFragmentResultListener(
                 "tracker_confirm_add_sub",
                 getViewLifecycleOwner(),
-                (requestKey, result) -> showAddSubscriptionDialog(LocalDate.now())
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    showAddSubscriptionDialog(LocalDate.now());
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "tracker_confirm_future_daily",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    int year = result.getInt("year", -1);
+                    int dayOfYear = result.getInt("day_of_year", -1);
+                    boolean isChecked = result.getBoolean("is_checked", false);
+                    if (result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) {
+                        if (year != -1 && dayOfYear != -1) {
+                            viewModel.toggleDailyStatus(year, dayOfYear, isChecked);
+                        }
+                    } else if (activeDayDetailsSheet != null && activeDayDetailsSheet.isShowing()) {
+                        MaterialSwitch sw = activeDayDetailsSheet.findViewById(R.id.switch_daily);
+                        if (sw != null) {
+                            suppressDailySwitchChange = true;
+                            sw.setChecked(!isChecked);
+                            suppressDailySwitchChange = false;
+                        }
+                    }
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "tracker_confirm_future_sub",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    int year = result.getInt("year", -1);
+                    int dayOfYear = result.getInt("day_of_year", -1);
+                    boolean isChecked = result.getBoolean("is_checked", false);
+                    if (result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) {
+                        if (year != -1 && dayOfYear != -1) {
+                            viewModel.toggleSubStatus(year, dayOfYear, isChecked);
+                        }
+                    } else if (activeDayDetailsSheet != null && activeDayDetailsSheet.isShowing()) {
+                        MaterialSwitch sw = activeDayDetailsSheet.findViewById(R.id.switch_sub);
+                        if (sw != null) {
+                            suppressSubSwitchChange = true;
+                            sw.setChecked(!isChecked);
+                            suppressSubSwitchChange = false;
+                        }
+                    }
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "tracker_confirm_add_sub_date",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    int count = result.getInt("count", -1);
+                    long epochDay = result.getLong("epoch_day", Long.MIN_VALUE);
+                    if (count > 0 && epochDay != Long.MIN_VALUE) {
+                        if (activeCalendarSheet != null && activeCalendarSheet.isShowing()) {
+                            activeCalendarSheet.dismiss();
+                        }
+                        viewModel.addSubscriptionChain(count, LocalDate.ofEpochDay(epochDay));
+                    }
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "tracker_confirm_delete_sub",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    viewModel.deletingSub();
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "tracker_confirm_future_selection",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    boolean mark = result.getBoolean("mark", false);
+                    viewModel.markSelectedDays(mark);
+                }
         );
 
         viewModel.getOpenSubAddingDialogEvent().observe(getViewLifecycleOwner(), unused -> {
@@ -816,6 +952,7 @@ public class TrackerView extends Fragment {
                 .setDuration(120)
                 .setInterpolator(new AccelerateInterpolator())
                 .withEndAction(() -> {
+                    if (!isAdded() || calendarGrid == null) return;
                     isSlideOutFinished = true;
                     if (pendingCells != null) {
                         applyCellsAndSlideIn(pendingCells, pendingMonthDirection);
@@ -866,6 +1003,7 @@ public class TrackerView extends Fragment {
                 .setDuration(160)
                 .setInterpolator(new DecelerateInterpolator())
                 .withEndAction(() -> {
+                    if (!isAdded() || calendarGrid == null) return;
                     isAnimatingMonth = false;
                     pendingMonthDirection = 0;
                     isSlideOutFinished = false;
@@ -1059,7 +1197,16 @@ public class TrackerView extends Fragment {
         if (cell == null || !isAdded()) return;
 
         Context context = requireContext();
+        if (activeDayDetailsSheet != null) {
+            activeDayDetailsSheet.dismiss();
+        }
         BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
+        activeDayDetailsSheet = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (activeDayDetailsSheet == dialog) {
+                activeDayDetailsSheet = null;
+            }
+        });
         dialog.setContentView(R.layout.dialog_day_details_sheet);
 
         TextView tvDate = dialog.findViewById(R.id.tv_sheet_date);
@@ -1091,23 +1238,24 @@ public class TrackerView extends Fragment {
         final String finalFormattedDate = formattedDate;
 
         if (switchDaily != null) {
-            final boolean[] suppressDaily = {false};
+            suppressDailySwitchChange = true;
             switchDaily.setChecked(cell.dailyStatus == 1);
+            suppressDailySwitchChange = false;
             switchDaily.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (suppressDaily[0]) return;
+                if (suppressDailySwitchChange) return;
                 if (isFuture) {
+                    Bundle payload = new Bundle();
+                    payload.putInt("year", cell.year);
+                    payload.putInt("day_of_year", cell.dayOfYear);
+                    payload.putBoolean("is_checked", isChecked);
                     ConfirmBottomSheetDialog.newInstance(
+                                    "tracker_confirm_future_daily",
                                     getString(R.string.future_date_warning_title),
                                     getString(R.string.future_date_action_confirm_message, finalFormattedDate),
                                     getString(R.string.ok_button),
                                     getString(R.string.cancel),
-                                    false)
-                            .setOnConfirmListener(() -> viewModel.toggleDailyStatus(cell.year, cell.dayOfYear, isChecked))
-                            .setOnCancelListener(() -> {
-                                suppressDaily[0] = true;
-                                switchDaily.setChecked(!isChecked);
-                                suppressDaily[0] = false;
-                            })
+                                    false,
+                                    payload)
                             .show(getParentFragmentManager(), "confirm_future_daily");
                 } else {
                     viewModel.toggleDailyStatus(cell.year, cell.dayOfYear, isChecked);
@@ -1149,24 +1297,25 @@ public class TrackerView extends Fragment {
                 tvSubSubtitle.setText(subInfo);
             }
             if (switchSub != null) {
-                final boolean[] suppressSub = {false};
                 boolean isClaimed = (cell.status == DayState.STATUS_RECEIVED || cell.status == DayState.STATUS_OLD_RECEIVED);
+                suppressSubSwitchChange = true;
                 switchSub.setChecked(isClaimed);
+                suppressSubSwitchChange = false;
                 switchSub.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                    if (suppressSub[0]) return;
+                    if (suppressSubSwitchChange) return;
                     if (isFuture) {
+                        Bundle payload = new Bundle();
+                        payload.putInt("year", cell.year);
+                        payload.putInt("day_of_year", cell.dayOfYear);
+                        payload.putBoolean("is_checked", isChecked);
                         ConfirmBottomSheetDialog.newInstance(
+                                        "tracker_confirm_future_sub",
                                         getString(R.string.future_date_warning_title),
                                         getString(R.string.future_date_action_confirm_message, finalFormattedDate),
                                         getString(R.string.ok_button),
                                         getString(R.string.cancel),
-                                        false)
-                                .setOnConfirmListener(() -> viewModel.toggleSubStatus(cell.year, cell.dayOfYear, isChecked))
-                                .setOnCancelListener(() -> {
-                                    suppressSub[0] = true;
-                                    switchSub.setChecked(!isChecked);
-                                    suppressSub[0] = false;
-                                })
+                                        false,
+                                        payload)
                                 .show(getParentFragmentManager(), "confirm_future_sub");
                     } else {
                         viewModel.toggleSubStatus(cell.year, cell.dayOfYear, isChecked);
@@ -1496,16 +1645,17 @@ public class TrackerView extends Fragment {
                             ? getString(R.string.future_sub_confirm_message, effectiveStartDate.format(formatter))
                             : getString(R.string.past_sub_confirm_message, effectiveStartDate.format(formatter), endDate.format(formatter));
 
+                    Bundle payload = new Bundle();
+                    payload.putInt("count", selectedCount[0]);
+                    payload.putLong("epoch_day", effectiveStartDate.toEpochDay());
                     ConfirmBottomSheetDialog.newInstance(
+                                    "tracker_confirm_add_sub_date",
                                     getString(titleRes),
                                     message,
                                     getString(R.string.ok_button),
                                     getString(R.string.cancel),
-                                    false)
-                            .setOnConfirmListener(() -> {
-                                dialog.dismiss();
-                                viewModel.addSubscriptionChain(selectedCount[0], effectiveStartDate);
-                            })
+                                    false,
+                                    payload)
                             .show(getParentFragmentManager(), "confirm_add_sub_date");
                 } else {
                     dialog.dismiss();
@@ -1839,12 +1989,12 @@ public class TrackerView extends Fragment {
 
     public void showDeletingSubDialog(Context context) {
         ConfirmBottomSheetDialog.newInstance(
+                        "tracker_confirm_delete_sub",
                         getString(R.string.warning),
                         getString(R.string.delete_sub_confirm_message),
                         getString(R.string.delete),
                         getString(R.string.cancel),
                         true)
-                .setOnConfirmListener(() -> viewModel.deletingSub())
                 .show(getParentFragmentManager(), "confirm_delete_sub");
     }
 
@@ -1862,13 +2012,16 @@ public class TrackerView extends Fragment {
         }
 
         if (hasFuture) {
+            Bundle payload = new Bundle();
+            payload.putBoolean("mark", mark);
             ConfirmBottomSheetDialog.newInstance(
+                            "tracker_confirm_future_selection",
                             getString(R.string.future_date_warning_title),
                             getString(R.string.future_selection_confirm_message),
                             getString(R.string.ok_button),
                             getString(R.string.cancel),
-                            false)
-                    .setOnConfirmListener(() -> viewModel.markSelectedDays(mark))
+                            false,
+                            payload)
                     .show(getParentFragmentManager(), "confirm_future_selection");
         } else {
             viewModel.markSelectedDays(mark);

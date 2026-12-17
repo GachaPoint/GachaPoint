@@ -136,6 +136,7 @@ public class PromocodesView extends Fragment {
         rvPromocodes.setAdapter(adapter);
 
         setupSwipeToRedeem();
+        setupConfirmResultListener();
 
         viewModel.refreshNetworkStatus();
 
@@ -184,6 +185,27 @@ public class PromocodesView extends Fragment {
         }
     }
 
+    private void setupConfirmResultListener() {
+        getParentFragmentManager().setFragmentResultListener(
+                "promocode_confirm_report",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    String codeId = result.getString("promo_id");
+                    boolean newState = result.getBoolean("new_state", false);
+                    PromoCode code = viewModel.findPromoCodeById(codeId);
+                    if (code == null) return;
+                    viewModel.setExpiredByUser(code, newState);
+                    HapticHelper.performClickHaptic(requireContext(), null);
+                    int toastRes = newState ? R.string.promocode_marked_expired : R.string.promocode_marked_restored;
+                    UiMessageHelper.showWithAction(this, toastRes, R.string.action_undo, v -> {
+                        viewModel.setExpiredByUser(code, !newState);
+                        HapticHelper.performClickHaptic(requireContext(), null);
+                    });
+                }
+        );
+    }
+
     private void showModerationDialog(PromoCode code) {
         if (code == null || getContext() == null) return;
         boolean currentlyExpired = code.isExpiredByUser();
@@ -194,22 +216,18 @@ public class PromocodesView extends Fragment {
                 : getString(R.string.promocode_report_message, code.getCode());
         int positiveRes = currentlyExpired ? R.string.promocode_restore_confirm : R.string.promocode_report_confirm;
 
+        Bundle payload = new Bundle();
+        payload.putString("promo_id", code.getId());
+        payload.putBoolean("new_state", !currentlyExpired);
+
         ConfirmBottomSheetDialog.newInstance(
+                        "promocode_confirm_report",
                         getString(titleRes),
                         message,
                         getString(positiveRes),
                         getString(R.string.cancel),
-                        !currentlyExpired)
-                .setOnConfirmListener(() -> {
-                    boolean newState = !currentlyExpired;
-                    viewModel.setExpiredByUser(code, newState);
-                    HapticHelper.performClickHaptic(requireContext(), null);
-                    int toastRes = newState ? R.string.promocode_marked_expired : R.string.promocode_marked_restored;
-                    UiMessageHelper.showWithAction(this, toastRes, R.string.action_undo, v -> {
-                        viewModel.setExpiredByUser(code, !newState);
-                        HapticHelper.performClickHaptic(requireContext(), null);
-                    });
-                })
+                        !currentlyExpired,
+                        payload)
                 .show(getParentFragmentManager(), "confirm_promocode_report");
     }
 

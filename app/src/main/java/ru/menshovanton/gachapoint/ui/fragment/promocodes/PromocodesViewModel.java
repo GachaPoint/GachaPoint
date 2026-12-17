@@ -3,6 +3,7 @@ package ru.menshovanton.gachapoint.ui.fragment.promocodes;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -180,6 +181,17 @@ public class PromocodesViewModel extends AndroidViewModel {
         promoCode.setExpiredByUser(isExpiredByUser);
         repository.setExpiredByUser(promoCode.getId(), isExpiredByUser);
         applyFilter();
+    }
+
+    @Nullable
+    public PromoCode findPromoCodeById(@Nullable String id) {
+        if (id == null) return null;
+        for (PromoCode code : rawCodes) {
+            if (id.equals(code.getId())) {
+                return code;
+            }
+        }
+        return null;
     }
 
     private void applyFilter() {

@@ -194,6 +194,12 @@ public class ImportHistoryBottomSheet {
         return sheet;
     }
 
+    public void dismiss() {
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        }
+    }
+
     @SuppressLint("InflateParams")
     private void showInternal() {
         dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_GachaPoint_BottomSheetDialog);
@@ -508,8 +514,12 @@ public class ImportHistoryBottomSheet {
         if (clip == null || clip.getItemCount() == 0) {
             return null;
         }
-        CharSequence text = clip.getItemAt(0).coerceToText(context);
-        return text != null ? text.toString() : null;
+        try {
+            CharSequence text = clip.getItemAt(0).coerceToText(context);
+            return text != null ? text.toString() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void updateDetectedGameBadge(@NonNull String rawInput) {

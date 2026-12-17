@@ -154,11 +154,19 @@ public class BatchAddPullsBottomSheet {
         this.totalPulls = Math.max(1, Math.min(MAX_PULLS_COUNT, initialCount));
     }
 
-    public static void show(@NonNull Context context,
+    public static BatchAddPullsBottomSheet show(@NonNull Context context,
                             @NonNull FragmentManager fragmentManager,
                             @NonNull JournalViewModel viewModel,
                             int initialCount) {
-        new BatchAddPullsBottomSheet(context, fragmentManager, viewModel, initialCount).showInternal();
+        BatchAddPullsBottomSheet sheet = new BatchAddPullsBottomSheet(context, fragmentManager, viewModel, initialCount);
+        sheet.showInternal();
+        return sheet;
+    }
+
+    public void dismiss() {
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        }
     }
 
     @SuppressLint("InflateParams")

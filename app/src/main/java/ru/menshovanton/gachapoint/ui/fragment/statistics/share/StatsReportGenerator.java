@@ -4,6 +4,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -22,6 +23,7 @@ import android.provider.MediaStore;
 import android.text.TextPaint;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
 import androidx.core.content.res.ResourcesCompat;
 
@@ -101,9 +103,11 @@ public final class StatsReportGenerator {
             BitmapCallback callback
     ) {
         Context appContext = context.getApplicationContext();
+        Configuration configCopy = new Configuration(context.getResources().getConfiguration());
+        Context localizedAppContext = appContext.createConfigurationContext(configCopy);
         RENDER_EXECUTOR.execute(() -> {
             try {
-                Bitmap bitmap = createBitmap(context, appContext, pullsData, economyData, config);
+                Bitmap bitmap = createBitmap(localizedAppContext, appContext, pullsData, economyData, config);
                 if (callback != null) {
                     AppDatabase.postToMain(() -> callback.onSuccess(bitmap));
                 }
@@ -121,6 +125,7 @@ public final class StatsReportGenerator {
             return;
         }
         Context appContext = context.getApplicationContext();
+        String chooserTitle = context.getString(R.string.stat_share_chooser_title);
         RENDER_EXECUTOR.execute(() -> {
             try {
                 File cachePath = new File(appContext.getCacheDir(), "shared_stats");
@@ -144,7 +149,6 @@ public final class StatsReportGenerator {
                 shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
                 shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-                String chooserTitle = context.getString(R.string.stat_share_chooser_title);
                 Intent chooser = Intent.createChooser(shareIntent, chooserTitle);
                 chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
@@ -325,6 +329,7 @@ public final class StatsReportGenerator {
         if (currencyIcon != null) {
             Bitmap scaled = Bitmap.createScaledBitmap(currencyIcon, 56, 56, true);
             canvas.drawBitmap(scaled, padH + 32f, 272f, createBitmapPaint());
+            recycleTempBitmaps(currencyIcon, scaled);
             numStartX += 72f;
         }
 
@@ -531,6 +536,7 @@ public final class StatsReportGenerator {
         if (gameIcon != null) {
             Bitmap scaled = Bitmap.createScaledBitmap(gameIcon, 44, 44, true);
             canvas.drawBitmap(scaled, padH, yTop + 4f, createBitmapPaint());
+            recycleTempBitmaps(gameIcon, scaled);
             titleX += 58f;
         }
 
@@ -629,6 +635,7 @@ public final class StatsReportGenerator {
             if (curIcon != null) {
                 Bitmap scaled = Bitmap.createScaledBitmap(curIcon, 22, 22, true);
                 canvas.drawBitmap(scaled, curX, c1.top + 132f, createBitmapPaint());
+                recycleTempBitmaps(curIcon, scaled);
                 curX += 30f;
             }
             subPaint.setColor(Color.parseColor("#CBD5E1"));
@@ -1120,6 +1127,7 @@ public final class StatsReportGenerator {
             canvas.clipPath(clip);
             canvas.drawBitmap(scaled, padH, cy - 17f, createBitmapPaint());
             canvas.restoreToCount(save);
+            recycleTempBitmaps(logo, scaled);
             textX += 46f;
         }
 
@@ -1289,6 +1297,13 @@ public final class StatsReportGenerator {
 
     private static Paint createBitmapPaint() {
         return new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    }
+
+    private static void recycleTempBitmaps(@NonNull Bitmap src, @NonNull Bitmap scaled) {
+        if (scaled != src) {
+            scaled.recycle();
+        }
+        src.recycle();
     }
 
     private static Typeface loadFont(Context context) {

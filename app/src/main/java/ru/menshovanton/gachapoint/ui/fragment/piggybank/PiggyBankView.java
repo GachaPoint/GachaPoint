@@ -174,7 +174,29 @@ public class PiggyBankView extends Fragment {
         setupGameTypesCarousel();
         setupActionButtons();
         setupConverter();
+        setupConfirmResultListeners();
         observeViewModels();
+    }
+
+    private void setupConfirmResultListeners() {
+        getParentFragmentManager().setFragmentResultListener(
+                "piggy_confirm_clear_auto",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    viewModel.clearAutoProgress();
+                    UiMessageHelper.show(PiggyBankView.this, R.string.savings_clear_auto_success);
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "piggy_confirm_reset_target",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    viewModel.resetTarget();
+                }
+        );
     }
 
     private void setupGameTypesCarousel() {
@@ -634,25 +656,22 @@ public class PiggyBankView extends Fragment {
             @Override public void onAddSixPity() { viewModel.addTargetMultiplier(6); }
             @Override public void onClearAutoProgress() {
                 ConfirmBottomSheetDialog.newInstance(
+                                "piggy_confirm_clear_auto",
                                 getString(R.string.warning),
                                 getString(R.string.savings_clear_auto_confirm),
                                 getString(R.string.reset),
                                 getString(R.string.cancel),
                                 true)
-                        .setOnConfirmListener(() -> {
-                            viewModel.clearAutoProgress();
-                            UiMessageHelper.show(PiggyBankView.this, R.string.savings_clear_auto_success);
-                        })
                         .show(getParentFragmentManager(), "confirm_clear_auto");
             }
             @Override public void onReset() {
                 ConfirmBottomSheetDialog.newInstance(
+                                "piggy_confirm_reset_target",
                                 getString(R.string.warning),
                                 getString(R.string.savings_reset_confirm),
                                 getString(R.string.reset),
                                 getString(R.string.cancel),
                                 true)
-                        .setOnConfirmListener(() -> viewModel.resetTarget())
                         .show(getParentFragmentManager(), "confirm_reset_target");
             }
         });

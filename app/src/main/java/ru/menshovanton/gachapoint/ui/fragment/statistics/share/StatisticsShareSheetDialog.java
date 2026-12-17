@@ -374,6 +374,7 @@ public class StatisticsShareSheetDialog extends BottomSheetDialogFragment {
                         } else {
                             ImageView incoming = showingA ? ivPreviewB : ivPreviewA;
                             ImageView outgoing = showingA ? ivPreviewA : ivPreviewB;
+                            incoming.setImageDrawable(null);
                             showingA = !showingA;
 
                             incoming.setAlpha(0f);

@@ -180,7 +180,40 @@ public class SettingsView extends Fragment {
         viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
 
         setupListeners();
+        setupConfirmResultListeners();
         observeViewModel();
+    }
+
+    private void setupConfirmResultListeners() {
+        getParentFragmentManager().setFragmentResultListener(
+                "settings_confirm_clear_cache",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    viewModel.clearAppCache();
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "settings_confirm_reset_data",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    viewModel.resetAllData();
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "settings_confirm_db_import",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    Uri fileUri = result.getParcelable("file_uri");
+                    if (fileUri != null) {
+                        viewModel.importDatabaseFromUri(fileUri);
+                    }
+                }
+        );
     }
 
     @Override
@@ -703,23 +736,23 @@ public class SettingsView extends Fragment {
 
     private void showClearCacheDialog() {
         ConfirmBottomSheetDialog.newInstance(
+                        "settings_confirm_clear_cache",
                         getString(R.string.settings_cache_dialog_title),
                         getString(R.string.settings_cache_dialog_msg),
                         getString(R.string.settings_cache_clear_button),
                         getString(R.string.cancel),
                         true)
-                .setOnConfirmListener(() -> viewModel.clearAppCache())
                 .show(getParentFragmentManager(), "confirm_clear_cache");
     }
 
     private void showResetDataDialog() {
         ConfirmBottomSheetDialog.newInstance(
+                        "settings_confirm_reset_data",
                         getString(R.string.settings_reset_dialog_title),
                         getString(R.string.settings_reset_dialog_message),
                         getString(R.string.settings_reset_confirm_btn),
                         getString(R.string.cancel),
                         true)
-                .setOnConfirmListener(() -> viewModel.resetAllData())
                 .show(getParentFragmentManager(), "confirm_reset_data");
     }
 
@@ -930,13 +963,16 @@ public class SettingsView extends Fragment {
     }
 
     public void showQuestionDialog(Context context, Uri fileUri) {
+        Bundle payload = new Bundle();
+        payload.putParcelable("file_uri", fileUri);
         ConfirmBottomSheetDialog.newInstance(
+                        "settings_confirm_db_import",
                         getString(R.string.db_import),
                         getString(R.string.db_import_message),
                         getString(R.string.ok_button),
                         getString(R.string.cancel),
-                        false)
-                .setOnConfirmListener(() -> viewModel.importDatabaseFromUri(fileUri))
+                        false,
+                        payload)
                 .show(getParentFragmentManager(), "confirm_db_import");
     }
 }

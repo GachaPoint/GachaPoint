@@ -22,12 +22,15 @@ public final class BottomSheetHelper {
         }
         int initialBottomPadding = sheetView.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(sheetView, (v, insets) -> {
-            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+            Insets systemInsets = insets.getInsets(WindowInsetsCompat.Type.ime() | WindowInsetsCompat.Type.navigationBars());
+            View bottomSheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            int parentBottomPadding = (bottomSheet != null && bottomSheet != v) ? bottomSheet.getPaddingBottom() : 0;
+            int targetBottomPadding = Math.max(0, systemInsets.bottom - parentBottomPadding);
             v.setPadding(
                     v.getPaddingLeft(),
                     v.getPaddingTop(),
                     v.getPaddingRight(),
-                    initialBottomPadding + imeInsets.bottom
+                    initialBottomPadding + targetBottomPadding
             );
             return insets;
         });

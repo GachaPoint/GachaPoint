@@ -239,9 +239,10 @@ public class JournalView extends Fragment {
         setupSelectionBar();
         setupSearch();
         setupFilters();
+        setupConfirmResultListeners();
         observeViewModel();
 
-        btnAdd.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1));
+        btnAdd.setOnClickListener(v -> openBatchAddPullsSheet());
         btnScrollTop.setOnClickListener(v -> scrollToTop());
 
         if (cardBannerDashboard != null) {
@@ -252,7 +253,7 @@ public class JournalView extends Fragment {
         }
 
         if (btnEmptyAddPulls != null) {
-            btnEmptyAddPulls.setOnClickListener(v -> BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1));
+            btnEmptyAddPulls.setOnClickListener(v -> openBatchAddPullsSheet());
         }
         if (btnEmptyImport != null) {
             btnEmptyImport.setOnClickListener(v -> {
@@ -401,6 +402,36 @@ public class JournalView extends Fragment {
         }
     }
 
+    private void setupConfirmResultListeners() {
+        getParentFragmentManager().setFragmentResultListener(
+                "journal_confirm_batch_delete",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    ArrayList<Integer> ids = result.getIntegerArrayList("ids");
+                    if (ids != null && !ids.isEmpty()) {
+                        pullsAdapter.clearSelection();
+                        viewModel.deleteWishesBatch(ids);
+                    }
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "journal_confirm_delete_pull",
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    if (!result.getBoolean(ConfirmBottomSheetDialog.RESULT_KEY_CONFIRMED, false)) return;
+                    int pullId = result.getInt("pull_id", -1);
+                    if (pullId != -1) {
+                        if (activePullSheet != null && activePullSheet.isShowing()) {
+                            activePullSheet.dismiss();
+                        }
+                        viewModel.deleteWish(pullId);
+                    }
+                }
+        );
+    }
+
     private void setupSelectionBar() {
         btnCancelSelection.setOnClickListener(v -> pullsAdapter.clearSelection());
 
@@ -410,22 +441,31 @@ public class JournalView extends Fragment {
             Set<Integer> selectedIds = pullsAdapter.getSelectedPullIds();
             if (selectedIds.isEmpty()) return;
 
+            Bundle payload = new Bundle();
+            payload.putIntegerArrayList("ids", new ArrayList<>(selectedIds));
             ConfirmBottomSheetDialog.newInstance(
+                            "journal_confirm_batch_delete",
                             getString(R.string.delete_batch_confirm_title),
                             getString(R.string.delete_batch_confirm_message, selectedIds.size()),
                             getString(R.string.delete),
                             getString(R.string.cancel),
-                            true)
-                    .setOnConfirmListener(() -> {
-                        pullsAdapter.clearSelection();
-                        viewModel.deleteWishesBatch(new ArrayList<>(selectedIds));
-                    })
+                            true,
+                            payload)
                     .show(getParentFragmentManager(), "confirm_batch_delete");
         });
     }
 
     private ImportHistoryBottomSheet activeImportSheet;
+    private BatchAddPullsBottomSheet activeBatchAddSheet;
     private BottomSheetDialog activePullSheet;
+
+    private void openBatchAddPullsSheet() {
+        if (!isAdded()) return;
+        if (activeBatchAddSheet != null) {
+            activeBatchAddSheet.dismiss();
+        }
+        activeBatchAddSheet = BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1);
+    }
     private FrameLayout activePullSheetContainer;
     private Pull activeDetailsPull;
     private TextView activeDetailsPityView;
@@ -476,6 +516,7 @@ public class JournalView extends Fragment {
                 llBannerHeaderRow.animate().cancel();
                 llSelectionBar.animate().cancel();
                 llBannerHeaderRow.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                    if (!isAdded() || llBannerHeaderRow == null || llSelectionBar == null) return;
                     llBannerHeaderRow.setVisibility(View.GONE);
                     llSelectionBar.setAlpha(0f);
                     llSelectionBar.setVisibility(View.VISIBLE);
@@ -489,6 +530,7 @@ public class JournalView extends Fragment {
                 llBannerHeaderRow.animate().cancel();
                 llSelectionBar.animate().cancel();
                 llSelectionBar.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                    if (!isAdded() || llSelectionBar == null || llBannerHeaderRow == null) return;
                     llSelectionBar.setVisibility(View.GONE);
                     llBannerHeaderRow.setAlpha(0f);
                     llBannerHeaderRow.setVisibility(View.VISIBLE);
@@ -550,12 +592,12 @@ public class JournalView extends Fragment {
         llHeaderRow.animate().cancel();
         cardSearch.animate().cancel();
         llHeaderRow.animate().alpha(0f).setDuration(140).withEndAction(() -> {
-            if (llHeaderRow == null || cardSearch == null) return;
+            if (!isAdded() || llHeaderRow == null || cardSearch == null) return;
             llHeaderRow.setVisibility(View.GONE);
             cardSearch.setAlpha(0f);
             cardSearch.setVisibility(View.VISIBLE);
             cardSearch.animate().alpha(1f).setDuration(160).withEndAction(() -> {
-                if (etSearch != null) {
+                if (isAdded() && etSearch != null) {
                     etSearch.requestFocus();
                     Context ctx = getContext();
                     if (ctx != null) {
@@ -592,7 +634,7 @@ public class JournalView extends Fragment {
             return;
         }
         cardSearch.animate().alpha(0f).setDuration(140).withEndAction(() -> {
-            if (cardSearch == null || llHeaderRow == null) return;
+            if (!isAdded() || cardSearch == null || llHeaderRow == null) return;
             cardSearch.setVisibility(View.GONE);
             llHeaderRow.setAlpha(0f);
             llHeaderRow.setVisibility(View.VISIBLE);
@@ -961,6 +1003,27 @@ public class JournalView extends Fragment {
         if (emptyView != null) {
             emptyView.animate().cancel();
         }
+        if (emptyContentView != null) {
+            emptyContentView.animate().cancel();
+        }
+        if (progressBar != null) {
+            progressBar.animate().cancel();
+        }
+        if (llBannerHeaderRow != null) {
+            llBannerHeaderRow.animate().cancel();
+        }
+        if (llSelectionBar != null) {
+            llSelectionBar.animate().cancel();
+        }
+        if (llHeaderRow != null) {
+            llHeaderRow.animate().cancel();
+        }
+        if (cardSearch != null) {
+            cardSearch.animate().cancel();
+        }
+        if (ivBannerChevron != null) {
+            ivBannerChevron.animate().cancel();
+        }
         if (rvGameTypes != null) {
             rvGameTypes.setAdapter(null);
             rvGameTypes = null;
@@ -1017,7 +1080,14 @@ public class JournalView extends Fragment {
         tvPity4StarCounter = null;
         tvLabel4Star = null;
         progressPity4Star = null;
-        activeImportSheet = null;
+        if (activeImportSheet != null) {
+            activeImportSheet.dismiss();
+            activeImportSheet = null;
+        }
+        if (activeBatchAddSheet != null) {
+            activeBatchAddSheet.dismiss();
+            activeBatchAddSheet = null;
+        }
         if (activePullSheet != null) {
             activePullSheet.dismiss();
             activePullSheet = null;
@@ -1248,7 +1318,11 @@ public class JournalView extends Fragment {
                 progressBar.animate().alpha(1f).setDuration(120).start();
             } else {
                 progressBar.animate().cancel();
-                progressBar.animate().alpha(0f).setDuration(120).withEndAction(() -> progressBar.setVisibility(View.GONE)).start();
+                progressBar.animate().alpha(0f).setDuration(120).withEndAction(() -> {
+                    if (isAdded() && progressBar != null) {
+                        progressBar.setVisibility(View.GONE);
+                    }
+                }).start();
             }
         });
 
@@ -1313,9 +1387,7 @@ public class JournalView extends Fragment {
                 updateBannerSelector(viewModel.getCurrentGameType())
         );
 
-        viewModel.getOpenDialogEvent().observe(getViewLifecycleOwner(), unused ->
-                BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), viewModel, 1)
-        );
+        viewModel.getOpenDialogEvent().observe(getViewLifecycleOwner(), unused -> openBatchAddPullsSheet());
     }
 
     private void startCrossfadeOutIfNeeded() {
@@ -1720,18 +1792,19 @@ public class JournalView extends Fragment {
             HapticHelper.performClickHaptic(context, btnDuplicate);
         });
 
-        btnDelete.setOnClickListener(v ->
-                ConfirmBottomSheetDialog.newInstance(
-                                getString(R.string.warning),
-                                getString(R.string.delete_confirm_message),
-                                getString(R.string.delete),
-                                getString(R.string.cancel),
-                                true)
-                        .setOnConfirmListener(() -> {
-                            dialog.dismiss();
-                            viewModel.deleteWish(pull.getId());
-                        })
-                        .show(getParentFragmentManager(), "confirm_delete_pull"));
+        btnDelete.setOnClickListener(v -> {
+            Bundle payload = new Bundle();
+            payload.putInt("pull_id", pull.getId());
+            ConfirmBottomSheetDialog.newInstance(
+                            "journal_confirm_delete_pull",
+                            getString(R.string.warning),
+                            getString(R.string.delete_confirm_message),
+                            getString(R.string.delete),
+                            getString(R.string.cancel),
+                            true,
+                            payload)
+                    .show(getParentFragmentManager(), "confirm_delete_pull");
+        });
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         setPullSheetContent(view, isTransition);
@@ -1958,18 +2031,19 @@ public class JournalView extends Fragment {
         }
 
         if (btnDelete != null) {
-            btnDelete.setOnClickListener(v ->
-                    ConfirmBottomSheetDialog.newInstance(
-                                    getString(R.string.warning),
-                                    getString(R.string.delete_confirm_message),
-                                    getString(R.string.delete),
-                                    getString(R.string.cancel),
-                                    true)
-                            .setOnConfirmListener(() -> {
-                                dialog.dismiss();
-                                viewModel.deleteWish(pull.getId());
-                            })
-                            .show(getParentFragmentManager(), "confirm_delete_wish"));
+            btnDelete.setOnClickListener(v -> {
+                Bundle payload = new Bundle();
+                payload.putInt("pull_id", pull.getId());
+                ConfirmBottomSheetDialog.newInstance(
+                                "journal_confirm_delete_pull",
+                                getString(R.string.warning),
+                                getString(R.string.delete_confirm_message),
+                                getString(R.string.delete),
+                                getString(R.string.cancel),
+                                true,
+                                payload)
+                        .show(getParentFragmentManager(), "confirm_delete_wish");
+            });
         }
 
         if (btnSave != null) {

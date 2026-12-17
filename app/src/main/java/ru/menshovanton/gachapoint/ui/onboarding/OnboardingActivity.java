@@ -2,7 +2,6 @@ package ru.menshovanton.gachapoint.ui.onboarding;
 
 import android.Manifest;
 import android.animation.ValueAnimator;
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -40,7 +39,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CountDownLatch;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.calendar.Calendar;
@@ -71,8 +69,8 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private boolean isFromSettings;
     private volatile boolean isDbWarm = false;
+    private volatile boolean pendingFinishAfterWarm = false;
     private volatile boolean isRestoringBackup = false;
-    private final CountDownLatch dbWarmLatch = new CountDownLatch(1);
 
     private final List<GameType> enabledGames = new ArrayList<>();
     private GameType defaultGame = null;
@@ -101,17 +99,28 @@ public class OnboardingActivity extends AppCompatActivity {
                     AppDatabase db = AppDatabase.getInstance(getApplicationContext());
                     db.getOpenHelper().getWritableDatabase();
                     Calendar calendar = new Calendar(getApplicationContext());
-                    calendar.ensureYearInitialized(LocalDate.now().getYear(), null);
+                    calendar.ensureYearInitialized(LocalDate.now().getYear(), () -> {
+                        isDbWarm = true;
+                        AppDatabase.postToMain(() -> {
+                            if (pendingFinishAfterWarm && !isFinishing() && !isDestroyed()) {
+                                pendingFinishAfterWarm = false;
+                                launchMainActivity();
+                            }
+                        });
+                    });
                 } catch (Throwable t) {
                     AppLogger.e("OnboardingActivity", "DB warm-up error", t);
-                } finally {
                     isDbWarm = true;
-                    dbWarmLatch.countDown();
+                    AppDatabase.postToMain(() -> {
+                        if (pendingFinishAfterWarm && !isFinishing() && !isDestroyed()) {
+                            pendingFinishAfterWarm = false;
+                            launchMainActivity();
+                        }
+                    });
                 }
             });
         } else {
             isDbWarm = true;
-            dbWarmLatch.countDown();
         }
 
         Preferences preferences = new Preferences(this);
@@ -342,21 +351,9 @@ public class OnboardingActivity extends AppCompatActivity {
         }
 
         if (!isDbWarm) {
+            pendingFinishAfterWarm = true;
             setNextButtonEnabled(false);
             btnNext.setText(R.string.onboarding_btn_loading);
-            AppDatabase.getExecutor().execute(() -> {
-                try {
-                    dbWarmLatch.await();
-                } catch (InterruptedException ignored) {
-                    Thread.currentThread().interrupt();
-                }
-                AppDatabase.postToMain(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    launchMainActivity();
-                });
-            });
         } else {
             launchMainActivity();
         }
@@ -369,14 +366,14 @@ public class OnboardingActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, android.R.anim.fade_in, android.R.anim.fade_out);
         } else {
-            applyLegacyPendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            applyLegacyPendingTransition();
         }
         finish();
     }
 
     @SuppressWarnings("deprecation")
-    private void applyLegacyPendingTransition(int enterAnim, int exitAnim) {
-        overridePendingTransition(enterAnim, exitAnim);
+    private void applyLegacyPendingTransition() {
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
     private class OnboardingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -581,7 +578,7 @@ public class OnboardingActivity extends AppCompatActivity {
                 ivCheck.setVisibility(View.VISIBLE);
             } else {
                 card.setStrokeColor(ContextCompat.getColor(context, R.color.card_stroke));
-                card.setStrokeWidth((int) (1f * density));
+                card.setStrokeWidth((int) (density));
                 mcvCheck.setCardBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent));
                 mcvCheck.setStrokeColor(ContextCompat.getColor(context, R.color.pull_row_stroke));
                 mcvCheck.setStrokeWidth((int) (1.5f * density));
