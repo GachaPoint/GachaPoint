@@ -34,7 +34,7 @@
     <string name="widget_statistics">Доход за месяц</string>
     <string name="widget_pity">Гарант</string>
     <string name="widget_multi_checkin">Все игры сразу</string>
-    <string name="widget_current_banners">Текущие баннеры</string>
+    <string name="widget_current_banners">Текущий баннер</string>
     <string name="widget_promo_codes">Промокоды</string>
     <string name="widget_daily_checklist">Мои задачи</string>
     <string name="widget_quick_actions_desc">Дейлики и подписка</string>
@@ -584,22 +584,22 @@
     <string name="donation_hero_title">Поддержите GachaPoint</string>
     <string name="donation_hero_desc">Бесплатное приложение с открытым кодом и без рекламы. Донаты поддерживают автора напрямую и помогают быстрее выпускать обновления.</string>
     <string name="donation_btn_donate">Разовый донат на Boosty</string>
-    <string name="donation_donate_hint">Укажите ник в комментарии к донату, чтобы попасть в Зал Славы</string>
+    <string name="donation_donate_hint">Укажите ник в комментарии к донату, чтобы попасть в «Спонсоры проекта»</string>
     <string name="donation_section_tiers">Подписка на Boosty</string>
     <string name="donation_tier_3_title">Трёхзвёздочный вклад</string>
     <string name="donation_tier_3_price">99 ₽/мес</string>
-    <string name="donation_tier_3_desc">Имя в Зале Славы в приложении и плюсик в карму на баннерах</string>
+    <string name="donation_tier_3_desc">Имя в разделе «Спонсоры проекта» в приложении и плюсик в карму на баннерах</string>
     <string name="donation_tier_4_title">Эпик</string>
     <string name="donation_tier_4_price">299 ₽/мес</string>
-    <string name="donation_tier_4_desc">Выделенный ник в Зале Славы + благодарность в крупных релизах</string>
+    <string name="donation_tier_4_desc">Выделенный ник в «Спонсорах проекта» + благодарность в крупных релизах</string>
     <string name="donation_tier_5_title">Легендарный гарант</string>
     <string name="donation_tier_5_price">449 ₽/мес</string>
-    <string name="donation_tier_5_desc">Во главе Зала Славы + упоминание на сайте и в README на GitHub</string>
+    <string name="donation_tier_5_desc">Во главе «Спонсоров проекта» + упоминание на сайте и в README на GitHub</string>
     <string name="donation_section_hall_of_fame">Спонсоры проекта</string>
     <string name="donation_tier_5_header">5★ Легендарные гаранты</string>
     <string name="donation_tier_4_header">4★ Эпические саппорты</string>
     <string name="donation_tier_3_header">3★ Спонсоры проекта</string>
-    <string name="donation_hall_of_fame_empty_title">Здесь будет Зал Славы</string>
+    <string name="donation_hall_of_fame_empty_title">Здесь будут Спонсоры проекта</string>
     <string name="donation_hall_of_fame_empty_desc">Имена первых 5★, 4★ и 3★ спонсоров с Boosty появятся здесь с выходом обновлений.</string>
     <string name="donation_btn_boosty">Открыть профиль на Boosty</string>
     <string name="about_website_title">Официальный сайт</string>
@@ -801,22 +801,22 @@
 
 
     <string name="help_feature_calendar_title">Отметка подписок и дейликов</string>
-    <string name="help_feature_calendar_detail">• Календарь поддерживает два независимых режима (переключаются карточками сверху): «Подписка» (Луна, Экспресс, Интернот) и «Дейлики» (ежедневные поручения).\n\n• Быстрая отметка: выберите день и нажмите кнопку действия снизу.\n\n• Режим мультиселекта: зажмите любую дату (долгий тап), чтобы включить множественный выбор. Выберите нужные дни (или нажмите «Выбрать все») и внизу появится панель с кнопками «Отметить» и «Снять отметку».\n\n• Если выбраны дни в будущем, приложение запросит подтверждение для защиты от случайных нажатий.</string>
+    <string name="help_feature_calendar_detail">• Календарь поддерживает два независимых режима (переключаются карточками сверху): «Подписка» (Луна, Экспресс, Интернот, Месячная карта) и «Дейлики» (ежедневные поручения).\n\n• Быстрая отметка: выберите день и нажмите кнопку действия снизу.\n\n• Режим мультиселекта: зажмите любую дату (долгий тап), чтобы включить множественный выбор. Выберите нужные дни (или нажмите «Выбрать все») и внизу появится панель с кнопками «Отметить» и «Снять отметку».\n\n• Если выбраны дни в будущем, приложение запросит подтверждение для защиты от случайных нажатий.</string>
 
 
     <string name="help_mech_pity_title">Мягкий и жесткий гарант (Soft Pity)</string>
-    <string name="help_mech_pity_detail" formatted="false">• Базовый шанс получить 5★ составляет всего 0.6%.\n\n• «Мягкий гарант» (Soft Pity): начиная с 74-й крутки в Genshin Impact и Honkai: Star Rail (с 73-й в Zenless Zone Zero) шанс получить 5★ возрастает в десятки раз с каждым броском (до ~32% за крутку).\n\n• «Жесткий гарант» (Hard Pity): наступает на 90-й крутке, гарантируя выпадение 5★. На практике абсолютное большинство игроков забирают легу в районе 75–81 крутки. Именно поэтому в Копилке базовый расчет 1 гаранта равен 77 круткам.</string>
+    <string name="help_mech_pity_detail" formatted="false">• Базовый шанс получить 5★ составляет всего 0.6%.\n\n• «Мягкий гарант» (Soft Pity): начиная с 74-й крутки в Genshin Impact и Honkai: Star Rail (с 73-й в Zenless Zone Zero) шанс получить 5★ возрастает в десятки раз с каждым броском (до ~32% за крутку).\n\n• «Жесткий гарант» (Hard Pity): наступает на 90-й крутке, гарантируя выпадение 5★. На практике абсолютное большинство игроков забирают легу в районе 75–81 крутки. Именно поэтому в Копилке базовый расчет 1 гаранта равен 77 круткам.\n\n• В Honkai Impact 3rd гарант на валькирию S-ранга также составляет 90 круток (без 50/50), а на экипировку — 60 круток.</string>
 
     <string name="help_mech_5050_title">Правило 50/50 и перенос гаранта</string>
-    <string name="help_mech_5050_detail" formatted="false">• Первая выпавшая 5★ на ивентовом баннере имеет шанс 50% оказаться баннерным персонажем и 50% — стандартным.\n\n• При проигрыше 50/50 следующая полученная 5★ будет 100% гарантированной ивентовой.\n\n• Счетчик открученных молитв и статус гаранта полностью переносятся между сменами баннеров одного типа (например, с одного ивентового баннера на следующий).</string>
+    <string name="help_mech_5050_detail" formatted="false">• Первая выпавшая 5★ на ивентовом баннере имеет шанс 50% оказаться баннерным персонажем и 50% — стандартным.\n\n• При проигрыше 50/50 следующая полученная 5★ будет 100% гарантированной ивентовой.\n\n• Счетчик открученных молитв и статус гаранта полностью переносятся между сменами баннеров одного типа (например, с одного ивентового баннера на следующий).\n\n• Примечание: в Honkai Impact 3rd нет системы 50/50 — валькирия S-ранга или сигнатурная экипировка гарантированы на хард-гаранте (90 / 60).</string>
 
     <string name="help_mech_weapon_title">Особенности оружейных баннеров</string>
-    <string name="help_mech_weapon_detail" formatted="false">• Genshin Impact: базовый гарант на оружие равен 80 (софт с 63-й). Система «Курс» гарантирует выбранное оружие максимум за 1 очко судьбы. Важно: открученные крутки переносятся на следующие баннеры, но накопленные очки судьбы сгорают при смене баннера!\n\n• Honkai: Star Rail: баннер световых конусов имеет шанс 75% на сигнатуру и 25% на стандарт, жесткий гарант — 80 (софт с 65-й), сгорающих очков судьбы нет.\n\n• Zenless Zone Zero: баннер амплификаторов также работает по схеме 75/25 с жестким гарантом на 80-й крутке.</string>
+    <string name="help_mech_weapon_detail" formatted="false">• Genshin Impact: базовый гарант на оружие равен 80 (софт с 63-й). Система «Курс» гарантирует выбранное оружие максимум за 1 очко судьбы. Важно: открученные крутки переносятся на следующие баннеры, но накопленные очки судьбы сгорают при смене баннера!\n\n• Honkai: Star Rail: баннер световых конусов имеет шанс 75% на сигнатуру и 25% на стандарт, жесткий гарант — 80 (софт с 65-й), сгорающих очков судьбы нет.\n\n• Zenless Zone Zero: баннер амплификаторов также работает по схеме 75/25 с жестким гарантом на 80-й крутке.\n\n• Honkai Impact 3rd: в баннере экипировки жёсткий гарант составляет 60 круток без системы 50/50.</string>
 
 
 
     <string name="help_faq_savings_title">Формула накоплений в Копилке</string>
-    <string name="help_faq_savings_detail">• Общий баланс Копилки складывается из трех слагаемых:\n1) Вручную внесенные крутки и валюта (гемы, звездный нефрит, полихромы конвертируются по курсу 160:1, а остаток валюты отображается отдельно).\n2) Накопления с активных подписок (автоматически учитываются при отметках в Календаре).\n3) Накопления с дейликов (синхронизируются из Календаря: каждые выполненные дейлики пополняют копилку валютой).\n\n• При списании круток приложение сначала списывает ручные накопления, затем подписки, затем дейлики.\n\n• Цель накоплений (Target) можно задать вручную или через быстрые пресеты в меню карточки:\n— «1 Гарант» (+77 круток) — расчетное среднее число молитв для получения 5★.\n— «2 Гаранта» (+154 крутки) — гарантированное получение персонажа с учетом возможного проигрыша 50/50.\n— «6 Гарантов» (+462 крутки) — накопления на максимальные созвездия / эйдолоны (C6/E6).</string>
+    <string name="help_faq_savings_detail">• Общий баланс Копилки складывается из трех слагаемых:\n1) Вручную внесенные крутки и валюта (гемы, звездный нефрит, полихромы конвертируются по курсу 160:1, а кристаллы Honkai Impact 3rd — 280:1; остаток валюты отображается отдельно).\n2) Накопления с активных подписок (автоматически учитываются при отметках в Календаре).\n3) Накопления с дейликов (синхронизируются из Календаря: каждые выполненные дейлики пополняют копилку валютой).\n\n• При списании круток приложение сначала списывает ручные накопления, затем подписки, затем дейлики.\n\n• Цель накоплений (Target) можно задать вручную или через быстрые пресеты в меню карточки:\n— «1 Гарант» (+77 круток) — расчетное среднее число молитв для получения 5★.\n— «2 Гаранта» (+154 крутки) — гарантированное получение персонажа с учетом возможного проигрыша 50/50.\n— «6 Гарантов» (+462 крутки) — накопления на максимальные созвездия / эйдолоны (C6/E6).</string>
 
 
 
@@ -926,14 +926,12 @@
     <string name="whats_new_community_section">Сообщество и поддержка</string>
     <string name="whats_new_btn_close">Понятно</string>
     <string name="whats_new_full_changelog">Полная история обновлений</string>
-    <string name="whats_new_item_banners_title">Коллаборации и точные рераны</string>
-    <string name="whats_new_item_banners_desc">Добавили метку «Коллаборация» и исключили будущие баннеры из расчёта реранов.</string>
-    <string name="whats_new_item_tracker_title">Защита для прошлых подписок</string>
-    <string name="whats_new_item_tracker_desc">Трекер предупреждает перед сохранением истёкшей подписки задним числом.</string>
-    <string name="whats_new_item_support_title">Обновлённый экран поддержки</string>
-    <string name="whats_new_item_support_desc">Упростили поддержку проекта через Boosty: добавили кнопку разового доната и обновили карточки уровней подписки.</string>
-    <string name="whats_new_item_ui_title">Аккуратная вёрстка и отступы</string>
-    <string name="whats_new_item_ui_desc">Увеличили отступы прокрутки в Журнале и Статистике и выровняли карточки.</string>
+    <string name="whats_new_item_import_export_title">Импорт и экспорт UIGF/SRGF</string>
+    <string name="whats_new_item_import_export_desc">Переносите историю в UIGF/SRGF или загружайте её по ссылке getGachaLog.</string>
+    <string name="whats_new_item_stats_title">Обновлённая статистика</string>
+    <string name="whats_new_item_stats_desc">Обновили аналитику круток и экономики, добавили фильтры и экспорт отчёта.</string>
+    <string name="whats_new_item_ui_title">Единые шторки и стабильность</string>
+    <string name="whats_new_item_ui_desc">Привели шторки к единому виду и повысили общую стабильность приложения.</string>
     <string name="batch_add_pulls_title">Добавить крутки</string>
     <string name="batch_pulls_count_label">Количество круток</string>
     <string name="batch_rare_drops_label">Выпавшие редкости</string>
@@ -954,15 +952,15 @@
     <string name="journal_banner_picker_title">Выбор баннера</string>
     <string name="empty_journal_add_pulls">Добавить крутки</string>
     <string name="empty_journal_import">Импорт</string>
-    <string name="pity_goal_sheet_desc">Влияет только на прогресс-бар и знаменатель 5★ в Журнале круток</string>
+    <string name="pity_goal_sheet_desc">Влияет только на прогресс-бар и знаменатель 5★ / S-ранга в Журнале круток</string>
     <string name="pity_goal_mode_hard">Хард-гарант</string>
     <string name="pity_goal_mode_hard_desc">Стандартные максимумы каждого баннера (90 / 80 / 60)</string>
     <string name="pity_goal_mode_soft">Софт-гарант</string>
-    <string name="pity_goal_mode_soft_desc">Порог начала софт-пити (74 для персонажей, 63–65 для оружия)</string>
+    <string name="pity_goal_mode_soft_desc">Порог начала софт-пити (74 для персонажей, 63–65 для оружия; 90 / 60 в HI3)</string>
     <string name="pity_goal_mode_custom">Своя цель</string>
-    <string name="pity_goal_mode_custom_desc">Своё значение отдельно для баннеров персонажей и оружия</string>
-    <string name="pity_goal_custom_char_label">Баннеры персонажей (1–90)</string>
-    <string name="pity_goal_custom_weapon_label">Оружие / банбу (1–80)</string>
+    <string name="pity_goal_mode_custom_desc">Своё значение отдельно для баннеров персонажей и оружия / экипировки</string>
+    <string name="pity_goal_custom_char_label">Баннеры персонажей / валькирий (1–90)</string>
+    <string name="pity_goal_custom_weapon_label">Оружие / банбу / экипировка (1–80, в HI3: 1–60)</string>
     <string name="pity_goal_summary_custom">Своя: %1$d / %2$d</string>
     <string name="pity_goal_error_range">Введите число от 1 до %1$d</string>
     <string name="pity_goal_save">Сохранить</string>
@@ -1029,4 +1027,6 @@
     <string name="import_error_rate_limited">Слишком много запросов. Подождите немного и попробуйте снова.</string>
     <string name="import_error_network">Ошибка сети при загрузке истории круток.</string>
     <string name="import_error_api_generic">Ошибка сервера: %s</string>
+    <string name="error_generating_report">Ошибка при создании отчёта</string>
+    <string name="error_saving_report_to_gallery">Ошибка при сохранении отчёта в галерею</string>
 </resources>
