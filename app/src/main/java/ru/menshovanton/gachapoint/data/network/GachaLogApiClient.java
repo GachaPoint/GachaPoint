@@ -9,8 +9,9 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 
-import java.io.BufferedReader;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -47,6 +48,8 @@ public class GachaLogApiClient {
     private static final long RATE_LIMIT_RETRY_DELAY_MS = 1500L;
     private static final int CONNECT_TIMEOUT_MS = 15000;
     private static final int READ_TIMEOUT_MS = 15000;
+    private static final int MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+    private static final int HTTP_TOO_MANY_REQUESTS = 429;
 
     private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s<>\"'`]+", Pattern.CASE_INSENSITIVE);
     private static final DateTimeFormatter HOYO_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US);
@@ -88,6 +91,19 @@ public class GachaLogApiClient {
 
     public interface HttpFetcher {
         String get(@NonNull String url) throws IOException;
+    }
+
+    private static class HttpStatusException extends IOException {
+        private final int statusCode;
+
+        HttpStatusException(int statusCode) {
+            super("HTTP " + statusCode);
+            this.statusCode = statusCode;
+        }
+
+        int getStatusCode() {
+            return statusCode;
+        }
     }
 
     public static class BannerQuerySpec {
@@ -288,27 +304,58 @@ public class GachaLogApiClient {
         }
 
         String scheme = uri.getScheme();
-        String authority = uri.getRawAuthority();
+        String host = uri.getHost();
         String path = uri.getRawPath();
-        if (scheme == null || authority == null || authority.isEmpty() || path == null) {
+        if (!"https".equalsIgnoreCase(scheme)
+                || uri.getRawUserInfo() != null
+                || uri.getPort() != -1
+                || host == null || host.isEmpty()
+                || path == null) {
             throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
         }
 
+        String normalizedHost = host.toLowerCase(Locale.ROOT);
         Map<String, String> queryParams = parseRawQuery(uri.getRawQuery());
         String authKey = queryParams.get("authkey");
         if (authKey == null || authKey.trim().isEmpty()) {
             throw new ApiException(ErrorCode.MISSING_AUTHKEY, getMessage(R.string.import_error_missing_authkey, "Link does not contain an authkey parameter."));
         }
 
-        GameType gameType = detectGameType(authority, path, queryParams.get("game_biz"));
+        GameType gameType = detectGameType(normalizedHost, path, queryParams.get("game_biz"));
         if (gameType == null) {
             throw new ApiException(ErrorCode.UNSUPPORTED_GAME, getMessage(R.string.import_error_unsupported_game, "Unsupported game. Only Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero are supported."));
+        }
+
+        if (!isAllowedHost(normalizedHost) || !isAllowedPath(path)) {
+            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
         }
 
         queryParams.put("lang", targetLang);
 
         String basePathDir = extractBasePathDir(path);
-        return new ParsedGachaUrl(gameType, scheme.toLowerCase(Locale.ROOT), authority, basePathDir, queryParams);
+        return new ParsedGachaUrl(gameType, "https", normalizedHost, basePathDir, queryParams);
+    }
+
+    private static boolean isAllowedHost(@NonNull String host) {
+        if (host.endsWith(".")) {
+            return false;
+        }
+        String suffix;
+        if (host.endsWith(".hoyoverse.com")) {
+            suffix = ".hoyoverse.com";
+        } else if (host.endsWith(".mihoyo.com")) {
+            suffix = ".mihoyo.com";
+        } else {
+            return false;
+        }
+        return host.length() > suffix.length();
+    }
+
+    private static boolean isAllowedPath(@NonNull String path) {
+        if (path.contains("..") || path.contains("//")) {
+            return false;
+        }
+        return path.endsWith("/getGachaLog") || path.endsWith("/getLdGachaLog");
     }
 
     @Nullable
@@ -418,9 +465,11 @@ public class GachaLogApiClient {
                     String requestUrl = parsedUrl.buildPageUrl(spec, page, endId);
                     JsonObject root = requestWithRateLimitRetry(requestUrl, cancelled);
 
-                    int retcode = root.has("retcode") && !root.get("retcode").isJsonNull()
-                            ? root.get("retcode").getAsInt()
-                            : -1;
+                    Integer retcodeObj = optInt(root);
+                    if (retcodeObj == null) {
+                        throw new ApiException(ErrorCode.API_ERROR, getMessage(R.string.import_error_api_generic, "Server error: invalid response", "invalid response"));
+                    }
+                    int retcode = retcodeObj;
 
                     if (retcode != 0) {
                         if (retcode == -101) {
@@ -435,9 +484,10 @@ public class GachaLogApiClient {
                         if (spec.isOptional()) {
                             break;
                         }
-                        String apiMsg = root.has("message") && !root.get("message").isJsonNull()
-                                ? root.get("message").getAsString()
-                                : ("retcode=" + retcode);
+                        String apiMsg = optString(root, "message");
+                        if (apiMsg == null || apiMsg.trim().isEmpty()) {
+                            apiMsg = "retcode=" + retcode;
+                        }
                         throw new ApiException(ErrorCode.API_ERROR, getMessage(R.string.import_error_api_generic, "Server error: " + apiMsg, apiMsg));
                     }
 
@@ -509,10 +559,8 @@ public class GachaLogApiClient {
     @NonNull
     private JsonObject requestWithRateLimitRetry(@NonNull String url, @NonNull AtomicBoolean cancelled) throws ApiException {
         JsonObject root = executeAndParseJson(url);
-        int retcode = root.has("retcode") && !root.get("retcode").isJsonNull()
-                ? root.get("retcode").getAsInt()
-                : -1;
-        if (retcode == -110) {
+        Integer retcode = optInt(root);
+        if (retcode != null && retcode == -110) {
             sleepInterruptible(RATE_LIMIT_RETRY_DELAY_MS, cancelled);
             root = executeAndParseJson(url);
         }
@@ -525,11 +573,19 @@ public class GachaLogApiClient {
             String body = httpFetcher.get(url);
             JsonObject obj = GSON.fromJson(body, JsonObject.class);
             if (obj == null) {
-                throw new ApiException(ErrorCode.NETWORK_ERROR, getMessage(R.string.import_error_network, "Network error while loading pull history."));
+                throw new ApiException(ErrorCode.API_ERROR, getMessage(R.string.import_error_api_generic, "Server error: empty response", "empty response"));
             }
             return obj;
         } catch (ApiException e) {
             throw e;
+        } catch (HttpStatusException e) {
+            if (e.getStatusCode() == HTTP_TOO_MANY_REQUESTS) {
+                throw new ApiException(ErrorCode.RATE_LIMITED, getMessage(R.string.import_error_rate_limited, "Too many requests. Please wait a moment and try again."), e);
+            }
+            String statusMsg = "HTTP " + e.getStatusCode();
+            throw new ApiException(ErrorCode.API_ERROR, getMessage(R.string.import_error_api_generic, "Server error: " + statusMsg, statusMsg), e);
+        } catch (JsonParseException | IllegalStateException | ClassCastException e) {
+            throw new ApiException(ErrorCode.API_ERROR, getMessage(R.string.import_error_api_generic, "Server error: invalid response", "invalid response"), e);
         } catch (Exception e) {
             throw new ApiException(ErrorCode.NETWORK_ERROR, getMessage(R.string.import_error_network, "Network error while loading pull history."), e);
         }
@@ -559,27 +615,74 @@ public class GachaLogApiClient {
             URL url = new URL(urlString);
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
+            conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setRequestProperty("Accept", "application/json");
 
             int code = conn.getResponseCode();
-            InputStream stream = code >= 200 && code < 400 ? conn.getInputStream() : conn.getErrorStream();
+            if (code >= 300 && code < 400) {
+                throw new HttpStatusException(code);
+            }
+            if (code == HTTP_TOO_MANY_REQUESTS) {
+                throw new HttpStatusException(code);
+            }
+            InputStream stream = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
             if (stream == null) {
-                throw new IOException("HTTP " + code);
+                throw new HttpStatusException(code);
             }
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line);
+            String body = readStreamWithLimit(stream);
+            if (code < 200 || code >= 300) {
+                String trimmed = body.trim();
+                if (!trimmed.startsWith("{")) {
+                    throw new HttpStatusException(code);
                 }
-                return sb.toString();
             }
+            return body;
         } finally {
             if (conn != null) {
                 conn.disconnect();
             }
+        }
+    }
+
+    @NonNull
+    private static String readStreamWithLimit(@NonNull InputStream stream) throws IOException {
+        InputStream limitedStream = new FilterInputStream(stream) {
+            private int totalBytes = 0;
+
+            @Override
+            public int read() throws IOException {
+                int b = super.read();
+                if (b != -1) {
+                    totalBytes++;
+                    if (totalBytes > MAX_RESPONSE_BYTES) {
+                        throw new IOException("Response exceeds maximum allowed size");
+                    }
+                }
+                return b;
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                int read = super.read(b, off, len);
+                if (read > 0) {
+                    totalBytes += read;
+                    if (totalBytes > MAX_RESPONSE_BYTES) {
+                        throw new IOException("Response exceeds maximum allowed size");
+                    }
+                }
+                return read;
+            }
+        };
+        try (InputStreamReader reader = new InputStreamReader(limitedStream, StandardCharsets.UTF_8)) {
+            StringBuilder sb = new StringBuilder();
+            char[] buffer = new char[4096];
+            int read;
+            while ((read = reader.read(buffer)) != -1) {
+                sb.append(buffer, 0, read);
+            }
+            return sb.toString();
         }
     }
 
@@ -615,10 +718,30 @@ public class GachaLogApiClient {
 
     @Nullable
     private static String optString(@NonNull JsonObject obj, @NonNull String key) {
-        if (!obj.has(key) || obj.get(key).isJsonNull()) {
+        if (!obj.has(key)) {
             return null;
         }
-        return obj.get(key).getAsString();
+        JsonElement elem = obj.get(key);
+        if (elem == null || elem.isJsonNull() || !elem.isJsonPrimitive()) {
+            return null;
+        }
+        return elem.getAsString();
+    }
+
+    @Nullable
+    private static Integer optInt(@NonNull JsonObject obj) {
+        if (!obj.has("retcode")) {
+            return null;
+        }
+        JsonElement elem = obj.get("retcode");
+        if (elem == null || elem.isJsonNull() || !elem.isJsonPrimitive()) {
+            return null;
+        }
+        try {
+            return elem.getAsInt();
+        } catch (NumberFormatException | ClassCastException | UnsupportedOperationException e) {
+            return null;
+        }
     }
 
     static long parseTimestampMillis(@Nullable String timeStr) {

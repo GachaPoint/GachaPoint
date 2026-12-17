@@ -6,6 +6,7 @@ import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
+import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
@@ -101,5 +102,67 @@ public class GachaLogApiClientTest {
         assertEquals(RareType.LEGENDARY, result.getPulls().get(0).getRarity());
         assertEquals(BannerType.EVENT, result.getPulls().get(0).getBannerType());
         assertEquals("Ellen", result.getPulls().get(0).getItemName());
+    }
+
+    @Test
+    public void parseAndValidateUrl_rejectsLookalikeAndInsecureUrls() {
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> "{}");
+        String[] maliciousUrls = new String[]{
+                "http://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=123",
+                "https://evil.com/hk4e/getGachaLog?authkey=123",
+                "https://evil.com/gacha_info/api/getGachaLog?authkey=123&game_biz=hk4e_global",
+                "https://public-operation-hk4e-sg.hoyoverse.com.evil.com/gacha_info/api/getGachaLog?authkey=123",
+                "https://hoyoverse.com@evil.com/gacha_info/api/getGachaLog?authkey=123&game_biz=hk4e_global",
+                "https://public-operation-hk4e-sg.hoyoverse.com:8443/gacha_info/api/getGachaLog?authkey=123",
+                "https://public-operation-hk4e-sg.hoyoverse.com/login?authkey=123&game_biz=hk4e_global",
+                "https://public-operation-hk4e-sg.hoyoverse.com/../getGachaLog?authkey=123"
+        };
+
+        for (String url : maliciousUrls) {
+            try {
+                client.parseAndValidateUrl(url, "en-us");
+                fail("Expected INVALID_URL for: " + url);
+            } catch (GachaLogApiClient.ApiException e) {
+                assertEquals("Unexpected error for " + url, GachaLogApiClient.ErrorCode.INVALID_URL, e.getErrorCode());
+            }
+        }
+    }
+
+    @Test
+    public void fetchHistory_mapsApiNetworkAndMalformedResponseErrorsAccurately() {
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+
+        assertFetchError(validUrl, url -> "{\"retcode\":-101}", GachaLogApiClient.ErrorCode.AUTHKEY_EXPIRED);
+        assertFetchError(validUrl, url -> "{\"retcode\":-100}", GachaLogApiClient.ErrorCode.INVALID_URL);
+        assertFetchError(validUrl, url -> "{}", GachaLogApiClient.ErrorCode.API_ERROR);
+        assertFetchError(validUrl, url -> "<html>502 Bad Gateway</html>", GachaLogApiClient.ErrorCode.API_ERROR);
+        assertFetchError(validUrl, url -> {
+            throw new IOException("timeout");
+        }, GachaLogApiClient.ErrorCode.NETWORK_ERROR);
+    }
+
+    @Test
+    public void fetchHistory_handlesMalformedItemFieldTypesSafely() throws Exception {
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (url.contains("gacha_type=301")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[{\"id\":{},\"uid\":[],\"name\":{},\"rank_type\":\"5\",\"time\":\"2026-05-01 12:00:00\"}]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+        });
+
+        GachaLogApiClient.FetchResult result = client.fetchHistory(validUrl, new AtomicBoolean(false), null);
+        assertEquals(1, result.getPulls().size());
+        assertEquals("", result.getPulls().get(0).getItemName());
+    }
+
+    private void assertFetchError(String rawUrl, GachaLogApiClient.HttpFetcher fetcher, GachaLogApiClient.ErrorCode expected) {
+        GachaLogApiClient client = new GachaLogApiClient(null, fetcher);
+        try {
+            client.fetchHistory(rawUrl, new AtomicBoolean(false), null);
+            fail("Expected " + expected);
+        } catch (GachaLogApiClient.ApiException e) {
+            assertEquals(expected, e.getErrorCode());
+        }
     }
 }
