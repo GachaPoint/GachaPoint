@@ -387,7 +387,8 @@ public class JournalViewModel extends AndroidViewModel {
 
     public void setGameType(GameType gameType) {
         if (gameType != null) {
-            if (this.currentGameType == gameType && uiStateLiveData.getValue() != null) {
+            JournalUiState currentState = uiStateLiveData.getValue();
+            if (this.currentGameType == gameType && currentState != null && currentState.gameType == gameType) {
                 return;
             }
             this.currentGameType = gameType;
@@ -463,6 +464,7 @@ public class JournalViewModel extends AndroidViewModel {
         if (showLoading) {
             isLoadingLiveData.setValue(true);
             allProcessedWishes = new ArrayList<>();
+            wishesLiveData.setValue(Collections.emptyList());
             uiStateLiveData.setValue(new JournalUiState(
                     true,
                     currentGameType,
@@ -1008,9 +1010,7 @@ public class JournalViewModel extends AndroidViewModel {
                 WishMergeEngine.ImportResult result = wishMergeEngine.commit(gameToCommit, pullsToCommit, replaceOverlap);
                 AppDatabase.postToMain(() -> {
                     commitBusyLiveData.setValue(false);
-                    if (currentGameType != gameToCommit) {
-                        setGameType(gameToCommit);
-                    } else {
+                    if (currentGameType == gameToCommit) {
                         refreshData();
                     }
                     String successMsg = getApplication().getString(R.string.import_success_toast, result.getAddedCount());

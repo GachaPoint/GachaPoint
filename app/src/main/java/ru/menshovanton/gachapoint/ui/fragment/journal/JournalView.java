@@ -393,20 +393,19 @@ public class JournalView extends Fragment {
 
         CarouselAnimator.setCarouselVisibility(rvGameTypes, root, isMultiGame);
 
-        if (!isMultiGame) {
-            GameType monoGame = !enabled.isEmpty() ? enabled.get(0) : GameType.GENSHIN;
-            if (mainActivityView.getSubType() != monoGame) {
-                mainActivityView.setSubType(monoGame);
-            }
-            if (viewModel != null && viewModel.getCurrentGameType() != monoGame) {
-                viewModel.setGameType(monoGame);
-                updateBannerSelector(monoGame);
-            }
+        GameType selectedGame = mainActivityView.getSubType();
+        if (selectedGame == null || !enabled.contains(selectedGame)) {
+            selectedGame = !enabled.isEmpty() ? enabled.get(0) : GameType.GENSHIN;
+            mainActivityView.setSubType(selectedGame);
+        }
+        if (viewModel != null && viewModel.getCurrentGameType() != selectedGame) {
+            viewModel.setGameType(selectedGame);
+            updateBannerSelector(selectedGame);
         }
         if (pillsAdapter != null) {
-            pillsAdapter.updateData(enabled, mainActivityView.getSubType());
+            pillsAdapter.updateData(enabled, selectedGame);
             if (isMultiGame) {
-                CarouselAnimator.alignSelectedGame(rvGameTypes, pillsAdapter, mainActivityView.getSubType(), false);
+                CarouselAnimator.alignSelectedGame(rvGameTypes, pillsAdapter, selectedGame, false);
             }
         }
     }
@@ -969,6 +968,7 @@ public class JournalView extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        GameType prevGame = viewModel != null ? viewModel.getCurrentGameType() : null;
         updatePillsVisibility();
         if (mainActivityView != null) {
             mainActivityView.setOnBottomNavReselectedListener(itemId -> {
@@ -989,7 +989,8 @@ public class JournalView extends Fragment {
                 }
             }
         }
-        if (!isFirstLaunch && viewModel != null) {
+        boolean switchedGame = viewModel != null && prevGame != viewModel.getCurrentGameType();
+        if (!isFirstLaunch && !switchedGame && viewModel != null) {
             viewModel.refreshData(false);
         }
         isFirstLaunch = false;
@@ -1317,6 +1318,7 @@ public class JournalView extends Fragment {
             mainActivityView.getMainActivityViewModel().getEnabledGamesLiveData().observe(getViewLifecycleOwner(), games ->
                     updatePillsVisibility());
             mainActivityView.getMainActivityViewModel().getSubTypeLiveData().observe(getViewLifecycleOwner(), game -> {
+                if (game == null) return;
                 if (pillsAdapter != null) {
                     pillsAdapter.setSelectedGame(game);
                     CarouselAnimator.alignSelectedGame(rvGameTypes, pillsAdapter, game, rvGameTypes != null && rvGameTypes.isLaidOut());
@@ -1527,6 +1529,13 @@ public class JournalView extends Fragment {
             lastLoadedGameType = currentGameType;
             lastAppliedSearchQuery = currentSearchQuery;
             progressBar.setVisibility(View.GONE);
+
+            if (tvBannerSelector != null) {
+                tvBannerSelector.setText(currentGameType.getBannerLabel(requireContext(), currentBannerKey));
+            }
+            if ((gameChanged || bannerChanged) && bannerListPopup != null && bannerListPopup.isShowing()) {
+                bannerListPopup.dismiss();
+            }
 
             boolean animatePity = !isFirstReveal && !bannerChanged && !gameChanged;
             updatePityTexts(state, animatePity);
