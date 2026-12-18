@@ -51,7 +51,7 @@ public class GachaLogApiClient {
     private static final int MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
     private static final int HTTP_TOO_MANY_REQUESTS = 429;
 
-    private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s<>\"'`]+", Pattern.CASE_INSENSITIVE);
+    private static final Pattern URL_PATTERN = Pattern.compile("https?://[\\x21-\\x7E&&[^<>\"'`]]+", Pattern.CASE_INSENSITIVE);
     private static final DateTimeFormatter HOYO_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US);
     private static final Gson GSON = new Gson();
 
@@ -154,17 +154,20 @@ public class GachaLogApiClient {
         private String scheme;
         private String authority;
         private String basePathDir;
+        private String sourceEndpoint;
         private Map<String, String> queryParams;
 
         ParsedGachaUrl(@NonNull GameType gameType,
                        @NonNull String scheme,
                        @NonNull String authority,
                        @NonNull String basePathDir,
+                       @NonNull String sourceEndpoint,
                        @NonNull Map<String, String> queryParams) {
             this.gameType = gameType;
             this.scheme = scheme;
             this.authority = authority;
             this.basePathDir = basePathDir;
+            this.sourceEndpoint = sourceEndpoint;
             this.queryParams = queryParams;
         }
 
@@ -176,6 +179,7 @@ public class GachaLogApiClient {
         @NonNull
         public String buildPageUrl(@NonNull BannerQuerySpec spec, int page, @NonNull String endId) {
             Map<String, String> params = new LinkedHashMap<>(queryParams);
+            params.remove("begin_id");
             params.put("gacha_type", spec.getGachaTypeCode());
             if (spec.isIncludeRealGachaType()) {
                 params.put("real_gacha_type", spec.getGachaTypeCode());
@@ -184,6 +188,10 @@ public class GachaLogApiClient {
             params.put("size", String.valueOf(PAGE_SIZE));
             params.put("end_id", endId);
 
+            String endpoint = ("getGachaLogV3".equals(sourceEndpoint) && "getGachaLog".equals(spec.getEndpointName()))
+                    ? sourceEndpoint
+                    : spec.getEndpointName();
+
             StringBuilder query = new StringBuilder();
             for (Map.Entry<String, String> entry : params.entrySet()) {
                 if (query.length() > 0) {
@@ -191,7 +199,7 @@ public class GachaLogApiClient {
                 }
                 query.append(entry.getKey()).append('=').append(entry.getValue());
             }
-            return scheme + "://" + authority + basePathDir + spec.getEndpointName() + "?" + query;
+            return scheme + "://" + authority + basePathDir + endpoint + "?" + query;
         }
 
         public void clear() {
@@ -202,6 +210,7 @@ public class GachaLogApiClient {
             scheme = "";
             authority = "";
             basePathDir = "";
+            sourceEndpoint = "";
         }
     }
 
@@ -333,7 +342,8 @@ public class GachaLogApiClient {
         queryParams.put("lang", targetLang);
 
         String basePathDir = extractBasePathDir(path);
-        return new ParsedGachaUrl(gameType, "https", normalizedHost, basePathDir, queryParams);
+        String sourceEndpoint = path.substring(path.lastIndexOf('/') + 1);
+        return new ParsedGachaUrl(gameType, "https", normalizedHost, basePathDir, sourceEndpoint, queryParams);
     }
 
     private static boolean isAllowedHost(@NonNull String host) {
@@ -355,7 +365,9 @@ public class GachaLogApiClient {
         if (path.contains("..") || path.contains("//")) {
             return false;
         }
-        return path.endsWith("/getGachaLog") || path.endsWith("/getLdGachaLog");
+        return path.endsWith("/getGachaLog")
+                || path.endsWith("/getGachaLogV3")
+                || path.endsWith("/getLdGachaLog");
     }
 
     @Nullable

@@ -2,12 +2,17 @@ package ru.menshovanton.gachapoint.data.network;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.fail;
+
+import androidx.annotation.NonNull;
 
 import org.junit.Test;
 
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.ArrayList;
+import java.util.List;
 
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
@@ -164,5 +169,149 @@ public class GachaLogApiClientTest {
         } catch (GachaLogApiClient.ApiException e) {
             assertEquals(expected, e.getErrorCode());
         }
+    }
+
+    @Test
+    public void parseAndValidateUrl_supportsZzzV3AndShortScriptUrl() throws Exception {
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> "{}");
+
+        String fullZzzV3 = "https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3"
+                + "?authkey_ver=1&sign_type=2&auth_appid=webview_gacha&win_mode=fullscreen"
+                + "&gacha_id=658a4de1f8a8d6c8204c0989e107e621c1ac0b17&timestamp=1796164775"
+                + "&init_log_gacha_type=2001&init_log_gacha_base_type=2&ui_layout="
+                + "&button_mode=default&plat_type=pc&is_gacha=1&no_joypad_close=1"
+                + "&authkey=abc%2B123%2Fdef%2b456%3d&lang=ru&region=prod_gf_eu&game_biz=nap_global"
+                + "&sup_customize=1221,1241,1101,1071,1181,1021&aup_customize=1421,1441"
+                + "&keyboard_type=1&font_type=1&page=1&size=5&gacha_type=2001&real_gacha_type=2"
+                + "&begin_id=1796220000001622271";
+
+        GachaLogApiClient.ParsedGachaUrl parsedFull = client.parseAndValidateUrl(fullZzzV3, "ru-ru");
+        assertEquals(GameType.ZZZ, parsedFull.getGameType());
+        String builtFull = parsedFull.buildPageUrl(GachaLogApiClient.getBannerSpecs(GameType.ZZZ).get(0), 1, "0");
+        assertTrue(builtFull.startsWith("https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3?"));
+        assertFalse(builtFull.contains("begin_id="));
+        assertTrue(builtFull.contains("end_id=0"));
+        assertTrue(builtFull.contains("authkey=abc%2B123%2Fdef%2b456%3d"));
+        assertTrue(builtFull.contains("gacha_type=2"));
+        assertTrue(builtFull.contains("real_gacha_type=2"));
+        assertTrue(builtFull.contains("lang=ru-ru"));
+
+        String shortZzzV3 = "https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3"
+                + "?authkey_ver=1&sign_type=2&authkey=zzz%2BKey%3d&lang=ru&game_biz=nap_global";
+
+        GachaLogApiClient.ParsedGachaUrl parsedShort = client.parseAndValidateUrl(shortZzzV3, "ru-ru");
+        assertEquals(GameType.ZZZ, parsedShort.getGameType());
+        String builtShort = parsedShort.buildPageUrl(GachaLogApiClient.getBannerSpecs(GameType.ZZZ).get(0), 1, "0");
+        assertTrue(builtShort.startsWith("https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3?"));
+        assertTrue(builtShort.contains("page=1"));
+        assertTrue(builtShort.contains("size=20"));
+        assertTrue(builtShort.contains("end_id=0"));
+        assertTrue(builtShort.contains("authkey=zzz%2BKey%3d"));
+    }
+
+    @Test
+    public void fetchHistory_paginatesZzzV3WithoutBeginIdAndIgnoresUnknownFields() throws Exception {
+        List<String> requestedUrls = new ArrayList<>();
+        GachaLogApiClient client = getClient(requestedUrls);
+
+        String rawUrl = "https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3"
+                + "?authkey=abc%2B123%2Fdef%2b456%3d&lang=ru&game_biz=nap_global&begin_id=1796220000001622271";
+        GachaLogApiClient.FetchResult result = client.fetchHistory(rawUrl, new AtomicBoolean(false), null);
+
+        assertEquals(21, result.getPulls().size());
+        assertEquals(RareType.LEGENDARY, result.getPulls().get(0).getRarity());
+        assertEquals(RareType.EPIC, result.getPulls().get(20).getRarity());
+
+        boolean sawPage2 = false;
+        for (String req : requestedUrls) {
+            assertTrue(req.startsWith("https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3?"));
+            assertFalse(req.contains("begin_id="));
+            assertTrue(req.contains("authkey=abc%2B123%2Fdef%2b456%3d"));
+            if (req.contains("page=2") && req.contains("end_id=9020")) {
+                sawPage2 = true;
+            }
+        }
+        assertTrue(sawPage2);
+    }
+
+    @NonNull
+    private static GachaLogApiClient getClient(List<String> requestedUrls) {
+        StringBuilder page1Items = createPage1Items();
+
+        return new GachaLogApiClient(null, url -> {
+            requestedUrls.add(url);
+            if (url.contains("gacha_type=2&real_gacha_type=2") && url.contains("end_id=0")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[" + page1Items + "],\"extra_meta\":1}}";
+            }
+            if (url.contains("gacha_type=2&real_gacha_type=2") && url.contains("end_id=9020")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[{\"id\":\"9021\",\"uid\":\"13000001\",\"item_id\":\"1011\",\"name\":\"Anby\",\"rank_type\":\"3\",\"time\":\"2026-12-16 11:59:00\"}]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+        });
+    }
+
+    @NonNull
+    private static StringBuilder createPage1Items() {
+        StringBuilder page1Items = new StringBuilder();
+        for (int i = 1; i <= 20; i++) {
+            if (i > 1) {
+                page1Items.append(',');
+            }
+            String sec = (i < 10 ? "0" : "") + i;
+            page1Items.append("{\"id\":\"90").append(sec)
+                    .append("\",\"uid\":\"13000001\",\"item_id\":\"1091\",\"name\":\"Ellen\",\"rank_type\":\"4\",\"time\":\"2026-12-16 12:00:")
+                    .append(sec)
+                    .append("\",\"extra_v3_field\":\"ignored\"}");
+        }
+        return page1Items;
+    }
+
+    @Test
+    public void fetchHistory_skipsOptionalHsrCollabNonZeroRetcode() throws Exception {
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (url.contains("/getLdGachaLog?")) {
+                return "{\"retcode\":-1,\"message\":\"collab unavailable\"}";
+            }
+            if (url.contains("gacha_type=11")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[{\"id\":\"8001\",\"uid\":\"70000002\",\"item_id\":\"1003\",\"name\":\"Himeko\",\"rank_type\":\"5\",\"time\":\"2026-12-16 15:00:00\"}]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+        });
+
+        GachaLogApiClient.FetchResult result = client.fetchHistory(
+                "https://public-operation-hkrpg-sg.hoyoverse.com/common/gacha_record/api/getGachaLog?authkey=hsrKey&game_biz=hkrpg_global",
+                new AtomicBoolean(false),
+                null
+        );
+
+        assertEquals(GameType.HSR, result.getGameType());
+        assertEquals(1, result.getPulls().size());
+        assertEquals("Himeko", result.getPulls().get(0).getItemName());
+    }
+
+    @Test
+    public void fetchHistory_stopsOnStuckEndIdAndReportsRateLimit() throws Exception {
+        int[] banner301Requests = {0};
+        StringBuilder repeated = new StringBuilder();
+        for (int i = 0; i < 20; i++) {
+            if (i > 0) {
+                repeated.append(',');
+            }
+            repeated.append("{\"id\":\"5001\",\"uid\":\"70000001\",\"item_id\":\"10000042\",\"name\":\"Keqing\",\"rank_type\":\"5\",\"time\":\"2026-12-16 12:00:00\"}");
+        }
+
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (url.contains("gacha_type=301")) {
+                banner301Requests[0]++;
+                return "{\"retcode\":0,\"data\":{\"list\":[" + repeated + "]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+        });
+
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+        client.fetchHistory(validUrl, new AtomicBoolean(false), null);
+        assertEquals(2, banner301Requests[0]);
+
+        assertFetchError(validUrl, url -> "{\"retcode\":-110}", GachaLogApiClient.ErrorCode.RATE_LIMITED);
     }
 }

@@ -117,6 +117,7 @@ public class ImportHistoryBottomSheet {
 
     private boolean isHowToExpanded = false;
     private boolean isPreviewFromFile = false;
+    private boolean isUrlMode = true;
     private ViewTreeObserver.OnWindowFocusChangeListener windowFocusChangeListener;
 
     private final Observer<JournalViewModel.ImportStep> stepObserver = this::onImportStepChanged;
@@ -339,6 +340,7 @@ public class ImportHistoryBottomSheet {
     }
 
     private void selectModeTab(boolean isUrlTab, boolean animate) {
+        isUrlMode = isUrlTab;
         if (animate) {
             animateTransition();
         }
@@ -362,8 +364,6 @@ public class ImportHistoryBottomSheet {
         tvTabFile.setTextColor(isUrlTab ? inactiveColor : whiteColor);
         tvTabFile.setTypeface(tvTabFile.getTypeface(), isUrlTab ? Typeface.NORMAL : Typeface.BOLD);
 
-        llUrlContainer.setVisibility(isUrlTab ? View.VISIBLE : View.GONE);
-        llFileContainer.setVisibility(isUrlTab ? View.GONE : View.VISIBLE);
         if (isUrlTab) {
             updatePasteButtonState();
         }
@@ -577,7 +577,7 @@ public class ImportHistoryBottomSheet {
 
     private void setupPreviewState() {
         btnPreviewBack.setOnClickListener(v -> {
-            if (isPreviewFromFile) {
+            if (!isUrlMode || isPreviewFromFile) {
                 selectModeTab(false, true);
             } else {
                 viewModel.clearImportSession();
@@ -593,13 +593,6 @@ public class ImportHistoryBottomSheet {
 
     private void onImportStepChanged(@Nullable JournalViewModel.ImportStep step) {
         if (step == null || llStateInput == null) {
-            return;
-        }
-        if (step == JournalViewModel.ImportStep.PREVIEW && isPreviewFromFile) {
-            animateTransition();
-            llFileContainer.setVisibility(View.GONE);
-            llUrlContainer.setVisibility(View.VISIBLE);
-            showStepInternal(step);
             return;
         }
         showStep(step);
@@ -739,6 +732,12 @@ public class ImportHistoryBottomSheet {
     }
 
     private void showStepInternal(@NonNull JournalViewModel.ImportStep step) {
+        boolean showUrlContainer = isUrlMode
+                || step == JournalViewModel.ImportStep.PREVIEW
+                || step == JournalViewModel.ImportStep.PROGRESS;
+        llUrlContainer.setVisibility(showUrlContainer ? View.VISIBLE : View.GONE);
+        llFileContainer.setVisibility(showUrlContainer ? View.GONE : View.VISIBLE);
+
         llStateInput.setVisibility(step == JournalViewModel.ImportStep.INPUT ? View.VISIBLE : View.GONE);
         llStateProgress.setVisibility(step == JournalViewModel.ImportStep.PROGRESS ? View.VISIBLE : View.GONE);
         llStatePreview.setVisibility(step == JournalViewModel.ImportStep.PREVIEW ? View.VISIBLE : View.GONE);
