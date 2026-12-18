@@ -134,3 +134,20 @@
 
 ### Optimization
 - **Architecture & Rendering**: reorganized `data`, `domain`, and `journal` packages, unified `RareType`, removed main-thread blocking calls, eliminated `DrawAllocation` in custom chart views, and cached item-type lookups during pull imports.
+
+# v0.4.1
+### Added
+- **ZZZ `getGachaLogV3` Support**: allowed the `/getGachaLogV3` endpoint in `GachaLogApiClient` and preserved the source endpoint during pagination (keeping HSR `getLdGachaLog` intact).
+- **Expanded Import Tests**: added unit tests in `GachaLogApiClientTest` covering ZZZ `getGachaLogV3` URLs, short script URLs, pagination without `begin_id`, unknown JSON fields, optional HSR collab non-zero `retcode` handling, stuck `end_id` loop guard, and rate-limit (`-110`) responses.
+
+### Changed
+- **Banner Picker Layout**: moved the banner date range to a second line in the banner picker card layout.
+- **What's New Sheet**: updated `WhatsNewSheetDialog` entries (icon and RU/EN descriptions) for `v0.4.1`.
+
+### Fixed
+- **ZZZ Import Query Parameters**: stripped `begin_id` from paginated request URLs in `GachaLogApiClient.ParsedGachaUrl.buildPageUrl()` so it is not sent alongside `end_id`.
+- **Import Sheet Tab State**: tracked `isUrlMode` in `ImportHistoryBottomSheet` so the URL/File containers remain synchronized with the selected segmented tab across preview, progress, and reset transitions.
+- **Journal Game & Banner Sync**: restricted `JournalViewModel.commitPendingImport` refresh to `currentGameType == gameToCommit` so importing another or disabled game does not overwrite the active list, and synced `updatePillsVisibility()`, `onResume()`, `subTypeLiveData`, and `applyUiState()` in `JournalView` to refresh `tvBannerSelector`, dismiss stale banner popups, and clear previous `wishesLiveData` on load.
+- **Banner Picker Sorting**: sorted the merged banner list in `BatchAddPullsBottomSheet.openBannerPicker()` by `startDate` descending (`LocalDate`), with numeric version and phase descending as tie-breakers, preventing Chronicled Wish banners from appearing above newer patches.
+- **Active Game Propagation & Validation**: passed `game_type` in navigation arguments from `HomeView` cards (banners, piggy bank, promo codes), aligned `BannersView`/`BannersViewModel` and `PromocodesView`/`PromocodesViewModel` with `MainActivityView.getSubType()`, and validated selected games against `enabledGames` across `JournalView`/`JournalViewModel`, `StatisticsView`/`StatisticsViewModel`, `TrackerView`/`TrackerViewModel`, `PiggyBankView`/`PiggyBankViewModel`, and `BatchAddPullsBottomSheet`.
+- **Home Screen Refresh**: removed the `isFirstLaunch = true` reset from `HomeView.onDestroyView()`, added `onHiddenChanged(false)` handling, and triggered `viewModel.loadData()` after closing `GamesConfigBottomSheetDialog` so data refreshes reliably on return.

@@ -134,3 +134,20 @@
 
 ### Оптимизация
 - **Архитектура и рендеринг**: реорганизованы пакеты `data`, `domain` и `journal`, унифицирован `RareType`, убраны блокировки главного потока, устранены аллокации в `onDraw` графиков (`DrawAllocation`) и добавлено кэширование типов предметов при импорте.
+
+# v0.4.1
+### Добавлено
+- **Поддержка `getGachaLogV3` для ZZZ**: в `GachaLogApiClient` разрешён путь `/getGachaLogV3` с сохранением исходного эндпоинта при пагинации (без затрагивания `getLdGachaLog` для HSR).
+- **Расширение тестов импорта**: в `GachaLogApiClientTest` добавлены юнит-тесты для URL `getGachaLogV3` (ZZZ), укороченных ссылок из скриптов, пагинации без `begin_id`, неизвестных полей JSON, необязательного `retcode` на коллаб-баннерах HSR, защиты от зацикливания на `end_id` и ошибки лимита запросов (`-110`).
+
+### Изменено
+- **Вёрстка карточки баннера**: диапазон дат в пикере баннеров вынесен на вторую строку под заголовком патча.
+- **Шторка «Что нового»**: обновлены записи и RU/EN-тексты `WhatsNewSheetDialog` под версию `v0.4.1`.
+
+### Исправлено
+- **Параметры запроса при импорте ZZZ**: параметр `begin_id` теперь удаляется из URL пагинации в `GachaLogApiClient.ParsedGachaUrl.buildPageUrl()`, чтобы не отправляться одновременно с `end_id`.
+- **Состояние вкладок в шторке импорта**: добавлено отслеживание `isUrlMode` в `ImportHistoryBottomSheet`, чтобы контейнеры «По ссылке» и «Из файла» оставались синхронизированы с выбранной вкладкой после предпросмотра, прогресса и сброса.
+- **Синхронизация игры и баннера в Журнале**: в `JournalViewModel.commitPendingImport` перезагрузка данных ограничена проверкой `currentGameType == gameToCommit`, чтобы импорт другой или отключённой игры не подменял текущий список; в `JournalView` синхронизированы `updatePillsVisibility()`, `onResume()`, `subTypeLiveData` и `applyUiState()` (обновление `tvBannerSelector`, закрытие popup при смене игры/баннера и сброс старого `wishesLiveData`).
+- **Сортировка пикера баннеров**: объединённый список в `BatchAddPullsBottomSheet.openBannerPicker()` пересортирован по убыванию `startDate` (`LocalDate`), а при совпадении даты — по числовым компонентам версии и фазе по убыванию, чтобы баннер Хроник не оказывался выше актуальных патчей.
+- **Передача и проверка активной игры**: в аргументы навигации с карточек `HomeView` (баннеры, копилка, промокоды) добавлен `game_type`, `BannersView`/`BannersViewModel` и `PromocodesView`/`PromocodesViewModel` переведены на учёт `MainActivityView.getSubType()`, а проверка выбранной игры по `enabledGames` добавлена в `JournalView`/`JournalViewModel`, `StatisticsView`/`StatisticsViewModel`, `TrackerView`/`TrackerViewModel`, `PiggyBankView`/`PiggyBankViewModel` и `BatchAddPullsBottomSheet`.
+- **Обновление Главного экрана**: из `HomeView.onDestroyView()` убран сброс `isFirstLaunch = true`, добавлен вызов обновления в `onHiddenChanged(false)` и перезагрузка `viewModel.loadData()` после закрытия `GamesConfigBottomSheetDialog`.

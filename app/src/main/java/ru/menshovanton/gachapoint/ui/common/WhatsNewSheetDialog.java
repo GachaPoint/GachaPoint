@@ -62,7 +62,7 @@ public final class WhatsNewSheetDialog {
                     R.string.whats_new_item_import_export_desc
             ),
             new Entry(
-                    R.drawable.icon_statistics,
+                    R.drawable.icon_check,
                     R.color.badge_blue_bg,
                     R.color.check,
                     R.string.whats_new_item_stats_title,
