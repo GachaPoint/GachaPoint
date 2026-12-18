@@ -49,6 +49,7 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     private final List<PillItem> displayItems = new ArrayList<>();
+    private RecyclerView attachedRecyclerView;
     private final java.util.Set<GameType> gamesWithBadge = new java.util.HashSet<>();
     private GameType selectedGame;
     private final OnGamePillClickListener listener;
@@ -124,7 +125,10 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                         .scaleX(0.88f)
                         .scaleY(0.88f)
                         .setDuration(60)
-                        .withEndAction(() -> v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                        .withEndAction(() -> {
+                            if (!v.isAttachedToWindow()) return;
+                            v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                        })
                         .start();
                 if (settingsListener != null) {
                     settingsListener.onSettingsClick();
@@ -152,10 +156,13 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
             holder.itemView.setOnClickListener(v -> {
                 v.animate()
-                        .scaleX(0.93f)
-                        .scaleY(0.93f)
+                        .scaleX(0.88f)
+                        .scaleY(0.88f)
                         .setDuration(60)
-                        .withEndAction(() -> v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start())
+                        .withEndAction(() -> {
+                            if (!v.isAttachedToWindow()) return;
+                            v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                        })
                         .start();
 
                 int pos = holder.getBindingAdapterPosition();
@@ -204,12 +211,17 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         GameType oldGame = selectedGame;
         selectedGame = newGame;
 
+        if (displayItems.size() <= 1 || isHiddenOrNoAnimator()) {
+            return;
+        }
+
         int oldPos = getPositionForGame(oldGame);
         int newPos = getPositionForGame(newGame);
         if (oldPos != -1) notifyItemChanged(oldPos, PAYLOAD_SELECTION);
         if (newPos != -1) notifyItemChanged(newPos, PAYLOAD_SELECTION);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void updateData(List<GameType> newGames, GameType newSelectedGame) {
         List<PillItem> oldList = new ArrayList<>(this.displayItems);
         GameType oldSelectedGame = this.selectedGame;
@@ -228,12 +240,20 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
 
         if (sameItems) {
-            if (oldSelectedGame != newSelectedGame) {
+            if (oldSelectedGame != newSelectedGame && displayItems.size() > 1 && !isHiddenOrNoAnimator()) {
                 int oldPos = getPositionForGame(oldSelectedGame);
                 int newPos = getPositionForGame(newSelectedGame);
                 if (oldPos != -1) notifyItemChanged(oldPos, PAYLOAD_SELECTION);
                 if (newPos != -1) notifyItemChanged(newPos, PAYLOAD_SELECTION);
             }
+            return;
+        }
+
+        if (oldList.size() <= 1 || newList.size() <= 1 || isHiddenOrNoAnimator()) {
+            endRecyclerAnimations();
+            this.displayItems.clear();
+            this.displayItems.addAll(newList);
+            notifyDataSetChanged();
             return;
         }
 
@@ -303,6 +323,43 @@ public class PillsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     public static class SettingsViewHolder extends RecyclerView.ViewHolder {
         public SettingsViewHolder(@NonNull View itemView) {
             super(itemView);
+        }
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        this.attachedRecyclerView = recyclerView;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView);
+        if (this.attachedRecyclerView == recyclerView) {
+            this.attachedRecyclerView = null;
+        }
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+        super.onViewRecycled(holder);
+        holder.itemView.animate().cancel();
+    }
+
+    private boolean isHiddenOrNoAnimator() {
+        return attachedRecyclerView != null
+                && (attachedRecyclerView.getVisibility() != View.VISIBLE
+                || attachedRecyclerView.getItemAnimator() == null);
+    }
+
+    private void endRecyclerAnimations() {
+        if (attachedRecyclerView == null || attachedRecyclerView.isComputingLayout()) {
+            return;
+        }
+        attachedRecyclerView.stopScroll();
+        RecyclerView.ItemAnimator animator = attachedRecyclerView.getItemAnimator();
+        if (animator != null) {
+            animator.endAnimations();
         }
     }
 }

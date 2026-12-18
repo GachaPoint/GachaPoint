@@ -41,13 +41,14 @@ public class CarouselAnimator {
 
     public static void alignPositionToStart(RecyclerView recyclerView, int targetPosition, boolean smooth) {
         if (recyclerView == null || targetPosition < 0 || recyclerView.getContext() == null) return;
+        if (recyclerView.getVisibility() != View.VISIBLE) return;
         RecyclerView.LayoutManager lm = recyclerView.getLayoutManager();
         if (!(lm instanceof LinearLayoutManager)) return;
         LinearLayoutManager layoutManager = (LinearLayoutManager) lm;
 
         if (!recyclerView.isLaidOut() || recyclerView.getWidth() == 0) {
             recyclerView.post(() -> {
-                if (recyclerView.isAttachedToWindow()) {
+                if (recyclerView.isAttachedToWindow() && recyclerView.getVisibility() == View.VISIBLE) {
                     alignPositionToStart(recyclerView, targetPosition, false);
                 }
             });
@@ -93,6 +94,23 @@ public class CarouselAnimator {
         int targetVisibility = visible ? View.VISIBLE : View.GONE;
         if (carouselView.getVisibility() == targetVisibility) return;
 
+        if (carouselView instanceof RecyclerView) {
+            RecyclerView rv = (RecyclerView) carouselView;
+            if (!visible) {
+                rv.stopScroll();
+                RecyclerView.ItemAnimator animator = rv.getItemAnimator();
+                if (animator != null) {
+                    animator.endAnimations();
+                }
+                for (int i = 0; i < rv.getChildCount(); i++) {
+                    rv.getChildAt(i).animate().cancel();
+                }
+                rv.setItemAnimator(null);
+            } else if (rv.getItemAnimator() == null) {
+                setupItemAnimator(rv);
+            }
+        }
+
         ViewGroup container = rootContainer;
         if (container == null && carouselView.getParent() instanceof ViewGroup) {
             container = (ViewGroup) carouselView.getParent();
@@ -103,6 +121,7 @@ public class CarouselAnimator {
             set.setOrdering(TransitionSet.ORDERING_TOGETHER);
             set.addTransition(new Fade());
             set.addTransition(new ChangeBounds());
+            set.excludeChildren(carouselView, true);
             set.setDuration(CAROUSEL_TRANSITION_DURATION);
             set.setInterpolator(new AccelerateDecelerateInterpolator());
             TransitionManager.beginDelayedTransition(container, set);
