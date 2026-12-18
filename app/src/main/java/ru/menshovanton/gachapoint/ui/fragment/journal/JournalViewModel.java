@@ -166,7 +166,7 @@ public class JournalViewModel extends AndroidViewModel {
     private GameType pendingImportGameType;
     private List<WishMergeEngine.ImportedPull> pendingImportPulls = Collections.emptyList();
 
-    private GameType currentGameType = GameType.GENSHIN;
+    private GameType currentGameType;
     private long loadGeneration = 0;
     private List<Pull> allProcessedWishes = new ArrayList<>();
     private String currentSearchQuery = "";
@@ -185,6 +185,7 @@ public class JournalViewModel extends AndroidViewModel {
         this.wishMergeEngine = container.getWishMergeEngine();
         this.gachaLogApiClient = container.getGachaLogApiClient();
         Preferences preferences = container.getPreferences();
+        this.currentGameType = preferences.getDefaultGame();
     }
 
     @Override

@@ -867,11 +867,17 @@ public class TrackerView extends Fragment {
         layoutManager = new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false);
         rvGameTypes.setLayoutManager(layoutManager);
 
+        List<GameType> enabledGames = mainActivityView != null ? mainActivityView.getEnabledGames() : Collections.singletonList(GameType.GENSHIN);
+
         GameType currentType = (mainActivityView != null && mainActivityView.getSubType() != null)
                 ? mainActivityView.getSubType()
                 : viewModel.getCurrentGameType();
-
-        List<GameType> enabledGames = mainActivityView != null ? mainActivityView.getEnabledGames() : Collections.singletonList(GameType.GENSHIN);
+        if (currentType == null || !enabledGames.contains(currentType)) {
+            currentType = !enabledGames.isEmpty() ? enabledGames.get(0) : GameType.GENSHIN;
+            if (mainActivityView != null) {
+                mainActivityView.setSubType(currentType);
+            }
+        }
 
         pillsAdapter = new PillsAdapter(
                 enabledGames,

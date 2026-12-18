@@ -139,7 +139,11 @@ public class BatchAddPullsBottomSheet {
                                      int initialCount) {
         this.context = context;
         this.viewModel = viewModel;
-        this.gameType = viewModel.getCurrentGameType();
+        GameType resolvedGame = viewModel.getCurrentGameType();
+        if (resolvedGame == null) {
+            resolvedGame = new ru.menshovanton.gachapoint.data.local.Preferences(context).getDefaultGame();
+        }
+        this.gameType = resolvedGame;
         BannerInfo bannerInfo = this.gameType.getBannerInfo(viewModel.getCurrentBannerType());
         this.resolvedBannerType = bannerInfo != null ? bannerInfo.getType() : BannerType.EVENT;
         this.bannerHas5050 = bannerInfo != null && bannerInfo.hasFiftyFifty();
@@ -310,7 +314,9 @@ public class BatchAddPullsBottomSheet {
         if (banners.isEmpty()) {
             return;
         }
-        bannerPickerAdapter.setItems(banners);
+        List<BannerScheduleItem> sortedBanners = new ArrayList<>(banners);
+        sortedBanners.sort(this::compareBannersDesc);
+        bannerPickerAdapter.setItems(sortedBanners);
         rvBannerPicker.scrollToPosition(0);
 
         beginSheetTransition();
@@ -323,6 +329,61 @@ public class BatchAddPullsBottomSheet {
         beginSheetTransition();
         llBannerPickerView.setVisibility(View.GONE);
         llMainView.setVisibility(View.VISIBLE);
+    }
+
+    private int compareBannersDesc(BannerScheduleItem a, BannerScheduleItem b) {
+        LocalDate dateA = parseStartDate(a != null ? a.getStartDate() : null);
+        LocalDate dateB = parseStartDate(b != null ? b.getStartDate() : null);
+        int dateCmp = dateB.compareTo(dateA);
+        if (dateCmp != 0) {
+            return dateCmp;
+        }
+        int versionCmp = compareVersionsDesc(
+                a != null ? a.getVersion() : null,
+                b != null ? b.getVersion() : null
+        );
+        if (versionCmp != 0) {
+            return versionCmp;
+        }
+        int phaseA = a != null ? a.getPhase() : 0;
+        int phaseB = b != null ? b.getPhase() : 0;
+        return Integer.compare(phaseB, phaseA);
+    }
+
+    private LocalDate parseStartDate(String rawDate) {
+        if (rawDate == null || rawDate.trim().isEmpty()) {
+            return LocalDate.MIN;
+        }
+        try {
+            return LocalDate.parse(rawDate.trim(), dbFormatter);
+        } catch (Exception e) {
+            return LocalDate.MIN;
+        }
+    }
+
+    private int compareVersionsDesc(String vA, String vB) {
+        String cleanA = vA != null ? vA.trim().replaceAll("^[vV]+", "") : "";
+        String cleanB = vB != null ? vB.trim().replaceAll("^[vV]+", "") : "";
+        String[] partsA = cleanA.isEmpty() ? new String[0] : cleanA.split("\\.");
+        String[] partsB = cleanB.isEmpty() ? new String[0] : cleanB.split("\\.");
+        int maxLen = Math.max(partsA.length, partsB.length);
+        for (int i = 0; i < maxLen; i++) {
+            int numA = i < partsA.length ? parseVersionPart(partsA[i]) : 0;
+            int numB = i < partsB.length ? parseVersionPart(partsB[i]) : 0;
+            if (numA != numB) {
+                return Integer.compare(numB, numA);
+            }
+        }
+        return cleanB.compareToIgnoreCase(cleanA);
+    }
+
+    private int parseVersionPart(String part) {
+        try {
+            String digits = part.replaceAll("[^0-9]", "");
+            return digits.isEmpty() ? 0 : Integer.parseInt(digits);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private void setupCountSection() {

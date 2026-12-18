@@ -53,7 +53,7 @@ public class TrackerViewModel extends AndroidViewModel {
 
     private final CalendarRepository calendarRepository;
 
-    private GameType currentGameType = GameType.GENSHIN;
+    private GameType currentGameType;
     private TrackerMode currentMode = TrackerMode.SUBSCRIPTION;
     private int selectedMonth;
     private int selectedYear;
@@ -85,6 +85,8 @@ public class TrackerViewModel extends AndroidViewModel {
         super(application);
         ru.menshovanton.gachapoint.di.AppContainer container = ((ru.menshovanton.gachapoint.App) application).getAppContainer();
         this.calendarRepository = container.getCalendarRepository();
+        this.currentGameType = container.getPreferences().getDefaultGame();
+        this.gameTypeLiveData.setValue(this.currentGameType);
 
         LocalDate now = LocalDate.now();
         this.selectedMonth = now.getMonthValue();

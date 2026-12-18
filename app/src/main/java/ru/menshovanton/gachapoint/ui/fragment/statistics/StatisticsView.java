@@ -512,11 +512,14 @@ public class StatisticsView extends Fragment {
         rvGameTypes.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
 
         MainActivityView mainActivityView = (getActivity() instanceof MainActivityView) ? (MainActivityView) getActivity() : null;
-        GameType currentType = (mainActivityView != null && mainActivityView.getSubType() != null)
-                ? mainActivityView.getSubType()
-                : GameType.GENSHIN;
-
         List<GameType> enabledGames = mainActivityView != null ? mainActivityView.getEnabledGames() : Collections.singletonList(GameType.GENSHIN);
+        GameType currentType = mainActivityView != null ? mainActivityView.getSubType() : null;
+        if (currentType == null || !enabledGames.contains(currentType)) {
+            currentType = !enabledGames.isEmpty() ? enabledGames.get(0) : GameType.GENSHIN;
+            if (mainActivityView != null) {
+                mainActivityView.setSubType(currentType);
+            }
+        }
 
         pillsAdapter = new PillsAdapter(
                 enabledGames,
@@ -584,9 +587,14 @@ public class StatisticsView extends Fragment {
         viewModel = new ViewModelProvider(this).get(StatisticsViewModel.class);
 
         MainActivityView mainActivityView = (getActivity() instanceof MainActivityView) ? (MainActivityView) getActivity() : null;
-        GameType initialGame = (mainActivityView != null && mainActivityView.getSubType() != null)
-                ? mainActivityView.getSubType()
-                : GameType.GENSHIN;
+        List<GameType> enabledGames = mainActivityView != null ? mainActivityView.getEnabledGames() : Collections.singletonList(GameType.GENSHIN);
+        GameType initialGame = mainActivityView != null ? mainActivityView.getSubType() : null;
+        if (initialGame == null || !enabledGames.contains(initialGame)) {
+            initialGame = !enabledGames.isEmpty() ? enabledGames.get(0) : GameType.GENSHIN;
+            if (mainActivityView != null) {
+                mainActivityView.setSubType(initialGame);
+            }
+        }
 
         viewModel.initAndLoad(initialGame);
         observeViewModel();

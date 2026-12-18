@@ -342,11 +342,15 @@ public class JournalView extends Fragment {
         gameTypesLayoutManager = new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false);
         rvGameTypes.setLayoutManager(gameTypesLayoutManager);
 
-        GameType currentType = (mainActivityView != null && mainActivityView.getSubType() != null)
-                ? mainActivityView.getSubType()
-                : GameType.GENSHIN;
-
         List<GameType> enabledGames = mainActivityView != null ? mainActivityView.getEnabledGames() : Collections.singletonList(GameType.GENSHIN);
+
+        GameType currentType = mainActivityView != null ? mainActivityView.getSubType() : null;
+        if (currentType == null || !enabledGames.contains(currentType)) {
+            currentType = !enabledGames.isEmpty() ? enabledGames.get(0) : GameType.GENSHIN;
+            if (mainActivityView != null) {
+                mainActivityView.setSubType(currentType);
+            }
+        }
 
         viewModel.setGameType(currentType);
 
@@ -973,7 +977,12 @@ public class JournalView extends Fragment {
                 }
             });
             if (mainActivityView.getSubType() != null) {
+                List<GameType> enabled = mainActivityView.getEnabledGames();
                 GameType current = mainActivityView.getSubType();
+                if (!enabled.contains(current)) {
+                    current = !enabled.isEmpty() ? enabled.get(0) : GameType.GENSHIN;
+                    mainActivityView.setSubType(current);
+                }
                 if (viewModel != null && viewModel.getCurrentGameType() != current) {
                     viewModel.setGameType(current);
                     updateBannerSelector(current);

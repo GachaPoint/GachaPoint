@@ -415,7 +415,7 @@
     <string name="menu_help_desc">Гайд по приложению, механики гачи и FAQ</string>
     <string name="menu_savings_title">Накопления и цели</string>
     <string name="menu_savings_desc">Прогресс круток, цели и подсчет гемов</string>
-    <string name="menu_stats_title">Общая статистика</string>
+    <string name="menu_stats_title">Статистика</string>
     <string name="menu_stats_desc">Аналитика круток, шансов и расходов</string>
     <string name="menu_calc_title">Калькулятор круток</string>
     <string name="menu_calc_desc">Расчет накоплений к баннерам</string>

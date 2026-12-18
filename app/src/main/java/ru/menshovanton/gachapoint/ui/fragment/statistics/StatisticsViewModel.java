@@ -58,7 +58,7 @@ public class StatisticsViewModel extends AndroidViewModel {
     private final SingleLiveEvent<Void> saveToGallerySuccessEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<String> errorEvent = new SingleLiveEvent<>();
 
-    private volatile GameType currentGameType = GameType.GENSHIN;
+    private volatile GameType currentGameType;
     private volatile GameType activeLoadingGame = null;
     private volatile BannerFilter selectedBannerFilter = BannerFilter.all();
     private volatile List<Pull> cachedPulls = Collections.emptyList();
@@ -72,6 +72,7 @@ public class StatisticsViewModel extends AndroidViewModel {
         AppContainer container = ((App) application).getAppContainer();
         this.piggyBankRepository = container.getPiggyBankRepository();
         this.catalogRepository = container.getCatalogRepository();
+        this.currentGameType = container.getPreferences().getDefaultGame();
     }
 
     public LiveData<StatisticsScreenState> getScreenStateLiveData() { return screenStateLiveData; }

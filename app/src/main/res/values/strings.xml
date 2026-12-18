@@ -432,7 +432,7 @@
     <string name="menu_help_desc">Feature guide, gacha mechanics &amp; FAQ</string>
     <string name="menu_savings_title">Savings &amp; Targets</string>
     <string name="menu_savings_desc">Track savings, goals and pull conversions</string>
-    <string name="menu_stats_title">Overall Statistics</string>
+    <string name="menu_stats_title">Statistics</string>
     <string name="menu_stats_desc">Pulls, probability and expense analytics</string>
     <string name="menu_calc_title">Pulls Calculator</string>
     <string name="menu_calc_desc">Savings planner for future banners</string>

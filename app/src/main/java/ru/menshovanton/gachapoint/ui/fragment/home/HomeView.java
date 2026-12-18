@@ -243,7 +243,6 @@ public class HomeView extends Fragment {
         etChecklistNew = null;
         btnChecklistAdd = null;
         lastRenderedSavingsGame = null;
-        isFirstLaunch = true;
     }
 
     private void initViews(View view) {
@@ -370,8 +369,7 @@ public class HomeView extends Fragment {
             btnPityQuickAdd.setOnClickListener(v -> {
                 triggerVibration();
                 if (getContext() == null || journalViewModel == null) return;
-                GameType current = viewModel.getGameTypeLiveData().getValue();
-                if (current == null) current = GameType.GENSHIN;
+                GameType current = getCurrent();
                 journalViewModel.setGameType(current);
                 journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
                 hasPendingBatchAdd = true;
@@ -421,6 +419,20 @@ public class HomeView extends Fragment {
         }
     }
 
+    @NonNull
+    private GameType getCurrent() {
+        GameType current = viewModel.getGameTypeLiveData().getValue();
+        if (current == null && mainActivityView != null) {
+            List<GameType> enabled = mainActivityView.getEnabledGames();
+            GameType subType = mainActivityView.getSubType();
+            current = (subType != null && enabled.contains(subType))
+                    ? subType
+                    : (!enabled.isEmpty() ? enabled.get(0) : GameType.GENSHIN);
+        }
+        if (current == null) current = GameType.GENSHIN;
+        return current;
+    }
+
     private void submitChecklistInput() {
         if (etChecklistNew == null || viewModel == null) return;
         String text = etChecklistNew.getText() != null ? etChecklistNew.getText().toString().trim() : "";
@@ -447,23 +459,35 @@ public class HomeView extends Fragment {
         }
     }
 
+    private Bundle createGameArgs() {
+        Bundle args = new Bundle();
+        GameType current = viewModel != null ? viewModel.getGameTypeLiveData().getValue() : null;
+        if (current == null && mainActivityView != null) {
+            current = mainActivityView.getSubType();
+        }
+        if (current != null) {
+            args.putInt("game_type", current.getCode());
+        }
+        return args;
+    }
+
     private void navigateToPiggyBank() {
         try {
-            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_piggy_bank);
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_piggy_bank, createGameArgs());
         } catch (Exception ignored) {
         }
     }
 
     private void navigateToBanners() {
         try {
-            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_banners);
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_banners, createGameArgs());
         } catch (Exception ignored) {
         }
     }
 
     private void navigateToPromocodes() {
         try {
-            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_promocodes);
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_promocodes, createGameArgs());
         } catch (Exception ignored) {
         }
     }
@@ -503,17 +527,35 @@ public class HomeView extends Fragment {
         isFirstLaunch = false;
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && isAdded() && viewModel != null) {
+            updatePillsVisibility();
+            GameType current = mainActivityView != null ? mainActivityView.getSubType() : null;
+            if (current != null && viewModel.getGameTypeLiveData().getValue() != current) {
+                viewModel.setGameType(current);
+            } else {
+                viewModel.loadData();
+            }
+        }
+    }
+
     private void initGameTypePills(View view) {
         rvGameTypes = view.findViewById(R.id.rv_game_types);
 
         layoutManager = new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false);
         rvGameTypes.setLayoutManager(layoutManager);
 
-        GameType currentType = (mainActivityView != null && mainActivityView.getSubType() != null)
-                ? mainActivityView.getSubType()
-                : GameType.GENSHIN;
-
         List<GameType> enabledGames = mainActivityView != null ? mainActivityView.getEnabledGames() : Collections.singletonList(GameType.GENSHIN);
+
+        GameType currentType = mainActivityView != null ? mainActivityView.getSubType() : null;
+        if (currentType == null || !enabledGames.contains(currentType)) {
+            currentType = !enabledGames.isEmpty() ? enabledGames.get(0) : GameType.GENSHIN;
+            if (mainActivityView != null) {
+                mainActivityView.setSubType(currentType);
+            }
+        }
 
         pillsAdapter = new PillsAdapter(
                 enabledGames,
@@ -525,6 +567,7 @@ public class HomeView extends Fragment {
                 },
                 () -> GamesConfigBottomSheetDialog.show(requireContext(), () -> {
                     if (mainActivityView != null) mainActivityView.refreshGamesConfig();
+                    if (viewModel != null) viewModel.loadData();
                 })
         );
 

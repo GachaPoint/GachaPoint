@@ -94,6 +94,7 @@ public class PromocodesViewModel extends AndroidViewModel {
         AppContainer container = application instanceof App ? ((App) application).getAppContainer() : null;
         this.repository = container != null ? container.getPromocodeRepository() : PromocodeRepository.getInstance(application);
         this.preferences = container != null ? container.getPreferences() : new Preferences(application);
+        this.selectedGameType.setValue(this.preferences.getDefaultGame());
         JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
         JsonDataLoader.addSyncResultListener(syncResultListener);
         refreshNetworkStatus();

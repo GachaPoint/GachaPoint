@@ -96,6 +96,7 @@ public class BannersViewModel extends AndroidViewModel {
         this.bannerRepo = container != null ? container.getBannerScheduleRepository() : BannerScheduleRepository.getInstance(application);
         this.catalogRepo = container != null ? container.getCatalogRepository() : CatalogRepository.getInstance(application);
         this.preferences = container != null ? container.getPreferences() : new Preferences(application);
+        this.selectedGameType.setValue(this.preferences.getDefaultGame());
         JsonDataLoader.addSyncResultListener(syncResultListener);
         refreshNetworkStatus();
         loadData(false);

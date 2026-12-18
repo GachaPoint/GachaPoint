@@ -18,13 +18,14 @@ public class PiggyBankViewModel extends AndroidViewModel {
     private final MutableLiveData<PiggyBankState> stateLiveData = new MutableLiveData<>();
     private final SingleLiveEvent<Void> goalExceededEvent = new SingleLiveEvent<>();
 
-    private GameType currentGameType = GameType.GENSHIN;
+    private GameType currentGameType;
 
     public PiggyBankViewModel(@NonNull Application application) {
         super(application);
         ru.menshovanton.gachapoint.di.AppContainer container = ((ru.menshovanton.gachapoint.App) application).getAppContainer();
         this.repository = container.getPiggyBankRepository();
         this.calendarRepository = container.getCalendarRepository();
+        this.currentGameType = container.getPreferences().getDefaultGame();
     }
 
     public LiveData<PiggyBankState> getStateLiveData() { return stateLiveData; }

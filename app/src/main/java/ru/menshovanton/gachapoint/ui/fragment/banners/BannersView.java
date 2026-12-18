@@ -145,6 +145,14 @@ public class BannersView extends Fragment {
             }
         }
         if (targetGame == null || !enabledGames.contains(targetGame)) {
+            if (getActivity() instanceof ru.menshovanton.gachapoint.ui.main.MainActivityView) {
+                GameType subType = ((ru.menshovanton.gachapoint.ui.main.MainActivityView) getActivity()).getSubType();
+                if (subType != null && enabledGames.contains(subType)) {
+                    targetGame = subType;
+                }
+            }
+        }
+        if (targetGame == null || !enabledGames.contains(targetGame)) {
             targetGame = !enabledGames.isEmpty() ? enabledGames.get(0) : GameType.GENSHIN;
         }
         viewModel.selectGameType(targetGame);
@@ -172,7 +180,7 @@ public class BannersView extends Fragment {
         observeViewModel();
 
         GameType current = viewModel.getSelectedGameType().getValue();
-        if (current == null) current = GameType.GENSHIN;
+        if (current == null || !enabledGames.contains(current)) current = targetGame;
         viewModel.markBannersAsViewed(current);
     }
 
