@@ -12,6 +12,7 @@
         android:layout_height="match_parent"
         android:fillViewport="true"
         android:overScrollMode="never"
+        android:scrollbars="none"
         tools:ignore="UselessParent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
