@@ -658,8 +658,8 @@
     <string name="a11y_subscription_icon">Подписка</string>
     <string name="a11y_daily_icon">Ежедневное задание</string>
 
-    <!-- Overall Statistics Screen -->
-    <string name="stat_screen_title">Общая статистика</string>
+    <!-- Statistics Screen -->
+    <string name="stat_screen_title">Статистика</string>
     <string name="stat_share_button">Поделиться</string>
     <string name="stat_share_subtitle">Твой офлайн гача-компаньон</string>
     <string name="stat_share_chooser_title">Отправить отчет через…</string>

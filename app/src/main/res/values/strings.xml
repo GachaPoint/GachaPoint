@@ -694,8 +694,8 @@
     <string name="a11y_subscription_icon">Subscription</string>
     <string name="a11y_daily_icon">Daily quest</string>
 
-    <!-- Overall Statistics Screen -->
-    <string name="stat_screen_title">Overall Statistics</string>
+    <!-- Statistics Screen -->
+    <string name="stat_screen_title">Statistics</string>
     <string name="stat_share_button">Share report</string>
     <string name="stat_share_subtitle">Your offline gacha companion</string>
     <string name="stat_share_chooser_title">Share statistics report via…</string>
