@@ -18,6 +18,8 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.HashSet;
@@ -1676,6 +1678,19 @@ public class JournalView extends Fragment {
         ));
         dialog.setContentView(container);
         BottomSheetHelper.applyImeInsets(dialog, container);
+
+        dialog.setOnShowListener(d -> {
+            BottomSheetDialog bsd = (BottomSheetDialog) d;
+            FrameLayout bottomSheet = bsd.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                int maxHeight = (int) (context.getResources().getDisplayMetrics().heightPixels * 0.8f);
+                behavior.setMaxHeight(maxHeight);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+            }
+        });
+
         dialog.setOnDismissListener(d -> {
             if (activePullSheet == dialog) {
                 activePullSheet = null;
