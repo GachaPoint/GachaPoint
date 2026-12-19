@@ -12,6 +12,7 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:paddingBottom="@dimen/screen_padding_bottom"
+        android:scrollbars="none"
         tools:ignore="UselessParent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
