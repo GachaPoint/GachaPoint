@@ -58,22 +58,22 @@ public final class WhatsNewSheetDialog {
                     R.drawable.icon_import_export,
                     R.color.badge_green_bg,
                     R.color.checked,
-                    R.string.whats_new_item_import_export_title,
-                    R.string.whats_new_item_import_export_desc
+                    R.string.whats_new_item_zzz_pagination_title,
+                    R.string.whats_new_item_zzz_pagination_desc
             ),
             new Entry(
                     R.drawable.icon_check,
                     R.color.badge_blue_bg,
                     R.color.check,
-                    R.string.whats_new_item_stats_title,
-                    R.string.whats_new_item_stats_desc
+                    R.string.whats_new_item_edit_sheet_title,
+                    R.string.whats_new_item_edit_sheet_desc
             ),
             new Entry(
                     R.drawable.icon_palette,
                     R.color.badge_blue_bg,
                     R.color.check,
-                    R.string.whats_new_item_ui_title,
-                    R.string.whats_new_item_ui_desc
+                    R.string.whats_new_item_carousel_fix_title,
+                    R.string.whats_new_item_carousel_fix_desc
             )
     );
 

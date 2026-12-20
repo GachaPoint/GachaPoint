@@ -2,7 +2,7 @@
 
     <!-- General & Navigation -->
     <string name="app_name" translatable="false">GachaPoint</string>
-    <string name="app_version" translatable="false">v0.4.0</string>
+    <string name="app_version" translatable="false">v0.4.2</string>
     <string name="description">Open-source companion for tracking daily subscriptions, wish history, and banner savings.</string>
     <string name="copyright_info">© 2024–2026 Menshov Anton • Apache-2.0\n\nAll trademarks and assets of supported games belong to COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd. Independent fan-made project, not affiliated with the publishers.</string>
     <string name="nav_home">Home</string>
@@ -593,7 +593,7 @@
     <string name="menu_about_desc">Version, open source and contacts</string>
 
     <!-- About Screen -->
-    <string name="about_version_badge" translatable="false">v0.4.1 • Offline &amp; Open Source</string>
+    <string name="about_version_badge" translatable="false">v0.4.2 • Offline &amp; Open Source</string>
     <string name="about_version_badge_format" translatable="false">v%1$s • Offline &amp; Open Source</string>
     <string name="about_section_project">About Project</string>
     <string name="about_section_links">Links &amp; Community</string>
@@ -966,12 +966,12 @@
     <string name="whats_new_btn_close">Got it</string>
     <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
     <string name="whats_new_full_changelog">Full update history</string>
-    <string name="whats_new_item_import_export_title">ZZZ Import &amp; Journal</string>
-    <string name="whats_new_item_import_export_desc">Added ZZZ getGachaLogV3 support, fixed the File tab, and synced the journal.</string>
-    <string name="whats_new_item_stats_title">Active Game &amp; Home</string>
-    <string name="whats_new_item_stats_desc">Transitions now respect enabled games, and Home refreshes on return.</string>
-    <string name="whats_new_item_ui_title">Banner Picker &amp; Layout</string>
-    <string name="whats_new_item_ui_desc">Fixed banner patch sorting in the picker and moved dates to a second line.</string>
+    <string name="whats_new_item_zzz_pagination_title">ZZZ Import Pagination</string>
+    <string name="whats_new_item_zzz_pagination_desc">Fixed stopping after 5 pulls on getGachaLogV3 — full history now loads properly.</string>
+    <string name="whats_new_item_edit_sheet_title">Edit Pull Sheet</string>
+    <string name="whats_new_item_edit_sheet_desc">Custom rarity toggle for non-catalog items and compact character/banner pickers.</string>
+    <string name="whats_new_item_carousel_fix_title">Stability &amp; Polish</string>
+    <string name="whats_new_item_carousel_fix_desc">Fixed single-game carousel crash and renamed the screen title to Statistics.</string>
     <string name="batch_add_pulls_title">Add pulls</string>
     <string name="batch_pulls_count_label">Pulls count</string>
     <string name="batch_rare_drops_label">Dropped rarities</string>

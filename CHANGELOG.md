@@ -151,3 +151,14 @@
 - **Banner Picker Sorting**: sorted the merged banner list in `BatchAddPullsBottomSheet.openBannerPicker()` by `startDate` descending (`LocalDate`), with numeric version and phase descending as tie-breakers, preventing Chronicled Wish banners from appearing above newer patches.
 - **Active Game Propagation & Validation**: passed `game_type` in navigation arguments from `HomeView` cards (banners, piggy bank, promo codes), aligned `BannersView`/`BannersViewModel` and `PromocodesView`/`PromocodesViewModel` with `MainActivityView.getSubType()`, and validated selected games against `enabledGames` across `JournalView`/`JournalViewModel`, `StatisticsView`/`StatisticsViewModel`, `TrackerView`/`TrackerViewModel`, `PiggyBankView`/`PiggyBankViewModel`, and `BatchAddPullsBottomSheet`.
 - **Home Screen Refresh**: removed the `isFirstLaunch = true` reset from `HomeView.onDestroyView()`, added `onHiddenChanged(false)` handling, and triggered `viewModel.loadData()` after closing `GamesConfigBottomSheetDialog` so data refreshes reliably on return.
+
+# v0.4.2
+### Changed
+- **Statistics Title**: renamed the screen title from `Overall Statistics` to `Statistics`.
+- **Edit Pull Sheet Selectors**: restyled both the rarity and drop outcome selectors as compact segmented cards matching `dialog_import_history`, with muted `badge_*_bg`/accent colors and smooth `TransitionManager` height/visibility animations.
+
+### Fixed
+- **ZZZ `getGachaLogV3` Pagination**: stopped aborting on `list.size() < PAGE_SIZE` for `getGachaLogV3` (server caps pages at 5 items while ignoring `size=20`), tracked seen record IDs per banner, capped pages at 1000, and stopped cleanly on empty list, no new records, or stuck `end_id`. Added unit tests covering 5-item pagination, duplicate/overlap handling, and regular `getGachaLog` short-page stops.
+- **Custom Drop Rarity**: preserved the current `RareType` when entering a custom name outside the catalog in `JournalView`, added a conditional rarity selector shown only for custom items (hiding `3★` on `BANGBOO` banners), and synced the 50/50 outcome section on switch to `LEGENDARY`.
+- **Edit Sheet Pickers Height**: fixed character and banner-by-date picker sheets expanding to full screen when opened from the Edit Pull sheet.
+- **Single-Game Carousel Crash**: fixed a crash in `CarouselAnimator` and `PillsAdapter` when collapsing the game carousel to a single enabled game.
