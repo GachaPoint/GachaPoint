@@ -314,4 +314,154 @@ public class GachaLogApiClientTest {
 
         assertFetchError(validUrl, url -> "{\"retcode\":-110}", GachaLogApiClient.ErrorCode.RATE_LIMITED);
     }
+
+    @Test
+    public void fetchHistory_paginatesZzzV3WithFiveItemsPerPageUntilEmptyList() throws Exception {
+        List<String> banner2Urls = new ArrayList<>();
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (!url.contains("gacha_type=2&real_gacha_type=2")) {
+                return "{\"retcode\":0,\"message\":\"OK\",\"data\":{\"page\":\"1\",\"size\":\"5\",\"list\":[],\"region\":\"prod_gf_eu\",\"region_time_zone\":0,\"list_v2\":[]}}";
+            }
+            banner2Urls.add(url);
+            if (url.contains("page=1&") && url.endsWith("end_id=0")) {
+                return "{\"retcode\":0,\"message\":\"OK\",\"data\":{\"page\":\"1\",\"size\":\"5\",\"list\":["
+                        + buildItemsJson(10010, 5, "2", "4")
+                        + "],\"region\":\"prod_gf_eu\",\"region_time_zone\":0,\"list_v2\":[]}}";
+            }
+            if (url.contains("page=2&") && url.endsWith("end_id=10006")) {
+                return "{\"retcode\":0,\"message\":\"OK\",\"data\":{\"page\":\"2\",\"size\":\"5\",\"list\":["
+                        + buildItemsJson(10005, 5, "2", "3")
+                        + "],\"region\":\"prod_gf_eu\",\"region_time_zone\":0,\"list_v2\":[]}}";
+            }
+            if (url.contains("page=3&") && url.endsWith("end_id=10001")) {
+                return "{\"retcode\":0,\"message\":\"OK\",\"data\":{\"page\":\"3\",\"size\":\"5\",\"list\":["
+                        + "{\"uid\":\"13000001\",\"gacha_id\":\"0\",\"gacha_type\":\"2\",\"item_id\":\"12013\",\"count\":\"1\",\"time\":\"2026-07-19 10:53:34\",\"name\":\"Identity\",\"lang\":\"ru-ru\",\"item_type\":\"W-Engine\",\"rank_type\":\"2\",\"id\":\"10000\"}"
+                        + "],\"region\":\"prod_gf_eu\",\"region_time_zone\":0,\"list_v2\":[]}}";
+            }
+            return "{\"retcode\":0,\"message\":\"OK\",\"data\":{\"page\":\"4\",\"size\":\"5\",\"list\":[],\"region\":\"prod_gf_eu\",\"region_time_zone\":0,\"list_v2\":[]}}";
+        });
+
+        String rawUrl = "https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3"
+                + "?authkey=zzz%2BKey%3d&lang=ru&game_biz=nap_global&page=1&size=5&gacha_type=2001&real_gacha_type=2&end_id=";
+        GachaLogApiClient.FetchResult result = client.fetchHistory(rawUrl, new AtomicBoolean(false), null);
+
+        assertEquals(GameType.ZZZ, result.getGameType());
+        assertEquals("13000001", result.getUid());
+        assertEquals(11, result.getPulls().size());
+        assertEquals(RareType.LEGENDARY, result.getPulls().get(0).getRarity());
+        assertEquals(RareType.EPIC, result.getPulls().get(5).getRarity());
+        assertEquals(RareType.COMMON, result.getPulls().get(10).getRarity());
+        assertEquals("Identity", result.getPulls().get(10).getItemName());
+
+        assertEquals(4, banner2Urls.size());
+        assertTrue(banner2Urls.get(0).contains("page=1&") && banner2Urls.get(0).endsWith("end_id=0"));
+        assertTrue(banner2Urls.get(1).contains("page=2&") && banner2Urls.get(1).endsWith("end_id=10006"));
+        assertTrue(banner2Urls.get(2).contains("page=3&") && banner2Urls.get(2).endsWith("end_id=10001"));
+        assertTrue(banner2Urls.get(3).contains("page=4&") && banner2Urls.get(3).endsWith("end_id=10000"));
+        for (String req : banner2Urls) {
+            assertTrue(req.contains("/common/gacha_record/api/getGachaLogV3?"));
+            assertTrue(req.contains("size=20&"));
+            assertFalse(req.contains("begin_id="));
+        }
+    }
+
+    @Test
+    public void fetchHistory_stopsAndDeduplicatesWhenZzzV3RepeatsPage() throws Exception {
+        int[] banner2Requests = {0};
+        String repeatedPage = buildItemsJson(20005, 5, "2", "3");
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (!url.contains("gacha_type=2&real_gacha_type=2")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+            }
+            banner2Requests[0]++;
+            if (banner2Requests[0] > 3) {
+                fail("Expected loop to stop on repeated V3 page");
+            }
+            return "{\"retcode\":0,\"data\":{\"page\":\"1\",\"size\":\"5\",\"list\":[" + repeatedPage + "]}}";
+        });
+
+        String rawUrl = "https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3"
+                + "?authkey=zzzKey&lang=ru&game_biz=nap_global&page=1&size=5&gacha_type=2001&real_gacha_type=2&end_id=";
+        GachaLogApiClient.FetchResult result = client.fetchHistory(rawUrl, new AtomicBoolean(false), null);
+
+        assertEquals(2, banner2Requests[0]);
+        assertEquals(5, result.getPulls().size());
+    }
+
+    @Test
+    public void fetchHistory_deduplicatesOverlappingEndIdOnZzzV3AndStopsOnEmptyList() throws Exception {
+        List<String> banner2Urls = new ArrayList<>();
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (!url.contains("gacha_type=2&real_gacha_type=2")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+            }
+            banner2Urls.add(url);
+            if (url.endsWith("end_id=0")) {
+                return "{\"retcode\":0,\"data\":{\"page\":\"1\",\"size\":\"5\",\"list\":["
+                        + buildItemsJson(30005, 5, "2", "3") + "]}}";
+            }
+            if (url.endsWith("end_id=30001")) {
+                return "{\"retcode\":0,\"data\":{\"page\":\"2\",\"size\":\"5\",\"list\":["
+                        + buildItemsJson(30001, 3, "2", "2") + "]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"page\":\"3\",\"size\":\"5\",\"list\":[]}}";
+        });
+
+        String rawUrl = "https://public-operation-common-sg.hoyoverse.com/common/gacha_record/api/getGachaLogV3"
+                + "?authkey=zzzKey&lang=ru&game_biz=nap_global&page=1&size=5&gacha_type=2001&real_gacha_type=2&end_id=";
+        GachaLogApiClient.FetchResult result = client.fetchHistory(rawUrl, new AtomicBoolean(false), null);
+
+        assertEquals(3, banner2Urls.size());
+        assertEquals(7, result.getPulls().size());
+        assertEquals("Item-30005", result.getPulls().get(0).getItemName());
+        assertEquals("Item-30001", result.getPulls().get(4).getItemName());
+        assertEquals("Item-30000", result.getPulls().get(5).getItemName());
+        assertEquals("Item-29999", result.getPulls().get(6).getItemName());
+        assertTrue(banner2Urls.get(2).contains("page=3&") && banner2Urls.get(2).endsWith("end_id=29999"));
+    }
+
+    @Test
+    public void fetchHistory_stopsRegularGetGachaLogOnShortPage() throws Exception {
+        int[] banner301Requests = {0};
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            if (url.contains("gacha_type=301")) {
+                banner301Requests[0]++;
+                return "{\"retcode\":0,\"data\":{\"list\":[" + buildItemsJson(40005, 5, "301", "5") + "]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+        });
+
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+        GachaLogApiClient.FetchResult result = client.fetchHistory(validUrl, new AtomicBoolean(false), null);
+
+        assertEquals(1, banner301Requests[0]);
+        assertEquals(5, result.getPulls().size());
+    }
+
+    @NonNull
+    private static String buildItemsJson(long startIdDescending,
+                                         int count,
+                                         @NonNull String gachaType,
+                                         @NonNull String rankType) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            long id = startIdDescending - i;
+            String sec = (i < 10 ? "0" : "") + i;
+            sb.append("{\"uid\":\"13000001\",\"gacha_id\":\"0\",\"gacha_type\":\"")
+                    .append(gachaType)
+                    .append("\",\"item_id\":\"1441\",\"count\":\"1\",\"time\":\"2026-12-11 17:38:")
+                    .append(sec)
+                    .append("\",\"name\":\"Item-")
+                    .append(id)
+                    .append("\",\"lang\":\"ru-ru\",\"item_type\":\"Agents\",\"rank_type\":\"")
+                    .append(rankType)
+                    .append("\",\"id\":\"")
+                    .append(id)
+                    .append("\"}");
+        }
+        return sb.toString();
+    }
 }

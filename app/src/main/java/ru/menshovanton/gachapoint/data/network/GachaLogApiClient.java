@@ -28,6 +28,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
@@ -44,6 +46,7 @@ import ru.menshovanton.gachapoint.domain.enums.RareType;
 public class GachaLogApiClient {
 
     private static final int PAGE_SIZE = 20;
+    private static final int MAX_PAGES_PER_BANNER = 1000;
     private static final long REQUEST_DELAY_MS = 400L;
     private static final long RATE_LIMIT_RETRY_DELAY_MS = 1500L;
     private static final int CONNECT_TIMEOUT_MS = 15000;
@@ -188,7 +191,7 @@ public class GachaLogApiClient {
             params.put("size", String.valueOf(PAGE_SIZE));
             params.put("end_id", endId);
 
-            String endpoint = ("getGachaLogV3".equals(sourceEndpoint) && "getGachaLog".equals(spec.getEndpointName()))
+            String endpoint = usesV3Endpoint(spec)
                     ? sourceEndpoint
                     : spec.getEndpointName();
 
@@ -211,6 +214,11 @@ public class GachaLogApiClient {
             authority = "";
             basePathDir = "";
             sourceEndpoint = "";
+        }
+
+        boolean usesV3Endpoint(@NonNull BannerQuerySpec spec) {
+            return "getGachaLogV3".equals(sourceEndpoint)
+                    && "getGachaLog".equals(spec.getEndpointName());
         }
     }
 
@@ -460,8 +468,10 @@ public class GachaLogApiClient {
 
             for (BannerQuerySpec spec : specs) {
                 checkCancelled(cancelled);
+                boolean isV3 = parsedUrl.usesV3Endpoint(spec);
                 int page = 1;
                 String endId = "0";
+                Set<String> seenIds = new HashSet<>();
 
                 while (true) {
                     checkCancelled(cancelled);
@@ -516,12 +526,19 @@ public class GachaLogApiClient {
                     }
 
                     String lastId = endId;
+                    int addedInPage = 0;
                     for (JsonElement elem : list) {
                         if (!elem.isJsonObject()) {
                             continue;
                         }
                         JsonObject item = elem.getAsJsonObject();
                         String recordId = optString(item, "id");
+                        if (recordId != null && !recordId.isEmpty()) {
+                            lastId = recordId;
+                            if (!seenIds.add(recordId)) {
+                                continue;
+                            }
+                        }
                         String uid = optString(item, "uid");
                         if (detectedUid == null && uid != null && !uid.isEmpty()) {
                             detectedUid = uid;
@@ -544,17 +561,15 @@ public class GachaLogApiClient {
                                 rarity,
                                 timestamp
                         ));
-
-                        if (recordId != null && !recordId.isEmpty()) {
-                            lastId = recordId;
-                        }
+                        addedInPage++;
                     }
 
                     if (progressListener != null) {
                         progressListener.onProgress(spec.getBannerType(), page, allPulls.size());
                     }
 
-                    if (list.size() < PAGE_SIZE || lastId.equals(endId)) {
+                    boolean stopByPageSize = !isV3 && list.size() < PAGE_SIZE;
+                    if (stopByPageSize || addedInPage == 0 || lastId.equals(endId) || page >= MAX_PAGES_PER_BANNER) {
                         break;
                     }
                     endId = lastId;
