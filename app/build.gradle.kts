@@ -59,7 +59,7 @@ dependencies {
     implementation(libs.work.runtime)
     implementation(libs.swiperefreshlayout)
     testImplementation(libs.junit)
-    testImplementation("org.json:json:20240303")
+    testImplementation(libs.json)
     androidTestImplementation(libs.ext.junit)
     annotationProcessor(libs.room.compiler)
 }
