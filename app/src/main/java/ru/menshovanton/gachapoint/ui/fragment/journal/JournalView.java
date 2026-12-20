@@ -47,7 +47,6 @@ import androidx.transition.TransitionSet;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -1897,11 +1896,21 @@ public class JournalView extends Fragment {
         TextView tvDropName = dialogView.findViewById(R.id.tv_selected_drop_name);
         TextView tvDropRarity = dialogView.findViewById(R.id.tv_selected_drop_rarity);
 
+        View llEditRaritySection = dialogView.findViewById(R.id.ll_edit_rarity_section);
+        MaterialCardView cardRarityCommon = dialogView.findViewById(R.id.card_edit_rarity_common);
+        TextView tvRarityCommon = dialogView.findViewById(R.id.tv_edit_rarity_common);
+        MaterialCardView cardRarityEpic = dialogView.findViewById(R.id.card_edit_rarity_epic);
+        TextView tvRarityEpic = dialogView.findViewById(R.id.tv_edit_rarity_epic);
+        MaterialCardView cardRarityLegendary = dialogView.findViewById(R.id.card_edit_rarity_legendary);
+        TextView tvRarityLegendary = dialogView.findViewById(R.id.tv_edit_rarity_legendary);
+
         View llPityStatusSection = dialogView.findViewById(R.id.ll_pity_status_section);
-        MaterialButtonToggleGroup togglePityStatus = dialogView.findViewById(R.id.toggle_pity_status);
-        MaterialButton btnPityWin = dialogView.findViewById(R.id.btn_pity_win);
-        MaterialButton btnPityLoss = dialogView.findViewById(R.id.btn_pity_loss);
-        MaterialButton btnPityGuaranteed = dialogView.findViewById(R.id.btn_pity_guaranteed);
+        MaterialCardView cardPityWin = dialogView.findViewById(R.id.card_pity_win);
+        TextView tvPityWin = dialogView.findViewById(R.id.tv_pity_win);
+        MaterialCardView cardPityLoss = dialogView.findViewById(R.id.card_pity_loss);
+        TextView tvPityLoss = dialogView.findViewById(R.id.tv_pity_loss);
+        MaterialCardView cardPityGuaranteed = dialogView.findViewById(R.id.card_pity_guaranteed);
+        TextView tvPityGuaranteed = dialogView.findViewById(R.id.tv_pity_guaranteed);
 
         EditText editDate = dialogView.findViewById(R.id.tiet_edit_date);
         MaterialButton btnCopyPrevDate = dialogView.findViewById(R.id.btn_copy_prev_date);
@@ -1926,6 +1935,20 @@ public class JournalView extends Fragment {
         String currentBannerType = pull.getBannerType() != null ? pull.getBannerType() : viewModel.getCurrentBannerType();
         BannerInfo bannerInfo = currentGameType.getBannerInfo(currentBannerType);
         BannerType resolvedBannerType = bannerInfo != null ? bannerInfo.getType() : BannerType.EVENT;
+
+        if (tvRarityCommon != null) {
+            tvRarityCommon.setText(RareType.COMMON.getDisplayRank(currentGameType, context));
+        }
+        if (tvRarityEpic != null) {
+            tvRarityEpic.setText(RareType.EPIC.getDisplayRank(currentGameType, context));
+        }
+        if (tvRarityLegendary != null) {
+            tvRarityLegendary.setText(RareType.LEGENDARY.getDisplayRank(currentGameType, context));
+        }
+        if (cardRarityCommon != null) {
+            cardRarityCommon.setVisibility(resolvedBannerType == BannerType.BANGBOO ? View.GONE : View.VISIBLE);
+        }
+
         boolean bannerHas5050 = bannerInfo != null && bannerInfo.hasFiftyFifty();
         boolean isStandardBanner = resolvedBannerType == BannerType.STANDARD || resolvedBannerType == BannerType.BEGINNER;
 
@@ -1934,6 +1957,7 @@ public class JournalView extends Fragment {
 
         CatalogItem initialCatalogItem = catalogRepo.findItemByName(currentGameType, selectedDropName[0]);
         final String[] selectedIconUrl = {initialCatalogItem != null ? initialCatalogItem.getIconUrl() : null};
+        final boolean[] isCustomDrop = {initialCatalogItem == null};
 
         PityStatus initStatus = pull.getPityStatus();
         if (initStatus == null || initStatus == PityStatus.NONE) {
@@ -1942,10 +1966,19 @@ public class JournalView extends Fragment {
         }
         final PityStatus[] selectedPityStatus = {initStatus};
 
-        final boolean[] isProgrammaticOutcomeCheck = {false};
 
-        Runnable updateOutcomeVisuals = () ->
-                updateOutcomeButtonsVisuals(togglePityStatus, btnPityWin, btnPityLoss, btnPityGuaranteed);
+        Runnable syncRarityToggle = () -> {
+            if (llEditRaritySection != null) {
+                llEditRaritySection.setVisibility(isCustomDrop[0] ? View.VISIBLE : View.GONE);
+            }
+            if (!isCustomDrop[0]) return;
+            applySegmentStyle(cardRarityCommon, tvRarityCommon, selectedRareType[0] == RareType.COMMON,
+                    R.color.badge_blue_bg, R.color.check, context);
+            applySegmentStyle(cardRarityEpic, tvRarityEpic, selectedRareType[0] == RareType.EPIC,
+                    R.color.badge_purple_bg, R.color.rare_epic, context);
+            applySegmentStyle(cardRarityLegendary, tvRarityLegendary, selectedRareType[0] == RareType.LEGENDARY,
+                    R.color.badge_gold_bg, R.color.rare_legendary, context);
+        };
 
         Runnable syncOutcomeToggle = () -> {
             if (!bannerHas5050 || selectedRareType[0] != RareType.LEGENDARY) {
@@ -1953,18 +1986,12 @@ public class JournalView extends Fragment {
                 return;
             }
             if (llPityStatusSection != null) llPityStatusSection.setVisibility(View.VISIBLE);
-            isProgrammaticOutcomeCheck[0] = true;
-            if (togglePityStatus != null) {
-                if (selectedPityStatus[0] == PityStatus.LOSS_50_50) {
-                    togglePityStatus.check(R.id.btn_pity_loss);
-                } else if (selectedPityStatus[0] == PityStatus.GUARANTEED) {
-                    togglePityStatus.check(R.id.btn_pity_guaranteed);
-                } else {
-                    togglePityStatus.check(R.id.btn_pity_win);
-                }
-            }
-            isProgrammaticOutcomeCheck[0] = false;
-            updateOutcomeVisuals.run();
+            applySegmentStyle(cardPityWin, tvPityWin, selectedPityStatus[0] == PityStatus.WIN_50_50,
+                    R.color.badge_green_bg, R.color.checked, context);
+            applySegmentStyle(cardPityLoss, tvPityLoss, selectedPityStatus[0] == PityStatus.LOSS_50_50,
+                    R.color.badge_red_bg, R.color.missed, context);
+            applySegmentStyle(cardPityGuaranteed, tvPityGuaranteed, selectedPityStatus[0] == PityStatus.GUARANTEED,
+                    R.color.badge_blue_bg, R.color.check, context);
         };
 
         Runnable bindSelectedDropCard = () -> {
@@ -1991,23 +2018,62 @@ public class JournalView extends Fragment {
                     tvDropLetter.setVisibility(View.VISIBLE);
                 }
             }
+            syncRarityToggle.run();
             syncOutcomeToggle.run();
         };
 
-        if (togglePityStatus != null) {
-            togglePityStatus.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-                if (isChecked) {
-                    if (!isProgrammaticOutcomeCheck[0]) {
-                        if (checkedId == R.id.btn_pity_loss) {
-                            selectedPityStatus[0] = PityStatus.LOSS_50_50;
-                        } else if (checkedId == R.id.btn_pity_guaranteed) {
-                            selectedPityStatus[0] = PityStatus.GUARANTEED;
-                        } else {
-                            selectedPityStatus[0] = PityStatus.WIN_50_50;
-                        }
-                    }
-                    updateOutcomeVisuals.run();
-                }
+        java.util.function.Consumer<RareType> onRaritySelected = newRarity -> {
+            if (selectedRareType[0] == newRarity) return;
+            beginPullSheetTransition();
+            selectedRareType[0] = newRarity;
+            if (newRarity == RareType.LEGENDARY && bannerHas5050
+                    && (selectedPityStatus[0] == null || selectedPityStatus[0] == PityStatus.NONE)) {
+                Boolean isGuaranteed = viewModel.getIsGuaranteedLiveData().getValue();
+                selectedPityStatus[0] = Boolean.TRUE.equals(isGuaranteed)
+                        ? PityStatus.GUARANTEED
+                        : PityStatus.WIN_50_50;
+            }
+            bindSelectedDropCard.run();
+        };
+
+        if (cardRarityCommon != null) {
+            cardRarityCommon.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, v);
+                onRaritySelected.accept(RareType.COMMON);
+            });
+        }
+        if (cardRarityEpic != null) {
+            cardRarityEpic.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, v);
+                onRaritySelected.accept(RareType.EPIC);
+            });
+        }
+        if (cardRarityLegendary != null) {
+            cardRarityLegendary.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, v);
+                onRaritySelected.accept(RareType.LEGENDARY);
+            });
+        }
+
+        if (cardPityWin != null) {
+            cardPityWin.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, v);
+                selectedPityStatus[0] = PityStatus.WIN_50_50;
+                syncOutcomeToggle.run();
+            });
+        }
+        if (cardPityLoss != null) {
+            cardPityLoss.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, v);
+                selectedPityStatus[0] = PityStatus.LOSS_50_50;
+                syncOutcomeToggle.run();
+            });
+        }
+        if (cardPityGuaranteed != null) {
+            cardPityGuaranteed.setOnClickListener(v -> {
+                HapticHelper.performClickHaptic(context, v);
+                selectedPityStatus[0] = PityStatus.GUARANTEED;
+                syncOutcomeToggle.run();
             });
         }
 
@@ -2078,10 +2144,12 @@ public class JournalView extends Fragment {
                             isStandardBanner,
                             selectedDate[0],
                             selectedBannerSchedule[0],
-                            (name, rareType, iconUrl, isStandardFive) -> {
+                            selectedRareType[0],
+                            (name, rareType, iconUrl, isStandardFive, isCustom) -> {
                                 selectedDropName[0] = name;
                                 selectedRareType[0] = rareType;
                                 selectedIconUrl[0] = iconUrl;
+                                isCustomDrop[0] = isCustom;
                                 if (rareType == RareType.LEGENDARY && bannerHas5050) {
                                     if (isStandardFive) {
                                         selectedPityStatus[0] = PityStatus.LOSS_50_50;
@@ -2157,7 +2225,7 @@ public class JournalView extends Fragment {
     }
 
     private interface OnEditDropPickedListener {
-        void onPicked(@NonNull String name, @NonNull RareType rareType, @Nullable String iconUrl, boolean isStandardFive);
+        void onPicked(@NonNull String name, @NonNull RareType rareType, @Nullable String iconUrl, boolean isStandardFive, boolean isCustom);
     }
 
     private void showEditDropPickerContent(@NonNull GameType gameType,
@@ -2165,6 +2233,7 @@ public class JournalView extends Fragment {
                                            boolean isStandardBanner,
                                            @NonNull LocalDate selectedDate,
                                            @Nullable BannerScheduleItem selectedBannerSchedule,
+                                           @NonNull RareType currentRareType,
                                            @NonNull OnEditDropPickedListener listener,
                                            @NonNull Runnable onBack) {
         if (!isAdded()) return;
@@ -2280,7 +2349,7 @@ public class JournalView extends Fragment {
             @Override
             public void onItemClick(@NonNull EditPickerEntry entry) {
                 CatalogItem item = entry.item;
-                listener.onPicked(item.getName(context), entry.rareType, item.getIconUrl(), item.isFiveStar() && item.isStandard());
+                listener.onPicked(item.getName(context), entry.rareType, item.getIconUrl(), item.isFiveStar() && item.isStandard(), false);
             }
 
             @Override
@@ -2289,9 +2358,9 @@ public class JournalView extends Fragment {
                 CatalogItem matched = catalogRepo.findItemByName(gameType, trimmed);
                 if (matched != null) {
                     RareType rt = matched.isFiveStar() ? RareType.LEGENDARY : (matched.isFourStar() ? RareType.EPIC : RareType.COMMON);
-                    listener.onPicked(matched.getName(context), rt, matched.getIconUrl(), matched.isFiveStar() && matched.isStandard());
+                    listener.onPicked(matched.getName(context), rt, matched.getIconUrl(), matched.isFiveStar() && matched.isStandard(), false);
                 } else {
-                    listener.onPicked(trimmed, RareType.LEGENDARY, null, false);
+                    listener.onPicked(trimmed, currentRareType, null, false, true);
                 }
             }
         });
@@ -2548,17 +2617,32 @@ public class JournalView extends Fragment {
         }
     }
 
-    private void updateOutcomeButtonsVisuals(MaterialButtonToggleGroup togglePityStatus,
-                                             MaterialButton btnWin,
-                                             MaterialButton btnLoss,
-                                             MaterialButton btnGuaranteed) {
-        if (togglePityStatus == null || getContext() == null) return;
-        int checkedId = togglePityStatus.getCheckedButtonId();
-        Context ctx = requireContext();
+    private void beginPullSheetTransition() {
+        if (activePullSheet == null || activePullSheetContainer == null) return;
+        FrameLayout bottomSheet = activePullSheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        ViewGroup target = bottomSheet != null ? bottomSheet : activePullSheetContainer;
+        TransitionSet transition = new TransitionSet()
+                .addTransition(new ChangeBounds())
+                .addTransition(new Fade(Fade.IN | Fade.OUT))
+                .setDuration(220)
+                .setInterpolator(new AccelerateDecelerateInterpolator());
+        TransitionManager.beginDelayedTransition(target, transition);
+    }
 
-        applyOutcomeButtonStyle(btnWin, checkedId == R.id.btn_pity_win, ContextCompat.getColor(ctx, R.color.checked), ctx);
-        applyOutcomeButtonStyle(btnLoss, checkedId == R.id.btn_pity_loss, ContextCompat.getColor(ctx, R.color.missed), ctx);
-        applyOutcomeButtonStyle(btnGuaranteed, checkedId == R.id.btn_pity_guaranteed, ContextCompat.getColor(ctx, R.color.check), ctx);
+    private void applySegmentStyle(@Nullable MaterialCardView card,
+                                   @Nullable TextView label,
+                                   boolean isSelected,
+                                   int activeBgColorRes,
+                                   int activeTextColorRes,
+                                   @NonNull Context ctx) {
+        if (card == null || label == null) return;
+        if (isSelected) {
+            card.setCardBackgroundColor(ContextCompat.getColor(ctx, activeBgColorRes));
+            label.setTextColor(ContextCompat.getColor(ctx, activeTextColorRes));
+        } else {
+            card.setCardBackgroundColor(Color.TRANSPARENT);
+            label.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+        }
     }
 
     private void applyOutcomeButtonStyle(MaterialButton button, boolean isChecked, int activeColor, Context ctx) {
