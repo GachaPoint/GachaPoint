@@ -85,10 +85,6 @@ public class FeedbackViewModel extends AndroidViewModel {
         openUrlEvent.setValue(getApplication().getString(R.string.feedback_github_issues_url));
     }
 
-    public void openGoogleForm() {
-        openUrlEvent.setValue(getApplication().getString(R.string.feedback_google_form_url));
-    }
-
     public void onSendEmailClicked(String subjectInput, String messageInput, String stepsInput,
                                   boolean attachDiagnostics, String diagnosticInfo) {
         if (validateInput(messageInput)) return;

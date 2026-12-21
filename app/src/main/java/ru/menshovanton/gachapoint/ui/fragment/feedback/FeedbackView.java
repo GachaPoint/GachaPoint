@@ -38,7 +38,6 @@ public class FeedbackView extends Fragment {
     private View rowLeaveReview;
     private View rowTelegram;
     private View rowGithubIssues;
-    private View rowGoogleForms;
     private View rowShareDiagnosticLog;
 
     public FeedbackView() {}
@@ -72,7 +71,6 @@ public class FeedbackView extends Fragment {
         rowLeaveReview = view.findViewById(R.id.row_leave_review);
         rowTelegram = view.findViewById(R.id.row_telegram);
         rowGithubIssues = view.findViewById(R.id.row_github_issues);
-        rowGoogleForms = view.findViewById(R.id.row_google_forms);
         rowShareDiagnosticLog = view.findViewById(R.id.row_share_diagnostic_log);
     }
 
@@ -93,9 +91,6 @@ public class FeedbackView extends Fragment {
         }
         if (rowGithubIssues != null) {
             rowGithubIssues.setOnClickListener(v -> viewModel.openGithubIssues());
-        }
-        if (rowGoogleForms != null) {
-            rowGoogleForms.setOnClickListener(v -> viewModel.openGoogleForm());
         }
         if (rowShareDiagnosticLog != null) {
             rowShareDiagnosticLog.setOnClickListener(v -> shareDiagnosticLog());
@@ -235,7 +230,6 @@ public class FeedbackView extends Fragment {
         rowLeaveReview = null;
         rowTelegram = null;
         rowGithubIssues = null;
-        rowGoogleForms = null;
         rowShareDiagnosticLog = null;
     }
 }

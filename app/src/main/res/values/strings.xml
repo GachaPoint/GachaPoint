@@ -641,14 +641,11 @@
     <string name="feedback_contact_email" translatable="false">mrwaysoon@gmail.com</string>
     <string name="feedback_telegram_url" translatable="false">https://t.me/GachaPoint_official</string>
     <string name="feedback_github_issues_url" translatable="false">https://github.com/GachaPoint/GachaPoint/issues</string>
-    <string name="feedback_google_form_url" translatable="false">https://docs.google.com/forms/d/e/1FAIpQLSdURkqnmX6zi5o26U5C4AUQ-MV-3MWY4UQRAsxuS1Y0hve1xg/viewform</string>
     <string name="feedback_section_channels">Community &amp; Channels</string>
     <string name="feedback_telegram_title">Telegram Community</string>
     <string name="feedback_telegram_desc">News, discussions, and quick contact</string>
     <string name="feedback_github_title">GitHub Issues</string>
     <string name="feedback_github_desc">Bug tracker and feature requests</string>
-    <string name="feedback_google_form_title">Google Form</string>
-    <string name="feedback_google_form_desc">Open feedback questionnaire in browser</string>
     <string name="feedback_section_form">Send Feedback</string>
     <string name="feedback_rating_label">Your rating</string>
     <string name="feedback_subject_hint_bug">Subject (brief summary of bug)</string>

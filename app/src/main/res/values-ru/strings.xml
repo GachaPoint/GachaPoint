@@ -621,8 +621,6 @@
     <string name="feedback_telegram_desc">Новости, обсуждения и быстрый контакт</string>
     <string name="feedback_github_title">GitHub Issues</string>
     <string name="feedback_github_desc">Трекер багов, отслеживание задач и предложений</string>
-    <string name="feedback_google_form_title">Google Форма</string>
-    <string name="feedback_google_form_desc">Заполнить веб-анкету в браузере</string>
     <string name="feedback_section_form">Написать обращение</string>
     <string name="feedback_rating_label">Ваша оценка</string>
     <string name="feedback_subject_hint_bug">Тема (кратко о неполадке)</string>
