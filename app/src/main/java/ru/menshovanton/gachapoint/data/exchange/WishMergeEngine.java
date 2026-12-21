@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -410,10 +411,19 @@ public class WishMergeEngine {
     private List<ImportedPull> filterNewUniquePulls(@NonNull List<PullEntity> existing,
                                                     @NonNull List<ImportedPull> sourceForGame) {
         Set<String> seenRecordIds = new HashSet<>();
+        Map<String, Integer> exactExistingCounts = new HashMap<>();
         for (PullEntity entity : existing) {
             String rid = normalizeNonEmpty(entity.recordId);
             if (rid != null) {
                 seenRecordIds.add(rid);
+                if (entity.orderIndex >= MIN_EPOCH_MILLIS_THRESHOLD) {
+                    String exactKey = buildMultisetKey(
+                            normalizeBannerKey(entity.bannerType),
+                            entity.orderIndex / 1000L,
+                            entity.dropType
+                    );
+                    exactExistingCounts.compute(exactKey, (k, existingCount) -> (existingCount != null ? existingCount : 0) + 1);
+                }
             }
         }
 
@@ -421,14 +431,35 @@ public class WishMergeEngine {
         for (ImportedPull pull : sourceForGame) {
             String rid = normalizeNonEmpty(pull.getRecordId());
             if (rid != null) {
-                if (seenRecordIds.add(rid)) {
-                    uniqueNew.add(pull);
+                if (seenRecordIds.contains(rid)) {
+                    continue;
                 }
+                if (rid.startsWith(PaimonMoeLocalDataParser.PAIMON_RECORD_ID_PREFIX)) {
+                    String exactKey = buildMultisetKey(
+                            pull.getBannerType().getDbKey(),
+                            pull.getTimestamp() / 1000L,
+                            pull.getItemName()
+                    );
+                    Integer existingRemaining = exactExistingCounts.get(exactKey);
+                    int remaining = existingRemaining != null ? existingRemaining : 0;
+                    if (remaining > 0) {
+                        exactExistingCounts.put(exactKey, remaining - 1);
+                        seenRecordIds.add(rid);
+                        continue;
+                    }
+                }
+                seenRecordIds.add(rid);
+                uniqueNew.add(pull);
             } else {
                 uniqueNew.add(pull);
             }
         }
         return uniqueNew;
+    }
+
+    @NonNull
+    private static String buildMultisetKey(@NonNull String bannerKey, long timestampSeconds, @Nullable String itemName) {
+        return bannerKey + ":" + timestampSeconds + ":" + CatalogRepository.cleanKey(itemName);
     }
 
     @NonNull
@@ -577,6 +608,10 @@ public class WishMergeEngine {
         }
         if (nb == null) {
             return 1;
+        }
+        if (na.startsWith(PaimonMoeLocalDataParser.PAIMON_RECORD_ID_PREFIX)
+                && nb.startsWith(PaimonMoeLocalDataParser.PAIMON_RECORD_ID_PREFIX)) {
+            return 0;
         }
         if (na.length() != nb.length() && isAllDigits(na) && isAllDigits(nb)) {
             return Integer.compare(na.length(), nb.length());

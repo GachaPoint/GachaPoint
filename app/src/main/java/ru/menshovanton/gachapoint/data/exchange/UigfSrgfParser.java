@@ -21,6 +21,7 @@ import java.util.Locale;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
+import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.RareType;
@@ -43,14 +44,24 @@ public class UigfSrgfParser {
         private final GameType gameType;
         private final String uid;
         private final List<WishMergeEngine.ImportedPull> pulls;
+        private final int unrecognizedCount;
 
         public ParseResult(@NonNull GameType gameType,
                            @Nullable String uid,
                            @NonNull List<WishMergeEngine.ImportedPull> pulls,
                            @NonNull String formatName) {
+            this(gameType, uid, pulls, formatName, 0);
+        }
+
+        public ParseResult(@NonNull GameType gameType,
+                           @Nullable String uid,
+                           @NonNull List<WishMergeEngine.ImportedPull> pulls,
+                           @NonNull String formatName,
+                           int unrecognizedCount) {
             this.gameType = gameType;
             this.uid = uid;
             this.pulls = pulls;
+            this.unrecognizedCount = unrecognizedCount;
         }
 
         @NonNull
@@ -67,13 +78,30 @@ public class UigfSrgfParser {
         public List<WishMergeEngine.ImportedPull> getPulls() {
             return pulls;
         }
+
+        public int getUnrecognizedCount() {
+            return unrecognizedCount;
+        }
     }
 
     @Nullable
     private final Context context;
+    @Nullable
+    private final PaimonMoeLocalDataParser paimonMoeParser;
 
     public UigfSrgfParser(@Nullable Context context) {
         this.context = context != null ? context.getApplicationContext() : null;
+        this.paimonMoeParser = null;
+    }
+
+    public UigfSrgfParser(@Nullable Context context, @NonNull CatalogRepository catalogRepository) {
+        this.context = context != null ? context.getApplicationContext() : null;
+        this.paimonMoeParser = new PaimonMoeLocalDataParser(this.context, catalogRepository);
+    }
+
+    public UigfSrgfParser(@Nullable Context context, @NonNull PaimonMoeLocalDataParser.ItemLookup itemLookup) {
+        this.context = context != null ? context.getApplicationContext() : null;
+        this.paimonMoeParser = new PaimonMoeLocalDataParser(this.context, itemLookup);
     }
 
     @NonNull
@@ -100,6 +128,13 @@ public class UigfSrgfParser {
 
         if (info != null && !optNonNullString(info, "srgf_version", "").trim().isEmpty()) {
             return parseSrgf(root, info);
+        }
+
+        if (PaimonMoeLocalDataParser.isPaimonMoeJson(jsonContent)) {
+            PaimonMoeLocalDataParser parser = paimonMoeParser != null
+                    ? paimonMoeParser
+                    : new PaimonMoeLocalDataParser(context, (g, slug) -> null);
+            return parser.parse(jsonContent);
         }
 
         throw new ParseException(getMessage(R.string.import_file_error_unsupported_format, "Unsupported file format. Expected UIGF or SRGF JSON."));

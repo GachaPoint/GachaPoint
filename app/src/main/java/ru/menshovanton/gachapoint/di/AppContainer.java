@@ -49,7 +49,7 @@ public class AppContainer {
         this.bannerScheduleRepository = new BannerScheduleRepository(appContext);
         this.promocodeRepository = new PromocodeRepository(appContext, this.preferences);
         this.supportersRepository = new SupportersRepository(appContext);
-        this.uigfSrgfParser = new UigfSrgfParser(appContext);
+        this.uigfSrgfParser = new UigfSrgfParser(appContext, this.catalogRepository);
         this.uigfSrgfExporter = new UigfSrgfExporter();
         this.wishMergeEngine = new WishMergeEngine(appContext, this.catalogRepository);
         this.gachaLogApiClient = new GachaLogApiClient(appContext);

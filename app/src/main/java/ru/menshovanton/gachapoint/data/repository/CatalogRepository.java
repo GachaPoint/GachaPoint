@@ -108,6 +108,30 @@ public class CatalogRepository {
     }
 
     @Nullable
+    public CatalogItem findItemByNormalizedKey(@Nullable GameType gameType, @Nullable String key) {
+        if (key == null || key.trim().isEmpty()) return null;
+        String queryClean = cleanKey(key);
+        if (queryClean.isEmpty()) return null;
+        CatalogSnapshot current = snapshot;
+
+        if (gameType != null) {
+            Map<String, CatalogItem> index = current.lookupIndex.get(gameType.getId());
+            if (index != null) {
+                return index.get(queryClean);
+            }
+            return null;
+        }
+
+        for (Map<String, CatalogItem> index : current.lookupIndex.values()) {
+            if (index != null) {
+                CatalogItem direct = index.get(queryClean);
+                if (direct != null) return direct;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
     public CatalogItem findItemByName(@Nullable GameType gameType, @Nullable String name) {
         if (name == null || name.trim().isEmpty()) return null;
         String queryNorm = normalizeName(name);

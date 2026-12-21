@@ -1058,6 +1058,8 @@
     <string name="import_file_error_invalid_json">Invalid JSON file.</string>
     <string name="import_file_error_unsupported_format">Unsupported file format. Expected UIGF or SRGF JSON.</string>
     <string name="import_file_error_empty_list">The file contains no pull records.</string>
+    <string name="import_file_error_paimon_no_pulls">No wish history found in Paimon.moe export file.</string>
+    <string name="import_file_error_paimon_multiple_accounts">Multiple accounts found in Paimon.moe file. Please export a single account.</string>
     <string name="import_error_invalid_url">Invalid link. Make sure it is copied completely.</string>
     <string name="import_error_missing_authkey">Link does not contain an authkey parameter.</string>
     <string name="import_error_unsupported_game">Unsupported game. Only Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero are supported.</string>

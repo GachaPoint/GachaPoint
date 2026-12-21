@@ -1020,6 +1020,8 @@
     <string name="import_file_error_invalid_json">Некорректный JSON-файл.</string>
     <string name="import_file_error_unsupported_format">Неподдерживаемый формат файла. Ожидается UIGF или SRGF JSON.</string>
     <string name="import_file_error_empty_list">В файле нет записей о крутках.</string>
+    <string name="import_file_error_paimon_no_pulls">В файле экспорта Paimon.moe нет истории круток.</string>
+    <string name="import_file_error_paimon_multiple_accounts">В файле Paimon.moe найдено несколько аккаунтов. Экспортируйте данные одного аккаунта.</string>
     <string name="import_error_invalid_url">Некорректная ссылка. Убедитесь, что она скопирована полностью.</string>
     <string name="import_error_missing_authkey">В ссылке отсутствует обязательный параметр authkey.</string>
     <string name="import_error_unsupported_game">Неподдерживаемая игра. Поддерживаются только Genshin Impact, Honkai: Star Rail и Zenless Zone Zero.</string>
