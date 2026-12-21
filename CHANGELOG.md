@@ -162,3 +162,18 @@
 - **Custom Drop Rarity**: preserved the current `RareType` when entering a custom name outside the catalog in `JournalView`, added a conditional rarity selector shown only for custom items (hiding `3★` on `BANGBOO` banners), and synced the 50/50 outcome section on switch to `LEGENDARY`.
 - **Edit Sheet Pickers Height**: fixed character and banner-by-date picker sheets expanding to full screen when opened from the Edit Pull sheet.
 - **Single-Game Carousel Crash**: fixed a crash in `CarouselAnimator` and `PillsAdapter` when collapsing the game carousel to a single enabled game.
+
+# v0.4.3 (2026-12-21)
+### Added
+- **Paimon.moe Import (Genshin Impact)**: added support for importing Genshin Impact wish history from Paimon.moe local data JSON exports, including duplicate detection against existing pulls and clear errors for empty or multi-account files.
+- **WebView History URL Conversion**: pasting an official in-game WebView history link (including `#/log` fragments, quotes, or whitespace) now automatically converts it to the corresponding `getGachaLog` endpoint for Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero.
+
+### Changed
+- **Subscription Limit**: raised the maximum active subscription duration from 180 days (6 passes) to 210 days (7 passes) across all supported games.
+- **Journal Import/Export Icon**: replaced the swap arrows icon with a clearer download tray icon in the Pull Journal.
+- **Feedback Screen**: removed the Google Form feedback channel.
+- **What's New Sheet**: updated entries (RU/EN) for `v0.4.3`.
+
+### Fixed
+- **Floating Bottom Navigation Bar**: stabilized height and system bar insets so the bar stays compact and no longer stretches on narrow screens or with large font scales.
+- **In-App Data Reset**: cleared Calendar, Promo Codes, and Piggy Bank in-memory caches and committed preference resets atomically so all sections work cleanly right after clearing data without restarting the app.

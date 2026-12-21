@@ -2,7 +2,7 @@
 
     <!-- General & Navigation -->
     <string name="app_name" translatable="false">GachaPoint</string>
-    <string name="app_version" translatable="false">v0.4.2</string>
+    <string name="app_version" translatable="false">v0.4.3</string>
     <string name="description">Open-source companion for tracking daily subscriptions, wish history, and banner savings.</string>
     <string name="copyright_info">© 2024–2026 Menshov Anton • Apache-2.0\n\nAll trademarks and assets of supported games belong to COGNOSPHERE PTE. LTD. and miHoYo Co., Ltd. Independent fan-made project, not affiliated with the publishers.</string>
     <string name="nav_home">Home</string>
@@ -593,7 +593,7 @@
     <string name="menu_about_desc">Version, open source and contacts</string>
 
     <!-- About Screen -->
-    <string name="about_version_badge" translatable="false">v0.4.2 • Offline &amp; Open Source</string>
+    <string name="about_version_badge" translatable="false">v0.4.3 • Offline &amp; Open Source</string>
     <string name="about_version_badge_format" translatable="false">v%1$s • Offline &amp; Open Source</string>
     <string name="about_section_project">About Project</string>
     <string name="about_section_links">Links &amp; Community</string>
@@ -963,12 +963,16 @@
     <string name="whats_new_btn_close">Got it</string>
     <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
     <string name="whats_new_full_changelog">Full update history</string>
-    <string name="whats_new_item_zzz_pagination_title">ZZZ Import Pagination</string>
-    <string name="whats_new_item_zzz_pagination_desc">Fixed stopping after 5 pulls on getGachaLogV3 — full history now loads properly.</string>
-    <string name="whats_new_item_edit_sheet_title">Edit Pull Sheet</string>
-    <string name="whats_new_item_edit_sheet_desc">Custom rarity toggle for non-catalog items and compact character/banner pickers.</string>
-    <string name="whats_new_item_carousel_fix_title">Stability &amp; Polish</string>
-    <string name="whats_new_item_carousel_fix_desc">Fixed single-game carousel crash and renamed the screen title to Statistics.</string>
+    <string name="whats_new_item_paimon_import_title">Paimon.moe Import</string>
+    <string name="whats_new_item_paimon_import_desc">Import your Genshin Impact wish history directly from a Paimon.moe export file.</string>
+    <string name="whats_new_item_smart_link_title">Smarter Link Import</string>
+    <string name="whats_new_item_smart_link_desc">Paste a regular history link straight from the game — the app prepares it for Genshin, HSR, and ZZZ automatically.</string>
+    <string name="whats_new_item_sub_limit_title">Up to 210 Subscription Days</string>
+    <string name="whats_new_item_sub_limit_desc">The active subscription limit is raised from 180 to 210 days (up to 7 passes in a row) across all games.</string>
+    <string name="whats_new_item_compact_nav_title">Compact Bottom Bar</string>
+    <string name="whats_new_item_compact_nav_desc">Lower and cleaner — no longer stretches on narrow screens or with large font sizes.</string>
+    <string name="whats_new_item_instant_reset_title">Instant Data Reset</string>
+    <string name="whats_new_item_instant_reset_desc">After clearing data in Settings, Calendar and other sections work right away without restarting the app.</string>
     <string name="batch_add_pulls_title">Add pulls</string>
     <string name="batch_pulls_count_label">Pulls count</string>
     <string name="batch_rare_drops_label">Dropped rarities</string>

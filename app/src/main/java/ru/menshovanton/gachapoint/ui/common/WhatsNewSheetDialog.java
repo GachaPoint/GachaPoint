@@ -58,22 +58,36 @@ public final class WhatsNewSheetDialog {
                     R.drawable.icon_import_export,
                     R.color.badge_green_bg,
                     R.color.checked,
-                    R.string.whats_new_item_zzz_pagination_title,
-                    R.string.whats_new_item_zzz_pagination_desc
+                    R.string.whats_new_item_paimon_import_title,
+                    R.string.whats_new_item_paimon_import_desc
+            ),
+            new Entry(
+                    R.drawable.icon_journal,
+                    R.color.badge_green_bg,
+                    R.color.checked,
+                    R.string.whats_new_item_smart_link_title,
+                    R.string.whats_new_item_smart_link_desc
+            ),
+            new Entry(
+                    R.drawable.icon_subscription,
+                    R.color.badge_blue_bg,
+                    R.color.check,
+                    R.string.whats_new_item_sub_limit_title,
+                    R.string.whats_new_item_sub_limit_desc
+            ),
+            new Entry(
+                    R.drawable.icon_home,
+                    R.color.badge_blue_bg,
+                    R.color.check,
+                    R.string.whats_new_item_compact_nav_title,
+                    R.string.whats_new_item_compact_nav_desc
             ),
             new Entry(
                     R.drawable.icon_check,
                     R.color.badge_blue_bg,
                     R.color.check,
-                    R.string.whats_new_item_edit_sheet_title,
-                    R.string.whats_new_item_edit_sheet_desc
-            ),
-            new Entry(
-                    R.drawable.icon_palette,
-                    R.color.badge_blue_bg,
-                    R.color.check,
-                    R.string.whats_new_item_carousel_fix_title,
-                    R.string.whats_new_item_carousel_fix_desc
+                    R.string.whats_new_item_instant_reset_title,
+                    R.string.whats_new_item_instant_reset_desc
             )
     );
 
