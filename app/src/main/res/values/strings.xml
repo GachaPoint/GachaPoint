@@ -148,7 +148,7 @@
     <string name="btn_mark_sub">Claim</string>
     <string name="btn_mark_dailies">Claim</string>
     <string name="delete_sub_confirm_message">Do you really want to delete subscription? This action cannot be undone, and the data will be lost forever.</string>
-    <string name="dialog_add_sub_count_label">Number of subscriptions to add (chain up to 6):</string>
+    <string name="dialog_add_sub_count_label">Number of subscriptions to add (chain up to 7):</string>
     <string name="dialog_add_sub_current_chain">Current chain: %1$d of %2$d</string>
     <string name="dialog_add_sub_no_active">No active subscription</string>
     <string name="dialog_add_sub_preview_duration" tools:ignore="PluralsCandidate">Duration: +%1$d days (total %2$d days)</string>

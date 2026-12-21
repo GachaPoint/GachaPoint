@@ -45,13 +45,13 @@ public class CalendarRepositoryTest {
         repo.addSubscription(null, 1, LocalDate.now(), res::set);
         assertFalse(res.get());
 
-        repo.addSubscription(GameType.GENSHIN, 6, LocalDate.now(), res::set);
+        repo.addSubscription(GameType.GENSHIN, 7, LocalDate.now(), res::set);
         assertTrue(res.get());
-        assertEquals(6, repo.getSubsCount());
+        assertEquals(7, repo.getSubsCount());
 
         repo.addSubscription(GameType.GENSHIN, 1, LocalDate.now(), res::set);
         assertFalse(res.get());
-        assertEquals(6, repo.getSubsCount());
+        assertEquals(7, repo.getSubsCount());
     }
 
     @Test
@@ -371,31 +371,31 @@ public class CalendarRepositoryTest {
     public void expiredSubscriptionsArePrunedFromChainAllowingNewAdditions() {
         LocalDate today = LocalDate.now();
         LocalDate start = today.minusDays(35);
-        repo.addSubscription(GameType.GENSHIN, 6, start, null);
-        assertEquals(5, repo.getSubsCount(GameType.GENSHIN));
+        repo.addSubscription(GameType.GENSHIN, 7, start, null);
+        assertEquals(6, repo.getSubsCount(GameType.GENSHIN));
 
         AtomicBoolean added = new AtomicBoolean(false);
         repo.addSubscription(GameType.GENSHIN, 1, today, added::set);
         assertTrue(added.get());
-        assertEquals(6, repo.getSubsCount(GameType.GENSHIN));
+        assertEquals(7, repo.getSubsCount(GameType.GENSHIN));
 
         added.set(false);
         repo.addSubscription(GameType.GENSHIN, 1, today, added::set);
         assertFalse(added.get());
-        assertEquals(6, repo.getSubsCount(GameType.GENSHIN));
+        assertEquals(7, repo.getSubsCount(GameType.GENSHIN));
     }
 
     @Test
     public void multipleExpiredSubscriptionsArePrunedFromChain() {
         LocalDate today = LocalDate.now();
         LocalDate start = today.minusDays(65);
-        repo.addSubscription(GameType.GENSHIN, 6, start, null);
-        assertEquals(4, repo.getSubsCount(GameType.GENSHIN));
+        repo.addSubscription(GameType.GENSHIN, 7, start, null);
+        assertEquals(5, repo.getSubsCount(GameType.GENSHIN));
 
         AtomicBoolean added = new AtomicBoolean(false);
         repo.addSubscription(GameType.GENSHIN, 2, today, added::set);
         assertTrue(added.get());
-        assertEquals(6, repo.getSubsCount(GameType.GENSHIN));
+        assertEquals(7, repo.getSubsCount(GameType.GENSHIN));
     }
 
     @Test
@@ -499,8 +499,13 @@ public class CalendarRepositoryTest {
         LocalDate today = LocalDate.of(2026, 11, 30);
 
         assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 0, false, 0));
-        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 180, true, 0));
-        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 181, false, 0));
+        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 210, true, 0));
+        assertNull(CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 211, false, 0));
+
+        CalendarRepository.RestorePlan maxAllowedPlan = CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 209, true, 0);
+        assertNotNull(maxAllowedPlan);
+        assertEquals(7, maxAllowedPlan.subCount);
+        assertEquals(210, maxAllowedPlan.totalDays);
 
         CalendarRepository.RestorePlan lastDayPlan = CalendarRepository.calculateRestorePlan(GameType.GENSHIN, today, 0, true, 0);
         assertNotNull(lastDayPlan);

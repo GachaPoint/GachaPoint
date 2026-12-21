@@ -149,7 +149,7 @@
     <string name="btn_mark_sub">Отметиться</string>
     <string name="btn_mark_dailies">Отметиться</string>
     <string name="delete_sub_confirm_message">Вы действительно хотите удалить подписку? Это действие нельзя отменить, и данные будут потеряны навсегда.</string>
-    <string name="dialog_add_sub_count_label">Количество подписок в цепочку (до 6):</string>
+    <string name="dialog_add_sub_count_label">Количество подписок в цепочку (до 7):</string>
     <string name="dialog_add_sub_current_chain">Текущая цепочка: %1$d из %2$d</string>
     <string name="dialog_add_sub_no_active">Нет активных подписок</string>
     <string name="dialog_add_sub_preview_duration">Срок: +%1$d дн. (всего %2$d дн.)</string>

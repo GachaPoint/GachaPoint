@@ -181,7 +181,7 @@
                     android:textColor="@color/missed"
                     android:textSize="12sp"
                     android:visibility="gone"
-                    tools:text="Введите значение от 1 до 180" />
+                    tools:text="Введите значение от 1 до 210" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
