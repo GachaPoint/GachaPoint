@@ -40,4 +40,8 @@
     <dimen name="wheel_item_height">44dp</dimen>
     <dimen name="wheel_container_height">136dp</dimen>
     <dimen name="wheel_fade_height">42dp</dimen>
+
+    <!-- Bottom Navigation Dimensions -->
+    <dimen name="bottom_nav_height">64dp</dimen>
+    <dimen name="bottom_nav_margin_bottom">10dp</dimen>
 </resources>

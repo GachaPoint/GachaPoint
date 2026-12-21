@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -79,25 +80,39 @@ public class MainActivityView extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+        View bottomBarContainer = findViewById(R.id.mcv_bottom_bar);
+        int baseBottomBarMargin = 0;
+        if (bottomBarContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            baseBottomBarMargin = ((ViewGroup.MarginLayoutParams) bottomBarContainer.getLayoutParams()).bottomMargin;
+        }
+        final int finalBaseBottomBarMargin = baseBottomBarMargin;
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.cl_main), (view, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets navigationBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
+
+            if (bottomBarContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) bottomBarContainer.getLayoutParams();
+                int targetBottomMargin = finalBaseBottomBarMargin + navigationBars.bottom;
+                if (params.bottomMargin != targetBottomMargin) {
+                    params.bottomMargin = targetBottomMargin;
+                    bottomBarContainer.setLayoutParams(params);
+                }
+            }
             return insets;
         });
 
         BottomNavigationView navigation = findViewById(R.id.bnv_main);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            navigation.setOnApplyWindowInsetsListener((v, insets) -> {
-                v.setPadding(
-                        v.getPaddingLeft(),
-                        v.getPaddingTop(),
-                        v.getPaddingRight(),
-                        v.getPaddingBottom()
-                );
-                return insets;
-            });
-        }
+        ViewCompat.setOnApplyWindowInsetsListener(navigation, (v, insets) -> {
+            v.setPadding(
+                    v.getPaddingLeft(),
+                    v.getPaddingTop(),
+                    v.getPaddingRight(),
+                    0
+            );
+            return insets;
+        });
 
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment);
