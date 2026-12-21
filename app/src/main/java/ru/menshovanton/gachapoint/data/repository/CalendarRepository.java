@@ -60,6 +60,12 @@ public class CalendarRepository {
         });
     }
 
+    public void clearCache() {
+        calendar.clearCache();
+        subsCounts.clear();
+        subsCount = 0;
+    }
+
     public void getMonthDates(int year, int month, GameType gameType, DatabaseRepository.Callback<List<Date>> callback) {
         LocalDate startOfMonth = LocalDate.of(year, month, 1);
         int daysInMonth = YearMonth.of(year, month).lengthOfMonth();

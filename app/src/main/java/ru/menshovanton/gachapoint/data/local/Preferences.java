@@ -509,31 +509,32 @@ public class Preferences {
         int customCharPity = getCustomCharPityGoal();
         int customWeaponPity = getCustomWeaponPityGoal();
 
-        settings.edit().clear().apply();
-
-        saveIntPreference(APP_THEME, theme);
-        saveStringPreference(APP_LANGUAGE, lang);
-        saveBooleanPreference(VIBRATION_MODE, vibro);
-        saveBooleanPreference(ALLOW_NOTIFICATIONS, allowNotif);
-        saveIntPreference(ALARM_HOURS, alarmH);
-        saveIntPreference(ALARM_MINUTES, alarmM);
+        SharedPreferences.Editor editor = settings.edit();
+        editor.clear();
+        editor.putInt(APP_THEME, theme);
+        editor.putString(APP_LANGUAGE, lang);
+        editor.putBoolean(VIBRATION_MODE, vibro);
+        editor.putBoolean(ALLOW_NOTIFICATIONS, allowNotif);
+        editor.putInt(ALARM_HOURS, alarmH);
+        editor.putInt(ALARM_MINUTES, alarmM);
         if (!enabledGames.isEmpty()) {
-            saveStringPreference(ENABLED_GAMES, enabledGames);
+            editor.putString(ENABLED_GAMES, enabledGames);
         }
-        saveIntPreference(DEFAULT_GAME, defGame);
-        setNotifySubscriptionsEnabled(notifSubs);
-        setNotifyDailiesEnabled(notifDailies);
-        setNotifyPromocodesEnabled(notifPromos);
-        setNotifyBannersEnabled(notifBanners);
-        setOnboardingCompleted(onboardingDone);
-        setPityGoalMode(pityGoalMode);
-        setCustomCharPityGoal(customCharPity);
-        setCustomWeaponPityGoal(customWeaponPity);
+        editor.putInt(DEFAULT_GAME, defGame);
+        editor.putBoolean(NOTIFY_SUBSCRIPTIONS, notifSubs);
+        editor.putBoolean(NOTIFY_DAILIES, notifDailies);
+        editor.putBoolean(NOTIFY_PROMOCODES, notifPromos);
+        editor.putBoolean(NOTIFY_BANNERS, notifBanners);
+        editor.putBoolean(ONBOARDING_COMPLETED, onboardingDone);
+        editor.putString(PITY_GOAL_MODE, pityGoalMode);
+        editor.putInt(PITY_GOAL_CUSTOM_CHAR, customCharPity);
+        editor.putInt(PITY_GOAL_CUSTOM_WEAPON, customWeaponPity);
         if (lastSeenVersionCode >= 0) {
-            setLastSeenVersionCode(lastSeenVersionCode);
+            editor.putLong(LAST_SEEN_VERSION_CODE, lastSeenVersionCode);
         }
-        saveBooleanPreference(KEY_LEGACY_DATA_SYNCED, true);
-        saveBooleanPreference(KEY_HI3_DEFAULT_ADDED, true);
-        saveBooleanPreference("savings_migrated_to_db", true);
+        editor.putBoolean(KEY_LEGACY_DATA_SYNCED, true);
+        editor.putBoolean(KEY_HI3_DEFAULT_ADDED, true);
+        editor.putBoolean("savings_migrated_to_db", true);
+        editor.commit();
     }
 }

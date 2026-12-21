@@ -39,6 +39,13 @@ public class PiggyBankRepository {
         loadFromDatabase(null);
     }
 
+    public void resetCache() {
+        isLoaded = false;
+        for (GameType game : GameType.values()) {
+            cache.put(game, new SavingsEntity(game.getCode(), 0, 0, 0, 0, 0));
+        }
+    }
+
     public void loadFromDatabase(Runnable onComplete) {
         databaseRepository.getAllSavings(list -> {
             if (list != null) {

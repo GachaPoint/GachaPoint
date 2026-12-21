@@ -104,6 +104,9 @@ public class AppContainer {
     }
 
     public void reload(Runnable onComplete) {
+        calendarRepository.clearCache();
+        promocodeRepository.clearStatusCache();
+        piggyBankRepository.resetCache();
         piggyBankRepository.loadFromDatabase(onComplete);
     }
 }

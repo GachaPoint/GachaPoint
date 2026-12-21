@@ -36,7 +36,6 @@ public class PromocodeRepository {
     private static final Gson GSON = new Gson();
 
     private final Context context;
-    private final PromocodeDao promocodeDao;
     private final Preferences preferences;
     private final Object statusLock = new Object();
     private final Object loadLock = new Object();
@@ -50,7 +49,6 @@ public class PromocodeRepository {
 
     public PromocodeRepository(Context context, Preferences preferences) {
         this.context = context.getApplicationContext();
-        this.promocodeDao = AppDatabase.getInstance(this.context).promocodeDao();
         this.preferences = preferences;
         JsonDataLoader.addDataUpdatedListener(cacheFileName -> {
             if (DataSyncConfig.CACHE_PROMOCODES.equals(cacheFileName)) {
@@ -80,12 +78,23 @@ public class PromocodeRepository {
         return INSTANCE;
     }
 
+    private PromocodeDao getPromocodeDao() {
+        return AppDatabase.getInstance(context).promocodeDao();
+    }
+
+    public void clearStatusCache() {
+        synchronized (statusLock) {
+            statusCache.clear();
+            isStatusesLoaded = false;
+        }
+    }
+
     private Map<String, PromocodeStatusEntity> getStatusMap(boolean forceRefresh) {
         if (!isStatusesLoaded || forceRefresh) {
             synchronized (statusLock) {
                 if (!isStatusesLoaded || forceRefresh) {
                     try {
-                        List<PromocodeStatusEntity> statuses = promocodeDao.getAllStatusesSync();
+                        List<PromocodeStatusEntity> statuses = getPromocodeDao().getAllStatusesSync();
                         statusCache.clear();
                         if (statuses != null) {
                             for (PromocodeStatusEntity s : statuses) {
@@ -165,12 +174,12 @@ public class PromocodeRepository {
 
         AppDatabase.getExecutor().execute(() -> {
             try {
-                PromocodeStatusEntity entity = promocodeDao.getStatusSync(codeId);
+                PromocodeStatusEntity entity = getPromocodeDao().getStatusSync(codeId);
                 if (entity == null) {
                     entity = new PromocodeStatusEntity(codeId, isRedeemed, now, false);
-                    promocodeDao.insertOrUpdate(entity);
+                    getPromocodeDao().insertOrUpdate(entity);
                 } else {
-                    promocodeDao.updateRedeemed(codeId, isRedeemed, now);
+                    getPromocodeDao().updateRedeemed(codeId, isRedeemed, now);
                 }
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error saving redeemed status for " + codeId, e);
@@ -188,12 +197,12 @@ public class PromocodeRepository {
 
         AppDatabase.getExecutor().execute(() -> {
             try {
-                PromocodeStatusEntity entity = promocodeDao.getStatusSync(codeId);
+                PromocodeStatusEntity entity = getPromocodeDao().getStatusSync(codeId);
                 if (entity == null) {
                     entity = new PromocodeStatusEntity(codeId, false, 0, false, isExpiredByUser);
-                    promocodeDao.insertOrUpdate(entity);
+                    getPromocodeDao().insertOrUpdate(entity);
                 } else {
-                    promocodeDao.updateExpiredByUser(codeId, isExpiredByUser);
+                    getPromocodeDao().updateExpiredByUser(codeId, isExpiredByUser);
                 }
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error saving expired_by_user status for " + codeId, e);
@@ -244,12 +253,12 @@ public class PromocodeRepository {
 
         AppDatabase.getExecutor().execute(() -> {
             try {
-                PromocodeStatusEntity entity = promocodeDao.getStatusSync(codeId);
+                PromocodeStatusEntity entity = getPromocodeDao().getStatusSync(codeId);
                 if (entity == null) {
                     entity = new PromocodeStatusEntity(codeId, false, 0, true);
-                    promocodeDao.insertOrUpdate(entity);
+                    getPromocodeDao().insertOrUpdate(entity);
                 } else {
-                    promocodeDao.markAsNotified(codeId);
+                    getPromocodeDao().markAsNotified(codeId);
                 }
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error marking code as notified", e);

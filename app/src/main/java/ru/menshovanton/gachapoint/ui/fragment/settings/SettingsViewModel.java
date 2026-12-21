@@ -374,20 +374,23 @@ public class SettingsViewModel extends AndroidViewModel {
         AppDatabase.getExecutor().execute(() -> {
             try {
                 AppDatabase db = AppDatabase.getInstance(context);
-                SupportSQLiteDatabase rawDb = getRawDb(db);
+                db.clearAllTables();
 
                 preferences.resetUserData();
+                SupportSQLiteDatabase rawDb = db.getOpenHelper().getWritableDatabase();
                 MigrationHelper.syncGamesRaw(rawDb);
                 MigrationHelper.syncSavingsRaw(context, rawDb);
-                MigrationHelper.syncSubscriptionsRaw(rawDb);
 
                 ru.menshovanton.gachapoint.App app = getApplication();
                 if (app.getAppContainer() != null) {
-                    app.getAppContainer().reload(() -> {});
+                    app.getAppContainer().reload(() -> {
+                        toastMessageEvent.setValue(R.string.settings_reset_success_toast);
+                        restartAppEvent.call();
+                    });
+                } else {
+                    toastMessageEvent.postValue(R.string.settings_reset_success_toast);
+                    AppDatabase.postToMain(restartAppEvent::call);
                 }
-
-                toastMessageEvent.postValue(R.string.settings_reset_success_toast);
-                AppDatabase.postToMain(restartAppEvent::call);
             } catch (Exception e) {
                 AppLogger.e("SettingsViewModel", "Error resetting data", e);
             }
@@ -396,23 +399,5 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public String getExportDatabaseFileName() {
         return AppDatabase.DATABASE_NAME;
-    }
-
-    @NonNull
-    private static SupportSQLiteDatabase getRawDb(AppDatabase db) {
-        SupportSQLiteDatabase rawDb = db.getOpenHelper().getWritableDatabase();
-        rawDb.beginTransaction();
-        try {
-            rawDb.execSQL("DELETE FROM `pulls`");
-            rawDb.execSQL("DELETE FROM `calendar`");
-            rawDb.execSQL("DELETE FROM `calendar_game_status`");
-            rawDb.execSQL("DELETE FROM `subscriptions`");
-            rawDb.execSQL("DELETE FROM `savings`");
-            rawDb.execSQL("DELETE FROM `promocode_statuses`");
-            rawDb.setTransactionSuccessful();
-        } finally {
-            rawDb.endTransaction();
-        }
-        return rawDb;
     }
 }

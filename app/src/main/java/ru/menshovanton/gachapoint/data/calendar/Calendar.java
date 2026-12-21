@@ -24,6 +24,10 @@ public class Calendar {
         this.dbHelper = dbHelper;
     }
 
+    public void clearCache() {
+        initializedYears.clear();
+    }
+
     public void ensureYearInitialized(int year, Runnable onComplete) {
         if (initializedYears.contains(year)) {
             if (onComplete != null) {
