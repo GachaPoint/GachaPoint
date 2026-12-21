@@ -41,7 +41,6 @@ public class MoreView extends Fragment {
     private TextView tvNewBannersCount;
     private View rowCommunityWebsite;
     private View rowCommunityTelegram;
-    private View rowCommunityTiktok;
     private View rowCommunitySupport;
 
     public MoreView() {}
@@ -77,7 +76,6 @@ public class MoreView extends Fragment {
         tvNewBannersCount = view.findViewById(R.id.tv_new_banners_badge);
         rowCommunityWebsite = view.findViewById(R.id.row_community_website);
         rowCommunityTelegram = view.findViewById(R.id.row_community_telegram);
-        rowCommunityTiktok = view.findViewById(R.id.row_community_tiktok);
         rowCommunitySupport = view.findViewById(R.id.row_community_support);
 
         if (rowSavings != null) {
@@ -92,11 +90,6 @@ public class MoreView extends Fragment {
             rowCommunityTelegram.setOnClickListener(v ->
                     ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper.openUrl(
                             requireContext(), getString(R.string.telegram_url)));
-        }
-        if (rowCommunityTiktok != null) {
-            rowCommunityTiktok.setOnClickListener(v ->
-                    ru.menshovanton.gachapoint.ui.common.ChromeCustomTabsHelper.openUrl(
-                            requireContext(), getString(R.string.tiktok_url)));
         }
         if (rowCommunitySupport != null) {
             rowCommunitySupport.setOnClickListener(v -> viewModel.onDonationButtonClicked());
@@ -286,7 +279,6 @@ public class MoreView extends Fragment {
         tvNewBannersCount = null;
         rowCommunityWebsite = null;
         rowCommunityTelegram = null;
-        rowCommunityTiktok = null;
         rowCommunitySupport = null;
     }
 }

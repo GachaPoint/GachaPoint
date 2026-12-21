@@ -424,10 +424,8 @@
     <string name="menu_website_desc">Releases, features &amp; knowledge base</string>
     <string name="menu_telegram_title">Telegram Channel</string>
     <string name="menu_telegram_desc">News &amp; leaks</string>
-    <string name="menu_tiktok_title">TikTok</string>
-    <string name="menu_tiktok_desc">Short videos, guides &amp; tips</string>
     <string name="menu_support_title">Support Project</string>
-    <string name="menu_support_desc">CloudTips • Help support app development</string>
+    <string name="menu_support_desc">CloudTips · One-time support</string>
     <string name="menu_help_title">Help &amp; FAQ</string>
     <string name="menu_help_desc">Feature guide, gacha mechanics &amp; FAQ</string>
     <string name="menu_savings_title">Savings &amp; Targets</string>
@@ -840,7 +838,6 @@
 
 
     <!-- URLs -->
-    <string name="tiktok_url" translatable="false">https://www.tiktok.com/@gachapoint_official</string>
     <string name="cloudtips_url" translatable="false">https://pay.cloudtips.ru/p/7ee2286d</string>
     <string name="github_url" translatable="false">https://github.com/GachaPoint/GachaPoint</string>
     <string name="telegram_url" translatable="false">https://t.me/GachaPoint_official</string>
