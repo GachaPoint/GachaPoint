@@ -1348,7 +1348,7 @@
                         android:background="@color/divider_color" />
 
                     <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/row_community_boosty"
+                        android:id="@+id/row_community_support"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
@@ -1358,15 +1358,15 @@
                         android:paddingVertical="14dp">
 
                         <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/badge_community_boosty"
+                            android:id="@+id/badge_community_support"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             app:cardBackgroundColor="@color/badge_gold_bg"
                             app:cardCornerRadius="12dp"
                             app:cardElevation="0dp"
-                            app:layout_constraintBottom_toBottomOf="@+id/ll_text_community_boosty"
+                            app:layout_constraintBottom_toBottomOf="@+id/ll_text_community_support"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="@+id/ll_text_community_boosty"
+                            app:layout_constraintTop_toTopOf="@+id/ll_text_community_support"
                             app:strokeWidth="0dp">
 
                             <ImageView
@@ -1380,7 +1380,7 @@
                         </com.google.android.material.card.MaterialCardView>
 
                         <LinearLayout
-                            android:id="@+id/ll_text_community_boosty"
+                            android:id="@+id/ll_text_community_support"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="14dp"
@@ -1389,32 +1389,32 @@
                             android:minHeight="40dp"
                             android:orientation="vertical"
                             app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toStartOf="@+id/iv_community_boosty_arrow"
-                            app:layout_constraintStart_toEndOf="@+id/badge_community_boosty"
+                            app:layout_constraintEnd_toStartOf="@+id/iv_community_support_arrow"
+                            app:layout_constraintStart_toEndOf="@+id/badge_community_support"
                             app:layout_constraintTop_toTopOf="parent">
 
                             <TextView
-                                android:id="@+id/tv_community_boosty_title"
+                                android:id="@+id/tv_community_support_title"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/menu_boosty_title"
+                                android:text="@string/menu_support_title"
                                 android:textColor="@color/text"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/tv_community_boosty_desc"
+                                android:id="@+id/tv_community_support_desc"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="@string/menu_boosty_desc"
+                                android:text="@string/menu_support_desc"
                                 android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
 
                         </LinearLayout>
 
                         <ImageView
-                            android:id="@+id/iv_community_boosty_arrow"
+                            android:id="@+id/iv_community_support_arrow"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:importantForAccessibility="no"

@@ -13,7 +13,6 @@ import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
 import ru.menshovanton.gachapoint.data.repository.DatabaseRepository;
 import ru.menshovanton.gachapoint.data.repository.PiggyBankRepository;
 import ru.menshovanton.gachapoint.data.repository.PromocodeRepository;
-import ru.menshovanton.gachapoint.data.repository.SupportersRepository;
 import ru.menshovanton.gachapoint.data.exchange.UigfSrgfExporter;
 import ru.menshovanton.gachapoint.data.exchange.UigfSrgfParser;
 import ru.menshovanton.gachapoint.data.exchange.WishMergeEngine;
@@ -27,7 +26,6 @@ public class AppContainer {
     private final CatalogRepository catalogRepository;
     private final BannerScheduleRepository bannerScheduleRepository;
     private final PromocodeRepository promocodeRepository;
-    private final SupportersRepository supportersRepository;
     private final UigfSrgfParser uigfSrgfParser;
     private final UigfSrgfExporter uigfSrgfExporter;
     private final WishMergeEngine wishMergeEngine;
@@ -48,7 +46,6 @@ public class AppContainer {
         this.catalogRepository = new CatalogRepository(appContext);
         this.bannerScheduleRepository = new BannerScheduleRepository(appContext);
         this.promocodeRepository = new PromocodeRepository(appContext, this.preferences);
-        this.supportersRepository = new SupportersRepository(appContext);
         this.uigfSrgfParser = new UigfSrgfParser(appContext, this.catalogRepository);
         this.uigfSrgfExporter = new UigfSrgfExporter();
         this.wishMergeEngine = new WishMergeEngine(appContext, this.catalogRepository);
@@ -81,10 +78,6 @@ public class AppContainer {
 
     public PromocodeRepository getPromocodeRepository() {
         return promocodeRepository;
-    }
-
-    public SupportersRepository getSupportersRepository() {
-        return supportersRepository;
     }
 
     public UigfSrgfParser getUigfSrgfParser() {

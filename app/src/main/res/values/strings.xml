@@ -426,8 +426,8 @@
     <string name="menu_telegram_desc">News &amp; leaks</string>
     <string name="menu_tiktok_title">TikTok</string>
     <string name="menu_tiktok_desc">Short videos, guides &amp; tips</string>
-    <string name="menu_boosty_title">Support Project</string>
-    <string name="menu_boosty_desc">Boosty • Help support app development</string>
+    <string name="menu_support_title">Support Project</string>
+    <string name="menu_support_desc">CloudTips • Help support app development</string>
     <string name="menu_help_title">Help &amp; FAQ</string>
     <string name="menu_help_desc">Feature guide, gacha mechanics &amp; FAQ</string>
     <string name="menu_savings_title">Savings &amp; Targets</string>
@@ -598,29 +598,22 @@
     <string name="about_section_project">About Project</string>
     <string name="about_section_links">Links &amp; Community</string>
     <!-- Donation Screen -->
-    <string name="nav_donation">Support &amp; Hall of Fame</string>
+    <string name="nav_donation">Support Project</string>
     <string name="donation_screen_title">Support Project</string>
     <string name="donation_hero_title">Support GachaPoint</string>
-    <string name="donation_hero_desc">Free, open-source, and ad-free. Donations directly support the developer and help ship updates faster.</string>
-    <string name="donation_btn_donate">Send a One-Time Tip</string>
-    <string name="donation_donate_hint">Include your nickname in the tip comment to join Project Sponsors</string>
-    <string name="donation_section_tiers">Boosty Subscriptions</string>
-    <string name="donation_tier_3_title">3-Star Contribution</string>
-    <string name="donation_tier_3_price">99 ₽/mo</string>
-    <string name="donation_tier_3_desc">Name in the in-app Project Sponsors list and extra banner luck</string>
-    <string name="donation_tier_4_title">Epic</string>
-    <string name="donation_tier_4_price">299 ₽/mo</string>
-    <string name="donation_tier_4_desc">Highlighted name in Project Sponsors + shoutout in major releases</string>
-    <string name="donation_tier_5_title">Legendary Pity</string>
-    <string name="donation_tier_5_price">449 ₽/mo</string>
-    <string name="donation_tier_5_desc">Top spot in Project Sponsors + credit on the website and GitHub README</string>
-    <string name="donation_section_hall_of_fame">Project Sponsors</string>
-    <string name="donation_tier_5_header">5★ Legendary Guarantors</string>
-    <string name="donation_tier_4_header">4★ Epic Supporters</string>
-    <string name="donation_tier_3_header">3★ Supporters</string>
-    <string name="donation_hall_of_fame_empty_title">Project Sponsors will be here</string>
-    <string name="donation_hall_of_fame_empty_desc">Names of our 5★, 4★, and 3★ Boosty supporters will appear here in upcoming updates.</string>
-    <string name="donation_btn_boosty">Open Boosty Profile</string>
+    <string name="donation_hero_desc">Free, open-source companion with no ads or subscriptions. Support helps maintain the app and ship updates faster.</string>
+    <string name="donation_btn_donate">Support via CloudTips</string>
+    <string name="donation_donate_hint">One-time support via CloudTips — no subscriptions (Russian cards / SBP)</string>
+    <string name="donation_section_free">Free ways to help</string>
+    <string name="donation_free_github_title">Star on GitHub</string>
+    <string name="donation_free_github_desc">Helps the project reach more players</string>
+    <string name="donation_free_telegram_title">Telegram Channel</string>
+    <string name="donation_free_telegram_desc">News, discussions, and updates</string>
+    <string name="donation_free_share_title">Share the App</string>
+    <string name="donation_free_share_desc">Tell your friends about GachaPoint</string>
+    <string name="donation_share_text">GachaPoint — free offline companion for Genshin Impact, HSR, ZZZ, and HI3: %s</string>
+    <string name="donation_share_chooser">Share GachaPoint</string>
+    <string name="donation_footer_free">GachaPoint remains completely free — all features are available to everyone</string>
     <string name="about_website_title">Official Website</string>
     <string name="about_website_desc" translatable="false">gachapoint.github.io</string>
     <string name="a11y_btn_website">Open official website</string>
@@ -629,8 +622,8 @@
     <string name="about_telegram_title">Telegram Channel</string>
     <string name="about_telegram_desc">Project news and discussion</string>
     <string name="about_donation_title">Support the Project</string>
-    <string name="about_donation_desc">Boosty • Help development</string>
-    <string name="a11y_btn_donation">Support the project on Boosty</string>
+    <string name="about_donation_desc">CloudTips • Help development</string>
+    <string name="a11y_btn_donation">Support the project via CloudTips</string>
     <string name="about_developer_name" translatable="false">MenshovAnton</string>
     <string name="about_developer_role">Project author • GitHub</string>
     <string name="about_sources_row_title">Data Sources &amp; Security</string>
@@ -848,11 +841,8 @@
 
     <!-- URLs -->
     <string name="tiktok_url" translatable="false">https://www.tiktok.com/@gachapoint_official</string>
-    <string name="boosty_url" translatable="false">https://boosty.to/menshovanton</string>
-    <string name="boosty_donate_url" translatable="false">https://boosty.to/menshovanton/donate</string>
-    <string name="boosty_tier_3_url" translatable="false">https://boosty.to/menshovanton/purchase/4161741</string>
-    <string name="boosty_tier_4_url" translatable="false">https://boosty.to/menshovanton/purchase/4161743</string>
-    <string name="boosty_tier_5_url" translatable="false">https://boosty.to/menshovanton/purchase/4161744</string>
+    <string name="cloudtips_url" translatable="false">https://pay.cloudtips.ru/p/7ee2286d</string>
+    <string name="github_url" translatable="false">https://github.com/GachaPoint/GachaPoint</string>
     <string name="telegram_url" translatable="false">https://t.me/GachaPoint_official</string>
     <string name="website_url" translatable="false">https://gachapoint.github.io</string>
     <string name="kb_url" translatable="false">https://gachapoint.github.io/kb</string>

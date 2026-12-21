@@ -172,6 +172,7 @@
 - **Subscription Limit**: raised the maximum active subscription duration from 180 days (6 passes) to 210 days (7 passes) across all supported games.
 - **Journal Import/Export Icon**: replaced the swap arrows icon with a clearer download tray icon in the Pull Journal.
 - **Feedback Screen**: removed the Google Form feedback channel.
+- **Support Screen**: migrated donations from Boosty to CloudTips (one-time support without subscriptions), removed the Project Sponsors section, and added free ways to support the project (GitHub, Telegram, and Share).
 - **What's New Sheet**: updated entries (RU/EN) for `v0.4.3`.
 
 ### Fixed
