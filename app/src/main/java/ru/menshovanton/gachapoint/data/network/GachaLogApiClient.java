@@ -55,6 +55,26 @@ public class GachaLogApiClient {
     private static final int HTTP_TOO_MANY_REQUESTS = 429;
 
     private static final Pattern URL_PATTERN = Pattern.compile("https?://[\\x21-\\x7E&&[^<>\"'`]]+", Pattern.CASE_INSENSITIVE);
+    private static final Set<String> WEBVIEW_API_PARAMS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "authkey_ver",
+            "sign_type",
+            "auth_appid",
+            "game_biz",
+            "lang",
+            "authkey",
+            "region",
+            "gacha_type",
+            "real_gacha_type",
+            "init_type",
+            "page",
+            "size",
+            "end_id",
+            "timestamp",
+            "device_type",
+            "plat_type",
+            "os_system",
+            "game_version"
+    )));
     private static final DateTimeFormatter HOYO_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US);
     private static final Gson GSON = new Gson();
 
@@ -285,7 +305,11 @@ public class GachaLogApiClient {
         if (rawInput == null) {
             return null;
         }
-        Matcher matcher = URL_PATTERN.matcher(rawInput);
+        String cleaned = stripOuterWhitespaceAndQuotes(rawInput);
+        if (cleaned.isEmpty()) {
+            return null;
+        }
+        Matcher matcher = URL_PATTERN.matcher(cleaned);
         if (!matcher.find()) {
             return null;
         }
@@ -302,36 +326,49 @@ public class GachaLogApiClient {
     }
 
     @NonNull
+    private static String stripOuterWhitespaceAndQuotes(@NonNull String rawInput) {
+        String value = rawInput.trim();
+        while (value.length() >= 2) {
+            char first = value.charAt(0);
+            char last = value.charAt(value.length() - 1);
+            boolean matchingQuote = (first == '"' && last == '"')
+                    || (first == '\'' && last == '\'')
+                    || (first == '`' && last == '`');
+            if (!matchingQuote) {
+                break;
+            }
+            value = value.substring(1, value.length() - 1).trim();
+        }
+        return value;
+    }
+
+    @NonNull
     public ParsedGachaUrl parseAndValidateUrl(@Nullable String rawInput) throws ApiException {
-        return parseAndValidateUrl(rawInput, resolveApiLang());
+        return parseAndValidateUrl(rawInput, resolveApiLang(), null);
     }
 
     @NonNull
     public ParsedGachaUrl parseAndValidateUrl(@Nullable String rawInput, @NonNull String targetLang) throws ApiException {
+        return parseAndValidateUrl(rawInput, targetLang, null);
+    }
+
+    @NonNull
+    public ParsedGachaUrl parseAndValidateUrl(@Nullable String rawInput,
+                                              @NonNull String targetLang,
+                                              @Nullable GameType fallbackGameType) throws ApiException {
         String extracted = extractUrl(rawInput);
         if (extracted == null) {
             throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
         }
 
-        URI uri;
-        try {
-            uri = URI.create(extracted);
-        } catch (IllegalArgumentException e) {
-            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."), e);
-        }
-
-        String scheme = uri.getScheme();
-        String host = uri.getHost();
+        URI uri = parseHttpsUri(extracted);
+        String normalizedHost = uri.getHost().toLowerCase(Locale.ROOT);
         String path = uri.getRawPath();
-        if (!"https".equalsIgnoreCase(scheme)
-                || uri.getRawUserInfo() != null
-                || uri.getPort() != -1
-                || host == null || host.isEmpty()
-                || path == null) {
-            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
+
+        if (isWebViewUrl(path, uri.getRawFragment())) {
+            return parseWebViewUrl(uri, normalizedHost, path, targetLang, fallbackGameType);
         }
 
-        String normalizedHost = host.toLowerCase(Locale.ROOT);
         Map<String, String> queryParams = parseRawQuery(uri.getRawQuery());
         String authKey = queryParams.get("authkey");
         if (authKey == null || authKey.trim().isEmpty()) {
@@ -352,6 +389,131 @@ public class GachaLogApiClient {
         String basePathDir = extractBasePathDir(path);
         String sourceEndpoint = path.substring(path.lastIndexOf('/') + 1);
         return new ParsedGachaUrl(gameType, "https", normalizedHost, basePathDir, sourceEndpoint, queryParams);
+    }
+
+    @NonNull
+    private URI parseHttpsUri(@NonNull String url) throws ApiException {
+        URI uri;
+        try {
+            uri = URI.create(url);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."), e);
+        }
+
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        String path = uri.getRawPath();
+        if (!"https".equalsIgnoreCase(scheme)
+                || uri.getRawUserInfo() != null
+                || uri.getPort() != -1
+                || host == null || host.isEmpty()
+                || path == null) {
+            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
+        }
+        return uri;
+    }
+
+    @NonNull
+    private ParsedGachaUrl parseWebViewUrl(@NonNull URI uri,
+                                           @NonNull String normalizedHost,
+                                           @NonNull String path,
+                                           @NonNull String targetLang,
+                                           @Nullable GameType fallbackGameType) throws ApiException {
+        if (!isAllowedHost(normalizedHost) || path.contains("..") || path.contains("//")) {
+            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
+        }
+
+        Map<String, String> rawParams = extractWebViewQueryParams(uri);
+        String authKey = rawParams.get("authkey");
+        if (authKey == null || authKey.trim().isEmpty()) {
+            throw new ApiException(ErrorCode.MISSING_AUTHKEY, getMessage(R.string.import_error_missing_authkey, "Link does not contain an authkey parameter."));
+        }
+
+        String gameBiz = rawParams.get("game_biz");
+        GameType gameType = detectGameType(normalizedHost, path, gameBiz);
+        if (gameType == null) {
+            gameType = fallbackGameType;
+        }
+        if (gameType == null) {
+            throw new ApiException(ErrorCode.UNSUPPORTED_GAME, getMessage(R.string.import_error_unsupported_game, "Unsupported game. Only Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero are supported."));
+        }
+
+        String apiEndpointUrl = resolveApiEndpointUrl(gameType, gameBiz, normalizedHost);
+        if (apiEndpointUrl == null) {
+            throw new ApiException(ErrorCode.UNSUPPORTED_GAME, getMessage(R.string.import_error_unsupported_game, "Unsupported game. Only Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero are supported."));
+        }
+
+        URI apiUri = parseHttpsUri(apiEndpointUrl);
+        String apiHost = apiUri.getHost().toLowerCase(Locale.ROOT);
+        String apiPath = apiUri.getRawPath();
+        if (!isAllowedHost(apiHost) || !isAllowedPath(apiPath)) {
+            throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
+        }
+
+        Map<String, String> filteredParams = filterApiQueryParams(rawParams);
+        filteredParams.put("lang", targetLang);
+
+        String basePathDir = extractBasePathDir(apiPath);
+        String sourceEndpoint = apiPath.substring(apiPath.lastIndexOf('/') + 1);
+        return new ParsedGachaUrl(gameType, "https", apiHost, basePathDir, sourceEndpoint, filteredParams);
+    }
+
+    private static boolean isWebViewUrl(@NonNull String path, @Nullable String rawFragment) {
+        if (isAllowedPath(path)) {
+            return false;
+        }
+        if (path.toLowerCase(Locale.ROOT).contains("index.html")) {
+            return true;
+        }
+        return rawFragment != null && rawFragment.toLowerCase(Locale.ROOT).startsWith("/log");
+    }
+
+    @NonNull
+    private static Map<String, String> extractWebViewQueryParams(@NonNull URI uri) {
+        Map<String, String> params = new LinkedHashMap<>(parseRawQuery(uri.getRawQuery()));
+        String rawFragment = uri.getRawFragment();
+        if (rawFragment != null) {
+            int queryIdx = rawFragment.indexOf('?');
+            if (queryIdx >= 0 && queryIdx + 1 < rawFragment.length()) {
+                params.putAll(parseRawQuery(rawFragment.substring(queryIdx + 1)));
+            }
+        }
+        return params;
+    }
+
+    @NonNull
+    private static Map<String, String> filterApiQueryParams(@NonNull Map<String, String> rawParams) {
+        Map<String, String> filtered = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : rawParams.entrySet()) {
+            if (WEBVIEW_API_PARAMS.contains(entry.getKey())) {
+                filtered.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return filtered;
+    }
+
+    @Nullable
+    private static String resolveApiEndpointUrl(@NonNull GameType gameType,
+                                                @Nullable String gameBiz,
+                                                @NonNull String sourceHost) {
+        boolean isCn = (gameBiz != null && gameBiz.toLowerCase(Locale.ROOT).endsWith("_cn"))
+                || sourceHost.endsWith(".mihoyo.com");
+        switch (gameType) {
+            case GENSHIN:
+                return isCn
+                        ? "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog"
+                        : "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog";
+            case HSR:
+                return isCn
+                        ? "https://public-operation-hkrpg.mihoyo.com/common/gacha_record/api/getGachaLog"
+                        : "https://public-operation-hkrpg-sg.hoyoverse.com/common/gacha_record/api/getGachaLog";
+            case ZZZ:
+                return isCn
+                        ? "https://public-operation-nap.mihoyo.com/common/gacha_record/api/getGachaLog"
+                        : "https://public-operation-nap-sg.hoyoverse.com/common/gacha_record/api/getGachaLog";
+            default:
+                return null;
+        }
     }
 
     private static boolean isAllowedHost(@NonNull String host) {

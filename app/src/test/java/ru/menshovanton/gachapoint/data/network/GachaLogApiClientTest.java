@@ -438,6 +438,91 @@ public class GachaLogApiClientTest {
         assertEquals(5, result.getPulls().size());
     }
 
+    @Test
+    public void parseAndValidateUrl_convertsWebViewUrlsForAllSupportedGamesAndDropsUiParams() throws Exception {
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> "{}");
+
+        String genshinWebView = "https://gs.hoyoverse.com/genshin/event/e20190909gacha-v3/index.html"
+                + "?win_mode=fullscreen&authkey_ver=1&sign_type=2&auth_appid=webview_gacha"
+                + "&init_type=301&gacha_id=abc&timestamp=1700000000&lang=en&device_type=ps5"
+                + "&game_version=OSRELPS55.0.0&plat_type=ps5&region=os_euro&game_biz=hk4e_global"
+                + "&authkey=gen%2Bkey%2Fval%3D%3D&ui_layout=1&button_mode=default#/log";
+        GachaLogApiClient.ParsedGachaUrl parsedGenshin = client.parseAndValidateUrl(genshinWebView, "ru-ru");
+        assertEquals(GameType.GENSHIN, parsedGenshin.getGameType());
+        String builtGenshin = parsedGenshin.buildPageUrl(GachaLogApiClient.getBannerSpecs(GameType.GENSHIN).get(0), 1, "0");
+        assertTrue(builtGenshin.startsWith("https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?"));
+        assertTrue(builtGenshin.contains("authkey=gen%2Bkey%2Fval%3D%3D"));
+        assertFalse(builtGenshin.contains("%252B"));
+        assertFalse(builtGenshin.contains("%252F"));
+        assertFalse(builtGenshin.contains("%253D"));
+        assertTrue(builtGenshin.contains("authkey_ver=1"));
+        assertTrue(builtGenshin.contains("sign_type=2"));
+        assertTrue(builtGenshin.contains("game_biz=hk4e_global"));
+        assertTrue(builtGenshin.contains("region=os_euro"));
+        assertTrue(builtGenshin.contains("lang=ru-ru"));
+        assertFalse(builtGenshin.contains("win_mode="));
+        assertFalse(builtGenshin.contains("ui_layout="));
+        assertFalse(builtGenshin.contains("button_mode="));
+
+        String hsrWebView = "https://gs.hoyoverse.com/hkrpg/event/e20211215gacha-v2/index.html"
+                + "?authkey_ver=1&sign_type=2&game_biz=hkrpg_global&region=prod_official_eur"
+                + "&authkey=hsr%2Bkey%2F1%3D#/log";
+        GachaLogApiClient.ParsedGachaUrl parsedHsr = client.parseAndValidateUrl(hsrWebView, "en-us");
+        assertEquals(GameType.HSR, parsedHsr.getGameType());
+        String builtHsr = parsedHsr.buildPageUrl(GachaLogApiClient.getBannerSpecs(GameType.HSR).get(0), 1, "0");
+        assertTrue(builtHsr.startsWith("https://public-operation-hkrpg-sg.hoyoverse.com/common/gacha_record/api/getGachaLog?"));
+        assertTrue(builtHsr.contains("authkey=hsr%2Bkey%2F1%3D"));
+        assertTrue(builtHsr.contains("game_biz=hkrpg_global"));
+        assertTrue(builtHsr.contains("lang=en-us"));
+
+        String zzzWebView = "https://gs.hoyoverse.com/nap/event/e20240704gacha/index.html"
+                + "?authkey_ver=1&sign_type=2&game_biz=nap_global&region=prod_gf_eu"
+                + "&authkey=zzz%2Bkey%2F2%3D&no_joypad_close=1&keyboard_type=1#/log";
+        GachaLogApiClient.ParsedGachaUrl parsedZzz = client.parseAndValidateUrl(zzzWebView, "ru-ru");
+        assertEquals(GameType.ZZZ, parsedZzz.getGameType());
+        String builtZzz = parsedZzz.buildPageUrl(GachaLogApiClient.getBannerSpecs(GameType.ZZZ).get(0), 1, "0");
+        assertTrue(builtZzz.startsWith("https://public-operation-nap-sg.hoyoverse.com/common/gacha_record/api/getGachaLog?"));
+        assertTrue(builtZzz.contains("authkey=zzz%2Bkey%2F2%3D"));
+        assertTrue(builtZzz.contains("gacha_type=2"));
+        assertTrue(builtZzz.contains("real_gacha_type=2"));
+        assertFalse(builtZzz.contains("no_joypad_close="));
+        assertFalse(builtZzz.contains("keyboard_type="));
+    }
+
+    @Test
+    public void parseAndValidateUrl_preservesUnencodedAuthkeyAndHandlesFragmentQueryQuotesAndFallback() throws Exception {
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> "{}");
+
+        String wrappedFragmentUrl = " \n \"https://webstatic-sea.hoyoverse.com/common/gacha/index.html#/log"
+                + "?authkey_ver=1&sign_type=2&authkey=raw+key/with==&lang=en\" \r\n ";
+        GachaLogApiClient.ParsedGachaUrl parsed = client.parseAndValidateUrl(wrappedFragmentUrl, "ru-ru", GameType.ZZZ);
+        assertEquals(GameType.ZZZ, parsed.getGameType());
+        String built = parsed.buildPageUrl(GachaLogApiClient.getBannerSpecs(GameType.ZZZ).get(0), 1, "0");
+        assertTrue(built.startsWith("https://public-operation-nap-sg.hoyoverse.com/common/gacha_record/api/getGachaLog?"));
+        assertTrue(built.contains("authkey=raw+key/with=="));
+        assertFalse(built.contains("%25"));
+        assertTrue(built.contains("lang=ru-ru"));
+    }
+
+    @Test
+    public void parseAndValidateUrl_rejectsUntrustedWebViewHostAndMissingAuthkey() {
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> "{}");
+
+        try {
+            client.parseAndValidateUrl("https://example.com/index.html?authkey=123#/log", "en-us");
+            fail("Expected INVALID_URL");
+        } catch (GachaLogApiClient.ApiException e) {
+            assertEquals(GachaLogApiClient.ErrorCode.INVALID_URL, e.getErrorCode());
+        }
+
+        try {
+            client.parseAndValidateUrl("https://gs.hoyoverse.com/genshin/event/e20190909gacha-v3/index.html?game_biz=hk4e_global#/log", "en-us");
+            fail("Expected MISSING_AUTHKEY");
+        } catch (GachaLogApiClient.ApiException e) {
+            assertEquals(GachaLogApiClient.ErrorCode.MISSING_AUTHKEY, e.getErrorCode());
+        }
+    }
+
     @NonNull
     private static String buildItemsJson(long startIdDescending,
                                          int count,
