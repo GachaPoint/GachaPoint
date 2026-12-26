@@ -12,10 +12,10 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -925,8 +925,18 @@ public class JournalViewModel extends AndroidViewModel {
 
         AppDatabase.getExecutor().execute(() -> {
             try {
-                String jsonContent = readTextFromUri(uri);
-                UigfSrgfParser.ParseResult parsed = uigfSrgfParser.parse(jsonContent, preferredGame);
+                checkUriSize(uri);
+                UigfSrgfParser.ParseResult parsed;
+                try (InputStream is = getApplication().getContentResolver().openInputStream(uri)) {
+                    if (is == null) {
+                        throw new IllegalStateException("Cannot open input stream");
+                    }
+                    parsed = uigfSrgfParser.parse(new BoundedInputStream(is, MAX_IMPORT_FILE_BYTES), preferredGame);
+                } catch (FileTooLargeIOException e) {
+                    throw new UigfSrgfParser.ParseException(
+                            getApplication().getString(R.string.import_file_error_too_large), e
+                    );
+                }
                 WishMergeEngine.ImportPreview preview = wishMergeEngine.preview(
                         parsed.getGameType(),
                         parsed.getPulls()
@@ -975,13 +985,12 @@ public class JournalViewModel extends AndroidViewModel {
         AppDatabase.getExecutor().execute(() -> {
             try {
                 List<Pull> pulls = databaseRepository.getAllPullsForGameSync(gameType);
-                String json = uigfSrgfExporter.exportToJson(gameType, pulls, getApplication());
 
                 try (OutputStream os = getApplication().getContentResolver().openOutputStream(uri)) {
                     if (os == null) {
                         throw new IllegalStateException("Cannot open output stream");
                     }
-                    os.write(json.getBytes(StandardCharsets.UTF_8));
+                    uigfSrgfExporter.exportToStream(gameType, pulls, getApplication(), os);
                     os.flush();
                 }
 
@@ -1074,8 +1083,7 @@ public class JournalViewModel extends AndroidViewModel {
         return getApplication().getString(R.string.import_error_invalid_url);
     }
 
-    @NonNull
-    private String readTextFromUri(@NonNull Uri uri) throws Exception {
+    private void checkUriSize(@NonNull Uri uri) throws UigfSrgfParser.ParseException {
         try (Cursor cursor = getApplication().getContentResolver().query(
                 uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
             if (cursor != null && cursor.moveToFirst()) {
@@ -1090,25 +1098,42 @@ public class JournalViewModel extends AndroidViewModel {
                 }
             }
         }
+    }
 
-        try (InputStream is = getApplication().getContentResolver().openInputStream(uri)) {
-            if (is == null) {
-                throw new IllegalStateException("Cannot open input stream");
-            }
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream(16384);
-            byte[] chunk = new byte[8192];
-            int totalBytes = 0;
-            int bytesRead;
-            while ((bytesRead = is.read(chunk)) != -1) {
-                totalBytes += bytesRead;
-                if (totalBytes > MAX_IMPORT_FILE_BYTES) {
-                    throw new UigfSrgfParser.ParseException(
-                            getApplication().getString(R.string.import_file_error_too_large)
-                    );
+    private static final class FileTooLargeIOException extends IOException {
+    }
+
+    private static final class BoundedInputStream extends FilterInputStream {
+        private final long maxBytes;
+        private long totalBytes;
+
+        BoundedInputStream(@NonNull InputStream in, long maxBytes) {
+            super(in);
+            this.maxBytes = maxBytes;
+        }
+
+        @Override
+        public int read() throws IOException {
+            int b = super.read();
+            if (b != -1) {
+                totalBytes++;
+                if (totalBytes > maxBytes) {
+                    throw new FileTooLargeIOException();
                 }
-                buffer.write(chunk, 0, bytesRead);
             }
-            return new String(buffer.toByteArray(), StandardCharsets.UTF_8);
+            return b;
+        }
+
+        @Override
+        public int read(@NonNull byte[] b, int off, int len) throws IOException {
+            int count = super.read(b, off, len);
+            if (count > 0) {
+                totalBytes += count;
+                if (totalBytes > maxBytes) {
+                    throw new FileTooLargeIOException();
+                }
+            }
+            return count;
         }
     }
 }

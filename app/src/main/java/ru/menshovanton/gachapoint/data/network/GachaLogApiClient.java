@@ -116,7 +116,7 @@ public class GachaLogApiClient {
         String get(@NonNull String url) throws IOException;
     }
 
-    private static class HttpStatusException extends IOException {
+    static class HttpStatusException extends IOException {
         private final int statusCode;
 
         HttpStatusException(int statusCode) {
@@ -380,7 +380,7 @@ public class GachaLogApiClient {
             throw new ApiException(ErrorCode.UNSUPPORTED_GAME, getMessage(R.string.import_error_unsupported_game, "Unsupported game. Only Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero are supported."));
         }
 
-        if (!isAllowedHost(normalizedHost) || !isAllowedPath(path)) {
+        if (isDisallowedHost(normalizedHost) || !isAllowedPath(path)) {
             throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
         }
 
@@ -419,7 +419,7 @@ public class GachaLogApiClient {
                                            @NonNull String path,
                                            @NonNull String targetLang,
                                            @Nullable GameType fallbackGameType) throws ApiException {
-        if (!isAllowedHost(normalizedHost) || path.contains("..") || path.contains("//")) {
+        if (isDisallowedHost(normalizedHost) || path.contains("..") || path.contains("//")) {
             throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
         }
 
@@ -446,7 +446,7 @@ public class GachaLogApiClient {
         URI apiUri = parseHttpsUri(apiEndpointUrl);
         String apiHost = apiUri.getHost().toLowerCase(Locale.ROOT);
         String apiPath = apiUri.getRawPath();
-        if (!isAllowedHost(apiHost) || !isAllowedPath(apiPath)) {
+        if (isDisallowedHost(apiHost) || !isAllowedPath(apiPath)) {
             throw new ApiException(ErrorCode.INVALID_URL, getMessage(R.string.import_error_invalid_url, "Invalid URL. Make sure it is copied completely."));
         }
 
@@ -516,9 +516,9 @@ public class GachaLogApiClient {
         }
     }
 
-    private static boolean isAllowedHost(@NonNull String host) {
+    private static boolean isDisallowedHost(@NonNull String host) {
         if (host.endsWith(".")) {
-            return false;
+            return true;
         }
         String suffix;
         if (host.endsWith(".hoyoverse.com")) {
@@ -526,9 +526,9 @@ public class GachaLogApiClient {
         } else if (host.endsWith(".mihoyo.com")) {
             suffix = ".mihoyo.com";
         } else {
-            return false;
+            return true;
         }
-        return host.length() > suffix.length();
+        return host.length() <= suffix.length();
     }
 
     private static boolean isAllowedPath(@NonNull String path) {

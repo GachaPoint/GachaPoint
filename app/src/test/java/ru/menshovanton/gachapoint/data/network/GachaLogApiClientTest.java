@@ -549,4 +549,73 @@ public class GachaLogApiClientTest {
         }
         return sb.toString();
     }
+
+    @Test
+    public void fetchHistory_retcodeMinus110_retriesOnceAndRespectsRateLimit() throws Exception {
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+        int[] attempts = {0};
+        GachaLogApiClient retrySuccessClient = new GachaLogApiClient(null, url -> {
+            if (url.contains("gacha_type=301")) {
+                attempts[0]++;
+                if (attempts[0] == 1) {
+                    return "{\"retcode\":-110,\"message\":\"visit too frequently\"}";
+                }
+                return "{\"retcode\":0,\"data\":{\"list\":[{\"id\":\"101\",\"uid\":\"700001\",\"name\":\"Furina\",\"rank_type\":\"5\",\"time\":\"2026-05-01 12:00:00\"}]}}";
+            }
+            return "{\"retcode\":0,\"data\":{\"list\":[]}}";
+        });
+
+        GachaLogApiClient.FetchResult res = retrySuccessClient.fetchHistory(validUrl, new AtomicBoolean(false), null);
+        assertEquals(1, res.getPulls().size());
+        assertEquals(2, attempts[0]);
+
+        assertFetchError(validUrl, url -> "{\"retcode\":-110}", GachaLogApiClient.ErrorCode.RATE_LIMITED);
+    }
+
+    @Test
+    public void fetchHistory_http429And500_mapToExpectedErrorCodes() {
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+        assertFetchError(validUrl, url -> {
+            throw new GachaLogApiClient.HttpStatusException(429);
+        }, GachaLogApiClient.ErrorCode.RATE_LIMITED);
+        assertFetchError(validUrl, url -> {
+            throw new GachaLogApiClient.HttpStatusException(500);
+        }, GachaLogApiClient.ErrorCode.API_ERROR);
+    }
+
+    @Test
+    public void fetchHistory_paginationInterruptedByMinus101OrNetworkError_throwsError() {
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+
+        assertFetchError(validUrl, url -> {
+            if (url.contains("page=1")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[" + buildItemsJson(9000L, 20, "301", "3") + "]}}";
+            }
+            return "{\"retcode\":-101}";
+        }, GachaLogApiClient.ErrorCode.AUTHKEY_EXPIRED);
+
+        assertFetchError(validUrl, url -> {
+            if (url.contains("page=1")) {
+                return "{\"retcode\":0,\"data\":{\"list\":[" + buildItemsJson(9000L, 20, "301", "3") + "]}}";
+            }
+            throw new IOException("connection reset");
+        }, GachaLogApiClient.ErrorCode.NETWORK_ERROR);
+    }
+
+    @Test
+    public void fetchHistory_cancelledDuringFetch_throwsCancelled() {
+        String validUrl = "https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=abc&game_biz=hk4e_global";
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        GachaLogApiClient client = new GachaLogApiClient(null, url -> {
+            cancelled.set(true);
+            return "{\"retcode\":0,\"data\":{\"list\":[" + buildItemsJson(9000L, 20, "301", "3") + "]}}";
+        });
+
+        try {
+            client.fetchHistory(validUrl, cancelled, null);
+            fail("Expected CANCELLED");
+        } catch (GachaLogApiClient.ApiException e) {
+            assertEquals(GachaLogApiClient.ErrorCode.CANCELLED, e.getErrorCode());
+        }
+    }
 }

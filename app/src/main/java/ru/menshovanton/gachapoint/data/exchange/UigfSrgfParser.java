@@ -5,10 +5,18 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,8 +24,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.network.GachaLogApiClient;
@@ -84,6 +94,36 @@ public class UigfSrgfParser {
         }
     }
 
+    private static final class InfoMeta {
+        @Nullable
+        String uid;
+        @NonNull
+        String uigfVersion = "";
+        @NonNull
+        String srgfVersion = "";
+        @NonNull
+        String version = "";
+    }
+
+    private static final class RawPull {
+        @Nullable
+        String recordId;
+        @Nullable
+        String uid;
+        @Nullable
+        String itemId;
+        @NonNull
+        String itemName = "";
+        @NonNull
+        String rankType = "";
+        @NonNull
+        String time = "";
+        @Nullable
+        String uigfGachaType;
+        @Nullable
+        String gachaType;
+    }
+
     @Nullable
     private final Context context;
     @Nullable
@@ -109,78 +149,130 @@ public class UigfSrgfParser {
         if (jsonContent == null || jsonContent.trim().isEmpty()) {
             throw new ParseException(getMessage(R.string.import_file_error_invalid_json, "Invalid JSON file."));
         }
+        return parse(new StringReader(jsonContent), preferredGameType);
+    }
 
-        JSONObject root;
+    @NonNull
+    public ParseResult parse(@NonNull InputStream inputStream, @Nullable GameType preferredGameType) throws ParseException {
+        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+        return parse(reader, preferredGameType);
+    }
+
+    @NonNull
+    public ParseResult parse(@NonNull Reader reader, @Nullable GameType preferredGameType) throws ParseException {
+        InfoMeta info = null;
+        List<RawPull> rawListPulls = null;
+        boolean hasV4Keys = false;
+        Map<GameType, ParseResult> v4Results = new EnumMap<>(GameType.class);
+        JsonObject paimonRoot = null;
+
         try {
-            root = new JSONObject(jsonContent);
-        } catch (JSONException e) {
+            JsonReader jsonReader = new JsonReader(reader);
+            if (jsonReader.peek() != JsonToken.BEGIN_OBJECT) {
+                throw new ParseException(getMessage(R.string.import_file_error_invalid_json, "Invalid JSON file."));
+            }
+            jsonReader.beginObject();
+            while (jsonReader.hasNext()) {
+                String key = jsonReader.nextName();
+                if ("info".equals(key)) {
+                    if (jsonReader.peek() == JsonToken.BEGIN_OBJECT) {
+                        info = readInfoMeta(jsonReader);
+                    } else {
+                        jsonReader.skipValue();
+                    }
+                } else if ("list".equals(key)) {
+                    if (jsonReader.peek() == JsonToken.BEGIN_ARRAY) {
+                        rawListPulls = readRawPullArray(jsonReader);
+                    } else {
+                        jsonReader.skipValue();
+                    }
+                } else if ("hk4e".equals(key) || "hkrpg".equals(key) || "nap".equals(key)) {
+                    hasV4Keys = true;
+                    GameType v4Game = v4KeyToGameType(key);
+                    boolean alreadyHavePreferred = preferredGameType != null && v4Results.containsKey(preferredGameType);
+                    if (jsonReader.peek() == JsonToken.BEGIN_ARRAY && !alreadyHavePreferred && !v4Results.containsKey(v4Game)) {
+                        ParseResult res = readV4GameAccounts(jsonReader, v4Game);
+                        if (res != null) {
+                            v4Results.put(v4Game, res);
+                        }
+                    } else {
+                        jsonReader.skipValue();
+                    }
+                } else if (isPaimonMoeCandidateKey(key)) {
+                    if (paimonRoot == null) {
+                        paimonRoot = new JsonObject();
+                    }
+                    paimonRoot.add(key, JsonParser.parseReader(jsonReader));
+                } else {
+                    jsonReader.skipValue();
+                }
+            }
+            jsonReader.endObject();
+            if (jsonReader.peek() != JsonToken.END_DOCUMENT) {
+                throw new ParseException(getMessage(R.string.import_file_error_invalid_json, "Invalid JSON file."));
+            }
+        } catch (ParseException e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
             throw new ParseException(getMessage(R.string.import_file_error_invalid_json, "Invalid JSON file."), e);
         }
 
-        JSONObject info = root.optJSONObject("info");
-        if (isUigfV4(root, info)) {
-            return parseUigfV4(root, preferredGameType);
+        if (isUigfV4(hasV4Keys, info)) {
+            List<GameType> candidates = buildV4Candidates(preferredGameType);
+            for (GameType gameType : candidates) {
+                ParseResult res = v4Results.get(gameType);
+                if (res != null) {
+                    return res;
+                }
+            }
+            throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
         }
 
-        if (info != null && !optNonNullString(info, "uigf_version", "").trim().isEmpty()) {
-            return parseUigfLegacy(root, info);
+        if (info != null && !info.uigfVersion.isEmpty()) {
+            if (rawListPulls == null || rawListPulls.isEmpty()) {
+                throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
+            }
+            List<WishMergeEngine.ImportedPull> pulls = convertRawPulls(GameType.GENSHIN, info.uid, rawListPulls, true);
+            return new ParseResult(GameType.GENSHIN, info.uid, pulls, "UIGF " + info.uigfVersion);
         }
 
-        if (info != null && !optNonNullString(info, "srgf_version", "").trim().isEmpty()) {
-            return parseSrgf(root, info);
+        if (info != null && !info.srgfVersion.isEmpty()) {
+            if (rawListPulls == null || rawListPulls.isEmpty()) {
+                throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
+            }
+            List<WishMergeEngine.ImportedPull> pulls = convertRawPulls(GameType.HSR, info.uid, rawListPulls, false);
+            return new ParseResult(GameType.HSR, info.uid, pulls, "SRGF " + info.srgfVersion);
         }
 
-        if (PaimonMoeLocalDataParser.isPaimonMoeJson(jsonContent)) {
+        if (paimonRoot != null && PaimonMoeLocalDataParser.isPaimonMoeObject(paimonRoot)) {
             PaimonMoeLocalDataParser parser = paimonMoeParser != null
                     ? paimonMoeParser
                     : new PaimonMoeLocalDataParser(context, (g, slug) -> null);
-            return parser.parse(jsonContent);
+            return parser.parse(paimonRoot);
         }
 
         throw new ParseException(getMessage(R.string.import_file_error_unsupported_format, "Unsupported file format. Expected UIGF or SRGF JSON."));
     }
 
-    private boolean isUigfV4(@NonNull JSONObject root, @Nullable JSONObject info) {
-        if (info != null && optNonNullString(info, "version", "").trim().toLowerCase(Locale.ROOT).startsWith("v4")) {
+    private static boolean isPaimonMoeCandidateKey(@NonNull String key) {
+        return key.startsWith("wish-counter-")
+                || key.contains("-wish-counter-")
+                || "server".equals(key)
+                || "ar".equals(key)
+                || "wl".equals(key);
+    }
+
+    private static boolean isUigfV4(boolean hasV4Keys, @Nullable InfoMeta info) {
+        if (hasV4Keys) {
             return true;
         }
-        return root.has("hk4e") || root.has("hkrpg") || root.has("nap");
+        return info != null && info.version.toLowerCase(Locale.ROOT).startsWith("v4");
     }
 
     @NonNull
-    private ParseResult parseUigfLegacy(@NonNull JSONObject root, @NonNull JSONObject info) throws ParseException {
-        String uid = normalizeUid(optNonNullString(info, "uid", ""));
-        String version = optNonNullString(info, "uigf_version", "v3.0").trim();
-        JSONArray list = root.optJSONArray("list");
-        if (list == null || list.length() == 0) {
-            throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
-        }
-        List<WishMergeEngine.ImportedPull> pulls = parsePullArray(GameType.GENSHIN, uid, list, true);
-        if (pulls.isEmpty()) {
-            throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
-        }
-        return new ParseResult(GameType.GENSHIN, uid, pulls, "UIGF " + version);
-    }
-
-    @NonNull
-    private ParseResult parseSrgf(@NonNull JSONObject root, @NonNull JSONObject info) throws ParseException {
-        String uid = normalizeUid(optNonNullString(info, "uid", ""));
-        String version = optNonNullString(info, "srgf_version", "v1.0").trim();
-        JSONArray list = root.optJSONArray("list");
-        if (list == null || list.length() == 0) {
-            throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
-        }
-        List<WishMergeEngine.ImportedPull> pulls = parsePullArray(GameType.HSR, uid, list, false);
-        if (pulls.isEmpty()) {
-            throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
-        }
-        return new ParseResult(GameType.HSR, uid, pulls, "SRGF " + version);
-    }
-
-    @NonNull
-    private ParseResult parseUigfV4(@NonNull JSONObject root, @Nullable GameType preferredGameType) throws ParseException {
-        List<GameType> candidates = new ArrayList<>();
-        if ((preferredGameType == GameType.GENSHIN || preferredGameType == GameType.HSR || preferredGameType == GameType.ZZZ)) {
+    private static List<GameType> buildV4Candidates(@Nullable GameType preferredGameType) {
+        List<GameType> candidates = new ArrayList<>(3);
+        if (preferredGameType == GameType.GENSHIN || preferredGameType == GameType.HSR || preferredGameType == GameType.ZZZ) {
             candidates.add(preferredGameType);
         }
         for (GameType gt : Arrays.asList(GameType.GENSHIN, GameType.HSR, GameType.ZZZ)) {
@@ -188,78 +280,196 @@ public class UigfSrgfParser {
                 candidates.add(gt);
             }
         }
-
-        for (GameType gameType : candidates) {
-            String key = getV4GameKey(gameType);
-            JSONArray accounts = root.optJSONArray(key);
-            if (accounts == null || accounts.length() == 0) {
-                continue;
-            }
-            for (int i = 0; i < accounts.length(); i++) {
-                JSONObject accountObj = accounts.optJSONObject(i);
-                if (accountObj == null) {
-                    continue;
-                }
-                JSONArray list = accountObj.optJSONArray("list");
-                if (list == null || list.length() == 0) {
-                    continue;
-                }
-                String uid = normalizeUid(optNonNullString(accountObj, "uid", ""));
-                List<WishMergeEngine.ImportedPull> pulls = parsePullArray(gameType, uid, list, true);
-                if (!pulls.isEmpty()) {
-                    return new ParseResult(gameType, uid, pulls, "UIGF v4.0");
-                }
-            }
-        }
-
-        throw new ParseException(getMessage(R.string.import_file_error_empty_list, "The file contains no pull records."));
+        return candidates;
     }
 
     @NonNull
-    private List<WishMergeEngine.ImportedPull> parsePullArray(@NonNull GameType gameType,
-                                                            @Nullable String defaultUid,
-                                                            @NonNull JSONArray list,
-                                                            boolean preferUigfGachaType) {
-        List<WishMergeEngine.ImportedPull> result = new ArrayList<>(list.length());
-        for (int i = 0; i < list.length(); i++) {
-            JSONObject item = list.optJSONObject(i);
-            if (item == null) {
+    private static GameType v4KeyToGameType(@NonNull String key) {
+        switch (key) {
+            case "hkrpg":
+                return GameType.HSR;
+            case "nap":
+                return GameType.ZZZ;
+            case "hk4e":
+            default:
+                return GameType.GENSHIN;
+        }
+    }
+
+    @NonNull
+    private InfoMeta readInfoMeta(@NonNull JsonReader reader) throws IOException {
+        InfoMeta meta = new InfoMeta();
+        reader.beginObject();
+        while (reader.hasNext()) {
+            String key = reader.nextName();
+            switch (key) {
+                case "uid":
+                    meta.uid = normalizeUid(readNullableString(reader));
+                    break;
+                case "uigf_version":
+                    String uigfVer = readNullableString(reader);
+                    meta.uigfVersion = uigfVer != null ? uigfVer.trim() : "";
+                    break;
+                case "srgf_version":
+                    String srgfVer = readNullableString(reader);
+                    meta.srgfVersion = srgfVer != null ? srgfVer.trim() : "";
+                    break;
+                case "version":
+                    String ver = readNullableString(reader);
+                    meta.version = ver != null ? ver.trim() : "";
+                    break;
+                default:
+                    reader.skipValue();
+                    break;
+            }
+        }
+        reader.endObject();
+        return meta;
+    }
+
+    @Nullable
+    private ParseResult readV4GameAccounts(@NonNull JsonReader reader, @NonNull GameType gameType) throws IOException {
+        ParseResult found = null;
+        reader.beginArray();
+        while (reader.hasNext()) {
+            if (found != null || reader.peek() != JsonToken.BEGIN_OBJECT) {
+                reader.skipValue();
                 continue;
             }
-            String recordId = normalizeEmpty(optNonNullString(item, "id", ""));
-            String uid = normalizeUid(optNonNullString(item, "uid", ""));
-            if (uid == null) {
-                uid = defaultUid;
+            String accountUid = null;
+            List<RawPull> rawPulls = null;
+            reader.beginObject();
+            while (reader.hasNext()) {
+                String key = reader.nextName();
+                if ("uid".equals(key)) {
+                    accountUid = normalizeUid(readNullableString(reader));
+                } else if ("list".equals(key)) {
+                    if (reader.peek() == JsonToken.BEGIN_ARRAY) {
+                        rawPulls = readRawPullArray(reader);
+                    } else {
+                        reader.skipValue();
+                    }
+                } else {
+                    reader.skipValue();
+                }
             }
-            String itemId = normalizeEmpty(optNonNullString(item, "item_id", ""));
-            String itemName = optNonNullString(item, "name", "");
-            String rankType = optNonNullString(item, "rank_type", "");
-            String timeStr = optNonNullString(item, "time", "");
+            reader.endObject();
 
-            String gachaCode = null;
-            if (preferUigfGachaType) {
-                gachaCode = normalizeEmpty(optNonNullString(item, "uigf_gacha_type", ""));
+            if (rawPulls != null && !rawPulls.isEmpty()) {
+                List<WishMergeEngine.ImportedPull> pulls = convertRawPulls(gameType, accountUid, rawPulls, true);
+                if (!pulls.isEmpty()) {
+                    found = new ParseResult(gameType, accountUid, pulls, "UIGF v4.0");
+                }
             }
+        }
+        reader.endArray();
+        return found;
+    }
+
+    @NonNull
+    private List<RawPull> readRawPullArray(@NonNull JsonReader reader) throws IOException {
+        List<RawPull> list = new ArrayList<>();
+        reader.beginArray();
+        while (reader.hasNext()) {
+            if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+                reader.skipValue();
+                continue;
+            }
+            RawPull raw = new RawPull();
+            reader.beginObject();
+            while (reader.hasNext()) {
+                String key = reader.nextName();
+                switch (key) {
+                    case "id":
+                        raw.recordId = normalizeEmpty(readNullableString(reader));
+                        break;
+                    case "uid":
+                        raw.uid = normalizeUid(readNullableString(reader));
+                        break;
+                    case "item_id":
+                        raw.itemId = normalizeEmpty(readNullableString(reader));
+                        break;
+                    case "name":
+                        String name = readNullableString(reader);
+                        if (name != null) {
+                            raw.itemName = name;
+                        }
+                        break;
+                    case "rank_type":
+                        String rank = readNullableString(reader);
+                        if (rank != null) {
+                            raw.rankType = rank;
+                        }
+                        break;
+                    case "time":
+                        String time = readNullableString(reader);
+                        if (time != null) {
+                            raw.time = time;
+                        }
+                        break;
+                    case "uigf_gacha_type":
+                        raw.uigfGachaType = normalizeEmpty(readNullableString(reader));
+                        break;
+                    case "gacha_type":
+                        raw.gachaType = normalizeEmpty(readNullableString(reader));
+                        break;
+                    default:
+                        reader.skipValue();
+                        break;
+                }
+            }
+            reader.endObject();
+            list.add(raw);
+        }
+        reader.endArray();
+        return list;
+    }
+
+    @NonNull
+    private List<WishMergeEngine.ImportedPull> convertRawPulls(@NonNull GameType gameType,
+                                                               @Nullable String defaultUid,
+                                                               @NonNull List<RawPull> rawPulls,
+                                                               boolean preferUigfGachaType) {
+        List<WishMergeEngine.ImportedPull> result = new ArrayList<>(rawPulls.size());
+        for (RawPull raw : rawPulls) {
+            String uid = raw.uid != null ? raw.uid : defaultUid;
+            String gachaCode = preferUigfGachaType ? raw.uigfGachaType : null;
             if (gachaCode == null) {
-                gachaCode = normalizeEmpty(optNonNullString(item, "gacha_type", ""));
+                gachaCode = raw.gachaType;
             }
-
             BannerType bannerType = mapBannerType(gameType, gachaCode);
-            RareType rarity = GachaLogApiClient.mapRankType(gameType, rankType);
-            long timestamp = parseTimestampMillis(timeStr);
-
+            RareType rarity = GachaLogApiClient.mapRankType(gameType, raw.rankType);
+            long timestamp = parseTimestampMillis(raw.time);
             result.add(new WishMergeEngine.ImportedPull(
                     gameType,
                     bannerType,
-                    recordId,
+                    raw.recordId,
                     uid,
-                    itemId,
-                    itemName,
+                    raw.itemId,
+                    raw.itemName,
                     rarity,
                     timestamp
             ));
         }
         return result;
+    }
+
+    @Nullable
+    private static String readNullableString(@NonNull JsonReader reader) throws IOException {
+        JsonToken token = reader.peek();
+        switch (token) {
+            case NULL:
+                reader.nextNull();
+                return null;
+            case STRING:
+            case NUMBER:
+                return reader.nextString();
+            case BOOLEAN:
+                return Boolean.toString(reader.nextBoolean());
+            default:
+                reader.skipValue();
+                return null;
+        }
     }
 
     @NonNull
@@ -316,19 +526,6 @@ public class UigfSrgfParser {
         }
     }
 
-    @NonNull
-    private static String getV4GameKey(@NonNull GameType gameType) {
-        switch (gameType) {
-            case HSR:
-                return "hkrpg";
-            case ZZZ:
-                return "nap";
-            case GENSHIN:
-            default:
-                return "hk4e";
-        }
-    }
-
     private static long parseTimestampMillis(@Nullable String timeStr) {
         if (timeStr == null || timeStr.trim().isEmpty()) {
             return System.currentTimeMillis();
@@ -348,14 +545,6 @@ public class UigfSrgfParser {
         } catch (Exception ignored) {
         }
         return System.currentTimeMillis();
-    }
-
-    @NonNull
-    private static String optNonNullString(@NonNull JSONObject obj, @NonNull String key, @NonNull String fallback) {
-        if (obj.isNull(key)) {
-            return fallback;
-        }
-        return obj.optString(key, fallback);
     }
 
     @Nullable

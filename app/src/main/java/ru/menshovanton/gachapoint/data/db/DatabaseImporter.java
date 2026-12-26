@@ -172,7 +172,7 @@ public class DatabaseImporter {
         }
     }
 
-    private static boolean isValidSqliteHeader(File file) {
+    static boolean isValidSqliteHeader(File file) {
         if (file == null || !file.exists() || file.length() < 16) {
             return false;
         }

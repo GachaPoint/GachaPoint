@@ -5,10 +5,15 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.google.gson.stream.JsonWriter;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.StringWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,7 +57,7 @@ public class UigfSrgfExporter {
     @NonNull
     public String exportToJson(@NonNull GameType gameType,
                                @NonNull List<Pull> pulls,
-                               @Nullable Context context) throws JSONException {
+                               @Nullable Context context) throws IOException {
         return exportToJson(gameType, pulls, resolveLang(context), BuildConfig.VERSION_NAME);
     }
 
@@ -60,53 +65,90 @@ public class UigfSrgfExporter {
     public String exportToJson(@NonNull GameType gameType,
                                @NonNull List<Pull> pulls,
                                @NonNull String lang,
-                               @NonNull String appVersion) throws JSONException {
+                               @NonNull String appVersion) throws IOException {
+        StringWriter writer = new StringWriter();
+        exportToWriter(gameType, pulls, lang, appVersion, writer);
+        return writer.toString();
+    }
+
+    public void exportToStream(@NonNull GameType gameType,
+                               @NonNull List<Pull> pulls,
+                               @Nullable Context context,
+                               @NonNull OutputStream outputStream) throws IOException {
+        exportToStream(gameType, pulls, resolveLang(context), BuildConfig.VERSION_NAME, outputStream);
+    }
+
+    public void exportToStream(@NonNull GameType gameType,
+                               @NonNull List<Pull> pulls,
+                               @NonNull String lang,
+                               @NonNull String appVersion,
+                               @NonNull OutputStream outputStream) throws IOException {
+        Writer writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8));
+        exportToWriter(gameType, pulls, lang, appVersion, writer);
+        writer.flush();
+    }
+
+    public void exportToWriter(@NonNull GameType gameType,
+                               @NonNull List<Pull> pulls,
+                               @NonNull String lang,
+                               @NonNull String appVersion,
+                               @NonNull Writer writer) throws IOException {
         if (!isExportSupported(gameType)) {
             throw new IllegalArgumentException("Unsupported game for UIGF/SRGF export: " + gameType);
         }
 
         String uid = resolveUid(pulls);
         long exportTimestamp = System.currentTimeMillis() / 1000L;
-        JSONArray listArray = buildPullListArray(gameType, pulls);
 
-        JSONObject root = new JSONObject();
-        JSONObject info = new JSONObject();
-        info.put("export_timestamp", exportTimestamp);
-        info.put("export_app", EXPORT_APP_NAME);
-        info.put("export_app_version", appVersion);
+        JsonWriter jsonWriter = new JsonWriter(writer);
+        jsonWriter.setIndent("  ");
+        jsonWriter.beginObject();
+
+        jsonWriter.name("info");
+        jsonWriter.beginObject();
+        jsonWriter.name("export_timestamp").value(exportTimestamp);
+        jsonWriter.name("export_app").value(EXPORT_APP_NAME);
+        jsonWriter.name("export_app_version").value(appVersion);
 
         if (gameType == GameType.ZZZ) {
-            info.put("version", "v4.0");
-            root.put("info", info);
+            jsonWriter.name("version").value("v4.0");
+            jsonWriter.endObject();
 
-            JSONObject napAccount = new JSONObject();
-            napAccount.put("uid", uid);
-            napAccount.put("lang", lang);
-            napAccount.put("list", listArray);
-
-            JSONArray napArray = new JSONArray();
-            napArray.put(napAccount);
-            root.put("nap", napArray);
+            jsonWriter.name("nap");
+            jsonWriter.beginArray();
+            jsonWriter.beginObject();
+            jsonWriter.name("uid").value(uid);
+            jsonWriter.name("lang").value(lang);
+            jsonWriter.name("list");
+            writePullListArray(jsonWriter, gameType, pulls);
+            jsonWriter.endObject();
+            jsonWriter.endArray();
         } else if (gameType == GameType.HSR) {
-            info.put("uid", uid);
-            info.put("lang", lang);
-            info.put("srgf_version", "v1.0");
-            root.put("info", info);
-            root.put("list", listArray);
+            jsonWriter.name("uid").value(uid);
+            jsonWriter.name("lang").value(lang);
+            jsonWriter.name("srgf_version").value("v1.0");
+            jsonWriter.endObject();
+
+            jsonWriter.name("list");
+            writePullListArray(jsonWriter, gameType, pulls);
         } else {
-            info.put("uid", uid);
-            info.put("lang", lang);
-            info.put("uigf_version", "v3.0");
-            root.put("info", info);
-            root.put("list", listArray);
+            jsonWriter.name("uid").value(uid);
+            jsonWriter.name("lang").value(lang);
+            jsonWriter.name("uigf_version").value("v3.0");
+            jsonWriter.endObject();
+
+            jsonWriter.name("list");
+            writePullListArray(jsonWriter, gameType, pulls);
         }
 
-        return root.toString(2);
+        jsonWriter.endObject();
+        jsonWriter.flush();
     }
 
-    @NonNull
-    private JSONArray buildPullListArray(@NonNull GameType gameType, @NonNull List<Pull> pulls) throws JSONException {
-        JSONArray array = new JSONArray();
+    private void writePullListArray(@NonNull JsonWriter jsonWriter,
+                                    @NonNull GameType gameType,
+                                    @NonNull List<Pull> pulls) throws IOException {
+        jsonWriter.beginArray();
         for (int i = 0; i < pulls.size(); i++) {
             Pull pull = pulls.get(i);
             long timestampMillis = resolvePullTimestampMillis(pull);
@@ -119,21 +161,21 @@ public class UigfSrgfExporter {
             String rankType = mapRarityToRankType(gameType, RareType.from(pull.getDropRare(), gameType));
             String formattedTime = formatTimestamp(timestampMillis);
 
-            JSONObject obj = new JSONObject();
-            obj.put("id", recordId);
-            obj.put("gacha_type", gachaCode);
+            jsonWriter.beginObject();
+            jsonWriter.name("id").value(recordId);
+            jsonWriter.name("gacha_type").value(gachaCode);
             if (gameType == GameType.GENSHIN) {
-                obj.put("uigf_gacha_type", gachaCode);
+                jsonWriter.name("uigf_gacha_type").value(gachaCode);
             }
             if (pull.getItemId() != null && !pull.getItemId().trim().isEmpty()) {
-                obj.put("item_id", pull.getItemId().trim());
+                jsonWriter.name("item_id").value(pull.getItemId().trim());
             }
-            obj.put("name", pull.getDropType() != null ? pull.getDropType() : "");
-            obj.put("rank_type", rankType);
-            obj.put("time", formattedTime);
-            array.put(obj);
+            jsonWriter.name("name").value(pull.getDropType() != null ? pull.getDropType() : "");
+            jsonWriter.name("rank_type").value(rankType);
+            jsonWriter.name("time").value(formattedTime);
+            jsonWriter.endObject();
         }
-        return array;
+        jsonWriter.endArray();
     }
 
     @NonNull

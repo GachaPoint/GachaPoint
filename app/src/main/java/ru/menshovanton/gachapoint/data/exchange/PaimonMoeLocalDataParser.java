@@ -149,6 +149,11 @@ public class PaimonMoeLocalDataParser {
             throw new UigfSrgfParser.ParseException(getMessage(R.string.import_file_error_invalid_json, "Invalid JSON file."), e);
         }
 
+        return parse(root);
+    }
+
+    @NonNull
+    public UigfSrgfParser.ParseResult parse(@NonNull JsonObject root) throws UigfSrgfParser.ParseException {
         List<CounterSection> allSections = collectCounterSections(root);
         if (allSections.isEmpty()) {
             if (hasPaimonMetadataSignature(root)) {
