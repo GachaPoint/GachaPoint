@@ -29,14 +29,14 @@ public class PromoCode {
     private final boolean isActive;
     private boolean isRedeemed;
     private boolean isExpiredByUser;
-    private final boolean permanentCached;
-    private final boolean hasGemsCached;
+    private final transient boolean permanentCached;
+    private final transient boolean hasGemsCached;
     @Nullable
-    private final Instant createdAtInstant;
+    private final transient Instant createdAtInstant;
     @Nullable
-    private final Instant expiresAtInstant;
+    private final transient Instant expiresAtInstant;
     @Nullable
-    private final LocalDate expiresAtDate;
+    private final transient LocalDate expiresAtDate;
 
     public PromoCode(
             @NonNull String id,

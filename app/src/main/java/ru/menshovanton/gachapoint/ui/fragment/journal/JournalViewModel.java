@@ -955,12 +955,15 @@ public class JournalViewModel extends AndroidViewModel {
                     importStepLiveData.setValue(ImportStep.PREVIEW);
                 });
             } catch (UigfSrgfParser.ParseException e) {
+                String message = (e.getCause() instanceof FileTooLargeIOException)
+                        ? getApplication().getString(R.string.import_file_error_too_large)
+                        : e.getMessage();
                 AppDatabase.postToMain(() -> {
                     importFileBusyLiveData.setValue(false);
                     if (token != importRequestToken) {
                         return;
                     }
-                    importFileErrorEvent.setValue(e.getMessage());
+                    importFileErrorEvent.setValue(message);
                 });
             } catch (Exception e) {
                 AppDatabase.postToMain(() -> {

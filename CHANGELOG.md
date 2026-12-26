@@ -178,3 +178,15 @@
 ### Fixed
 - **Floating Bottom Navigation Bar**: stabilized height and system bar insets so the bar stays compact and no longer stretches on narrow screens or with large font scales.
 - **In-App Data Reset**: cleared Calendar, Promo Codes, and Piggy Bank in-memory caches and committed preference resets atomically so all sections work cleanly right after clearing data without restarting the app.
+
+# v0.4.4 (2026-12-26)
+### Changed
+- **Performance & Cold Start**: optimized list rendering, statistics charts, promo code lookup caching, and cold-start loading order across Home, Journal, and Statistics.
+- **Animations**: refined `NumberCountAnimator` progress bars, counters, and toggle animations for smoother transitions without flicker or stale frames.
+- **List Headers & Scroll**: unloaded collapsible headers and improved scroll behavior across Pulls History, Banners, and Promo Codes.
+- **Streaming UIGF/SRGF Exchange**: switched `UigfSrgfParser` and `UigfSrgfExporter` to Gson streaming (`JsonReader` / `JsonWriter`) to reduce memory usage on large wish histories.
+- **What's New Sheet**: updated entries (RU/EN) for `v0.4.4`.
+
+### Fixed
+- **Cross-Tab Data Sync**: fixed `DataRevisionManager` propagation so edits and imports appear immediately across tabs without manual switching.
+- **File Size Error Reporting**: properly surfaced `import_file_error_too_large` when streaming UIGF/SRGF import exceeds the file size limit.

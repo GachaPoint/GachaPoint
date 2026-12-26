@@ -55,39 +55,39 @@ public final class WhatsNewSheetDialog {
 
     private static final List<Entry> CURRENT_RELEASE_ENTRIES = Arrays.asList(
             new Entry(
-                    R.drawable.icon_import_export,
+                    R.drawable.icon_statistics,
                     R.color.badge_green_bg,
                     R.color.checked,
-                    R.string.whats_new_item_paimon_import_title,
-                    R.string.whats_new_item_paimon_import_desc
+                    R.string.whats_new_item_fast_ui_title,
+                    R.string.whats_new_item_fast_ui_desc
+            ),
+            new Entry(
+                    R.drawable.icon_sparkle,
+                    R.color.badge_blue_bg,
+                    R.color.check,
+                    R.string.whats_new_item_smooth_anim_title,
+                    R.string.whats_new_item_smooth_anim_desc
             ),
             new Entry(
                     R.drawable.icon_journal,
+                    R.color.badge_blue_bg,
+                    R.color.check,
+                    R.string.whats_new_item_clean_headers_title,
+                    R.string.whats_new_item_clean_headers_desc
+            ),
+            new Entry(
+                    R.drawable.icon_import_export,
                     R.color.badge_green_bg,
                     R.color.checked,
-                    R.string.whats_new_item_smart_link_title,
-                    R.string.whats_new_item_smart_link_desc
-            ),
-            new Entry(
-                    R.drawable.icon_subscription,
-                    R.color.badge_blue_bg,
-                    R.color.check,
-                    R.string.whats_new_item_sub_limit_title,
-                    R.string.whats_new_item_sub_limit_desc
-            ),
-            new Entry(
-                    R.drawable.icon_home,
-                    R.color.badge_blue_bg,
-                    R.color.check,
-                    R.string.whats_new_item_compact_nav_title,
-                    R.string.whats_new_item_compact_nav_desc
+                    R.string.whats_new_item_stream_exchange_title,
+                    R.string.whats_new_item_stream_exchange_desc
             ),
             new Entry(
                     R.drawable.icon_check,
                     R.color.badge_blue_bg,
                     R.color.check,
-                    R.string.whats_new_item_instant_reset_title,
-                    R.string.whats_new_item_instant_reset_desc
+                    R.string.whats_new_item_instant_sync_title,
+                    R.string.whats_new_item_instant_sync_desc
             )
     );
 
