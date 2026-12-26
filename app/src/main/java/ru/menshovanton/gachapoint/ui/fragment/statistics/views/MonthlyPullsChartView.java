@@ -55,11 +55,18 @@ public class MonthlyPullsChartView extends View {
     private final List<RectF> barHitRects = new ArrayList<>();
     private final float[] cornerRadii = new float[8];
     private final Matrix shaderMatrix = new Matrix();
+    private final Paint.FontMetrics labelFm = new Paint.FontMetrics();
+    private final Paint.FontMetrics countFm = new Paint.FontMetrics();
+    private final Paint.FontMetrics tooltipFm = new Paint.FontMetrics();
     private LinearGradient barGradient;
     private DateTimeFormatter shortMonthFmt;
     private DateTimeFormatter tooltipMonthFmt;
 
     private List<MonthlyPullStat> stats = Collections.emptyList();
+    private final List<String> countLabels = new ArrayList<>();
+    private final List<String> monthLabels = new ArrayList<>();
+    private final List<String> tooltipTexts = new ArrayList<>();
+    private final List<Float> tooltipWidths = new ArrayList<>();
     private GameType gameType = GameType.GENSHIN;
     private int maxPulls = 1;
     private int selectedIndex = -1;
@@ -133,6 +140,10 @@ public class MonthlyPullsChartView extends View {
 
         shortMonthFmt = DateTimeFormatter.ofPattern("LLL", Locale.getDefault());
         tooltipMonthFmt = DateTimeFormatter.ofPattern("LLL yyyy", Locale.getDefault());
+
+        labelPaint.getFontMetrics(labelFm);
+        countPaint.getFontMetrics(countFm);
+        tooltipTextPaint.getFontMetrics(tooltipFm);
     }
 
     public void setMonthlyStats(List<MonthlyPullStat> newStats, GameType gameType, boolean animate) {
@@ -140,10 +151,30 @@ public class MonthlyPullsChartView extends View {
         this.gameType = gameType != null ? gameType : GameType.GENSHIN;
         this.selectedIndex = -1;
         this.maxPulls = 1;
+        countLabels.clear();
+        monthLabels.clear();
+        tooltipTexts.clear();
+        tooltipWidths.clear();
+
+        String rankLabel = RareType.LEGENDARY.getDisplayRank(this.gameType, getContext());
         for (MonthlyPullStat s : this.stats) {
             if (s.getTotalPulls() > maxPulls) {
                 maxPulls = s.getTotalPulls();
             }
+            countLabels.add(String.valueOf(s.getTotalPulls()));
+            YearMonth ym = YearMonth.of(s.getYear(), s.getMonth());
+            monthLabels.add(capitalizeShort(ym.format(shortMonthFmt)));
+
+            String monthTitle = capitalizeShort(ym.format(tooltipMonthFmt));
+            String pullsStr = getContext().getResources().getQuantityString(R.plurals.stat_pulls_plural, s.getTotalPulls(), s.getTotalPulls());
+            String tooltipText;
+            if (s.getFiveStarCount() > 0) {
+                tooltipText = getContext().getString(R.string.stat_monthly_tooltip_with_drops, monthTitle, pullsStr, rankLabel, s.getFiveStarCount());
+            } else {
+                tooltipText = getContext().getString(R.string.stat_monthly_tooltip_no_drops, monthTitle, pullsStr);
+            }
+            tooltipTexts.add(tooltipText);
+            tooltipWidths.add(tooltipTextPaint.measureText(tooltipText));
         }
         updateBarHitRects(getWidth(), getHeight());
 
@@ -216,9 +247,7 @@ public class MonthlyPullsChartView extends View {
 
         int labelStep = slotWidth < 34f * density ? 2 : 1;
 
-        Paint.FontMetrics labelFm = labelPaint.getFontMetrics();
         float labelBaseline = chartBottom + 14f * density - (labelFm.ascent + labelFm.descent) / 2f;
-        Paint.FontMetrics countFm = countPaint.getFontMetrics();
 
         for (int i = 0; i < n; i++) {
             MonthlyPullStat item = stats.get(i);
@@ -262,35 +291,24 @@ public class MonthlyPullsChartView extends View {
 
                 if (slotWidth >= 30f * density || selectedIndex == i) {
                     countPaint.setAlpha(Math.round(230 * alphaFactor));
-                    canvas.drawText(String.valueOf(item.getTotalPulls()), centerX, topTextY, countPaint);
+                    canvas.drawText(countLabels.get(i), centerX, topTextY, countPaint);
                 }
             }
 
             if (i % labelStep == 0 || i == n - 1 || selectedIndex == i) {
-                String rawMonth = YearMonth.of(item.getYear(), item.getMonth()).format(shortMonthFmt);
-                String monthLabel = capitalizeShort(rawMonth);
                 labelPaint.setAlpha(Math.round((selectedIndex == i ? 255 : 200) * alphaFactor));
-                canvas.drawText(monthLabel, centerX, labelBaseline, labelPaint);
+                canvas.drawText(monthLabels.get(i), centerX, labelBaseline, labelPaint);
             }
         }
 
         if (selectedIndex >= 0 && selectedIndex < n) {
-            drawTooltip(canvas, w, stats.get(selectedIndex), sidePad + slotWidth * (selectedIndex + 0.5f));
+            drawTooltip(canvas, w, selectedIndex, sidePad + slotWidth * (selectedIndex + 0.5f));
         }
     }
 
-    private void drawTooltip(Canvas canvas, float viewWidth, MonthlyPullStat item, float anchorX) {
-        String monthTitle = capitalizeShort(YearMonth.of(item.getYear(), item.getMonth()).format(tooltipMonthFmt));
-        String pullsStr = getContext().getResources().getQuantityString(R.plurals.stat_pulls_plural, item.getTotalPulls(), item.getTotalPulls());
-        String text;
-        if (item.getFiveStarCount() > 0) {
-            String rankLabel = RareType.LEGENDARY.getDisplayRank(gameType, getContext());
-            text = getContext().getString(R.string.stat_monthly_tooltip_with_drops, monthTitle, pullsStr, rankLabel, item.getFiveStarCount());
-        } else {
-            text = getContext().getString(R.string.stat_monthly_tooltip_no_drops, monthTitle, pullsStr);
-        }
-
-        float textWidth = tooltipTextPaint.measureText(text);
+    private void drawTooltip(Canvas canvas, float viewWidth, int index, float anchorX) {
+        String text = tooltipTexts.get(index);
+        float textWidth = tooltipWidths.get(index);
         float padH = 12f * density;
         float boxW = textWidth + padH * 2f;
         float boxH = 26f * density;
@@ -302,8 +320,7 @@ public class MonthlyPullsChartView extends View {
         canvas.drawRoundRect(rectF, 8f * density, 8f * density, tooltipBgPaint);
         canvas.drawRoundRect(rectF, 8f * density, 8f * density, tooltipStrokePaint);
 
-        Paint.FontMetrics fm = tooltipTextPaint.getFontMetrics();
-        float textY = (rectF.top + rectF.bottom) / 2f - (fm.ascent + fm.descent) / 2f;
+        float textY = (rectF.top + rectF.bottom) / 2f - (tooltipFm.ascent + tooltipFm.descent) / 2f;
         canvas.drawText(text, rectF.centerX(), textY, tooltipTextPaint);
     }
 

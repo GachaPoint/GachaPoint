@@ -12,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
@@ -40,10 +41,40 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
         void onToggleExpired(PromoCode promoCode);
     }
 
+    private static final class PromoUiModel {
+        final PromoCode promoCode;
+        final String id;
+        final String code;
+        final String status;
+        final boolean isRedeemed;
+        final boolean isExpired;
+        final boolean isExpiredByUser;
+        final boolean isPermanent;
+        final boolean isStream;
+        final boolean isNew;
+        final boolean hasGems;
+        final long remainingHours;
+
+        PromoUiModel(@NonNull PromoCode promoCode) {
+            this.promoCode = promoCode;
+            this.id = promoCode.getId();
+            this.code = promoCode.getCode();
+            this.status = promoCode.getStatus();
+            this.isRedeemed = promoCode.isRedeemed();
+            this.isExpired = promoCode.isExpired();
+            this.isExpiredByUser = promoCode.isExpiredByUser();
+            this.isPermanent = promoCode.isPermanent();
+            this.isStream = promoCode.isStream();
+            this.isNew = promoCode.isNew();
+            this.hasGems = promoCode.hasGems();
+            this.remainingHours = this.isExpired ? -1L : promoCode.getRemainingHours();
+        }
+    }
+
     private final GameType gameType;
     private final OnRedeemedListener onRedeemedListener;
     private final OnExpiredListener onExpiredListener;
-    private final List<PromoCode> items = new ArrayList<>();
+    private final List<PromoUiModel> items = new ArrayList<>();
 
     public PromocodesAdapter(GameType gameType, OnRedeemedListener onRedeemedListener, OnExpiredListener onExpiredListener) {
         this.gameType = gameType;
@@ -53,37 +84,52 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
 
     public PromoCode getItemAt(int position) {
         if (position >= 0 && position < items.size()) {
-            return items.get(position);
+            return items.get(position).promoCode;
         }
         return null;
     }
 
     public void submitList(List<PromoCode> newItems) {
+        List<PromoUiModel> nextModels = new ArrayList<>();
+        if (newItems != null) {
+            for (PromoCode item : newItems) {
+                if (item != null) {
+                    nextModels.add(new PromoUiModel(item));
+                }
+            }
+        }
+
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
-            public int getOldListSize() { return items.size(); }
+            public int getOldListSize() {
+                return items.size();
+            }
+
             @Override
-            public int getNewListSize() { return newItems != null ? newItems.size() : 0; }
+            public int getNewListSize() {
+                return nextModels.size();
+            }
+
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return items.get(oldItemPosition).getId().equals(newItems.get(newItemPosition).getId());
+                return items.get(oldItemPosition).id.equals(nextModels.get(newItemPosition).id);
             }
+
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                PromoCode oldItem = items.get(oldItemPosition);
-                PromoCode newItem = newItems.get(newItemPosition);
-                return oldItem.isRedeemed() == newItem.isRedeemed()
-                        && oldItem.isExpired() == newItem.isExpired()
-                        && oldItem.isExpiredByUser() == newItem.isExpiredByUser()
-                        && Objects.equals(oldItem.getCode(), newItem.getCode())
-                        && Objects.equals(oldItem.getStatus(), newItem.getStatus());
+                PromoUiModel oldItem = items.get(oldItemPosition);
+                PromoUiModel newItem = nextModels.get(newItemPosition);
+                return oldItem.isRedeemed == newItem.isRedeemed
+                        && oldItem.isExpired == newItem.isExpired
+                        && oldItem.isExpiredByUser == newItem.isExpiredByUser
+                        && oldItem.remainingHours == newItem.remainingHours
+                        && Objects.equals(oldItem.code, newItem.code)
+                        && Objects.equals(oldItem.status, newItem.status);
             }
         });
 
         items.clear();
-        if (newItems != null) {
-            items.addAll(newItems);
-        }
+        items.addAll(nextModels);
         diffResult.dispatchUpdatesTo(this);
     }
 
@@ -92,78 +138,44 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
     public PromocodeViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_promocode, parent, false);
-        return new PromocodeViewHolder(view);
+        return new PromocodeViewHolder(view, this);
     }
 
     @Override
     public void onBindViewHolder(@NonNull PromocodeViewHolder holder, int position) {
-        PromoCode code = items.get(position);
+        PromoUiModel model = items.get(position);
+        PromoCode code = model.promoCode;
         Context context = holder.itemView.getContext();
 
-        holder.tvCode.setText(code.getCode());
+        holder.tvCode.setText(model.code);
         holder.tvRewardsDescription.setText(code.getRewardsDescription(context));
 
-        if (gameType != null && code.hasGems()) {
+        if (gameType != null && model.hasGems) {
             holder.ivRewardIcon.setImageResource(gameType.getPrimaryCurrencyDrawableResId());
             holder.ivRewardIcon.setVisibility(View.VISIBLE);
         } else {
             holder.ivRewardIcon.setVisibility(View.GONE);
         }
 
-        setupStatusBadge(holder, code, context);
+        setupStatusBadge(holder, model, context);
 
-        boolean isExpired = code.isExpired();
-        boolean isRedeemed = code.isRedeemed();
-        if (isExpired) {
+        if (model.isExpired) {
             holder.cardPromocode.setAlpha(0.40f);
-        } else if (isRedeemed) {
+        } else if (model.isRedeemed) {
             holder.cardPromocode.setAlpha(0.55f);
         } else {
             holder.cardPromocode.setAlpha(1.0f);
         }
 
         if (holder.cardRedeemedBadge != null) {
-            holder.cardRedeemedBadge.setVisibility(isRedeemed ? View.VISIBLE : View.GONE);
+            holder.cardRedeemedBadge.setVisibility(model.isRedeemed ? View.VISIBLE : View.GONE);
         }
-
-        if (holder.btnPromocodeOptions != null) {
-            holder.btnPromocodeOptions.setOnClickListener(v -> {
-                HapticHelper.performClickHaptic(context, v);
-                showPromocodeActionsSheet(context, code, isRedeemed);
-            });
-        }
-
-        holder.cardPromocode.setOnLongClickListener(v -> {
-            HapticHelper.performClickHaptic(context, v);
-            if (onExpiredListener != null) {
-                onExpiredListener.onToggleExpired(code);
-                return true;
-            }
-            return false;
-        });
 
         holder.resetCopyState();
-        holder.btnCopy.setOnClickListener(v -> {
-            ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                ClipData clip = ClipData.newPlainText("PromoCode", code.getCode());
-                cm.setPrimaryClip(clip);
-                HapticHelper.performClickHaptic(context, v);
-                holder.showCopiedFeedback();
-            }
-        });
-
-        holder.btnActivate.setOnClickListener(v -> {
-            HapticHelper.performClickHaptic(context, v);
-            String url = DataSyncConfig.getOfficialRedeemUrl(gameType != null ? gameType : GameType.GENSHIN, code.getCode());
-            if (url != null) {
-                ChromeCustomTabsHelper.openUrl(context, url);
-            }
-        });
     }
 
-    private void setupStatusBadge(@NonNull PromocodeViewHolder holder, @NonNull PromoCode code, @NonNull Context context) {
-        boolean isExpired = code.isExpired();
+    private void setupStatusBadge(@NonNull PromocodeViewHolder holder, @NonNull PromoUiModel model, @NonNull Context context) {
+        boolean isExpired = model.isExpired;
 
         if (holder.cardExpiredBadge != null) {
             holder.cardExpiredBadge.setVisibility(isExpired ? View.VISIBLE : View.GONE);
@@ -174,9 +186,9 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
             return;
         }
 
-        String status = code.getStatus();
-        long remainingHours = code.getRemainingHours();
-        if ("STREAM".equalsIgnoreCase(status) || code.isStream()) {
+        String status = model.status;
+        long remainingHours = model.remainingHours;
+        if ("STREAM".equalsIgnoreCase(status) || model.isStream) {
             if (remainingHours > 0 && remainingHours <= 24) {
                 holder.tvStatusBadge.setText(context.getString(R.string.promocode_status_stream_burning, (int) remainingHours));
             } else {
@@ -185,12 +197,12 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
             holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
             holder.cardStatusBadge.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_gold_bg)));
             holder.cardStatusBadge.setVisibility(View.VISIBLE);
-        } else if (!code.isPermanent() && remainingHours >= 0 && remainingHours < 24) {
+        } else if (!model.isPermanent && remainingHours >= 0 && remainingHours < 24) {
             holder.tvStatusBadge.setText(context.getString(R.string.promocode_status_stream_burning, (int) Math.max(1, remainingHours)));
             holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.rare_legendary));
             holder.cardStatusBadge.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_gold_bg)));
             holder.cardStatusBadge.setVisibility(View.VISIBLE);
-        } else if ("NEW".equalsIgnoreCase(status) || code.isNew()) {
+        } else if ("NEW".equalsIgnoreCase(status) || model.isNew) {
             holder.tvStatusBadge.setText(R.string.promocode_status_new);
             holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.checked));
             holder.cardStatusBadge.setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.badge_green_bg)));
@@ -283,6 +295,10 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
         private final Runnable resetCopyRunnable;
 
         public PromocodeViewHolder(@NonNull View itemView) {
+            this(itemView, null);
+        }
+
+        PromocodeViewHolder(@NonNull View itemView, @Nullable PromocodesAdapter adapter) {
             super(itemView);
             cardPromocode = itemView.findViewById(R.id.card_promocode);
             tvCode = itemView.findViewById(R.id.tv_code);
@@ -296,6 +312,66 @@ public class PromocodesAdapter extends RecyclerView.Adapter<PromocodesAdapter.Pr
             btnCopy = itemView.findViewById(R.id.btn_copy);
             btnActivate = itemView.findViewById(R.id.btn_activate);
             resetCopyRunnable = this::resetCopyState;
+
+            if (adapter == null) {
+                return;
+            }
+
+            if (btnPromocodeOptions != null) {
+                btnPromocodeOptions.setOnClickListener(v -> {
+                    int pos = getBindingAdapterPosition();
+                    if (pos == RecyclerView.NO_POSITION) return;
+                    PromoCode code = adapter.getItemAt(pos);
+                    if (code == null) return;
+                    Context context = v.getContext();
+                    HapticHelper.performClickHaptic(context, v);
+                    adapter.showPromocodeActionsSheet(context, code, code.isRedeemed());
+                });
+            }
+
+            cardPromocode.setOnLongClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION) return false;
+                PromoCode code = adapter.getItemAt(pos);
+                if (code == null) return false;
+                HapticHelper.performClickHaptic(v.getContext(), v);
+                if (adapter.onExpiredListener != null) {
+                    adapter.onExpiredListener.onToggleExpired(code);
+                    return true;
+                }
+                return false;
+            });
+
+            btnCopy.setOnClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION) return;
+                PromoCode code = adapter.getItemAt(pos);
+                if (code == null) return;
+                Context context = v.getContext();
+                ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("PromoCode", code.getCode());
+                    cm.setPrimaryClip(clip);
+                    HapticHelper.performClickHaptic(context, v);
+                    showCopiedFeedback();
+                }
+            });
+
+            btnActivate.setOnClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION) return;
+                PromoCode code = adapter.getItemAt(pos);
+                if (code == null) return;
+                Context context = v.getContext();
+                HapticHelper.performClickHaptic(context, v);
+                String url = DataSyncConfig.getOfficialRedeemUrl(
+                        adapter.gameType != null ? adapter.gameType : GameType.GENSHIN,
+                        code.getCode()
+                );
+                if (url != null) {
+                    ChromeCustomTabsHelper.openUrl(context, url);
+                }
+            });
         }
 
         void showCopiedFeedback() {

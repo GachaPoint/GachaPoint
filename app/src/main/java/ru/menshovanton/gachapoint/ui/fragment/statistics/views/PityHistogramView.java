@@ -50,12 +50,18 @@ public class PityHistogramView extends View {
     private final List<RectF> barHitRects = new ArrayList<>();
     private final float[] cornerRadii = new float[8];
     private final Matrix shaderMatrix = new Matrix();
+    private final Paint.FontMetrics labelFm = new Paint.FontMetrics();
+    private final Paint.FontMetrics countFm = new Paint.FontMetrics();
+    private final Paint.FontMetrics tooltipFm = new Paint.FontMetrics();
     private LinearGradient earlyGradient;
     private LinearGradient normalGradient;
     private LinearGradient softGradient;
     private LinearGradient hardGradient;
 
     private List<PityBucket> buckets = Collections.emptyList();
+    private final List<String> countLabels = new ArrayList<>();
+    private final List<String> tooltipTexts = new ArrayList<>();
+    private final List<Float> tooltipWidths = new ArrayList<>();
     private int totalDrops = 0;
     private int maxCount = 1;
     private int selectedIndex = -1;
@@ -125,6 +131,10 @@ public class PityHistogramView extends View {
         normalGradient = createBarGradient(COLOR_NORMAL);
         softGradient = createBarGradient(COLOR_SOFT);
         hardGradient = createBarGradient(COLOR_HARD);
+
+        labelPaint.getFontMetrics(labelFm);
+        countPaint.getFontMetrics(countFm);
+        tooltipTextPaint.getFontMetrics(tooltipFm);
     }
 
     private LinearGradient createBarGradient(int baseColor) {
@@ -138,13 +148,25 @@ public class PityHistogramView extends View {
         this.selectedIndex = -1;
         this.totalDrops = 0;
         this.maxCount = 1;
+        countLabels.clear();
+        tooltipTexts.clear();
+        tooltipWidths.clear();
         for (PityBucket b : this.buckets) {
             totalDrops += b.getCount();
             if (b.getCount() > maxCount) {
                 maxCount = b.getCount();
             }
+            countLabels.add(String.valueOf(b.getCount()));
+        }
+        for (PityBucket b : this.buckets) {
+            int pct = totalDrops > 0 ? Math.round(b.getCount() * 100f / totalDrops) : 0;
+            String itemsWord = getContext().getResources().getQuantityString(R.plurals.stat_items_plural, b.getCount(), b.getCount());
+            String text = getContext().getString(R.string.stat_histogram_tooltip, b.getLabel(), itemsWord, pct);
+            tooltipTexts.add(text);
+            tooltipWidths.add(tooltipTextPaint.measureText(text));
         }
         updateBarHitRects(getWidth(), getHeight());
+        updateLabelSizing(getWidth());
 
         if (animator != null) {
             animator.cancel();
@@ -168,6 +190,19 @@ public class PityHistogramView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         updateBarHitRects(w, h);
+        updateLabelSizing(w);
+    }
+
+    private void updateLabelSizing(int w) {
+        if (w <= 0 || buckets.isEmpty()) {
+            return;
+        }
+        float sidePad = 6f * density;
+        float chartRight = w - sidePad;
+        float slotWidth = (chartRight - sidePad) / buckets.size();
+        float fitLabelSize = computeMaxLabelTextSize(slotWidth * 0.92f);
+        labelPaint.setTextSize(fitLabelSize);
+        labelPaint.getFontMetrics(labelFm);
     }
 
     private void updateBarHitRects(int w, int h) {
@@ -215,12 +250,7 @@ public class PityHistogramView extends View {
         float slotWidth = (chartRight - sidePad) / n;
         float barWidth = Math.min(34f * density, slotWidth * 0.58f);
 
-        float fitLabelSize = computeMaxLabelTextSize(slotWidth * 0.92f);
-        labelPaint.setTextSize(fitLabelSize);
-        Paint.FontMetrics labelFm = labelPaint.getFontMetrics();
         float labelBaseline = chartBottom + 14f * density - (labelFm.ascent + labelFm.descent) / 2f;
-
-        Paint.FontMetrics countFm = countPaint.getFontMetrics();
 
         for (int i = 0; i < n; i++) {
             PityBucket bucket = buckets.get(i);
@@ -254,9 +284,8 @@ public class PityHistogramView extends View {
                 canvas.drawPath(barPath, barPaint);
 
                 countPaint.setAlpha(Math.round(255 * alphaFactor));
-                String countText = String.valueOf(bucket.getCount());
                 float countBaseline = barTop - 6f * density - countFm.descent;
-                canvas.drawText(countText, centerX, countBaseline, countPaint);
+                canvas.drawText(countLabels.get(i), centerX, countBaseline, countPaint);
             }
 
             labelPaint.setAlpha(Math.round((selectedIndex == i ? 255 : 200) * alphaFactor));
@@ -264,16 +293,13 @@ public class PityHistogramView extends View {
         }
 
         if (selectedIndex >= 0 && selectedIndex < n) {
-            drawTooltip(canvas, w, buckets.get(selectedIndex), sidePad + slotWidth * (selectedIndex + 0.5f));
+            drawTooltip(canvas, w, selectedIndex, sidePad + slotWidth * (selectedIndex + 0.5f));
         }
     }
 
-    private void drawTooltip(Canvas canvas, float viewWidth, PityBucket bucket, float anchorX) {
-        int pct = totalDrops > 0 ? Math.round(bucket.getCount() * 100f / totalDrops) : 0;
-        String itemsWord = getContext().getResources().getQuantityString(R.plurals.stat_items_plural, bucket.getCount(), bucket.getCount());
-        String text = getContext().getString(R.string.stat_histogram_tooltip, bucket.getLabel(), itemsWord, pct);
-
-        float textWidth = tooltipTextPaint.measureText(text);
+    private void drawTooltip(Canvas canvas, float viewWidth, int index, float anchorX) {
+        String text = tooltipTexts.get(index);
+        float textWidth = tooltipWidths.get(index);
         float padH = 12f * density;
         float boxW = textWidth + padH * 2f;
         float boxH = 26f * density;
@@ -285,8 +311,7 @@ public class PityHistogramView extends View {
         canvas.drawRoundRect(rectF, 8f * density, 8f * density, tooltipBgPaint);
         canvas.drawRoundRect(rectF, 8f * density, 8f * density, tooltipStrokePaint);
 
-        Paint.FontMetrics fm = tooltipTextPaint.getFontMetrics();
-        float textY = (rectF.top + rectF.bottom) / 2f - (fm.ascent + fm.descent) / 2f;
+        float textY = (rectF.top + rectF.bottom) / 2f - (tooltipFm.ascent + tooltipFm.descent) / 2f;
         canvas.drawText(text, rectF.centerX(), textY, tooltipTextPaint);
     }
 

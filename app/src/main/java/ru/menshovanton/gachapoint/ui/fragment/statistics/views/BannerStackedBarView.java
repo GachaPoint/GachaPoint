@@ -58,8 +58,11 @@ public class BannerStackedBarView extends View {
     private final Path clipPath = new Path();
     private final RectF barRect = new RectF();
     private final RectF segRect = new RectF();
+    private final Paint.FontMetrics labelFm = new Paint.FontMetrics();
 
     private List<Segment> segments = Collections.emptyList();
+    private final List<String> countLabels = new ArrayList<>();
+    private final List<String> ellipsizedTitles = new ArrayList<>();
     private int totalPulls = 0;
     private float animationProgress = 1f;
     private ValueAnimator animator;
@@ -98,14 +101,18 @@ public class BannerStackedBarView extends View {
 
         valuePaint.setColor(secondaryColor);
         valuePaint.setTextSize(11.5f * density);
+        valuePaint.setTextAlign(Paint.Align.RIGHT);
         if (appFont != null) valuePaint.setTypeface(appFont);
 
         ellipsizePaint.set(labelPaint);
+        labelPaint.getFontMetrics(labelFm);
     }
 
     public void setSegments(List<Segment> newSegments, int totalPulls, boolean animate) {
         this.segments = newSegments != null ? new ArrayList<>(newSegments) : Collections.emptyList();
         this.totalPulls = totalPulls;
+        prepareCountLabels();
+        prepareEllipsizedTitles(getWidth());
         requestLayout();
 
         if (animator != null) {
@@ -123,6 +130,40 @@ public class BannerStackedBarView extends View {
         } else {
             animationProgress = 1f;
             invalidate();
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        prepareEllipsizedTitles(w);
+    }
+
+    private void prepareCountLabels() {
+        countLabels.clear();
+        Locale locale = Locale.getDefault();
+        for (int i = 0; i < segments.size(); i++) {
+            Segment seg = segments.get(i);
+            countLabels.add(String.format(locale, "%d (%.1f%%)", seg.count, seg.percentage));
+        }
+    }
+
+    private void prepareEllipsizedTitles(int width) {
+        ellipsizedTitles.clear();
+        if (segments.isEmpty()) {
+            return;
+        }
+        float w = width;
+        for (int i = 0; i < segments.size(); i++) {
+            Segment seg = segments.get(i);
+            if (w <= 0f) {
+                ellipsizedTitles.add(seg.label);
+            } else {
+                String countPart = i < countLabels.size() ? countLabels.get(i) : "";
+                float countWidth = valuePaint.measureText(countPart);
+                float maxTitleW = Math.max(40f * density, w - 24f * density - countWidth);
+                ellipsizedTitles.add(TextUtils.ellipsize(seg.label, ellipsizePaint, maxTitleW, TextUtils.TruncateAt.END).toString());
+            }
         }
     }
 
@@ -171,22 +212,17 @@ public class BannerStackedBarView extends View {
 
         float legendTop = barH + 12f * density;
         float rowH = 26f * density;
-        Paint.FontMetrics fm = labelPaint.getFontMetrics();
-        valuePaint.setTextAlign(Paint.Align.RIGHT);
+        float fmCenterOffset = (labelFm.ascent + labelFm.descent) / 2f;
 
         for (int i = 0; i < segments.size(); i++) {
-            Segment seg = segments.get(i);
             float cy = legendTop + i * rowH + rowH / 2f;
-            float baseline = cy - (fm.ascent + fm.descent) / 2f;
+            float baseline = cy - fmCenterOffset;
 
             dotPaint.setColor(PALETTE[i % PALETTE.length]);
             canvas.drawCircle(5f * density, cy, 4.2f * density, dotPaint);
 
-            String countPart = String.format(Locale.getDefault(), "%d (%.1f%%)", seg.count, seg.percentage);
-            float countWidth = valuePaint.measureText(countPart);
-            float maxTitleW = Math.max(40f * density, w - 24f * density - countWidth);
-
-            String title = TextUtils.ellipsize(seg.label, ellipsizePaint, maxTitleW, TextUtils.TruncateAt.END).toString();
+            String title = i < ellipsizedTitles.size() ? ellipsizedTitles.get(i) : segments.get(i).label;
+            String countPart = i < countLabels.size() ? countLabels.get(i) : "";
 
             canvas.drawText(title, 16f * density, baseline, labelPaint);
             canvas.drawText(countPart, w, baseline, valuePaint);

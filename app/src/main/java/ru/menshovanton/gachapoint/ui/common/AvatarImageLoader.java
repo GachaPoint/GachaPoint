@@ -1,6 +1,7 @@
 package ru.menshovanton.gachapoint.ui.common;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.widget.ImageView;
@@ -20,7 +21,27 @@ import ru.menshovanton.gachapoint.R;
 
 public final class AvatarImageLoader {
 
+    private static volatile Typeface cachedAppTypeface;
+    private static volatile boolean typefaceAttempted = false;
+
     private AvatarImageLoader() {}
+
+    @Nullable
+    public static Typeface getAppTypeface(@NonNull Context context) {
+        if (!typefaceAttempted) {
+            synchronized (AvatarImageLoader.class) {
+                if (!typefaceAttempted) {
+                    try {
+                        cachedAppTypeface = ResourcesCompat.getFont(context.getApplicationContext(), R.font.genshin_font);
+                    } catch (Exception ignored) {
+                        cachedAppTypeface = null;
+                    }
+                    typefaceAttempted = true;
+                }
+            }
+        }
+        return cachedAppTypeface;
+    }
 
     public static void loadAvatar(
             @NonNull Context context,
@@ -41,9 +62,10 @@ public final class AvatarImageLoader {
 
         if (tvLetter != null) {
             tvLetter.setText(letter);
-            try {
-                tvLetter.setTypeface(ResourcesCompat.getFont(context, R.font.genshin_font));
-            } catch (Exception ignored) {}
+            Typeface typeface = getAppTypeface(context);
+            if (typeface != null) {
+                tvLetter.setTypeface(typeface);
+            }
         }
 
         if (ivAvatar == null) {
