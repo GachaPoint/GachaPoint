@@ -73,10 +73,13 @@ public class ImportHistoryBottomSheet {
     private TextView tvTabUrl;
     private TextView tvTabFile;
     private LinearLayout llUrlContainer;
+    private android.view.ViewStub stubFileContainer;
     private View llFileContainer;
 
     private LinearLayout llStateInput;
+    private android.view.ViewStub stubStateProgress;
     private LinearLayout llStateProgress;
+    private android.view.ViewStub stubStatePreview;
     private LinearLayout llStatePreview;
 
     private EditText etImportUrl;
@@ -239,10 +242,7 @@ public class ImportHistoryBottomSheet {
         bindViews();
         setupModeTabs();
         setupInputState();
-        setupFileTab();
         setupHowToSection();
-        setupProgressState();
-        setupPreviewState();
         updatePasteButtonState();
         windowFocusChangeListener = hasFocus -> {
             if (hasFocus) {
@@ -290,11 +290,11 @@ public class ImportHistoryBottomSheet {
         tvTabUrl = dialogView.findViewById(R.id.tv_import_tab_url);
         tvTabFile = dialogView.findViewById(R.id.tv_import_tab_file);
         llUrlContainer = dialogView.findViewById(R.id.ll_import_url_container);
-        llFileContainer = dialogView.findViewById(R.id.ll_import_file_container);
+        stubFileContainer = dialogView.findViewById(R.id.stub_import_file_container);
 
         llStateInput = dialogView.findViewById(R.id.ll_import_state_input);
-        llStateProgress = dialogView.findViewById(R.id.ll_import_state_progress);
-        llStatePreview = dialogView.findViewById(R.id.ll_import_state_preview);
+        stubStateProgress = dialogView.findViewById(R.id.stub_import_state_progress);
+        stubStatePreview = dialogView.findViewById(R.id.stub_import_state_preview);
 
         etImportUrl = dialogView.findViewById(R.id.et_import_url);
         btnClearUrl = dialogView.findViewById(R.id.btn_import_clear);
@@ -313,24 +313,47 @@ public class ImportHistoryBottomSheet {
         tvHowToPc = dialogView.findViewById(R.id.tv_howto_pc);
         tvHowToSteps = dialogView.findViewById(R.id.tv_howto_steps);
         btnKnowledgeBase = dialogView.findViewById(R.id.btn_open_knowledge_base);
+    }
 
-        tvFileImportError = dialogView.findViewById(R.id.tv_file_import_error);
-        btnFileImportPick = dialogView.findViewById(R.id.btn_file_import_pick);
-        tvFileExportDesc = dialogView.findViewById(R.id.tv_file_export_desc);
-        btnFileExportJson = dialogView.findViewById(R.id.btn_file_export_json);
+    private void ensureFileTabInflated() {
+        if (llFileContainer != null || stubFileContainer == null || stubFileContainer.getParent() == null) {
+            return;
+        }
+        llFileContainer = stubFileContainer.inflate();
+        tvFileImportError = llFileContainer.findViewById(R.id.tv_file_import_error);
+        btnFileImportPick = llFileContainer.findViewById(R.id.btn_file_import_pick);
+        tvFileExportDesc = llFileContainer.findViewById(R.id.tv_file_export_desc);
+        btnFileExportJson = llFileContainer.findViewById(R.id.btn_file_export_json);
+        setupFileTab();
+    }
 
-        tvProgressBanner = dialogView.findViewById(R.id.tv_progress_banner);
-        tvProgressCount = dialogView.findViewById(R.id.tv_progress_count);
-        btnCancel = dialogView.findViewById(R.id.btn_import_cancel);
+    private void ensureProgressStateInflated() {
+        if (llStateProgress != null || stubStateProgress == null || stubStateProgress.getParent() == null) {
+            return;
+        }
+        View inflated = stubStateProgress.inflate();
+        llStateProgress = (LinearLayout) inflated;
+        tvProgressBanner = inflated.findViewById(R.id.tv_progress_banner);
+        tvProgressCount = inflated.findViewById(R.id.tv_progress_count);
+        btnCancel = inflated.findViewById(R.id.btn_import_cancel);
+        setupProgressState();
+    }
 
-        tvPreviewGameUid = dialogView.findViewById(R.id.tv_preview_game_uid);
-        tvPreviewTotalVal = dialogView.findViewById(R.id.tv_preview_total_val);
-        tvPreviewNewVal = dialogView.findViewById(R.id.tv_preview_new_val);
-        tvPreviewDuplicatesVal = dialogView.findViewById(R.id.tv_preview_duplicates_val);
-        cbReplaceOverlap = dialogView.findViewById(R.id.cb_replace_manual_overlap);
-        tvOverlapWarning = dialogView.findViewById(R.id.tv_overlap_warning);
-        btnPreviewBack = dialogView.findViewById(R.id.btn_preview_back);
-        btnCommit = dialogView.findViewById(R.id.btn_import_commit);
+    private void ensurePreviewStateInflated() {
+        if (llStatePreview != null || stubStatePreview == null || stubStatePreview.getParent() == null) {
+            return;
+        }
+        View inflated = stubStatePreview.inflate();
+        llStatePreview = (LinearLayout) inflated;
+        tvPreviewGameUid = inflated.findViewById(R.id.tv_preview_game_uid);
+        tvPreviewTotalVal = inflated.findViewById(R.id.tv_preview_total_val);
+        tvPreviewNewVal = inflated.findViewById(R.id.tv_preview_new_val);
+        tvPreviewDuplicatesVal = inflated.findViewById(R.id.tv_preview_duplicates_val);
+        cbReplaceOverlap = inflated.findViewById(R.id.cb_replace_manual_overlap);
+        tvOverlapWarning = inflated.findViewById(R.id.tv_overlap_warning);
+        btnPreviewBack = inflated.findViewById(R.id.btn_preview_back);
+        btnCommit = inflated.findViewById(R.id.btn_import_commit);
+        setupPreviewState();
     }
 
     private void setupModeTabs() {
@@ -347,9 +370,9 @@ public class ImportHistoryBottomSheet {
         viewModel.clearImportSession();
         clearPreviewUi();
         tvImportError.setVisibility(View.GONE);
-        tvFileImportError.setVisibility(View.GONE);
-        btnFileImportPick.setEnabled(true);
-        btnFileExportJson.setEnabled(viewModel.isExportSupported(viewModel.getCurrentGameType()));
+        if (tvFileImportError != null) tvFileImportError.setVisibility(View.GONE);
+        if (btnFileImportPick != null) btnFileImportPick.setEnabled(true);
+        if (btnFileExportJson != null) btnFileExportJson.setEnabled(viewModel.isExportSupported(viewModel.getCurrentGameType()));
         showStepInternal(JournalViewModel.ImportStep.INPUT);
 
         int accentColor = ContextCompat.getColor(context, R.color.accent);
@@ -599,7 +622,11 @@ public class ImportHistoryBottomSheet {
     }
 
     private void onImportProgressChanged(@Nullable JournalViewModel.ImportProgressState state) {
-        if (state == null || tvProgressBanner == null || tvProgressCount == null) {
+        if (state == null) {
+            return;
+        }
+        ensureProgressStateInflated();
+        if (tvProgressBanner == null || tvProgressCount == null) {
             return;
         }
         if (state.bannerType == null) {
@@ -619,6 +646,7 @@ public class ImportHistoryBottomSheet {
             clearPreviewUi();
             return;
         }
+        ensurePreviewStateInflated();
         isPreviewFromFile = preview.fromFile;
         String gameName = context.getString(preview.gameType.getNameResId());
         if (preview.uid != null && !preview.uid.isEmpty()) {
@@ -638,6 +666,7 @@ public class ImportHistoryBottomSheet {
         if (overlap > 0) {
             cbReplaceOverlap.setVisibility(View.VISIBLE);
             cbReplaceOverlap.setChecked(false);
+            cbReplaceOverlap.jumpDrawablesToCurrentState();
             cbReplaceOverlap.setText(context.getString(R.string.import_preview_replace_overlap, overlap));
             cbReplaceOverlap.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 animateTransition();
@@ -708,6 +737,7 @@ public class ImportHistoryBottomSheet {
     }
 
     private void showFileError(@Nullable String message) {
+        ensureFileTabInflated();
         if (tvFileImportError == null) {
             return;
         }
@@ -735,11 +765,25 @@ public class ImportHistoryBottomSheet {
         boolean showUrlContainer = isUrlMode
                 || step == JournalViewModel.ImportStep.PREVIEW
                 || step == JournalViewModel.ImportStep.PROGRESS;
+        if (!showUrlContainer) {
+            ensureFileTabInflated();
+        }
+        if (step == JournalViewModel.ImportStep.PROGRESS) {
+            ensureProgressStateInflated();
+        } else if (step == JournalViewModel.ImportStep.PREVIEW) {
+            ensurePreviewStateInflated();
+        }
         llUrlContainer.setVisibility(showUrlContainer ? View.VISIBLE : View.GONE);
-        llFileContainer.setVisibility(showUrlContainer ? View.GONE : View.VISIBLE);
+        if (llFileContainer != null) {
+            llFileContainer.setVisibility(showUrlContainer ? View.GONE : View.VISIBLE);
+        }
 
         llStateInput.setVisibility(step == JournalViewModel.ImportStep.INPUT ? View.VISIBLE : View.GONE);
-        llStateProgress.setVisibility(step == JournalViewModel.ImportStep.PROGRESS ? View.VISIBLE : View.GONE);
-        llStatePreview.setVisibility(step == JournalViewModel.ImportStep.PREVIEW ? View.VISIBLE : View.GONE);
+        if (llStateProgress != null) {
+            llStateProgress.setVisibility(step == JournalViewModel.ImportStep.PROGRESS ? View.VISIBLE : View.GONE);
+        }
+        if (llStatePreview != null) {
+            llStatePreview.setVisibility(step == JournalViewModel.ImportStep.PREVIEW ? View.VISIBLE : View.GONE);
+        }
     }
 }

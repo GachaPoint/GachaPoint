@@ -684,6 +684,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
         void bind() {
             smNotif.setChecked(notificationsEnabled);
+            smNotif.jumpDrawablesToCurrentState();
             llTimeSection.setVisibility(notificationsEnabled ? View.VISIBLE : View.GONE);
 
             smNotif.setOnCheckedChangeListener((buttonView, isChecked) -> {

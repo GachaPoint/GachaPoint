@@ -1246,6 +1246,7 @@ public class TrackerView extends Fragment {
         if (switchDaily != null) {
             suppressDailySwitchChange = true;
             switchDaily.setChecked(cell.dailyStatus == 1);
+            switchDaily.jumpDrawablesToCurrentState();
             suppressDailySwitchChange = false;
             switchDaily.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (suppressDailySwitchChange) return;
@@ -1306,6 +1307,7 @@ public class TrackerView extends Fragment {
                 boolean isClaimed = (cell.status == DayState.STATUS_RECEIVED || cell.status == DayState.STATUS_OLD_RECEIVED);
                 suppressSubSwitchChange = true;
                 switchSub.setChecked(isClaimed);
+                switchSub.jumpDrawablesToCurrentState();
                 suppressSubSwitchChange = false;
                 switchSub.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     if (suppressSubSwitchChange) return;

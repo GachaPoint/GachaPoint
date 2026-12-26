@@ -16,7 +16,6 @@
     <string name="reset">Сбросить</string>
     <string name="warning">Внимание!</string>
     <string name="ok_button">Да</string>
-    <string name="cancel_button">Нет, спасибо</string>
     <string name="delete_confirm_message">Вы действительно хотите удалить эту запись? Это действие нельзя отменить, и данные будут потеряны навсегда.</string>
     <string name="date">Дата</string>
     <string name="select_date">Выберите дату</string>
@@ -93,7 +92,7 @@
     <string name="home_promocodes_count_currency">%1$s • +%2$s %3$s</string>
     <string name="home_promocodes_count_currency_pulls">%1$s • +%2$s %3$s (≈ %4$s)</string>
     <string name="home_promocodes_empty">Нет активных промокодов</string>
-    <string name="home_checklist_add_hint">Новая задача...</string>
+    <string name="home_checklist_add_hint">Новая задача…</string>
     <string name="home_checklist_add_btn">Добавить</string>
     <string name="home_checklist_empty">Добавьте до 5 ежедневных задач</string>
     <string name="home_checklist_limit_format">%1$d / %2$d</string>
@@ -162,7 +161,6 @@
     <string name="sheet_restore_sub_desc">Настроить уже активную подписку по остатку дней</string>
     <string name="dialog_restore_sub_title">Восстановление подписки</string>
     <string name="dialog_restore_sub_remaining_question">Сколько дней осталось в игре?</string>
-    <string name="dialog_restore_sub_days_hint">Осталось дней</string>
     <string name="dialog_restore_sub_days_error">Введите число от %1$d до %2$d</string>
     <string name="dialog_restore_sub_today_question">Награда за сегодня уже получена?</string>
     <string name="dialog_restore_sub_today_yes">Да, уже забрал</string>
@@ -177,7 +175,6 @@
     <string name="dialog_restore_sub_preview_chain">Подписок в цепочке: %1$d (%2$d дн.)</string>
     <string name="dialog_restore_sub_preview_dates">Период: %1$s — %2$s</string>
     <string name="dialog_restore_sub_preview_past">Прошлые дни: %1$d получено, %2$d пропущено</string>
-    <string name="dialog_restore_sub_preview_no_past">Прошлых дней нет — начинается сегодня</string>
     <string name="dialog_restore_sub_confirm">Восстановить</string>
     <string name="restore_sub_success">Подписка восстановлена</string>
     <string name="restore_sub_already_active">Уже есть активная подписка</string>
@@ -214,12 +211,9 @@
     <string name="add_pull">Добавить запись</string>
     <string name="scroll_to_top">Наверх</string>
     <string name="edit_pull">Редактирование крутки</string>
-    <string name="hint_input_content">Персонаж/Оружие</string>
     <string name="default_pull_content">Неизвестно</string>
     <string name="empty_journal_title">История молитв пуста</string>
     <string name="empty_journal_desc">Здесь будут отображаться ваши крутки и отсчет до легендарного предмета. Нажмите кнопку ниже, чтобы внести первую запись.</string>
-    <string name="empty_journal_add_one">+1 крутка</string>
-    <string name="empty_journal_add_ten">+10 круток</string>
 
     <string name="empty_journal_title_genshin">История молитв пуста</string>
     <string name="empty_journal_desc_genshin">Здесь будут отображаться ваши молитвы и отсчет до легендарного предмета. Нажмите кнопку ниже, чтобы внести первую запись.</string>
@@ -416,11 +410,9 @@
     <string name="menu_stats_title">Статистика</string>
     <string name="menu_stats_desc">Аналитика круток, шансов и расходов</string>
     <string name="menu_calc_title">Калькулятор круток</string>
-    <string name="menu_calc_desc">Расчет накоплений к баннерам</string>
     <string name="menu_promo_title">Агрегатор промокодов</string>
     <string name="menu_promo_desc">Свежие коды на гемы</string>
     <string name="menu_characters_title">Галерея персонажей</string>
-    <string name="menu_characters_desc">Каталог героев, редкость и история баннеров</string>
     <string name="coming_soon_btn_suggest">Предложить</string>
     <string name="coming_soon_btn_ok">Понятно</string>
     <string name="coming_soon_calc_desc">Раздел в планах. Здесь можно будет прикинуть бюджет круток на будущие патчи и баннеры:</string>
@@ -473,8 +465,7 @@
     <string name="promocode_filter_no_gems">Без гемов</string>
     <string name="promocode_filter_no_gems_count">Без гемов (%1$d)</string>
     <string name="journal_select_drop_chip">Выберите персонажа или предмет</string>
-    <string name="journal_custom_name">Изменить имя</string>
-    <string name="batch_picker_search_hint">Поиск или своё имя...</string>
+    <string name="batch_picker_search_hint">Поиск или своё имя…</string>
     <string name="batch_picker_select_custom_format">Выбрать «%1$s»</string>
     <string name="batch_picker_event_badge">Ивент</string>
     <string name="journal_pull_details_title">Детали крутки</string>
@@ -484,8 +475,6 @@
     <string name="journal_date_prev_pull">Дата из предыдущей крутки</string>
     <string name="journal_pick_banner_date">Выбрать дату по баннеру</string>
     <string name="journal_banners_dialog_title">Выбор баннера</string>
-    <string name="journal_catalog_matched">В каталоге: %1$s</string>
-    <string name="journal_custom_name_hint">Пользовательское имя (нет в каталоге)</string>
     <string name="banner_phase_format">Фаза %d</string>
     <string name="patch_format">Патч %s</string>
 
@@ -522,8 +511,8 @@
     <string name="banners_rerun_days_ago">%d дней без рерана</string>
     <string name="banners_rerun_active">Сейчас в баннере</string>
     <string name="banners_last_seen">Был в патче %s</string>
-    <string name="journal_search_hint">Поиск по названию предмета...</string>
-    <string name="banners_search_hint">Поиск персонажа или версии...</string>
+    <string name="journal_search_hint">Поиск по названию предмета…</string>
+    <string name="banners_search_hint">Поиск персонажа или версии…</string>
     <string name="search_no_results_title">Ничего не найдено</string>
     <string name="search_no_results_desc">Попробуйте изменить поисковый запрос</string>
     <string name="a11y_btn_clear_search">Очистить поисковый запрос</string>
@@ -911,10 +900,7 @@
     <string name="promocode_copied_short">Скопировано</string>
     <string name="action_undo">Отменить</string>
     <string name="whats_new_title">Что нового</string>
-    <string name="whats_new_subtitle">Обновление GachaPoint %s</string>
-    <string name="whats_new_community_section">Сообщество и поддержка</string>
     <string name="whats_new_btn_close">Понятно</string>
-    <string name="whats_new_full_changelog">Полная история обновлений</string>
     <string name="whats_new_item_paimon_import_title">Импорт с Paimon.moe</string>
     <string name="whats_new_item_paimon_import_desc">Загружайте историю молитв Genshin Impact прямо из файла экспорта Paimon.moe.</string>
     <string name="whats_new_item_smart_link_title">Обычные ссылки истории</string>
@@ -942,7 +928,6 @@
     </plurals>
     <string name="pity_goal_title">Цель шкалы гаранта</string>
     <string name="confirm">Подтвердить</string>
-    <string name="journal_banner_picker_title">Выбор баннера</string>
     <string name="empty_journal_add_pulls">Добавить крутки</string>
     <string name="empty_journal_import">Импорт</string>
     <string name="pity_goal_sheet_desc">Влияет только на прогресс-бар и знаменатель 5★ / S-ранга в Журнале круток</string>

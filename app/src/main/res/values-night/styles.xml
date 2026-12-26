@@ -71,10 +71,6 @@
         <item name="android:maxWidth">@dimen/bottom_sheet_max_width</item>
         <item name="shapeAppearance">@style/ShapeAppearance.GachaPoint.BottomSheet</item>
     </style>
-    <style name="ThemeOverlay.GachaPoint.NumberPicker" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorControlNormal">@color/check</item>
-        <item name="android:textColorPrimary">@color/white</item>
-    </style>
     <style name="Dialog.GachaPoint.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurfaceContainerHigh">@color/card_bg</item>
         <item name="colorSurface">@color/card_bg</item>

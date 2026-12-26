@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+        android:id="@+id/ll_statistics_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="28dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingBottom="88dp"
+        android:visibility="gone">
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_empty_statistics" />
+
+    <TextView
+        android:id="@+id/tv_empty_stats_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="@font/genshin_font"
+        android:gravity="center"
+        android:text="@string/stat_empty_pulls_title"
+        android:textColor="@color/text"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_empty_stats_desc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/genshin_font"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:text="@string/stat_empty_pulls_desc"
+        android:textColor="@color/text_secondary"
+        android:textSize="13.5sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_empty_stats_go_journal"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="@font/genshin_font"
+        android:text="@string/stat_empty_go_journal"
+        app:cornerRadius="14dp" />
+</LinearLayout>

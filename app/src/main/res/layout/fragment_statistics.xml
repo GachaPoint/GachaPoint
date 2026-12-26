@@ -134,57 +134,14 @@
             android:visibility="gone"
             tools:visibility="visible">
 
-            <LinearLayout
-                android:id="@+id/ll_statistics_empty"
+            <ViewStub
+                android:id="@+id/stub_statistics_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:layout_marginHorizontal="28dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingBottom="88dp"
-                android:visibility="gone">
-
-            <ImageView
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_empty_statistics" />
-
-            <TextView
-                android:id="@+id/tv_empty_stats_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:fontFamily="@font/genshin_font"
-                android:gravity="center"
-                android:text="@string/stat_empty_pulls_title"
-                android:textColor="@color/text"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_empty_stats_desc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFamily="@font/genshin_font"
-                android:gravity="center"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/stat_empty_pulls_desc"
-                android:textColor="@color/text_secondary"
-                android:textSize="13.5sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_empty_stats_go_journal"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:fontFamily="@font/genshin_font"
-                android:text="@string/stat_empty_go_journal"
-                app:cornerRadius="14dp" />
-        </LinearLayout>
+                android:inflatedId="@+id/ll_statistics_empty"
+                android:layout="@layout/layout_statistics_empty" />
 
         <LinearLayout
             android:id="@+id/ll_statistics_main"
@@ -269,53 +226,14 @@
                         app:singleSelection="true" />
                 </HorizontalScrollView>
 
-                <LinearLayout
-                    android:id="@+id/ll_pulls_empty"
+                <ViewStub
+                    android:id="@+id/stub_pulls_empty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="28dp"
                     android:layout_marginTop="40dp"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="76dp"
-                        android:layout_height="76dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_empty_statistics" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:gravity="center"
-                        android:text="@string/stat_empty_pulls_title"
-                        android:textColor="@color/text"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:gravity="center"
-                        android:text="@string/stat_empty_pulls_desc"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_pulls_empty_go_journal"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:fontFamily="@font/genshin_font"
-                        android:text="@string/stat_empty_go_journal"
-                        app:cornerRadius="14dp" />
-                </LinearLayout>
+                    android:inflatedId="@+id/ll_pulls_empty"
+                    android:layout="@layout/layout_statistics_pulls_empty" />
 
                 <LinearLayout
                     android:id="@+id/ll_pulls_content"
@@ -1260,13 +1178,11 @@
                                     android:gravity="center_vertical"
                                     android:orientation="horizontal">
 
-                                    <com.google.android.material.card.MaterialCardView
+                                    <View
                                         android:layout_width="8dp"
                                         android:layout_height="8dp"
-                                        app:cardBackgroundColor="#FBBF24"
-                                        app:cardCornerRadius="4dp"
-                                        app:cardElevation="0dp"
-                                        app:strokeWidth="0dp" />
+                                        android:background="@drawable/bg_circle_dot"
+                                        android:backgroundTint="#FBBF24" />
 
                                     <TextView
                                         android:id="@+id/tv_monthly_legend_label"
@@ -1321,410 +1237,14 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/ll_tab_economy"
+            <ViewStub
+                android:id="@+id/stub_tab_economy"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/screen_padding_horizontal"
                 android:layout_marginTop="14dp"
-                android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/mcv_economy_wealth"
-                    style="@style/Widget.GachaPoint.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardCornerRadius="18dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/genshin_font"
-                            android:text="@string/stat_total_value_title"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:id="@+id/iv_economy_currency_icon"
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:importantForAccessibility="no"
-                                tools:src="@drawable/icon_primogem" />
-
-                            <TextView
-                                android:id="@+id/tv_total_tracked_wealth"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="10dp"
-                                android:fontFamily="@font/genshin_font"
-                                android:textColor="@color/text"
-                                android:textSize="26sp"
-                                android:textStyle="bold"
-                                tools:text="115 680" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginVertical="12dp"
-                            android:background="@color/divider_color" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tv_wealth_spent_split"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/genshin_font"
-                                android:textColor="@color/text"
-                                android:textSize="12.5sp"
-                                tools:text="В крутках: 86 880" />
-
-                            <TextView
-                                android:id="@+id/tv_wealth_saved_split"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/genshin_font"
-                                android:gravity="end"
-                                android:textColor="@color/text"
-                                android:textSize="12.5sp"
-                                tools:text="Накоплено: 28 800" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/mcv_savings_card"
-                    style="@style/Widget.GachaPoint.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    app:cardCornerRadius="18dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/genshin_font"
-                                android:text="@string/stat_savings_sources_title"
-                                android:textColor="@color/text"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_savings_progress_summary"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/genshin_font"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="12.5sp"
-                                android:textStyle="bold"
-                                tools:text="180 / 180" />
-                        </LinearLayout>
-
-                        <ru.menshovanton.gachapoint.ui.fragment.statistics.views.SavingsSourceBarView
-                            android:id="@+id/savings_source_bar"
-                            android:layout_width="match_parent"
-                            android:layout_height="12dp"
-                            android:layout_marginTop="12dp" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-
-                                    <com.google.android.material.card.MaterialCardView
-                                        android:layout_width="6dp"
-                                        android:layout_height="6dp"
-                                        android:layout_marginEnd="6dp"
-                                        app:cardBackgroundColor="@color/check"
-                                        app:cardCornerRadius="3dp"
-                                        app:cardElevation="0dp"
-                                        app:strokeWidth="0dp" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:fontFamily="@font/genshin_font"
-                                        android:text="@string/stat_source_manual"
-                                        android:textColor="@color/text_secondary"
-                                        android:textSize="11.5sp" />
-                                </LinearLayout>
-
-                                <TextView
-                                    android:id="@+id/tv_source_manual_val"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:textColor="@color/text"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold"
-                                    tools:text="154 крутки" />
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-
-                                    <com.google.android.material.card.MaterialCardView
-                                        android:layout_width="6dp"
-                                        android:layout_height="6dp"
-                                        android:layout_marginEnd="6dp"
-                                        app:cardBackgroundColor="@color/rare_legendary"
-                                        app:cardCornerRadius="3dp"
-                                        app:cardElevation="0dp"
-                                        app:strokeWidth="0dp" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:fontFamily="@font/genshin_font"
-                                        android:text="@string/stat_source_subs"
-                                        android:textColor="@color/text_secondary"
-                                        android:textSize="11.5sp" />
-                                </LinearLayout>
-
-                                <TextView
-                                    android:id="@+id/tv_source_subs_val"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:textColor="@color/text"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold"
-                                    tools:text="2 крутки" />
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <LinearLayout
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-
-                                    <com.google.android.material.card.MaterialCardView
-                                        android:layout_width="6dp"
-                                        android:layout_height="6dp"
-                                        android:layout_marginEnd="6dp"
-                                        app:cardBackgroundColor="@color/checked"
-                                        app:cardCornerRadius="3dp"
-                                        app:cardElevation="0dp"
-                                        app:strokeWidth="0dp" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:fontFamily="@font/genshin_font"
-                                        android:text="@string/stat_source_dailies"
-                                        android:textColor="@color/text_secondary"
-                                        android:textSize="11.5sp" />
-                                </LinearLayout>
-
-                                <TextView
-                                    android:id="@+id/tv_source_dailies_val"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:textColor="@color/text"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold"
-                                    tools:text="24 крутки" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/mcv_subs_card"
-                    style="@style/Widget.GachaPoint.Card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    app:cardCornerRadius="18dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:baselineAligned="false"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:text="@string/stat_subs_purchased"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="12sp" />
-
-                                <TextView
-                                    android:id="@+id/tv_subs_purchased_count"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:textColor="@color/text"
-                                    android:textSize="17sp"
-                                    android:textStyle="bold"
-                                    tools:text="3 подписки" />
-
-                                <TextView
-                                    android:id="@+id/tv_subs_days_sub"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="12sp"
-                                    tools:text="90 дней" />
-                            </LinearLayout>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:gravity="end"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:text="@string/stat_subs_attendance"
-                                    android:textColor="@color/text_secondary"
-                                    android:textSize="12sp" />
-
-                                <TextView
-                                    android:id="@+id/tv_subs_attendance_rate"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:fontFamily="@font/genshin_font"
-                                    android:textColor="@color/text"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"
-                                    tools:text="71.1%" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginVertical="12dp"
-                            android:background="@color/divider_color" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="8dp"
-                            android:fontFamily="@font/genshin_font"
-                            android:text="@string/stat_history_title"
-                            android:textColor="@color/text"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tv_history_empty"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/genshin_font"
-                            android:gravity="center"
-                            android:paddingVertical="16dp"
-                            android:text="@string/stat_history_empty"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
-
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rv_subs_history"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:nestedScrollingEnabled="false"
-                            tools:itemCount="2"
-                            tools:listitem="@layout/item_subscription_history" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_history_toggle"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:fontFamily="@font/genshin_font"
-                            android:textSize="13sp"
-                            android:visibility="gone"
-                            tools:text="Вся история (15)" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+                android:inflatedId="@+id/ll_tab_economy"
+                android:layout="@layout/layout_statistics_tab_economy" />
         </LinearLayout>
         </FrameLayout>
     </LinearLayout>

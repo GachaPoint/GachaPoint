@@ -94,6 +94,7 @@ public class StatisticsView extends Fragment {
 
     private LinearLayout llStatisticsLoading;
     private FrameLayout flContentHost;
+    private android.view.ViewStub stubStatisticsEmpty;
     private LinearLayout llStatisticsEmpty;
     private TextView tvEmptyStatsTitle;
     private TextView tvEmptyStatsDesc;
@@ -102,10 +103,12 @@ public class StatisticsView extends Fragment {
 
     private MaterialButtonToggleGroup toggleStatSections;
     private LinearLayout llTabPulls;
+    private android.view.ViewStub stubTabEconomy;
     private LinearLayout llTabEconomy;
 
     private HorizontalScrollView hsvBannerFilters;
     private ChipGroup cgBannerFilters;
+    private android.view.ViewStub stubPullsEmpty;
     private LinearLayout llPullsEmpty;
     private MaterialButton btnPullsEmptyGoJournal;
     private LinearLayout llPullsContent;
@@ -209,6 +212,8 @@ public class StatisticsView extends Fragment {
     private SubscriptionHistoryAdapter historyAdapter;
     private boolean isHistoryExpanded = false;
     private List<SubscriptionEntity> fullHistoryList = new ArrayList<>();
+    private EconomyStatisticsData pendingEconomyData;
+    private boolean pendingEconomyAnimate = false;
 
     private Bitmap pendingSaveBitmap;
     private GameType pendingSaveGameType;
@@ -272,20 +277,16 @@ public class StatisticsView extends Fragment {
 
         llStatisticsLoading = view.findViewById(R.id.ll_statistics_loading);
         flContentHost = view.findViewById(R.id.fl_statistics_content_host);
-        llStatisticsEmpty = view.findViewById(R.id.ll_statistics_empty);
-        tvEmptyStatsTitle = view.findViewById(R.id.tv_empty_stats_title);
-        tvEmptyStatsDesc = view.findViewById(R.id.tv_empty_stats_desc);
-        btnEmptyStatsGoJournal = view.findViewById(R.id.btn_empty_stats_go_journal);
+        stubStatisticsEmpty = view.findViewById(R.id.stub_statistics_empty);
         llStatisticsMain = view.findViewById(R.id.ll_statistics_main);
 
         toggleStatSections = view.findViewById(R.id.toggle_stat_sections);
         llTabPulls = view.findViewById(R.id.ll_tab_pulls);
-        llTabEconomy = view.findViewById(R.id.ll_tab_economy);
+        stubTabEconomy = view.findViewById(R.id.stub_tab_economy);
 
         hsvBannerFilters = view.findViewById(R.id.hsv_banner_filters);
         cgBannerFilters = view.findViewById(R.id.cg_banner_filters);
-        llPullsEmpty = view.findViewById(R.id.ll_pulls_empty);
-        btnPullsEmptyGoJournal = view.findViewById(R.id.btn_pulls_empty_go_journal);
+        stubPullsEmpty = view.findViewById(R.id.stub_pulls_empty);
         llPullsContent = view.findViewById(R.id.ll_pulls_content);
 
         tvTotalPullsCount = view.findViewById(R.id.tv_total_pulls_count);
@@ -361,38 +362,92 @@ public class StatisticsView extends Fragment {
         mcvBannerDistribution = view.findViewById(R.id.mcv_banner_distribution);
         bannerStackedBar = view.findViewById(R.id.banner_stacked_bar);
 
-        ivEconomyCurrencyIcon = view.findViewById(R.id.iv_economy_currency_icon);
-        tvTotalTrackedWealth = view.findViewById(R.id.tv_total_tracked_wealth);
-        tvWealthSpentSplit = view.findViewById(R.id.tv_wealth_spent_split);
-        tvWealthSavedSplit = view.findViewById(R.id.tv_wealth_saved_split);
-
-        tvSavingsProgressSummary = view.findViewById(R.id.tv_savings_progress_summary);
-        savingsSourceBar = view.findViewById(R.id.savings_source_bar);
-        tvSourceManualVal = view.findViewById(R.id.tv_source_manual_val);
-        tvSourceSubsVal = view.findViewById(R.id.tv_source_subs_val);
-        tvSourceDailiesVal = view.findViewById(R.id.tv_source_dailies_val);
-
-        tvSubsPurchasedCount = view.findViewById(R.id.tv_subs_purchased_count);
-        tvSubsDaysSub = view.findViewById(R.id.tv_subs_days_sub);
-        tvSubsAttendanceRate = view.findViewById(R.id.tv_subs_attendance_rate);
-        tvHistoryEmpty = view.findViewById(R.id.tv_history_empty);
-        rvSubsHistory = view.findViewById(R.id.rv_subs_history);
-        btnHistoryToggle = view.findViewById(R.id.btn_history_toggle);
-
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         }
     }
 
-    private void setupListeners() {
-        View.OnClickListener goJournalListener = v -> {
-            BottomNavigationView bnv = requireActivity().findViewById(R.id.bnv_main);
-            if (bnv != null) {
-                bnv.setSelectedItemId(R.id.nav_journal);
+    private void navigateToJournalTab() {
+        BottomNavigationView bnv = requireActivity().findViewById(R.id.bnv_main);
+        if (bnv != null) {
+            bnv.setSelectedItemId(R.id.nav_journal);
+        }
+    }
+
+    private void ensureStatisticsEmptyInflated() {
+        if (llStatisticsEmpty != null || stubStatisticsEmpty == null || stubStatisticsEmpty.getParent() == null) {
+            return;
+        }
+        View inflated = stubStatisticsEmpty.inflate();
+        llStatisticsEmpty = (LinearLayout) inflated;
+        tvEmptyStatsTitle = inflated.findViewById(R.id.tv_empty_stats_title);
+        tvEmptyStatsDesc = inflated.findViewById(R.id.tv_empty_stats_desc);
+        btnEmptyStatsGoJournal = inflated.findViewById(R.id.btn_empty_stats_go_journal);
+        if (btnEmptyStatsGoJournal != null) {
+            btnEmptyStatsGoJournal.setOnClickListener(v -> navigateToJournalTab());
+        }
+    }
+
+    private void ensurePullsEmptyInflated() {
+        if (llPullsEmpty != null || stubPullsEmpty == null || stubPullsEmpty.getParent() == null) {
+            return;
+        }
+        View inflated = stubPullsEmpty.inflate();
+        llPullsEmpty = (LinearLayout) inflated;
+        btnPullsEmptyGoJournal = inflated.findViewById(R.id.btn_pulls_empty_go_journal);
+        if (btnPullsEmptyGoJournal != null) {
+            btnPullsEmptyGoJournal.setOnClickListener(v -> navigateToJournalTab());
+        }
+    }
+
+    private void ensureEconomyTabInflated() {
+        if (llTabEconomy != null || stubTabEconomy == null || stubTabEconomy.getParent() == null) {
+            return;
+        }
+        View inflated = stubTabEconomy.inflate();
+        llTabEconomy = (LinearLayout) inflated;
+        ivEconomyCurrencyIcon = inflated.findViewById(R.id.iv_economy_currency_icon);
+        tvTotalTrackedWealth = inflated.findViewById(R.id.tv_total_tracked_wealth);
+        tvWealthSpentSplit = inflated.findViewById(R.id.tv_wealth_spent_split);
+        tvWealthSavedSplit = inflated.findViewById(R.id.tv_wealth_saved_split);
+
+        tvSavingsProgressSummary = inflated.findViewById(R.id.tv_savings_progress_summary);
+        savingsSourceBar = inflated.findViewById(R.id.savings_source_bar);
+        tvSourceManualVal = inflated.findViewById(R.id.tv_source_manual_val);
+        tvSourceSubsVal = inflated.findViewById(R.id.tv_source_subs_val);
+        tvSourceDailiesVal = inflated.findViewById(R.id.tv_source_dailies_val);
+
+        tvSubsPurchasedCount = inflated.findViewById(R.id.tv_subs_purchased_count);
+        tvSubsDaysSub = inflated.findViewById(R.id.tv_subs_days_sub);
+        tvSubsAttendanceRate = inflated.findViewById(R.id.tv_subs_attendance_rate);
+        tvHistoryEmpty = inflated.findViewById(R.id.tv_history_empty);
+        rvSubsHistory = inflated.findViewById(R.id.rv_subs_history);
+        btnHistoryToggle = inflated.findViewById(R.id.btn_history_toggle);
+
+        if (rvSubsHistory != null) {
+            if (historyAdapter == null) {
+                historyAdapter = new SubscriptionHistoryAdapter();
             }
-        };
-        if (btnEmptyStatsGoJournal != null) btnEmptyStatsGoJournal.setOnClickListener(goJournalListener);
-        if (btnPullsEmptyGoJournal != null) btnPullsEmptyGoJournal.setOnClickListener(goJournalListener);
+            rvSubsHistory.setLayoutManager(new LinearLayoutManager(requireContext()) {
+                @Override
+                public boolean canScrollVertically() {
+                    return false;
+                }
+            });
+            rvSubsHistory.setAdapter(historyAdapter);
+        }
+        if (btnHistoryToggle != null) {
+            btnHistoryToggle.setOnClickListener(v -> {
+                isHistoryExpanded = !isHistoryExpanded;
+                updateHistoryListDisplay();
+            });
+        }
+        if (pendingEconomyData != null) {
+            bindEconomyStatistics(pendingEconomyData, pendingEconomyAnimate);
+        }
+    }
+
+    private void setupListeners() {
 
         if (btnShare != null) {
             btnShare.setOnClickListener(v -> {
@@ -439,6 +494,9 @@ public class StatisticsView extends Fragment {
         if (toggleStatSections != null) {
             toggleStatSections.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
                 if (!isChecked) return;
+                if (checkedId == R.id.btn_tab_economy) {
+                    ensureEconomyTabInflated();
+                }
                 View outgoing = (checkedId == R.id.btn_tab_pulls) ? llTabEconomy : llTabPulls;
                 View incoming = (checkedId == R.id.btn_tab_pulls) ? llTabPulls : llTabEconomy;
                 if (outgoing == null || incoming == null || incoming.getVisibility() == View.VISIBLE) {
@@ -478,13 +536,6 @@ public class StatisticsView extends Fragment {
                 updateRecentDropsDisplay();
             });
         }
-
-        if (btnHistoryToggle != null) {
-            btnHistoryToggle.setOnClickListener(v -> {
-                isHistoryExpanded = !isHistoryExpanded;
-                updateHistoryListDisplay();
-            });
-        }
     }
 
     private void setupLists() {
@@ -496,15 +547,6 @@ public class StatisticsView extends Fragment {
             }
         });
         rvRecentDrops.setAdapter(recentAdapter);
-
-        historyAdapter = new SubscriptionHistoryAdapter();
-        rvSubsHistory.setLayoutManager(new LinearLayoutManager(requireContext()) {
-            @Override
-            public boolean canScrollVertically() {
-                return false;
-            }
-        });
-        rvSubsHistory.setAdapter(historyAdapter);
     }
 
     private void setupPills(View view) {
@@ -667,16 +709,17 @@ public class StatisticsView extends Fragment {
 
     private void bindScreenState(StatisticsScreenState state, boolean animateNumbers) {
         if (state.getUiState() == StatisticsScreenState.UiState.EMPTY) {
-            llStatisticsEmpty.setVisibility(View.VISIBLE);
+            ensureStatisticsEmptyInflated();
+            if (llStatisticsEmpty != null) llStatisticsEmpty.setVisibility(View.VISIBLE);
             llStatisticsMain.setVisibility(View.GONE);
             btnShare.setVisibility(View.GONE);
             GameType gt = state.getGameType();
-            tvEmptyStatsTitle.setText(gt.getEmptyStatsTitleResId());
-            tvEmptyStatsDesc.setText(gt.getEmptyStatsDescResId());
+            if (tvEmptyStatsTitle != null) tvEmptyStatsTitle.setText(gt.getEmptyStatsTitleResId());
+            if (tvEmptyStatsDesc != null) tvEmptyStatsDesc.setText(gt.getEmptyStatsDescResId());
             return;
         }
 
-        llStatisticsEmpty.setVisibility(View.GONE);
+        if (llStatisticsEmpty != null) llStatisticsEmpty.setVisibility(View.GONE);
         llStatisticsMain.setVisibility(View.VISIBLE);
 
         PullsStatisticsData pulls = state.getPullsData();
@@ -685,8 +728,10 @@ public class StatisticsView extends Fragment {
         if (pulls != null) {
             bindPullsStatistics(pulls, animateNumbers);
         }
-        if (state.getEconomyData() != null) {
-            bindEconomyStatistics(state.getEconomyData(), animateNumbers);
+        pendingEconomyData = state.getEconomyData();
+        pendingEconomyAnimate = animateNumbers;
+        if (llTabEconomy != null && pendingEconomyData != null) {
+            bindEconomyStatistics(pendingEconomyData, animateNumbers);
         }
     }
 
@@ -699,11 +744,12 @@ public class StatisticsView extends Fragment {
         renderBannerFilters(data.getAvailableFilters(), data.getBannerFilter(), gameType);
 
         if (data.getTotalPulls() <= 0) {
-            llPullsEmpty.setVisibility(View.VISIBLE);
+            ensurePullsEmptyInflated();
+            if (llPullsEmpty != null) llPullsEmpty.setVisibility(View.VISIBLE);
             llPullsContent.setVisibility(View.GONE);
             return;
         }
-        llPullsEmpty.setVisibility(View.GONE);
+        if (llPullsEmpty != null) llPullsEmpty.setVisibility(View.GONE);
         llPullsContent.setVisibility(View.VISIBLE);
 
         if (animateNumbers) {
@@ -1245,6 +1291,7 @@ public class StatisticsView extends Fragment {
         btnShare = null;
         llStatisticsLoading = null;
         flContentHost = null;
+        stubStatisticsEmpty = null;
         llStatisticsEmpty = null;
         tvEmptyStatsTitle = null;
         tvEmptyStatsDesc = null;
@@ -1252,12 +1299,15 @@ public class StatisticsView extends Fragment {
         llStatisticsMain = null;
         toggleStatSections = null;
         llTabPulls = null;
+        stubTabEconomy = null;
         llTabEconomy = null;
         hsvBannerFilters = null;
         cgBannerFilters = null;
+        stubPullsEmpty = null;
         llPullsEmpty = null;
         btnPullsEmptyGoJournal = null;
         llPullsContent = null;
+        pendingEconomyData = null;
         tvTotalPullsCount = null;
         ivHeroCurrencyIcon = null;
         tvTotalCurrencySpent = null;

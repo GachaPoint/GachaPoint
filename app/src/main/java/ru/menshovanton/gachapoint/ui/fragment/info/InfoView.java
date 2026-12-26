@@ -70,16 +70,16 @@ public class InfoView extends Fragment {
             rowWebsite.setOnClickListener(v -> openUrl(getString(R.string.website_url)));
         }
         if (rowGithub != null) {
-            rowGithub.setOnClickListener(v -> openUrl("https://github.com/GachaPoint/GachaPoint/"));
+            rowGithub.setOnClickListener(v -> openUrl(getString(R.string.github_repo_url)));
         }
         if (rowTelegram != null) {
-            rowTelegram.setOnClickListener(v -> openUrl("https://t.me/GachaPoint_official"));
+            rowTelegram.setOnClickListener(v -> openUrl(getString(R.string.telegram_channel_url)));
         }
         if (rowDonation != null) {
             rowDonation.setOnClickListener(v -> viewModel.onDonationClicked());
         }
         if (rowDeveloper != null) {
-            rowDeveloper.setOnClickListener(v -> openUrl("https://github.com/MenshovAnton"));
+            rowDeveloper.setOnClickListener(v -> openUrl(getString(R.string.developer_github_url)));
         }
 
         observeViewModel();
@@ -103,7 +103,7 @@ public class InfoView extends Fragment {
         if (rowDataRepo != null) {
             rowDataRepo.setOnClickListener(v -> {
                 dialog.dismiss();
-                openUrl("https://github.com/GachaPoint/GachaPoint-Data");
+                openUrl(getString(R.string.data_repo_url));
             });
         }
 

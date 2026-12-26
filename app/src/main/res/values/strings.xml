@@ -21,7 +21,6 @@
     <string name="reset">Reset</string>
     <string name="warning">Warning!</string>
     <string name="ok_button">Yes</string>
-    <string name="cancel_button">No, thanks</string>
     <string name="delete_confirm_message">Do you really want to delete this record? This action cannot be undone, and the data will be lost forever.</string>
     <string name="date">Date</string>
     <string name="select_date">Select date</string>
@@ -92,7 +91,7 @@
     <string name="home_promocodes_count_currency">%1$s • +%2$s %3$s</string>
     <string name="home_promocodes_count_currency_pulls">%1$s • +%2$s %3$s (≈ %4$s)</string>
     <string name="home_promocodes_empty">No active promo codes</string>
-    <string name="home_checklist_add_hint">New task...</string>
+    <string name="home_checklist_add_hint">New task…</string>
     <string name="home_checklist_add_btn">Add</string>
     <string name="home_checklist_empty">Add up to 5 daily tasks</string>
     <string name="home_checklist_limit_format">%1$d / %2$d</string>
@@ -161,7 +160,6 @@
     <string name="sheet_restore_sub_desc">Set up an already active pass by remaining days</string>
     <string name="dialog_restore_sub_title">Restore subscription</string>
     <string name="dialog_restore_sub_remaining_question">How many days remain in-game?</string>
-    <string name="dialog_restore_sub_days_hint">Days left</string>
     <string name="dialog_restore_sub_days_error">Enter a number from %1$d to %2$d</string>
     <string name="dialog_restore_sub_today_question">Have you claimed today\'s reward?</string>
     <string name="dialog_restore_sub_today_yes">Yes, claimed</string>
@@ -176,7 +174,6 @@
     <string name="dialog_restore_sub_preview_chain">Passes in chain: %1$d (%2$d d.)</string>
     <string name="dialog_restore_sub_preview_dates">Period: %1$s — %2$s</string>
     <string name="dialog_restore_sub_preview_past">Past days: %1$d claimed, %2$d missed</string>
-    <string name="dialog_restore_sub_preview_no_past">No past days — starts today</string>
     <string name="dialog_restore_sub_confirm">Restore</string>
     <string name="restore_sub_success">Subscription restored</string>
     <string name="restore_sub_already_active">An active subscription already exists</string>
@@ -213,12 +210,9 @@
     <string name="add_pull">Add record</string>
     <string name="scroll_to_top">Scroll to top</string>
     <string name="edit_pull">Edit pull</string>
-    <string name="hint_input_content">Character/Weapon</string>
     <string name="default_pull_content">Unknown</string>
     <string name="empty_journal_title">Wish history is empty</string>
     <string name="empty_journal_desc">Your pulls and pity counter will appear here. Tap a button below to add your first record.</string>
-    <string name="empty_journal_add_one">+1 pull</string>
-    <string name="empty_journal_add_ten">+10 pulls</string>
 
     <string name="empty_journal_title_genshin">Wish history is empty</string>
     <string name="empty_journal_desc_genshin">Your wishes and pity counter will appear here. Tap a button below to add your first record.</string>
@@ -433,11 +427,9 @@
     <string name="menu_stats_title">Statistics</string>
     <string name="menu_stats_desc">Pulls, probability and expense analytics</string>
     <string name="menu_calc_title">Pulls Calculator</string>
-    <string name="menu_calc_desc">Savings planner for future banners</string>
     <string name="menu_promo_title">Promo Codes Hub</string>
     <string name="menu_promo_desc">Latest codes for primogems and jade</string>
     <string name="menu_characters_title">Character Gallery</string>
-    <string name="menu_characters_desc">Hero catalog, rarity and banner history</string>
     <string name="coming_soon_btn_suggest">Suggest</string>
     <string name="coming_soon_btn_ok">Got it</string>
     <string name="coming_soon_calc_desc">This section is planned. It will help you estimate your pull budget for upcoming patches and banners:</string>
@@ -490,8 +482,7 @@
     <string name="promocode_filter_no_gems">No Gems</string>
     <string name="promocode_filter_no_gems_count">No Gems (%1$d)</string>
     <string name="journal_select_drop_chip">Select character or item</string>
-    <string name="journal_custom_name">Edit name</string>
-    <string name="batch_picker_search_hint">Search or custom name...</string>
+    <string name="batch_picker_search_hint">Search or custom name…</string>
     <string name="batch_picker_select_custom_format">Select "%1$s"</string>
     <string name="batch_picker_event_badge">Event</string>
     <string name="journal_pull_details_title">Pull details</string>
@@ -501,8 +492,6 @@
     <string name="journal_date_prev_pull">Date from previous pull</string>
     <string name="journal_pick_banner_date">Select date by banner</string>
     <string name="journal_banners_dialog_title">Select banner</string>
-    <string name="journal_catalog_matched">In catalog: %1$s</string>
-    <string name="journal_custom_name_hint">Custom name (not in catalog)</string>
     <string name="banner_phase_format">Phase %d</string>
     <string name="patch_format">Patch %s</string>
 
@@ -539,8 +528,8 @@
     <string name="banners_rerun_days_ago" tools:ignore="PluralsCandidate">%d days without rerun</string>
     <string name="banners_rerun_active">Currently in banner</string>
     <string name="banners_last_seen">Last banner in %s</string>
-    <string name="journal_search_hint">Search drops by name...</string>
-    <string name="banners_search_hint">Search character or version...</string>
+    <string name="journal_search_hint">Search drops by name…</string>
+    <string name="banners_search_hint">Search character or version…</string>
     <string name="search_no_results_title">No results found</string>
     <string name="search_no_results_desc">Try checking your spelling or use another search query</string>
     <string name="a11y_btn_clear_search">Clear search query</string>
@@ -842,6 +831,10 @@
     <string name="github_url" translatable="false">https://github.com/GachaPoint/GachaPoint</string>
     <string name="telegram_url" translatable="false">https://t.me/GachaPoint_official</string>
     <string name="website_url" translatable="false">https://gachapoint.github.io</string>
+    <string name="github_repo_url" translatable="false">https://github.com/GachaPoint/GachaPoint/</string>
+    <string name="telegram_channel_url" translatable="false">https://t.me/GachaPoint_official</string>
+    <string name="developer_github_url" translatable="false">https://github.com/MenshovAnton</string>
+    <string name="data_repo_url" translatable="false">https://github.com/GachaPoint/GachaPoint-Data</string>
     <string name="kb_url" translatable="false">https://gachapoint.github.io/kb</string>
 
     <!-- About Sources -->
@@ -945,11 +938,7 @@
     <string name="promocode_copied_short">Copied</string>
     <string name="action_undo">Undo</string>
     <string name="whats_new_title">What\'s New</string>
-    <string name="whats_new_subtitle">Updates in GachaPoint %s</string>
-    <string name="whats_new_community_section">Community &amp; Support</string>
     <string name="whats_new_btn_close">Got it</string>
-    <string name="changelog_url" translatable="false">https://gachapoint.github.io/changelog</string>
-    <string name="whats_new_full_changelog">Full update history</string>
     <string name="whats_new_item_paimon_import_title">Paimon.moe Import</string>
     <string name="whats_new_item_paimon_import_desc">Import your Genshin Impact wish history directly from a Paimon.moe export file.</string>
     <string name="whats_new_item_smart_link_title">Smarter Link Import</string>
@@ -975,7 +964,6 @@
     </plurals>
     <string name="pity_goal_title">Pity Bar Goal</string>
     <string name="confirm">Confirm</string>
-    <string name="journal_banner_picker_title">Select banner</string>
     <string name="empty_journal_add_pulls">Add pulls</string>
     <string name="empty_journal_import">Import</string>
     <string name="pity_goal_sheet_desc">Affects only the 5★ / S-rank progress bar and denominator in the Pull Journal</string>

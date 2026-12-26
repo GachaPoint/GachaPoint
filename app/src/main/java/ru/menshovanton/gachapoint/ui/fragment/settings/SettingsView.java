@@ -386,15 +386,25 @@ public class SettingsView extends Fragment {
             }
         });
 
+        final boolean[] isVibrationInitialized = {false};
         viewModel.getVibrationMode().observe(getViewLifecycleOwner(), mode -> {
             if (mode != null && vibrationSwitch != null) {
                 vibrationSwitch.setChecked(mode);
+                if (!isVibrationInitialized[0]) {
+                    vibrationSwitch.jumpDrawablesToCurrentState();
+                    isVibrationInitialized[0] = true;
+                }
             }
         });
 
+        final boolean[] isNotificationsInitialized = {false};
         viewModel.getNotificationsEnabled().observe(getViewLifecycleOwner(), enabled -> {
             if (enabled != null && notificationsSwitch != null) {
                 notificationsSwitch.setChecked(enabled);
+                if (!isNotificationsInitialized[0]) {
+                    notificationsSwitch.jumpDrawablesToCurrentState();
+                    isNotificationsInitialized[0] = true;
+                }
                 updateNotificationControlsState(false);
             }
         });
@@ -608,6 +618,7 @@ public class SettingsView extends Fragment {
 
         tvFollowSystem.setText(followSystemRes);
         switchFollowSystem.setChecked(initialFollowSystem);
+        switchFollowSystem.jumpDrawablesToCurrentState();
         cardChoices.setAlpha(initialFollowSystem ? 0.6f : 1.0f);
 
         View[] rows = {
@@ -710,6 +721,7 @@ public class SettingsView extends Fragment {
 
     private void bindSheetSwitchRow(View row, MaterialSwitch sw, boolean initialValue, OnToggleChangedListener listener) {
         sw.setChecked(initialValue);
+        sw.jumpDrawablesToCurrentState();
         sw.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (buttonView.isPressed()) {
                 listener.onChanged(isChecked);

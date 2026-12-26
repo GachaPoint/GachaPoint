@@ -45,6 +45,7 @@ public class GamesConfigBottomSheetDialog {
         List<GameType> enabledGames = new ArrayList<>(preferences.getEnabledGames());
         final GameType[] defaultGame = new GameType[]{preferences.getDefaultGame()};
 
+        final GamesAdapter[] adapterRef = new GamesAdapter[1];
         GamesAdapter adapter = new GamesAdapter(context, allGames, enabledGames, defaultGame[0], new GamesAdapter.Listener() {
             @Override
             public void onGameToggled(GameType game, boolean isChecked, MaterialSwitch switchView) {
@@ -71,6 +72,9 @@ public class GamesConfigBottomSheetDialog {
                     if (defaultGame[0] == game) {
                         defaultGame[0] = enabledGames.get(0);
                         preferences.setDefaultGame(defaultGame[0]);
+                        if (adapterRef[0] != null) {
+                            adapterRef[0].updateDefaultGame(defaultGame[0]);
+                        }
                     }
                 }
 
@@ -103,6 +107,7 @@ public class GamesConfigBottomSheetDialog {
                 }
             }
         });
+        adapterRef[0] = adapter;
 
         rv.setAdapter(adapter);
 
@@ -121,6 +126,9 @@ public class GamesConfigBottomSheetDialog {
     }
 
     private static class GamesAdapter extends RecyclerView.Adapter<GamesAdapter.GameViewHolder> {
+
+        private static final Object PAYLOAD_DEFAULT_STATE = new Object();
+        private static final Object PAYLOAD_ENABLED_STATE = new Object();
 
         interface Listener {
             void onGameToggled(GameType game, boolean isChecked, MaterialSwitch switchView);
@@ -141,6 +149,18 @@ public class GamesConfigBottomSheetDialog {
             this.listener = listener;
         }
 
+        void updateDefaultGame(GameType newDefault) {
+            if (this.defaultGame == newDefault) return;
+            GameType oldDefault = this.defaultGame;
+            this.defaultGame = newDefault;
+            for (int i = 0; i < games.size(); i++) {
+                GameType g = games.get(i);
+                if (g == oldDefault || g == newDefault) {
+                    notifyItemChanged(i, PAYLOAD_DEFAULT_STATE);
+                }
+            }
+        }
+
         @NonNull
         @Override
         public GameViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -148,7 +168,24 @@ public class GamesConfigBottomSheetDialog {
             return new GameViewHolder(view);
         }
 
-        @SuppressLint("NotifyDataSetChanged")
+        @Override
+        public void onBindViewHolder(@NonNull GameViewHolder holder, int position, @NonNull List<Object> payloads) {
+            if (payloads.isEmpty()) {
+                onBindViewHolder(holder, position);
+                return;
+            }
+            GameType game = games.get(position);
+            if (payloads.contains(PAYLOAD_DEFAULT_STATE)) {
+                bindDefaultState(holder, defaultGame == game);
+            }
+            if (payloads.contains(PAYLOAD_ENABLED_STATE)) {
+                boolean isEnabled = enabledGames.contains(game);
+                if (holder.switchGameEnabled.isChecked() != isEnabled) {
+                    holder.switchGameEnabled.setChecked(isEnabled);
+                }
+            }
+        }
+
         @Override
         public void onBindViewHolder(@NonNull GameViewHolder holder, int position) {
             GameType game = games.get(position);
@@ -160,23 +197,36 @@ public class GamesConfigBottomSheetDialog {
 
             holder.switchGameEnabled.setOnCheckedChangeListener(null);
             holder.switchGameEnabled.setChecked(isEnabled);
-            holder.switchGameEnabled.setOnCheckedChangeListener((btn, isChecked) -> {
-                listener.onGameToggled(game, isChecked, holder.switchGameEnabled);
-                notifyDataSetChanged();
-            });
+            holder.switchGameEnabled.jumpDrawablesToCurrentState();
+            holder.switchGameEnabled.setOnCheckedChangeListener((btn, isChecked) ->
+                    listener.onGameToggled(game, isChecked, holder.switchGameEnabled));
 
             holder.itemView.setOnClickListener(v -> holder.switchGameEnabled.toggle());
 
-            holder.tvDefaultBadge.setVisibility(isDefault ? View.VISIBLE : View.GONE);
-
-            int starTint = ContextCompat.getColor(context, isDefault ? R.color.check : R.color.text_secondary);
-            holder.btnDefaultStar.setColorFilter(starTint);
+            bindDefaultState(holder, isDefault);
 
             holder.btnDefaultStar.setOnClickListener(v -> {
+                if (defaultGame == game) return;
+                GameType oldDefault = defaultGame;
                 defaultGame = game;
+                boolean wasDisabled = !enabledGames.contains(game);
                 listener.onDefaultGameSelected(game);
-                notifyDataSetChanged();
+                for (int i = 0; i < games.size(); i++) {
+                    GameType g = games.get(i);
+                    if (g == oldDefault || g == game) {
+                        notifyItemChanged(i, PAYLOAD_DEFAULT_STATE);
+                    }
+                    if (wasDisabled && g == game) {
+                        notifyItemChanged(i, PAYLOAD_ENABLED_STATE);
+                    }
+                }
             });
+        }
+
+        private void bindDefaultState(@NonNull GameViewHolder holder, boolean isDefault) {
+            holder.tvDefaultBadge.setVisibility(isDefault ? View.VISIBLE : View.GONE);
+            int starTint = ContextCompat.getColor(context, isDefault ? R.color.check : R.color.text_secondary);
+            holder.btnDefaultStar.setColorFilter(starTint);
         }
 
         @Override

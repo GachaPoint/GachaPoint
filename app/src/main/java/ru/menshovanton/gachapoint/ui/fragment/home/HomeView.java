@@ -86,6 +86,10 @@ public class HomeView extends Fragment {
     private MaterialCardView mcvCurrentBanners;
     private MaterialCardView mcvPromoCodes;
     private MaterialCardView mcvDailyChecklist;
+    private android.view.ViewStub stubMultiCheckin;
+    private android.view.ViewStub stubCurrentBanners;
+    private android.view.ViewStub stubPromoCodes;
+    private android.view.ViewStub stubDailyChecklist;
 
     private MaterialCardView btnQuickDaily;
     private ImageView ivQuickDailyIcon;
@@ -198,6 +202,10 @@ public class HomeView extends Fragment {
         mcvCurrentBanners = null;
         mcvPromoCodes = null;
         mcvDailyChecklist = null;
+        stubMultiCheckin = null;
+        stubCurrentBanners = null;
+        stubPromoCodes = null;
+        stubDailyChecklist = null;
         btnQuickDaily = null;
         ivQuickDailyIcon = null;
         tvQuickDailyStatus = null;
@@ -258,10 +266,10 @@ public class HomeView extends Fragment {
         mcvSavings = view.findViewById(R.id.mcv_widget_savings);
         mcvStatistics = view.findViewById(R.id.mcv_widget_statistics);
         mcvPity = view.findViewById(R.id.mcv_widget_pity);
-        mcvMultiCheckin = view.findViewById(R.id.mcv_widget_multi_checkin);
-        mcvCurrentBanners = view.findViewById(R.id.mcv_widget_current_banners);
-        mcvPromoCodes = view.findViewById(R.id.mcv_widget_promo_codes);
-        mcvDailyChecklist = view.findViewById(R.id.mcv_widget_daily_checklist);
+        stubMultiCheckin = view.findViewById(R.id.stub_widget_multi_checkin);
+        stubCurrentBanners = view.findViewById(R.id.stub_widget_current_banners);
+        stubPromoCodes = view.findViewById(R.id.stub_widget_promo_codes);
+        stubDailyChecklist = view.findViewById(R.id.stub_widget_daily_checklist);
 
         btnQuickDaily = view.findViewById(R.id.btn_quick_daily);
         ivQuickDailyIcon = view.findViewById(R.id.iv_quick_daily_icon);
@@ -294,27 +302,110 @@ public class HomeView extends Fragment {
         pbPityProgress = view.findViewById(R.id.pb_pity_progress);
         tvPityUntil5Star = view.findViewById(R.id.tv_pity_until_5star);
         btnPityQuickAdd = view.findViewById(R.id.btn_pity_quick_add);
+    }
 
-        tvMultiCheckinFilter = view.findViewById(R.id.tv_multi_checkin_filter);
-        llMultiCheckinRows = view.findViewById(R.id.ll_multi_checkin_rows);
-        tvMultiCheckinEmpty = view.findViewById(R.id.tv_multi_checkin_empty);
+    private void ensureWidgetInflated(HomeWidgetItem.Type type) {
+        switch (type) {
+            case MULTI_CHECKIN:
+                ensureMultiCheckinInflated();
+                break;
+            case CURRENT_BANNERS:
+                ensureCurrentBannersInflated();
+                break;
+            case PROMO_CODES:
+                ensurePromoCodesInflated();
+                break;
+            case DAILY_CHECKLIST:
+                ensureDailyChecklistInflated();
+                break;
+            default:
+                break;
+        }
+    }
 
-        tvBannersPhase = view.findViewById(R.id.tv_banners_phase);
-        llBannersContent = view.findViewById(R.id.ll_banners_content);
-        llBannersAvatars = view.findViewById(R.id.ll_banners_avatars);
-        tvBannersNames = view.findViewById(R.id.tv_banners_names);
-        tvBannersTimer = view.findViewById(R.id.tv_banners_timer);
-        tvBannersEmpty = view.findViewById(R.id.tv_banners_empty);
+    private void ensureMultiCheckinInflated() {
+        if (mcvMultiCheckin != null || stubMultiCheckin == null || stubMultiCheckin.getParent() == null) {
+            return;
+        }
+        View inflated = stubMultiCheckin.inflate();
+        mcvMultiCheckin = (MaterialCardView) inflated;
+        tvMultiCheckinFilter = inflated.findViewById(R.id.tv_multi_checkin_filter);
+        llMultiCheckinRows = inflated.findViewById(R.id.ll_multi_checkin_rows);
+        tvMultiCheckinEmpty = inflated.findViewById(R.id.tv_multi_checkin_empty);
+        if (tvMultiCheckinFilter != null) {
+            tvMultiCheckinFilter.setOnClickListener(v -> {
+                triggerVibration();
+                viewModel.toggleMultiCheckinFilter();
+            });
+        }
+        renderMultiCheckin();
+    }
 
-        ivPromocodesGem = view.findViewById(R.id.iv_promocodes_gem);
-        tvPromocodesSummary = view.findViewById(R.id.tv_promocodes_summary);
+    private void ensureCurrentBannersInflated() {
+        if (mcvCurrentBanners != null || stubCurrentBanners == null || stubCurrentBanners.getParent() == null) {
+            return;
+        }
+        View inflated = stubCurrentBanners.inflate();
+        mcvCurrentBanners = (MaterialCardView) inflated;
+        tvBannersPhase = inflated.findViewById(R.id.tv_banners_phase);
+        llBannersContent = inflated.findViewById(R.id.ll_banners_content);
+        llBannersAvatars = inflated.findViewById(R.id.ll_banners_avatars);
+        tvBannersNames = inflated.findViewById(R.id.tv_banners_names);
+        tvBannersTimer = inflated.findViewById(R.id.tv_banners_timer);
+        tvBannersEmpty = inflated.findViewById(R.id.tv_banners_empty);
+        mcvCurrentBanners.setOnClickListener(v -> {
+            triggerVibration();
+            navigateToBanners();
+        });
+        if (viewModel != null) {
+            renderCurrentBanner(viewModel.getCurrentBannerLiveData().getValue());
+        }
+    }
 
-        tvChecklistCount = view.findViewById(R.id.tv_checklist_count);
-        llChecklistItems = view.findViewById(R.id.ll_checklist_items);
-        tvChecklistEmpty = view.findViewById(R.id.tv_checklist_empty);
-        llChecklistAddRow = view.findViewById(R.id.ll_checklist_add_row);
-        etChecklistNew = view.findViewById(R.id.et_checklist_new);
-        btnChecklistAdd = view.findViewById(R.id.btn_checklist_add);
+    private void ensurePromoCodesInflated() {
+        if (mcvPromoCodes != null || stubPromoCodes == null || stubPromoCodes.getParent() == null) {
+            return;
+        }
+        View inflated = stubPromoCodes.inflate();
+        mcvPromoCodes = (MaterialCardView) inflated;
+        ivPromocodesGem = inflated.findViewById(R.id.iv_promocodes_gem);
+        tvPromocodesSummary = inflated.findViewById(R.id.tv_promocodes_summary);
+        mcvPromoCodes.setOnClickListener(v -> {
+            triggerVibration();
+            navigateToPromocodes();
+        });
+        if (viewModel != null) {
+            renderPromoSummary(viewModel.getPromoSummaryLiveData().getValue());
+        }
+    }
+
+    private void ensureDailyChecklistInflated() {
+        if (mcvDailyChecklist != null || stubDailyChecklist == null || stubDailyChecklist.getParent() == null) {
+            return;
+        }
+        View inflated = stubDailyChecklist.inflate();
+        mcvDailyChecklist = (MaterialCardView) inflated;
+        tvChecklistCount = inflated.findViewById(R.id.tv_checklist_count);
+        llChecklistItems = inflated.findViewById(R.id.ll_checklist_items);
+        tvChecklistEmpty = inflated.findViewById(R.id.tv_checklist_empty);
+        llChecklistAddRow = inflated.findViewById(R.id.ll_checklist_add_row);
+        etChecklistNew = inflated.findViewById(R.id.et_checklist_new);
+        btnChecklistAdd = inflated.findViewById(R.id.btn_checklist_add);
+        if (btnChecklistAdd != null) {
+            btnChecklistAdd.setOnClickListener(v -> submitChecklistInput());
+        }
+        if (etChecklistNew != null) {
+            etChecklistNew.setOnEditorActionListener((v, actionId, event) -> {
+                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                    submitChecklistInput();
+                    return true;
+                }
+                return false;
+            });
+        }
+        if (viewModel != null) {
+            renderDailyChecklist(viewModel.getDailyChecklistLiveData().getValue());
+        }
     }
 
     private void setupClickListeners() {
@@ -374,40 +465,6 @@ public class HomeView extends Fragment {
                 journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
                 hasPendingBatchAdd = true;
                 BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), journalViewModel, 1);
-            });
-        }
-
-        if (tvMultiCheckinFilter != null) {
-            tvMultiCheckinFilter.setOnClickListener(v -> {
-                triggerVibration();
-                viewModel.toggleMultiCheckinFilter();
-            });
-        }
-
-        if (mcvCurrentBanners != null) {
-            mcvCurrentBanners.setOnClickListener(v -> {
-                triggerVibration();
-                navigateToBanners();
-            });
-        }
-
-        if (mcvPromoCodes != null) {
-            mcvPromoCodes.setOnClickListener(v -> {
-                triggerVibration();
-                navigateToPromocodes();
-            });
-        }
-
-        if (btnChecklistAdd != null) {
-            btnChecklistAdd.setOnClickListener(v -> submitChecklistInput());
-        }
-        if (etChecklistNew != null) {
-            etChecklistNew.setOnEditorActionListener((v, actionId, event) -> {
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
-                    submitChecklistInput();
-                    return true;
-                }
-                return false;
             });
         }
 
@@ -647,6 +704,12 @@ public class HomeView extends Fragment {
     private void applyWidgetsConfig(List<HomeWidgetItem> config) {
         if (config == null || llWidgetsContainer == null) return;
 
+        for (HomeWidgetItem item : config) {
+            if (item.isVisible) {
+                ensureWidgetInflated(item.type);
+            }
+        }
+
         Map<HomeWidgetItem.Type, View> widgetMap = new EnumMap<>(HomeWidgetItem.Type.class);
         widgetMap.put(HomeWidgetItem.Type.QUICK_ACTIONS, mcvQuickActions);
         widgetMap.put(HomeWidgetItem.Type.SAVINGS, mcvSavings);
@@ -662,14 +725,25 @@ public class HomeView extends Fragment {
         for (HomeWidgetItem item : config) {
             if (item.isVisible) visibleCount++;
         }
-        if (llWidgetsContainer.getChildCount() != visibleCount) {
+        int currentVisibleChildren = 0;
+        for (int i = 0; i < llWidgetsContainer.getChildCount(); i++) {
+            if (!(llWidgetsContainer.getChildAt(i) instanceof android.view.ViewStub)) {
+                currentVisibleChildren++;
+            }
+        }
+        if (currentVisibleChildren != visibleCount) {
             needsRebuild = true;
         } else {
             int index = 0;
             for (HomeWidgetItem item : config) {
                 if (item.isVisible) {
+                    View child = llWidgetsContainer.getChildAt(index);
+                    while (child instanceof android.view.ViewStub && index < llWidgetsContainer.getChildCount() - 1) {
+                        index++;
+                        child = llWidgetsContainer.getChildAt(index);
+                    }
                     View expectedView = widgetMap.get(item.type);
-                    if (llWidgetsContainer.getChildAt(index) != expectedView) {
+                    if (child != expectedView) {
                         needsRebuild = true;
                         break;
                     }
@@ -703,6 +777,11 @@ public class HomeView extends Fragment {
                 }
             }
         }
+
+        if (mcvMultiCheckin == null && stubMultiCheckin != null) llWidgetsContainer.addView(stubMultiCheckin);
+        if (mcvCurrentBanners == null && stubCurrentBanners != null) llWidgetsContainer.addView(stubCurrentBanners);
+        if (mcvPromoCodes == null && stubPromoCodes != null) llWidgetsContainer.addView(stubPromoCodes);
+        if (mcvDailyChecklist == null && stubDailyChecklist != null) llWidgetsContainer.addView(stubDailyChecklist);
     }
 
     private void updateStatisticsVisibility() {
