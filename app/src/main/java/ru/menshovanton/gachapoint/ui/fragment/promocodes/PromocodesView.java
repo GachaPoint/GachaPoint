@@ -15,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -48,6 +49,8 @@ public class PromocodesView extends Fragment {
     private MaterialButton btnEmptyReset;
     private androidx.swiperefreshlayout.widget.SwipeRefreshLayout srlPromocodes;
     private View cardOfflineNotice;
+    private AppBarLayout appbarLayout;
+    private int appBarVerticalOffset = 0;
     private PillsAdapter pillsAdapter;
 
     private List<GameType> getEnabledGames() {
@@ -83,6 +86,16 @@ public class PromocodesView extends Fragment {
         btnEmptyReset = root.findViewById(R.id.btn_empty_promo_reset);
         srlPromocodes = root.findViewById(R.id.srl_promocodes);
         cardOfflineNotice = root.findViewById(R.id.card_offline_notice);
+        appbarLayout = root.findViewById(R.id.appbar_promocodes);
+        if (appbarLayout != null && emptyStateView != null) {
+            appBarVerticalOffset = 0;
+            appbarLayout.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                    updateEmptyStateBottomOffset());
+            appbarLayout.addOnOffsetChangedListener((appBar, verticalOffset) -> {
+                appBarVerticalOffset = verticalOffset;
+                updateEmptyStateBottomOffset();
+            });
+        }
 
         if (btnEmptyReset != null) {
             btnEmptyReset.setOnClickListener(v -> {
@@ -151,6 +164,8 @@ public class PromocodesView extends Fragment {
         if (srlPromocodes != null) {
             srlPromocodes.setColorSchemeResources(R.color.check);
             srlPromocodes.setProgressBackgroundColorSchemeResource(R.color.card_bg);
+            srlPromocodes.setOnChildScrollUpCallback((parent, child) ->
+                    appBarVerticalOffset < 0 || (rvPromocodes != null && rvPromocodes.canScrollVertically(-1)));
             srlPromocodes.setOnRefreshListener(() -> viewModel.loadPromocodes(true));
         }
 
@@ -159,6 +174,14 @@ public class PromocodesView extends Fragment {
         GameType current = viewModel.getSelectedGameType().getValue();
         if (current == null || !enabledGames.contains(current)) current = targetGame;
         viewModel.markPromocodesAsViewed(current);
+    }
+
+    private void updateEmptyStateBottomOffset() {
+        if (emptyStateView == null || appbarLayout == null) return;
+        int bottomOffset = Math.max(0, appbarLayout.getTotalScrollRange() + appBarVerticalOffset);
+        if (emptyStateView.getPaddingBottom() != bottomOffset) {
+            emptyStateView.setPadding(0, 0, 0, bottomOffset);
+        }
     }
 
     private void updateMainBadge() {
@@ -433,10 +456,12 @@ public class PromocodesView extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         if (srlPromocodes != null) {
+            srlPromocodes.setOnChildScrollUpCallback(null);
             srlPromocodes.setOnRefreshListener(null);
             srlPromocodes = null;
         }
         cardOfflineNotice = null;
+        appbarLayout = null;
         if (rvPromocodes != null) {
             rvPromocodes.setAdapter(null);
             rvPromocodes = null;

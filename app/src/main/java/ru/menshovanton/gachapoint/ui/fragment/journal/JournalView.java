@@ -94,6 +94,7 @@ public class JournalView extends Fragment {
     private MainActivityView mainActivityView;
 
     private AppBarLayout appbarLayout;
+    private View llAppBarContent;
     private PillsAdapter pillsAdapter;
     private LinearLayoutManager gameTypesLayoutManager;
     private RecyclerView rvGameTypes;
@@ -184,6 +185,7 @@ public class JournalView extends Fragment {
         View view = inflater.inflate(R.layout.fragment_journal, container, false);
 
         appbarLayout = view.findViewById(R.id.appbar_journal);
+        llAppBarContent = view.findViewById(R.id.ll_journal_appbar_content);
         cardBannerDashboard = view.findViewById(R.id.card_banner_dashboard);
         llHeaderRow = view.findViewById(R.id.ll_journal_header_row);
         btnJournalSearch = view.findViewById(R.id.btn_journal_search);
@@ -560,6 +562,34 @@ public class JournalView extends Fragment {
                 btnAdd.show();
             }
         }
+        updateAppBarScrollBehavior();
+    }
+
+    private boolean isHeaderLocked() {
+        boolean searchHasText = etSearch != null && etSearch.getText() != null && etSearch.getText().length() > 0;
+        boolean searchFocused = etSearch != null && etSearch.hasFocus();
+        boolean selectionActive = pullsAdapter != null && pullsAdapter.isSelectionMode();
+        return isSearchExpanded || searchHasText || searchFocused || selectionActive;
+    }
+
+    private void updateAppBarScrollBehavior() {
+        if (llAppBarContent == null || !(llAppBarContent.getLayoutParams() instanceof AppBarLayout.LayoutParams)) {
+            return;
+        }
+        boolean locked = isHeaderLocked();
+        AppBarLayout.LayoutParams lp = (AppBarLayout.LayoutParams) llAppBarContent.getLayoutParams();
+        int targetFlags = locked
+                ? 0
+                : (AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP);
+        if (lp.getScrollFlags() != targetFlags) {
+            lp.setScrollFlags(targetFlags);
+            llAppBarContent.setLayoutParams(lp);
+        }
+        if (locked && appbarLayout != null) {
+            appbarLayout.setExpanded(true, true);
+        }
     }
 
     private void setupSearch() {
@@ -583,12 +613,14 @@ public class JournalView extends Fragment {
                 if (viewModel != null) {
                     viewModel.setSearchQuery(s != null ? s.toString() : "");
                 }
+                updateAppBarScrollBehavior();
             }
 
             @Override
             public void afterTextChanged(Editable s) {}
         };
         etSearch.addTextChangedListener(searchTextWatcher);
+        etSearch.setOnFocusChangeListener((v, hasFocus) -> updateAppBarScrollBehavior());
 
         if (btnClearSearch != null) {
             btnClearSearch.setOnClickListener(v -> {
@@ -605,6 +637,7 @@ public class JournalView extends Fragment {
     private void openSearchBar() {
         if (cardSearch == null || llHeaderRow == null || isSearchExpanded) return;
         isSearchExpanded = true;
+        updateAppBarScrollBehavior();
         llHeaderRow.animate().cancel();
         cardSearch.animate().cancel();
         llHeaderRow.animate().alpha(0f).setDuration(140).withEndAction(() -> {
@@ -630,6 +663,7 @@ public class JournalView extends Fragment {
     private void closeSearchBar(boolean animate) {
         if (cardSearch == null || llHeaderRow == null || !isSearchExpanded) return;
         isSearchExpanded = false;
+        updateAppBarScrollBehavior();
         if (etSearch != null) {
             etSearch.clearFocus();
             Context ctx = getContext();
@@ -931,14 +965,26 @@ public class JournalView extends Fragment {
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
                 super.onScrolled(rv, dx, dy);
                 LinearLayoutManager lm = (LinearLayoutManager) rv.getLayoutManager();
+                boolean isSelection = pullsAdapter != null && pullsAdapter.isSelectionMode();
+                if (!isSelection && btnAdd != null) {
+                    if (dy > 8) {
+                        if (btnAdd.isShown()) {
+                            btnAdd.hide();
+                        }
+                    } else if (dy < -8 || !rv.canScrollVertically(-1)) {
+                        if (!btnAdd.isShown()) {
+                            btnAdd.show();
+                        }
+                    }
+                }
                 if (lm != null && btnScrollTop != null) {
                     int firstVisible = lm.findFirstVisibleItemPosition();
-                    if (firstVisible >= 8) {
-                        if (btnScrollTop.getVisibility() != View.VISIBLE) {
+                    if (firstVisible >= 8 && dy < -8) {
+                        if (!btnScrollTop.isShown()) {
                             btnScrollTop.show();
                         }
-                    } else {
-                        if (btnScrollTop.getVisibility() == View.VISIBLE) {
+                    } else if (firstVisible < 8 || dy > 8) {
+                        if (btnScrollTop.isShown()) {
                             btnScrollTop.hide();
                         }
                     }
@@ -1059,6 +1105,7 @@ public class JournalView extends Fragment {
         pillsAdapter = null;
         gameTypesLayoutManager = null;
         appbarLayout = null;
+        llAppBarContent = null;
         cardBannerDashboard = null;
         llHeaderRow = null;
         btnJournalSearch = null;
@@ -1090,9 +1137,12 @@ public class JournalView extends Fragment {
         btnEmptyAddPulls = null;
         btnEmptyImport = null;
         llEmptyActions = null;
-        if (etSearch != null && searchTextWatcher != null) {
-            etSearch.removeTextChangedListener(searchTextWatcher);
-            searchTextWatcher = null;
+        if (etSearch != null) {
+            if (searchTextWatcher != null) {
+                etSearch.removeTextChangedListener(searchTextWatcher);
+                searchTextWatcher = null;
+            }
+            etSearch.setOnFocusChangeListener(null);
         }
         etSearch = null;
         btnClearSearch = null;
@@ -1131,6 +1181,7 @@ public class JournalView extends Fragment {
         lastLoadedGameType = null;
         lastAppliedSearchQuery = "";
         isSearchExpanded = false;
+        updateAppBarScrollBehavior();
         isCrossfadingOut = false;
         switchGeneration = 0;
         super.onDestroyView();
@@ -1634,7 +1685,7 @@ public class JournalView extends Fragment {
                 behavior.setDragCallback(new AppBarLayout.Behavior.DragCallback() {
                     @Override
                     public boolean canDrag(@NonNull AppBarLayout appBarLayout) {
-                        return !isEmpty;
+                        return !isEmpty && !isHeaderLocked();
                     }
                 });
             }

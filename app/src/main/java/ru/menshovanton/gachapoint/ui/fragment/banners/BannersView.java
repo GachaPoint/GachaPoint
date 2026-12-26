@@ -174,6 +174,8 @@ public class BannersView extends Fragment {
         if (srlBanners != null) {
             srlBanners.setColorSchemeResources(R.color.check);
             srlBanners.setProgressBackgroundColorSchemeResource(R.color.card_bg);
+            srlBanners.setOnChildScrollUpCallback((parent, child) ->
+                    appBarVerticalOffset < 0 || (rvContent != null && rvContent.canScrollVertically(-1)));
             srlBanners.setOnRefreshListener(() -> viewModel.loadData(true));
         }
 
@@ -198,18 +200,41 @@ public class BannersView extends Fragment {
                 if (viewModel != null) {
                     viewModel.setSearchQuery(s != null ? s.toString() : "");
                 }
+                updateSearchPinning();
             }
 
             @Override
             public void afterTextChanged(Editable s) {}
         };
         etSearch.addTextChangedListener(searchTextWatcher);
+        etSearch.setOnFocusChangeListener((v, hasFocus) -> updateSearchPinning());
 
         if (btnClearSearch != null) {
             btnClearSearch.setOnClickListener(v -> {
                 HapticHelper.performClickHaptic(requireContext(), v);
                 etSearch.setText("");
             });
+        }
+    }
+
+    private void updateSearchPinning() {
+        if (cardSearch == null || !(cardSearch.getLayoutParams() instanceof AppBarLayout.LayoutParams)) {
+            return;
+        }
+        boolean searchActive = etSearch != null
+                && (etSearch.hasFocus() || (etSearch.getText() != null && etSearch.getText().length() > 0));
+        AppBarLayout.LayoutParams lp = (AppBarLayout.LayoutParams) cardSearch.getLayoutParams();
+        int targetFlags = searchActive
+                ? 0
+                : (AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP);
+        if (lp.getScrollFlags() != targetFlags) {
+            lp.setScrollFlags(targetFlags);
+            cardSearch.setLayoutParams(lp);
+        }
+        if (searchActive && appbarLayout != null) {
+            appbarLayout.setExpanded(true, true);
         }
     }
 
@@ -575,9 +600,12 @@ public class BannersView extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (etSearch != null && searchTextWatcher != null) {
-            etSearch.removeTextChangedListener(searchTextWatcher);
-            searchTextWatcher = null;
+        if (etSearch != null) {
+            if (searchTextWatcher != null) {
+                etSearch.removeTextChangedListener(searchTextWatcher);
+                searchTextWatcher = null;
+            }
+            etSearch.setOnFocusChangeListener(null);
         }
         etSearch = null;
         btnClearSearch = null;
@@ -589,6 +617,7 @@ public class BannersView extends Fragment {
         btnEmptyReset = null;
         cardSearch = null;
         if (srlBanners != null) {
+            srlBanners.setOnChildScrollUpCallback(null);
             srlBanners.setOnRefreshListener(null);
             srlBanners = null;
         }
