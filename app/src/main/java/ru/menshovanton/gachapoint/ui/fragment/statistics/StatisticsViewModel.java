@@ -66,6 +66,7 @@ public class StatisticsViewModel extends AndroidViewModel {
     private volatile int cachedDailiesCount = 0;
     private volatile EconomyStatisticsData cachedEconomyData = null;
     private volatile boolean hasLoadedOnce = false;
+    private final Runnable catalogSnapshotListener;
 
     public StatisticsViewModel(@NonNull Application application) {
         super(application);
@@ -73,6 +74,17 @@ public class StatisticsViewModel extends AndroidViewModel {
         this.piggyBankRepository = container.getPiggyBankRepository();
         this.catalogRepository = container.getCatalogRepository();
         this.currentGameType = container.getPreferences().getDefaultGame();
+        this.catalogSnapshotListener = () -> {
+            if (hasLoadedOnce && currentGameType != null) {
+                loadStatistics(currentGameType);
+            }
+        };
+        this.catalogRepository.addOnSnapshotUpdatedListener(catalogSnapshotListener);
+    }
+
+    @Override
+    protected void onCleared() {
+        catalogRepository.removeOnSnapshotUpdatedListener(catalogSnapshotListener);
     }
 
     public LiveData<StatisticsScreenState> getScreenStateLiveData() { return screenStateLiveData; }

@@ -621,7 +621,14 @@ public class StatisticsView extends Fragment {
     public void onResume() {
         super.onResume();
         updatePillsVisibility();
+        long currentRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getStatisticsRevision();
+        if (viewModel != null && lastLoadedRevision != -1L && currentRevision != lastLoadedRevision) {
+            lastLoadedRevision = currentRevision;
+            viewModel.loadStatistics(viewModel.getCurrentGameType());
+        }
     }
+
+    private long lastLoadedRevision = -1L;
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -638,7 +645,11 @@ public class StatisticsView extends Fragment {
             }
         }
 
+        boolean isInitialLoad = (lastLoadedRevision == -1L);
         viewModel.initAndLoad(initialGame);
+        if (isInitialLoad) {
+            lastLoadedRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getStatisticsRevision();
+        }
         observeViewModel();
     }
 
@@ -661,6 +672,17 @@ public class StatisticsView extends Fragment {
         }
 
         viewModel.getScreenStateLiveData().observe(getViewLifecycleOwner(), this::onScreenStateChanged);
+
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext())
+                .getStatisticsRevisionLiveData()
+                .observe(getViewLifecycleOwner(), rev -> {
+                    if (rev != null && rev != lastLoadedRevision) {
+                        lastLoadedRevision = rev;
+                        if (viewModel != null) {
+                            viewModel.loadStatistics(viewModel.getCurrentGameType());
+                        }
+                    }
+                });
 
         viewModel.getShareIntentEvent().observe(getViewLifecycleOwner(), shareIntent -> {
             if (shareIntent != null) {

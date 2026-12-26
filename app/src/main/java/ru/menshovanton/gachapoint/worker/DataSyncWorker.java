@@ -92,6 +92,10 @@ public class DataSyncWorker extends Worker {
             AppLogger.d("DataSyncWorker", "Notifications disabled in settings. Skipping background notifications.");
             return Result.success();
         }
+        if (!prefs.isNotifyPromocodesEnabled() && !prefs.isNotifyBannersEnabled()) {
+            AppLogger.d("DataSyncWorker", "Promocode and banner notifications disabled. Skipping background sync.");
+            return Result.success();
+        }
 
         try {
             createChannels(context);
@@ -233,7 +237,7 @@ public class DataSyncWorker extends Worker {
         BannerScheduleRepository bannerRepo = container != null
                 ? container.getBannerScheduleRepository()
                 : BannerScheduleRepository.getInstance(context);
-        bannerRepo.reload(true);
+        bannerRepo.reload(false);
 
         LocalDate today = LocalDate.now();
         DateTimeFormatter fmt = DateTimeFormatter.ISO_LOCAL_DATE;

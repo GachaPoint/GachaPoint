@@ -50,12 +50,16 @@ public class MainActivityViewModel extends AndroidViewModel {
         subType = new MutableLiveData<>(defaultGame);
         enabledGamesLiveData = new MutableLiveData<>(preferences.getEnabledGames());
         JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+        this.bannerScheduleRepository.addOnSnapshotUpdatedListener(bannerSnapshotListener);
         ensureDatabaseInitialized();
     }
+
+    private final Runnable bannerSnapshotListener = () -> refreshMenuBadgeCount(false);
 
     @Override
     protected void onCleared() {
         JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
+        bannerScheduleRepository.removeOnSnapshotUpdatedListener(bannerSnapshotListener);
     }
 
     public int getAppTheme() {

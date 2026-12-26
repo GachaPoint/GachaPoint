@@ -85,8 +85,14 @@ public final class AppLogger {
     }
 
     private static void log(String level, String tag, String message, @Nullable Throwable throwable) {
+        if ("DEBUG".equals(level) && !BuildConfig.DEBUG) {
+            return;
+        }
         int priority;
         switch (level) {
+            case "DEBUG":
+                priority = Log.DEBUG;
+                break;
             case "WARN":
                 priority = Log.WARN;
                 break;
@@ -98,13 +104,11 @@ public final class AppLogger {
                 break;
         }
 
-        if (!"DEBUG".equals(level) || BuildConfig.DEBUG) {
-            String logcatMsg = message;
-            if (throwable != null) {
-                logcatMsg += "\n" + Log.getStackTraceString(throwable);
-            }
-            Log.println(priority, tag != null ? tag : TAG, logcatMsg);
+        String logcatMsg = message;
+        if (throwable != null) {
+            logcatMsg += "\n" + Log.getStackTraceString(throwable);
         }
+        Log.println(priority, tag != null ? tag : TAG, logcatMsg);
 
         LOG_EXECUTOR.execute(() -> {
             synchronized (FILE_LOCK) {

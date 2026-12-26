@@ -27,6 +27,7 @@ import ru.menshovanton.gachapoint.data.network.JsonDataLoader;
 import ru.menshovanton.gachapoint.data.network.NetworkExecutor;
 import ru.menshovanton.gachapoint.data.local.Preferences;
 import ru.menshovanton.gachapoint.di.AppContainer;
+import ru.menshovanton.gachapoint.di.DataRevisionManager;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.models.PromoCode;
 
@@ -55,9 +56,9 @@ public class PromocodeRepository {
                 synchronized (loadLock) {
                     cachedAllCodes = null;
                 }
+                DataRevisionManager.getInstance(this.context).markPromocodesDirty();
             }
         });
-        NetworkExecutor.execute(() -> getAllCodesCached(false));
     }
 
     public static PromocodeRepository getInstance(Context context) {
@@ -90,6 +91,9 @@ public class PromocodeRepository {
     }
 
     private Map<String, PromocodeStatusEntity> getStatusMap(boolean forceRefresh) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            return statusCache;
+        }
         if (!isStatusesLoaded || forceRefresh) {
             synchronized (statusLock) {
                 if (!isStatusesLoaded || forceRefresh) {
@@ -181,6 +185,7 @@ public class PromocodeRepository {
                 } else {
                     getPromocodeDao().updateRedeemed(codeId, isRedeemed, now);
                 }
+                DataRevisionManager.getInstance(context).markPromocodesDirty();
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error saving redeemed status for " + codeId, e);
             }
@@ -194,7 +199,6 @@ public class PromocodeRepository {
         } else {
             statusCache.put(codeId, new PromocodeStatusEntity(codeId, false, 0, false, isExpiredByUser));
         }
-
         AppDatabase.getExecutor().execute(() -> {
             try {
                 PromocodeStatusEntity entity = getPromocodeDao().getStatusSync(codeId);
@@ -204,6 +208,7 @@ public class PromocodeRepository {
                 } else {
                     getPromocodeDao().updateExpiredByUser(codeId, isExpiredByUser);
                 }
+                DataRevisionManager.getInstance(context).markPromocodesDirty();
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error saving expired_by_user status for " + codeId, e);
             }
@@ -211,12 +216,16 @@ public class PromocodeRepository {
     }
 
     public List<PromoCode> getUnnotifiedStreamCodes() {
+        return getUnnotifiedStreamCodes(false);
+    }
+
+    public List<PromoCode> getUnnotifiedStreamCodes(boolean forceRefresh) {
         String json = JsonDataLoader.loadJsonData(
                 context,
                 DataSyncConfig.PROMOCODES_REMOTE_URL,
                 DataSyncConfig.CACHE_PROMOCODES,
                 DataSyncConfig.ASSET_PROMOCODES,
-                true
+                forceRefresh
         );
 
         List<PromoCode> allCodes = parsePromoCodes(json, -1);
@@ -260,6 +269,7 @@ public class PromocodeRepository {
                 } else {
                     getPromocodeDao().markAsNotified(codeId);
                 }
+                DataRevisionManager.getInstance(context).markPromocodesDirty();
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error marking code as notified", e);
             }
@@ -332,6 +342,7 @@ public class PromocodeRepository {
                     }
                 }
                 preferences.markPromocodesAsViewed(ids);
+                DataRevisionManager.getInstance(context).markPromocodesDirty();
             } catch (Exception e) {
                 AppLogger.e("PromocodeRepository", "Error marking game promocodes as viewed", e);
             } finally {

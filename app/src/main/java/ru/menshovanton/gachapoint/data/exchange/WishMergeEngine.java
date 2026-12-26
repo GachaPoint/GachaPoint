@@ -15,12 +15,14 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.db.dao.PullDao;
 import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.data.repository.CatalogRepository;
+import ru.menshovanton.gachapoint.di.DataRevisionManager;
 import ru.menshovanton.gachapoint.domain.enums.BannerType;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
@@ -198,12 +200,18 @@ public class WishMergeEngine {
         final long sortTimestamp;
         final int originalOrder;
         final boolean isNew;
+        final long prevOrderIndex;
+        final String prevPityStatus;
+        final boolean prevIsResetPity;
 
         MergeNode(PullEntity entity, long sortTimestamp, int originalOrder, boolean isNew) {
             this.entity = entity;
             this.sortTimestamp = sortTimestamp;
             this.originalOrder = originalOrder;
             this.isNew = isNew;
+            this.prevOrderIndex = entity.orderIndex;
+            this.prevPityStatus = entity.pityStatus;
+            this.prevIsResetPity = entity.isResetPity;
         }
     }
 
@@ -299,6 +307,7 @@ public class WishMergeEngine {
         }
 
         final ImportResult[] resultHolder = new ImportResult[1];
+        final boolean[] hasChanges = {false};
         pullStore.runInTransaction(() -> {
             List<PullEntity> existing = pullStore.getAllPullsForGame(gameType.getCode());
             List<ImportedPull> uniqueNew = filterNewUniquePulls(existing, sourceForGame);
@@ -358,7 +367,9 @@ public class WishMergeEngine {
                 for (MergeNode node : nodes) {
                     if (node.isNew) {
                         toInsert.add(node.entity);
-                    } else {
+                    } else if (node.entity.orderIndex != node.prevOrderIndex
+                            || !Objects.equals(node.entity.pityStatus, node.prevPityStatus)
+                            || node.entity.isResetPity != node.prevIsResetPity) {
                         toUpdate.add(node.entity);
                     }
                 }
@@ -373,6 +384,7 @@ public class WishMergeEngine {
             if (!toInsert.isEmpty()) {
                 pullStore.insertAll(toInsert);
             }
+            hasChanges[0] = !idsToDelete.isEmpty() || !toUpdate.isEmpty() || !toInsert.isEmpty();
 
             resultHolder[0] = new ImportResult(
                     totalInSource,
@@ -382,6 +394,10 @@ public class WishMergeEngine {
                     toUpdate.size()
             );
         });
+
+        if (context != null && hasChanges[0]) {
+            DataRevisionManager.getInstance(context).markPullsDirty();
+        }
 
         return resultHolder[0];
     }

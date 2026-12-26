@@ -19,20 +19,23 @@ import ru.menshovanton.gachapoint.data.exchange.WishMergeEngine;
 
 public class AppContainer {
 
+    private final Context appContext;
+    private final DataRevisionManager dataRevisionManager;
     private final Preferences preferences;
     private final DatabaseRepository databaseRepository;
     private final PiggyBankRepository piggyBankRepository;
     private final CalendarRepository calendarRepository;
-    private final CatalogRepository catalogRepository;
-    private final BannerScheduleRepository bannerScheduleRepository;
-    private final PromocodeRepository promocodeRepository;
-    private final UigfSrgfParser uigfSrgfParser;
+    private volatile CatalogRepository catalogRepository;
+    private volatile BannerScheduleRepository bannerScheduleRepository;
+    private volatile PromocodeRepository promocodeRepository;
+    private volatile UigfSrgfParser uigfSrgfParser;
     private final UigfSrgfExporter uigfSrgfExporter;
-    private final WishMergeEngine wishMergeEngine;
-    private final GachaLogApiClient gachaLogApiClient;
+    private volatile WishMergeEngine wishMergeEngine;
+    private volatile GachaLogApiClient gachaLogApiClient;
 
     public AppContainer(@NonNull Context context) {
-        Context appContext = context.getApplicationContext();
+        this.appContext = context.getApplicationContext();
+        this.dataRevisionManager = new DataRevisionManager();
         this.preferences = new Preferences(appContext);
         this.databaseRepository = new DatabaseRepository(appContext);
         this.piggyBankRepository = new PiggyBankRepository(appContext, this.databaseRepository, this.preferences);
@@ -43,13 +46,17 @@ public class AppContainer {
                 this.databaseRepository,
                 this.preferences
         );
-        this.catalogRepository = new CatalogRepository(appContext);
-        this.bannerScheduleRepository = new BannerScheduleRepository(appContext);
-        this.promocodeRepository = new PromocodeRepository(appContext, this.preferences);
-        this.uigfSrgfParser = new UigfSrgfParser(appContext, this.catalogRepository);
         this.uigfSrgfExporter = new UigfSrgfExporter();
-        this.wishMergeEngine = new WishMergeEngine(appContext, this.catalogRepository);
-        this.gachaLogApiClient = new GachaLogApiClient(appContext);
+    }
+
+    public DataRevisionManager getDataRevisionManager() {
+        return dataRevisionManager;
+    }
+
+    public void warmUpUiRepositories() {
+        getCatalogRepository();
+        getBannerScheduleRepository();
+        getPromocodeRepository();
     }
 
     public Preferences getPreferences() {
@@ -69,18 +76,46 @@ public class AppContainer {
     }
 
     public CatalogRepository getCatalogRepository() {
+        if (catalogRepository == null) {
+            synchronized (this) {
+                if (catalogRepository == null) {
+                    catalogRepository = new CatalogRepository(appContext);
+                }
+            }
+        }
         return catalogRepository;
     }
 
     public BannerScheduleRepository getBannerScheduleRepository() {
+        if (bannerScheduleRepository == null) {
+            synchronized (this) {
+                if (bannerScheduleRepository == null) {
+                    bannerScheduleRepository = new BannerScheduleRepository(appContext);
+                }
+            }
+        }
         return bannerScheduleRepository;
     }
 
     public PromocodeRepository getPromocodeRepository() {
+        if (promocodeRepository == null) {
+            synchronized (this) {
+                if (promocodeRepository == null) {
+                    promocodeRepository = new PromocodeRepository(appContext, preferences);
+                }
+            }
+        }
         return promocodeRepository;
     }
 
     public UigfSrgfParser getUigfSrgfParser() {
+        if (uigfSrgfParser == null) {
+            synchronized (this) {
+                if (uigfSrgfParser == null) {
+                    uigfSrgfParser = new UigfSrgfParser(appContext, getCatalogRepository());
+                }
+            }
+        }
         return uigfSrgfParser;
     }
 
@@ -89,16 +124,33 @@ public class AppContainer {
     }
 
     public WishMergeEngine getWishMergeEngine() {
+        if (wishMergeEngine == null) {
+            synchronized (this) {
+                if (wishMergeEngine == null) {
+                    wishMergeEngine = new WishMergeEngine(appContext, getCatalogRepository());
+                }
+            }
+        }
         return wishMergeEngine;
     }
 
     public GachaLogApiClient getGachaLogApiClient() {
+        if (gachaLogApiClient == null) {
+            synchronized (this) {
+                if (gachaLogApiClient == null) {
+                    gachaLogApiClient = new GachaLogApiClient(appContext);
+                }
+            }
+        }
         return gachaLogApiClient;
     }
 
     public void reload(Runnable onComplete) {
+        dataRevisionManager.markAllDirty();
         calendarRepository.clearCache();
-        promocodeRepository.clearStatusCache();
+        if (promocodeRepository != null) {
+            promocodeRepository.clearStatusCache();
+        }
         piggyBankRepository.resetCache();
         piggyBankRepository.loadFromDatabase(onComplete);
     }

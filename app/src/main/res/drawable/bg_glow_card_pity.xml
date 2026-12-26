@@ -13,7 +13,7 @@
                 android:angle="135"
                 android:startColor="#66FFD54F"
                 android:centerColor="#26FFE082"
-                android:endColor="#00FFFFFF"
+                android:endColor="@color/card_bg"
                 android:type="linear" />
         </shape>
     </item>

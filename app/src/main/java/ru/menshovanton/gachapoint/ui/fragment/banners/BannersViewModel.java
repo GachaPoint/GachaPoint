@@ -89,6 +89,7 @@ public class BannersViewModel extends AndroidViewModel {
     private ScheduleCategory scheduleCategory = ScheduleCategory.CHARACTERS;
     private ScheduleFilter scheduleFilter = ScheduleFilter.ALL;
     private RerunFilter rerunFilter = RerunFilter.ALL;
+    private final Runnable snapshotUpdatedListener;
 
     public BannersViewModel(@NonNull Application application) {
         super(application);
@@ -98,6 +99,12 @@ public class BannersViewModel extends AndroidViewModel {
         this.preferences = container != null ? container.getPreferences() : new Preferences(application);
         this.selectedGameType.setValue(this.preferences.getDefaultGame());
         JsonDataLoader.addSyncResultListener(syncResultListener);
+        this.snapshotUpdatedListener = () -> {
+            loadData(false);
+            refreshBadgeGames();
+        };
+        this.bannerRepo.addOnSnapshotUpdatedListener(snapshotUpdatedListener);
+        this.catalogRepo.addOnSnapshotUpdatedListener(snapshotUpdatedListener);
         refreshNetworkStatus();
         loadData(false);
         refreshBadgeGames();
@@ -106,6 +113,8 @@ public class BannersViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         JsonDataLoader.removeSyncResultListener(syncResultListener);
+        bannerRepo.removeOnSnapshotUpdatedListener(snapshotUpdatedListener);
+        catalogRepo.removeOnSnapshotUpdatedListener(snapshotUpdatedListener);
     }
 
     public LiveData<GameType> getSelectedGameType() { return selectedGameType; }

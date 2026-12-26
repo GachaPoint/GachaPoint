@@ -14,6 +14,7 @@ import java.io.OutputStream;
 
 import ru.menshovanton.gachapoint.R;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
+import ru.menshovanton.gachapoint.di.DataRevisionManager;
 
 public class DatabaseImporter {
 
@@ -26,7 +27,7 @@ public class DatabaseImporter {
 
     public static void importDatabase(Context context, Uri sourceUri, ImportCallback callback) {
         AppLogger.i("DatabaseImporter", "Starting database import from: " + sourceUri);
-        AppDatabase.getExecutor().execute(() -> {
+        AppDatabase.getIoExecutor().execute(() -> {
             File dbFile = context.getDatabasePath(AppDatabase.DATABASE_NAME);
             File parentDir = dbFile.getParentFile();
             if (parentDir != null && !parentDir.exists()) {
@@ -60,59 +61,67 @@ public class DatabaseImporter {
                 validateTempDatabase(context, tempFile);
                 AppLogger.i("DatabaseImporter", "Temp database validated successfully.");
 
-                AppDatabase.destroyInstance();
+                final Exception[] swapError = {null};
+                AppDatabase.runExclusiveDbOperation(() -> {
+                    AppDatabase.destroyInstance();
 
-                File bakDbFile = new File(dbFile.getPath() + ".bak");
-                File bakWalFile = new File(walFile.getPath() + ".bak");
-                File bakShmFile = new File(shmFile.getPath() + ".bak");
-
-                cleanupTempFiles(bakDbFile, bakWalFile, bakShmFile);
-
-                if (dbFile.exists()) dbFile.renameTo(bakDbFile);
-                if (walFile.exists()) walFile.renameTo(bakWalFile);
-                if (shmFile.exists()) shmFile.renameTo(bakShmFile);
-
-                try {
-                    if (!tempFile.renameTo(dbFile)) {
-                        try (InputStream in = new FileInputStream(tempFile);
-                             OutputStream out = new FileOutputStream(dbFile)) {
-                            byte[] buffer = new byte[8192];
-                            int length;
-                            while ((length = in.read(buffer)) > 0) {
-                                out.write(buffer, 0, length);
-                            }
-                            out.flush();
-                        } finally {
-                            tempFile.delete();
-                        }
-                    }
-
-                    if (tempWalFile.exists()) tempWalFile.delete();
-                    if (tempShmFile.exists()) tempShmFile.delete();
-
-                    AppDatabase newDb = AppDatabase.getInstance(context);
-                    androidx.sqlite.db.SupportSQLiteDatabase writableDb = newDb.getOpenHelper().getWritableDatabase();
-                    MigrationHelper.syncGamesRaw(writableDb);
-                    MigrationHelper.syncSubscriptionsRaw(writableDb);
-                    MigrationHelper.syncSavingsRaw(context, writableDb);
+                    File bakDbFile = new File(dbFile.getPath() + ".bak");
+                    File bakWalFile = new File(walFile.getPath() + ".bak");
+                    File bakShmFile = new File(shmFile.getPath() + ".bak");
 
                     cleanupTempFiles(bakDbFile, bakWalFile, bakShmFile);
 
-                    if (context.getApplicationContext() instanceof ru.menshovanton.gachapoint.App) {
-                        ((ru.menshovanton.gachapoint.App) context.getApplicationContext()).getAppContainer().reload(null);
-                    }
+                    if (dbFile.exists()) dbFile.renameTo(bakDbFile);
+                    if (walFile.exists()) walFile.renameTo(bakWalFile);
+                    if (shmFile.exists()) shmFile.renameTo(bakShmFile);
 
-                    AppLogger.i("DatabaseImporter", "Database imported and synced successfully.");
-                    AppDatabase.postToMain(callback::onSuccess);
-                } catch (Exception innerEx) {
-                    AppLogger.e("DatabaseImporter", "Import step failed, rolling back to original database...", innerEx);
-                    AppDatabase.destroyInstance();
-                    cleanupTempFiles(dbFile, walFile, shmFile);
-                    if (bakDbFile.exists()) bakDbFile.renameTo(dbFile);
-                    if (bakWalFile.exists()) bakWalFile.renameTo(walFile);
-                    if (bakShmFile.exists()) bakShmFile.renameTo(shmFile);
-                    throw innerEx;
+                    try {
+                        if (!tempFile.renameTo(dbFile)) {
+                            try (InputStream in = new FileInputStream(tempFile);
+                                 OutputStream out = new FileOutputStream(dbFile)) {
+                                byte[] buffer = new byte[8192];
+                                int length;
+                                while ((length = in.read(buffer)) > 0) {
+                                    out.write(buffer, 0, length);
+                                }
+                                out.flush();
+                            } finally {
+                                tempFile.delete();
+                            }
+                        }
+
+                        if (tempWalFile.exists()) tempWalFile.delete();
+                        if (tempShmFile.exists()) tempShmFile.delete();
+
+                        AppDatabase newDb = AppDatabase.getInstance(context);
+                        androidx.sqlite.db.SupportSQLiteDatabase writableDb = newDb.getOpenHelper().getWritableDatabase();
+                        MigrationHelper.syncGamesRaw(writableDb);
+                        MigrationHelper.syncSubscriptionsRaw(writableDb);
+                        MigrationHelper.syncSavingsRaw(context, writableDb);
+
+                        cleanupTempFiles(bakDbFile, bakWalFile, bakShmFile);
+                    } catch (Exception innerEx) {
+                        AppLogger.e("DatabaseImporter", "Import step failed, rolling back to original database...", innerEx);
+                        AppDatabase.destroyInstance();
+                        cleanupTempFiles(dbFile, walFile, shmFile);
+                        if (bakDbFile.exists()) bakDbFile.renameTo(dbFile);
+                        if (bakWalFile.exists()) bakWalFile.renameTo(walFile);
+                        if (bakShmFile.exists()) bakShmFile.renameTo(shmFile);
+                        swapError[0] = innerEx;
+                    }
+                });
+
+                if (swapError[0] != null) {
+                    throw swapError[0];
                 }
+
+                DataRevisionManager.getInstance(context).markAllDirty();
+                if (context.getApplicationContext() instanceof ru.menshovanton.gachapoint.App) {
+                    ((ru.menshovanton.gachapoint.App) context.getApplicationContext()).getAppContainer().reload(null);
+                }
+
+                AppLogger.i("DatabaseImporter", "Database imported and synced successfully.");
+                AppDatabase.postToMain(callback::onSuccess);
 
             } catch (Exception e) {
                 AppLogger.e("DatabaseImporter", "Failed to import database from: " + sourceUri, e);

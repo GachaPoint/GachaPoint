@@ -157,9 +157,9 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<HomeSavingsState> savingsStateLiveData = new MutableLiveData<>();
     private final MutableLiveData<HomePityState> pityStateLiveData = new MutableLiveData<>();
 
-    private final MutableLiveData<Boolean> isDailyDoneTodayLiveData = new MutableLiveData<>(false);
-    private final MutableLiveData<Boolean> isSubClaimedTodayLiveData = new MutableLiveData<>(false);
-    private final MutableLiveData<Integer> subDaysRemainingTodayLiveData = new MutableLiveData<>(0);
+    private final MutableLiveData<Boolean> isDailyDoneTodayLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isSubClaimedTodayLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Integer> subDaysRemainingTodayLiveData = new MutableLiveData<>();
 
     private final MutableLiveData<Integer> pity5StarLiveData = new MutableLiveData<>(0);
     private final MutableLiveData<Boolean> isGuaranteedLiveData = new MutableLiveData<>(false);
@@ -177,6 +177,8 @@ public class HomeViewModel extends AndroidViewModel {
     private boolean hasLoadedOnce = false;
 
     private final JsonDataLoader.OnDataUpdatedListener dataUpdatedListener;
+    private final Runnable catalogSnapshotListener;
+    private final Runnable bannerSnapshotListener;
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
@@ -201,6 +203,19 @@ public class HomeViewModel extends AndroidViewModel {
         };
 
         JsonDataLoader.addDataUpdatedListener(dataUpdatedListener);
+        this.catalogSnapshotListener = () -> {
+            if (hasLoadedOnce) {
+                loadData();
+            }
+        };
+        this.bannerSnapshotListener = () -> {
+            if (hasLoadedOnce) {
+                GameType current = gameTypeLiveData.getValue();
+                loadCurrentBannerData(current != null ? current : GameType.GENSHIN);
+            }
+        };
+        catalogRepository.addOnSnapshotUpdatedListener(catalogSnapshotListener);
+        bannerScheduleRepository.addOnSnapshotUpdatedListener(bannerSnapshotListener);
         multiCheckinHideInactiveLiveData.setValue(
                 preferences.getBooleanPreference(Preferences.HOME_MULTI_CHECKIN_HIDE_INACTIVE, false)
         );
@@ -211,6 +226,8 @@ public class HomeViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         JsonDataLoader.removeDataUpdatedListener(dataUpdatedListener);
+        catalogRepository.removeOnSnapshotUpdatedListener(catalogSnapshotListener);
+        bannerScheduleRepository.removeOnSnapshotUpdatedListener(bannerSnapshotListener);
     }
 
     public void setGameType(GameType gameType) {
@@ -225,9 +242,11 @@ public class HomeViewModel extends AndroidViewModel {
         String configStr = preferences.getHomeWidgetsConfig();
         List<HomeWidgetItem> parsed = HomeWidgetItem.parseConfig(configStr);
         widgetsConfigLiveData.setValue(parsed);
-        GameType current = gameTypeLiveData.getValue();
-        if (current == null) current = GameType.GENSHIN;
-        loadOptionalWidgetsData(current);
+        if (hasLoadedOnce) {
+            GameType current = gameTypeLiveData.getValue();
+            if (current == null) current = GameType.GENSHIN;
+            loadOptionalWidgetsData(current);
+        }
     }
 
     public void loadData() {
@@ -248,42 +267,30 @@ public class HomeViewModel extends AndroidViewModel {
             pityStateLiveData.setValue(cachedPity);
             pity5StarLiveData.setValue(cachedPity.pity5Star);
             isGuaranteedLiveData.setValue(cachedPity.isGuaranteed);
-        } else {
-            BannerInfo bannerInfo = gameType.getBannerInfo(BannerType.EVENT.getDbKey());
-            int defaultMaxPity = bannerInfo != null ? bannerInfo.getMaxPity5Star() : 90;
-            HomePityState initialPity = new HomePityState(0, defaultMaxPity, false);
-            pityStateLiveData.setValue(initialPity);
-            pity5StarLiveData.setValue(0);
-            isGuaranteedLiveData.setValue(false);
         }
 
-        calendarRepository.init(gameType, currentYear, () -> {
+        Runnable emitSavings = () -> {
             if (currentGen != loadGeneration || gameTypeLiveData.getValue() != finalGameType) {
                 return;
             }
-            subsCountLiveData.setValue(calendarRepository.getSubsCount(finalGameType));
-            Runnable emitSavings = () -> {
-                if (currentGen != loadGeneration || gameTypeLiveData.getValue() != finalGameType) {
-                    return;
-                }
-                int total = piggyBankRepository.getTotalProgress(finalGameType);
-                int updatedTarget = piggyBankRepository.getTarget(finalGameType);
-                int updatedGems = piggyBankRepository.getTotalGems(finalGameType);
-                int newProgress = updatedTarget > 0 ? total : 0;
-                int newGems = updatedTarget > 0 ? updatedGems : 0;
-                savingsStateLiveData.setValue(new HomeSavingsState(finalGameType, newProgress, updatedTarget, newGems));
-            };
-            if (piggyBankRepository.isLoaded()) {
-                emitSavings.run();
-            } else {
-                piggyBankRepository.loadFromDatabase(emitSavings);
-            }
-        });
+            int total = piggyBankRepository.getTotalProgress(finalGameType);
+            int updatedTarget = piggyBankRepository.getTarget(finalGameType);
+            int updatedGems = piggyBankRepository.getTotalGems(finalGameType);
+            int newProgress = updatedTarget > 0 ? total : 0;
+            int newGems = updatedTarget > 0 ? updatedGems : 0;
+            savingsStateLiveData.setValue(new HomeSavingsState(finalGameType, newProgress, updatedTarget, newGems));
+        };
+        if (piggyBankRepository.isLoaded()) {
+            emitSavings.run();
+        } else {
+            piggyBankRepository.loadFromDatabase(emitSavings);
+        }
 
-        calendarRepository.getStatistic(gameType, currentYear, stat -> {
-            if (currentGen == loadGeneration && gameTypeLiveData.getValue() == finalGameType) {
-                statisticLiveData.setValue(stat);
+        databaseRepository.getRecentPullsByBanner(gameType, BannerType.EVENT.getDbKey(), 200, rawPulls -> {
+            if (currentGen != loadGeneration || gameTypeLiveData.getValue() != finalGameType) {
+                return;
             }
+            calculatePityForHome(rawPulls, finalGameType);
         });
 
         calendarRepository.getDay(currentYear, dayOfYear, gameType, date -> {
@@ -302,14 +309,17 @@ public class HomeViewModel extends AndroidViewModel {
             }
         });
 
-        BannerInfo bannerInfo = gameType.getBannerInfo(BannerType.EVENT.getDbKey());
-        int defaultMaxPity = bannerInfo != null ? bannerInfo.getMaxPity5Star() : 90;
-
-        databaseRepository.getRecentPullsByBanner(gameType, BannerType.EVENT.getDbKey(), 200, rawPulls -> {
+        calendarRepository.init(gameType, currentYear, () -> {
             if (currentGen != loadGeneration || gameTypeLiveData.getValue() != finalGameType) {
                 return;
             }
-            calculatePityForHome(rawPulls, finalGameType);
+            subsCountLiveData.setValue(calendarRepository.getSubsCount(finalGameType));
+        });
+
+        calendarRepository.getStatistic(gameType, currentYear, stat -> {
+            if (currentGen == loadGeneration && gameTypeLiveData.getValue() == finalGameType) {
+                statisticLiveData.setValue(stat);
+            }
         });
 
         loadOptionalWidgetsData(finalGameType);

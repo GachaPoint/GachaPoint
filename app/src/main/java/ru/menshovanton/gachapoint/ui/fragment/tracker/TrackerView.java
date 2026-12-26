@@ -134,6 +134,7 @@ public class TrackerView extends Fragment {
     private int lastActiveRows = -1;
     private boolean isFirstRender = true;
     private boolean isFirstLaunch = true;
+    private long lastLoadedRevision = -1L;
     private GameType lastRenderedGame = null;
 
     private final List<View> cellViewsPool = new ArrayList<>(42);
@@ -363,6 +364,8 @@ public class TrackerView extends Fragment {
         });
 
         observeViewModel();
+        isFirstLaunch = true;
+        lastLoadedRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getTrackerRevision();
         viewModel.refreshData();
 
         return view;
@@ -372,10 +375,12 @@ public class TrackerView extends Fragment {
     public void onResume() {
         super.onResume();
         updatePillsVisibility(true);
+        long currentRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getTrackerRevision();
         boolean gameChanged = syncGameOnVisible();
-        if (!isFirstLaunch && !gameChanged && viewModel != null) {
+        if (!isFirstLaunch && !gameChanged && viewModel != null && currentRevision != lastLoadedRevision) {
             viewModel.refreshData();
         }
+        lastLoadedRevision = currentRevision;
         isFirstLaunch = false;
     }
 
@@ -384,7 +389,12 @@ public class TrackerView extends Fragment {
         super.onHiddenChanged(hidden);
         if (!hidden) {
             updatePillsVisibility(true);
-            syncGameOnVisible();
+            long currentRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getTrackerRevision();
+            boolean gameChanged = syncGameOnVisible();
+            if (!gameChanged && viewModel != null && currentRevision != lastLoadedRevision) {
+                viewModel.refreshData();
+            }
+            lastLoadedRevision = currentRevision;
         }
     }
 
@@ -530,6 +540,16 @@ public class TrackerView extends Fragment {
     }
 
     private void observeViewModel() {
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext())
+                .getTrackerRevisionLiveData()
+                .observe(getViewLifecycleOwner(), rev -> {
+                    if (rev != null && rev != lastLoadedRevision) {
+                        lastLoadedRevision = rev;
+                        if (viewModel != null) {
+                            viewModel.refreshData();
+                        }
+                    }
+                });
         viewModel.getGameTypeLiveData().observe(getViewLifecycleOwner(), this::updateGameTypeUi);
         viewModel.getTrackerModeLiveData().observe(getViewLifecycleOwner(), this::updateTrackerModeUi);
         viewModel.getSelectedMonthLiveData().observe(getViewLifecycleOwner(), this::updateHeaderMonth);

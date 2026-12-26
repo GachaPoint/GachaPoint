@@ -173,6 +173,7 @@ public class JournalViewModel extends AndroidViewModel {
     private final Set<RareType> selectedRarities = new HashSet<>();
     private final Set<String> selectedDropTypes = new HashSet<>();
     private final Set<PityStatus> selectedPityStatuses = new HashSet<>();
+    private final Runnable snapshotUpdatedListener;
 
     public JournalViewModel(@NonNull Application application) {
         super(application);
@@ -186,11 +187,20 @@ public class JournalViewModel extends AndroidViewModel {
         this.gachaLogApiClient = container.getGachaLogApiClient();
         Preferences preferences = container.getPreferences();
         this.currentGameType = preferences.getDefaultGame();
+        this.snapshotUpdatedListener = () -> {
+            if (!allProcessedWishes.isEmpty() || Boolean.TRUE.equals(isLoadingLiveData.getValue()) == false) {
+                refreshData(false);
+            }
+        };
+        this.catalogRepository.addOnSnapshotUpdatedListener(snapshotUpdatedListener);
+        this.bannerScheduleRepository.addOnSnapshotUpdatedListener(snapshotUpdatedListener);
     }
 
     @Override
     protected void onCleared() {
         cancelPendingImport();
+        catalogRepository.removeOnSnapshotUpdatedListener(snapshotUpdatedListener);
+        bannerScheduleRepository.removeOnSnapshotUpdatedListener(snapshotUpdatedListener);
     }
 
     public LiveData<List<Pull>> getWishesLiveData() { return wishesLiveData; }

@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import ru.menshovanton.gachapoint.data.db.dao.CalendarDao;
 import ru.menshovanton.gachapoint.data.db.dao.GameDao;
@@ -41,7 +45,25 @@ public abstract class AppDatabase extends RoomDatabase {
     public static final String DATABASE_NAME = "GachaPointDB.db";
     private static volatile AppDatabase INSTANCE;
 
-    private static final ExecutorService DB_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final ReentrantReadWriteLock DB_LOCK = new ReentrantReadWriteLock();
+    private static final ExecutorService DB_EXECUTOR = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>()) {
+        @Override
+        protected void beforeExecute(Thread t, Runnable r) {
+            DB_LOCK.readLock().lock();
+            super.beforeExecute(t, r);
+        }
+
+        @Override
+        protected void afterExecute(Runnable r, Throwable t) {
+            try {
+                super.afterExecute(r, t);
+            } finally {
+                DB_LOCK.readLock().unlock();
+            }
+        }
+    };
+    private static final ExecutorService IO_EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     public abstract CalendarDao calendarDao();
@@ -133,6 +155,19 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public static ExecutorService getExecutor() {
         return DB_EXECUTOR;
+    }
+
+    public static ExecutorService getIoExecutor() {
+        return IO_EXECUTOR;
+    }
+
+    public static void runExclusiveDbOperation(@NonNull Runnable operation) {
+        DB_LOCK.writeLock().lock();
+        try {
+            operation.run();
+        } finally {
+            DB_LOCK.writeLock().unlock();
+        }
     }
 
     public static void postToMain(Runnable runnable) {

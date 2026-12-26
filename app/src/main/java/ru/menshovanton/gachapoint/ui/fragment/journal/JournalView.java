@@ -158,6 +158,7 @@ public class JournalView extends Fragment {
     private GameType lastLoadedGameType = null;
     private String lastAppliedSearchQuery = "";
     private boolean isFirstLaunch = true;
+    private long lastLoadedRevision = -1L;
     private boolean isSearchExpanded = false;
     private boolean isCrossfadingOut = false;
     private int switchGeneration = 0;
@@ -179,6 +180,7 @@ public class JournalView extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mainActivityView = (MainActivityView) getActivity();
+        isFirstLaunch = true;
         View view = inflater.inflate(R.layout.fragment_journal, container, false);
 
         appbarLayout = view.findViewById(R.id.appbar_journal);
@@ -353,7 +355,12 @@ public class JournalView extends Fragment {
             }
         }
 
+        boolean isInitialLoad = (lastLoadedRevision == -1L);
+        boolean willSwitchGame = viewModel.getCurrentGameType() != currentType;
         viewModel.setGameType(currentType);
+        if (isInitialLoad || willSwitchGame) {
+            lastLoadedRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getJournalRevision();
+        }
 
         pillsAdapter = new PillsAdapter(
                 enabledGames,
@@ -990,9 +997,13 @@ public class JournalView extends Fragment {
                 }
             }
         }
+        long currentRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getJournalRevision();
         boolean switchedGame = viewModel != null && prevGame != viewModel.getCurrentGameType();
-        if (!isFirstLaunch && !switchedGame && viewModel != null) {
+        if (switchedGame) {
+            lastLoadedRevision = currentRevision;
+        } else if (!isFirstLaunch && viewModel != null && currentRevision != lastLoadedRevision) {
             viewModel.refreshData(false);
+            lastLoadedRevision = currentRevision;
         }
         isFirstLaunch = false;
     }
@@ -1330,6 +1341,17 @@ public class JournalView extends Fragment {
                 }
             });
         }
+
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext())
+                .getJournalRevisionLiveData()
+                .observe(getViewLifecycleOwner(), rev -> {
+                    if (rev != null && rev != lastLoadedRevision) {
+                        lastLoadedRevision = rev;
+                        if (viewModel != null) {
+                            viewModel.refreshData(false);
+                        }
+                    }
+                });
 
         viewModel.getIsLoadingLiveData().observe(getViewLifecycleOwner(), isLoading -> {
             if (Boolean.TRUE.equals(isLoading)) {

@@ -5,6 +5,8 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -20,9 +22,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import ru.menshovanton.gachapoint.App;
 import ru.menshovanton.gachapoint.R;
+import ru.menshovanton.gachapoint.data.db.AppDatabase;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
 import ru.menshovanton.gachapoint.data.network.DataSyncConfig;
 import ru.menshovanton.gachapoint.data.network.JsonDataLoader;
@@ -82,6 +87,9 @@ public class BannerScheduleRepository {
     private final Context context;
     private final Object loadLock = new Object();
     private volatile boolean isLoaded = false;
+    private final AtomicInteger snapshotVersion = new AtomicInteger(0);
+    private final MutableLiveData<Integer> snapshotVersionLiveData = new MutableLiveData<>(0);
+    private final CopyOnWriteArrayList<Runnable> snapshotListeners = new CopyOnWriteArrayList<>();
     private volatile ScheduleSnapshot snapshot = ScheduleSnapshot.empty();
 
     public BannerScheduleRepository(Context context) {
@@ -111,6 +119,41 @@ public class BannerScheduleRepository {
         synchronized (loadLock) {
             loadSchedule(forceRemote);
             isLoaded = true;
+        }
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(context).markBannersDirty();
+        notifySnapshotUpdated();
+    }
+
+    public boolean isLoaded() {
+        return isLoaded;
+    }
+
+    public int getSnapshotVersion() {
+        return snapshotVersion.get();
+    }
+
+    @NonNull
+    public LiveData<Integer> getSnapshotVersionLiveData() {
+        return snapshotVersionLiveData;
+    }
+
+    public void addOnSnapshotUpdatedListener(@NonNull Runnable listener) {
+        snapshotListeners.addIfAbsent(listener);
+    }
+
+    public void removeOnSnapshotUpdatedListener(@NonNull Runnable listener) {
+        snapshotListeners.remove(listener);
+    }
+
+    private void notifySnapshotUpdated() {
+        int version = snapshotVersion.incrementAndGet();
+        snapshotVersionLiveData.postValue(version);
+        if (!snapshotListeners.isEmpty()) {
+            AppDatabase.postToMain(() -> {
+                for (Runnable listener : snapshotListeners) {
+                    listener.run();
+                }
+            });
         }
     }
 
@@ -362,6 +405,7 @@ public class BannerScheduleRepository {
             }
         }
         prefs.markBannersAsViewed(ids);
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(context).markBannersDirty();
     }
 
     @Nullable

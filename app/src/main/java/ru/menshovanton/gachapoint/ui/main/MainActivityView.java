@@ -45,6 +45,8 @@ public class MainActivityView extends AppCompatActivity {
 
     private MainActivityViewModel viewModel;
     private OnBottomNavReselectedListener bottomNavReselectedListener;
+    private long lastBadgesRevision = -1L;
+    private static boolean uiStartupTasksScheduled = false;
 
     public void setOnBottomNavReselectedListener(OnBottomNavReselectedListener listener) {
         this.bottomNavReselectedListener = listener;
@@ -139,8 +141,32 @@ public class MainActivityView extends AppCompatActivity {
             checkAndRequestPermissions();
         }
 
-        NotificationScheduler.scheduleDailyNotification(this);
+        NotificationScheduler.scheduleDailyNotification(this, false);
+        if (!uiStartupTasksScheduled) {
+            uiStartupTasksScheduled = true;
+            android.content.Context appCtx = getApplicationContext();
+            if (appCtx instanceof ru.menshovanton.gachapoint.App) {
+                ru.menshovanton.gachapoint.di.AppContainer container =
+                        ((ru.menshovanton.gachapoint.App) appCtx).getAppContainer();
+                if (container != null) {
+                    container.warmUpUiRepositories();
+                }
+            }
+            ru.menshovanton.gachapoint.data.network.NetworkExecutor.execute(() -> {
+                ru.menshovanton.gachapoint.worker.DataSyncWorker.enqueuePeriodicWork(appCtx);
+                ru.menshovanton.gachapoint.worker.PromocodeSyncTask.checkStreamPromocodesAsync(appCtx);
+            });
+        }
         viewModel.getMenuBadgeCountLiveData().observe(this, this::applyMenuBadgeCount);
+        lastBadgesRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(this).getMoreBadgesRevision();
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(this)
+                .getMoreBadgesRevisionLiveData()
+                .observe(this, rev -> {
+                    if (rev != null && rev != lastBadgesRevision) {
+                        lastBadgesRevision = rev;
+                        updatePromocodesBadge();
+                    }
+                });
         handleNotificationIntent(getIntent());
     }
 
@@ -190,6 +216,7 @@ public class MainActivityView extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        lastBadgesRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(this).getMoreBadgesRevision();
         updatePromocodesBadge();
     }
 
@@ -322,6 +349,7 @@ public class MainActivityView extends AppCompatActivity {
     }
 
     public void refreshGamesConfig() {
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(this).markGamesConfigDirty();
         if (viewModel != null) {
             viewModel.refreshEnabledGames();
         }

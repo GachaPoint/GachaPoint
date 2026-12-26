@@ -280,7 +280,7 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public void writeDatabaseToUri(Uri targetUri) {
         Context context = getApplication().getApplicationContext();
-        AppDatabase.getExecutor().execute(() -> {
+        AppDatabase.getIoExecutor().execute(() -> {
             boolean ok = DatabaseExporter.export(context, targetUri);
             toastMessageEvent.postValue(ok
                     ? R.string.db_export_successful
@@ -307,7 +307,7 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public void calculateCacheSize() {
         Context context = getApplication().getApplicationContext();
-        AppDatabase.getExecutor().execute(() -> {
+        AppDatabase.getIoExecutor().execute(() -> {
             long jsonBytes = JsonDataLoader.getJsonCacheSize(context);
             long glideBytes = 0;
             File glideDir = new File(context.getCacheDir(), "image_manager_disk_cache");
@@ -334,7 +334,7 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public void clearAppCache() {
         Context context = getApplication().getApplicationContext();
-        AppDatabase.getExecutor().execute(() -> {
+        AppDatabase.getIoExecutor().execute(() -> {
             try {
                 JsonDataLoader.clearAllCache(context);
                 com.bumptech.glide.Glide.get(context).clearDiskCache();

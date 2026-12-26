@@ -18,6 +18,7 @@ import ru.menshovanton.gachapoint.data.db.entities.PullEntity;
 import ru.menshovanton.gachapoint.data.db.entities.SavingsEntity;
 import ru.menshovanton.gachapoint.data.db.entities.SubscriptionEntity;
 import ru.menshovanton.gachapoint.data.local.AppLogger;
+import ru.menshovanton.gachapoint.di.DataRevisionManager;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 import ru.menshovanton.gachapoint.domain.enums.PityStatus;
 import ru.menshovanton.gachapoint.domain.models.Date;
@@ -149,6 +150,7 @@ public class DatabaseRepository {
                 entities.add(new PullEntity(gameCode, dateTime, dropRare, dropType, bannerType, currentReset, currentStatus, pullOrder));
             }
             getDb().pullDao().insertAll(entities);
+            DataRevisionManager.getInstance(context).markPullsDirty();
         }, onComplete);
     }
 
@@ -181,6 +183,7 @@ public class DatabaseRepository {
                 }
                 db.pullDao().insertAll(entities);
             });
+            DataRevisionManager.getInstance(context).markPullsDirty();
         }, onComplete);
     }
 
@@ -211,6 +214,7 @@ public class DatabaseRepository {
                     }
                 }
             });
+            DataRevisionManager.getInstance(context).markPullsDirty();
         }, onComplete);
     }
 
@@ -218,6 +222,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             getDb().pullDao().updateOrderIndex(id1, order2);
             getDb().pullDao().updateOrderIndex(id2, order1);
+            DataRevisionManager.getInstance(context).markPullsDirty();
         }, onComplete);
     }
 
@@ -231,6 +236,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             String statusStr = pityStatus != null ? pityStatus.name() : "NONE";
             getDb().pullDao().updatePullFields(id, dateTime, dropType, dropRare, bannerType, isResetPity, statusStr);
+            DataRevisionManager.getInstance(context).markPullsDirty();
         }, onComplete);
     }
 
@@ -240,7 +246,10 @@ public class DatabaseRepository {
     }
 
     public void deletePull(int id, Runnable onComplete) {
-        executeAsyncSafe(() -> getDb().pullDao().deletePull(id), onComplete);
+        executeAsyncSafe(() -> {
+            getDb().pullDao().deletePull(id);
+            DataRevisionManager.getInstance(context).markPullsDirty();
+        }, onComplete);
     }
 
     static final int DELETE_BATCH_SIZE = 500;
@@ -260,11 +269,14 @@ public class DatabaseRepository {
             }
             return;
         }
-        executeAsyncSafe(() -> getDb().runInTransaction(() -> {
-            for (List<Integer> chunk : chunkIds(ids)) {
-                getDb().pullDao().deletePullsBatch(chunk);
-            }
-        }), onComplete);
+        executeAsyncSafe(() -> {
+            getDb().runInTransaction(() -> {
+                for (List<Integer> chunk : chunkIds(ids)) {
+                    getDb().pullDao().deletePullsBatch(chunk);
+                }
+            });
+            DataRevisionManager.getInstance(context).markPullsDirty();
+        }, onComplete);
     }
 
     public void hasDataForYear(int year, Callback<Boolean> callback) {
@@ -310,6 +322,7 @@ public class DatabaseRepository {
                     entity.dailyStatus = dailyStatus;
                 }
                 getDb().calendarDao().insertOrUpdateGameStatus(entity);
+                DataRevisionManager.getInstance(context).markTrackerDirty();
             }
         }, onComplete);
     }
@@ -325,12 +338,16 @@ public class DatabaseRepository {
                     entity.subDaysRemaining = subDaysRemaining;
                 }
                 getDb().calendarDao().insertOrUpdateGameStatus(entity);
+                DataRevisionManager.getInstance(context).markTrackerDirty();
             }
         }, onComplete);
     }
 
     public void updateSubscribeDaysBatch(List<CalendarGameStatusEntity> statusEntities, Runnable onComplete) {
-        executeAsyncSafe(() -> getDb().calendarDao().updateSubscribeDaysTransaction(statusEntities), onComplete);
+        executeAsyncSafe(() -> {
+            getDb().calendarDao().updateSubscribeDaysTransaction(statusEntities);
+            DataRevisionManager.getInstance(context).markTrackerDirty();
+        }, onComplete);
     }
 
     private static long dayKey(int year, int dayOfYear) {
@@ -377,6 +394,7 @@ public class DatabaseRepository {
                     }
                     db.calendarDao().insertOrUpdateGameStatusBatch(entities);
                 });
+                DataRevisionManager.getInstance(context).markTrackerDirty();
             }
         }, onComplete);
     }
@@ -423,6 +441,7 @@ public class DatabaseRepository {
                     }
                     db.calendarDao().insertOrUpdateGameStatusBatch(entities);
                 });
+                DataRevisionManager.getInstance(context).markTrackerDirty();
             }
         }, onComplete);
     }
@@ -443,6 +462,7 @@ public class DatabaseRepository {
                     }
                     getDb().calendarDao().resetStatusesInRangeSameYear(gameCode, endYear, 1, endDate.getDayOfYear());
                 }
+                DataRevisionManager.getInstance(context).markTrackerDirty();
             }
         }, onComplete);
     }
@@ -476,15 +496,25 @@ public class DatabaseRepository {
     }
 
     public void insertSubscription(SubscriptionEntity entity, Callback<Long> callback) {
-        queryAsyncSafe(() -> getDb().subscriptionDao().insert(entity), callback, -1L);
+        queryAsyncSafe(() -> {
+            long id = getDb().subscriptionDao().insert(entity);
+            DataRevisionManager.getInstance(context).markTrackerDirty();
+            return id;
+        }, callback, -1L);
     }
 
     public void updateSubscription(SubscriptionEntity entity, Runnable onComplete) {
-        executeAsyncSafe(() -> getDb().subscriptionDao().update(entity), onComplete);
+        executeAsyncSafe(() -> {
+            getDb().subscriptionDao().update(entity);
+            DataRevisionManager.getInstance(context).markTrackerDirty();
+        }, onComplete);
     }
 
     public void deleteSubscription(SubscriptionEntity entity, Runnable onComplete) {
-        executeAsyncSafe(() -> getDb().subscriptionDao().delete(entity), onComplete);
+        executeAsyncSafe(() -> {
+            getDb().subscriptionDao().delete(entity);
+            DataRevisionManager.getInstance(context).markTrackerDirty();
+        }, onComplete);
     }
 
     public void syncGames(Runnable onComplete) {
@@ -540,6 +570,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateTarget(gameType.getCode(), target);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -548,6 +579,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateManualProgress(gameType.getCode(), progress);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -556,6 +588,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateManualGems(gameType.getCode(), gems);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -564,6 +597,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateManualProgressAndGems(gameType.getCode(), progress, gems);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -572,6 +606,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateSubsProgress(gameType.getCode(), progress);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -580,6 +615,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateDailiesProgress(gameType.getCode(), progress);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -588,6 +624,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().updateAllProgress(gameType.getCode(), manual, subs, dailies, manualGems);
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }
@@ -596,6 +633,7 @@ public class DatabaseRepository {
         executeAsyncSafe(() -> {
             if (gameType != null) {
                 getDb().savingsDao().reset(gameType.getCode());
+                DataRevisionManager.getInstance(context).markPiggyBankDirty();
             }
         }, onComplete);
     }

@@ -1,6 +1,5 @@
 package ru.menshovanton.gachapoint.ui.fragment.home;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -11,7 +10,6 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -57,6 +55,7 @@ import ru.menshovanton.gachapoint.ui.fragment.home.model.HomeWidgetItem;
 import ru.menshovanton.gachapoint.ui.fragment.journal.dialog.BatchAddPullsBottomSheet;
 import ru.menshovanton.gachapoint.ui.fragment.journal.JournalViewModel;
 import ru.menshovanton.gachapoint.ui.main.GamesConfigBottomSheetDialog;
+import ru.menshovanton.gachapoint.di.DataRevisionManager;
 import ru.menshovanton.gachapoint.ui.main.MainActivityView;
 import ru.menshovanton.gachapoint.ui.main.PillsAdapter;
 
@@ -65,9 +64,9 @@ public class HomeView extends Fragment {
     private MainActivityView mainActivityView;
     private HomeViewModel viewModel;
     private JournalViewModel journalViewModel;
-    private boolean hasPendingBatchAdd = false;
     private boolean isStatisticsWidgetEnabled = false;
     private boolean isFirstLaunch = true;
+    private long lastLoadedRevision = -1L;
     private GameType lastRenderedSavingsGame = null;
 
     private MaterialCardView cardAppVersion;
@@ -104,8 +103,6 @@ public class HomeView extends Fragment {
     private ImageView ivSavedPulls;
     private TextView tvSavedPercent;
     private LinearProgressIndicator pbSaveProgress;
-    private ValueAnimator piggyProgressAnimator;
-    private static final int PIGGY_PROGRESS_PRECISION = 1000;
     private TextView tvSavingsCurrency;
     private TextView tvSavingsForecast;
 
@@ -162,15 +159,20 @@ public class HomeView extends Fragment {
         initViews(view);
         initGameTypePills(view);
 
+        isFirstLaunch = true;
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
-        journalViewModel = new ViewModelProvider(this).get(JournalViewModel.class);
+        long currentRevision = DataRevisionManager.getInstance(requireContext()).getHomeRevision();
+        boolean isInitialLoad = (lastLoadedRevision == -1L);
         if (mainActivityView != null && mainActivityView.getSubType() != null) {
-            viewModel.setGameType(mainActivityView.getSubType());
-            journalViewModel.setGameType(mainActivityView.getSubType());
-        } else {
+            GameType subType = mainActivityView.getSubType();
+            if (viewModel.getGameTypeLiveData().getValue() != subType || isInitialLoad) {
+                viewModel.setGameType(subType);
+                lastLoadedRevision = currentRevision;
+            }
+        } else if (isInitialLoad) {
             viewModel.loadData();
+            lastLoadedRevision = currentRevision;
         }
-        journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
 
         observeViewModel();
         setupClickListeners();
@@ -182,11 +184,23 @@ public class HomeView extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (piggyProgressAnimator != null) {
-            piggyProgressAnimator.cancel();
-            piggyProgressAnimator = null;
-        }
+        NumberCountAnimator.cancelAll(
+                tvSavedCounter,
+                tvSavedPercent,
+                tvSavingsCurrency,
+                pbSaveProgress,
+                tvReceivedGems,
+                tvOmittedGems,
+                tvUpcomingGems,
+                tvReceivedPulls,
+                tvOmittedPulls,
+                tvUpcomingPulls,
+                tvPity5StarCounter,
+                pbPityProgress,
+                tvPityUntil5Star
+        );
         mainActivityView = null;
+        journalViewModel = null;
         cardAppVersion = null;
         tvAppVersion = null;
         mcvCustomizeWidgets = null;
@@ -459,12 +473,12 @@ public class HomeView extends Fragment {
         if (btnPityQuickAdd != null) {
             btnPityQuickAdd.setOnClickListener(v -> {
                 triggerVibration();
-                if (getContext() == null || journalViewModel == null) return;
+                if (getContext() == null) return;
+                JournalViewModel jvm = getOrCreateJournalViewModel();
                 GameType current = getCurrent();
-                journalViewModel.setGameType(current);
-                journalViewModel.setBannerType(BannerType.EVENT.getDbKey());
-                hasPendingBatchAdd = true;
-                BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), journalViewModel, 1);
+                jvm.setGameType(current);
+                jvm.setBannerType(BannerType.EVENT.getDbKey());
+                BatchAddPullsBottomSheet.show(requireContext(), getParentFragmentManager(), jvm, 1);
             });
         }
 
@@ -571,15 +585,20 @@ public class HomeView extends Fragment {
     public void onResume() {
         super.onResume();
         updatePillsVisibility();
+        long currentRevision = DataRevisionManager.getInstance(requireContext()).getHomeRevision();
+        boolean gameChanged = false;
         if (mainActivityView != null && mainActivityView.getSubType() != null) {
             GameType current = mainActivityView.getSubType();
             if (viewModel != null && viewModel.getGameTypeLiveData().getValue() != current) {
                 viewModel.setGameType(current);
-            } else if (!isFirstLaunch && viewModel != null) {
-                viewModel.loadData();
+                gameChanged = true;
             }
-        } else if (!isFirstLaunch && viewModel != null) {
+        }
+        if (!isFirstLaunch && !gameChanged && viewModel != null && currentRevision != lastLoadedRevision) {
             viewModel.loadData();
+            lastLoadedRevision = currentRevision;
+        } else if (gameChanged) {
+            lastLoadedRevision = currentRevision;
         }
         isFirstLaunch = false;
     }
@@ -589,11 +608,14 @@ public class HomeView extends Fragment {
         super.onHiddenChanged(hidden);
         if (!hidden && isAdded() && viewModel != null) {
             updatePillsVisibility();
+            long currentRevision = DataRevisionManager.getInstance(requireContext()).getHomeRevision();
             GameType current = mainActivityView != null ? mainActivityView.getSubType() : null;
             if (current != null && viewModel.getGameTypeLiveData().getValue() != current) {
                 viewModel.setGameType(current);
-            } else {
+                lastLoadedRevision = currentRevision;
+            } else if (currentRevision != lastLoadedRevision) {
                 viewModel.loadData();
+                lastLoadedRevision = currentRevision;
             }
         }
     }
@@ -691,14 +713,21 @@ public class HomeView extends Fragment {
         viewModel.getPromoSummaryLiveData().observe(getViewLifecycleOwner(), this::renderPromoSummary);
         viewModel.getDailyChecklistLiveData().observe(getViewLifecycleOwner(), this::renderDailyChecklist);
 
-        if (journalViewModel != null) {
-            journalViewModel.getWishesLiveData().observe(getViewLifecycleOwner(), wishes -> {
-                if (hasPendingBatchAdd) {
-                    hasPendingBatchAdd = false;
+        DataRevisionManager.getInstance(requireContext()).getHomeRevisionLiveData().observe(getViewLifecycleOwner(), rev -> {
+            if (rev != null && rev != lastLoadedRevision) {
+                lastLoadedRevision = rev;
+                if (viewModel != null) {
                     viewModel.loadData();
                 }
-            });
+            }
+        });
+    }
+
+    private JournalViewModel getOrCreateJournalViewModel() {
+        if (journalViewModel == null) {
+            journalViewModel = new ViewModelProvider(this).get(JournalViewModel.class);
         }
+        return journalViewModel;
     }
 
     private void applyWidgetsConfig(List<HomeWidgetItem> config) {
@@ -829,7 +858,12 @@ public class HomeView extends Fragment {
             tvQuickSubTitle.setText(R.string.home_action_sub);
         }
 
-        if (remaining == null || remaining <= 0) {
+        if (remaining == null) {
+            tvQuickSubStatus.setText("—");
+            tvQuickSubStatus.setTextColor(secondaryColor);
+            ivQuickSubIcon.setImageResource(R.drawable.icon_subscription);
+            ivQuickSubIcon.setImageTintList(ColorStateList.valueOf(secondaryColor));
+        } else if (remaining <= 0) {
             tvQuickSubStatus.setText(R.string.home_action_sub_none);
             tvQuickSubStatus.setTextColor(secondaryColor);
             ivQuickSubIcon.setImageResource(R.drawable.icon_subscription);
@@ -871,12 +905,14 @@ public class HomeView extends Fragment {
         int curTarget = state.target;
 
         if (pbSaveProgress != null && tvSavedCounter != null) {
-            animatePiggySaveProgress(curProgress, curTarget);
             if (curTarget <= 0) {
+                NumberCountAnimator.setProgressImmediate(pbSaveProgress, 0, 1);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, 0, 0);
             } else if (isGameSwitch) {
+                NumberCountAnimator.setProgressImmediate(pbSaveProgress, curProgress, curTarget);
                 NumberCountAnimator.setImmediateFraction(tvSavedCounter, curProgress, curTarget);
             } else {
+                NumberCountAnimator.animateProgress(pbSaveProgress, curProgress, curTarget);
                 NumberCountAnimator.animateFraction(tvSavedCounter, curProgress, curTarget);
             }
         }
@@ -908,47 +944,6 @@ public class HomeView extends Fragment {
             }
         }
         updateSavingsForecast(state);
-    }
-
-    private void animatePiggySaveProgress(int curProgress, int curTarget) {
-        if (pbSaveProgress == null) return;
-        if (piggyProgressAnimator != null) {
-            piggyProgressAnimator.cancel();
-            piggyProgressAnimator = null;
-        }
-
-        int currentMax = pbSaveProgress.getMax();
-        int startProgress;
-        if (currentMax != PIGGY_PROGRESS_PRECISION) {
-            startProgress = currentMax > 0
-                    ? Math.round(((float) pbSaveProgress.getProgress() / currentMax) * PIGGY_PROGRESS_PRECISION)
-                    : 0;
-            pbSaveProgress.setProgressCompat(0, false);
-            pbSaveProgress.setMax(PIGGY_PROGRESS_PRECISION);
-            pbSaveProgress.setProgressCompat(startProgress, false);
-        } else {
-            startProgress = pbSaveProgress.getProgress();
-        }
-
-        int targetScaled = curTarget > 0
-                ? Math.round(Math.max(0f, Math.min(1f, (float) curProgress / curTarget)) * PIGGY_PROGRESS_PRECISION)
-                : 0;
-
-        if (!pbSaveProgress.isAttachedToWindow() || startProgress == targetScaled) {
-            pbSaveProgress.setProgressCompat(targetScaled, false);
-            return;
-        }
-
-        ValueAnimator animator = ValueAnimator.ofInt(startProgress, targetScaled);
-        animator.setDuration(220L);
-        animator.setInterpolator(new DecelerateInterpolator());
-        animator.addUpdateListener(anim -> {
-            if (pbSaveProgress != null) {
-                pbSaveProgress.setProgressCompat((int) anim.getAnimatedValue(), false);
-            }
-        });
-        piggyProgressAnimator = animator;
-        animator.start();
     }
 
     private void updateSavingsForecast(@Nullable HomeViewModel.HomeSavingsState state) {
@@ -996,11 +991,7 @@ public class HomeView extends Fragment {
         int m = state.maxPity > 0 ? state.maxPity : 90;
         boolean isGuar = state.isGuaranteed;
 
-        if (tvPity5StarCounter.isAttachedToWindow()) {
-            NumberCountAnimator.animateFraction(tvPity5StarCounter, p, m);
-        } else {
-            NumberCountAnimator.setImmediateFraction(tvPity5StarCounter, p, m);
-        }
+        NumberCountAnimator.animateFraction(tvPity5StarCounter, p, m);
         if (pbPityProgress != null) {
             NumberCountAnimator.animateProgress(pbPityProgress, p, m);
         }
@@ -1010,11 +1001,7 @@ public class HomeView extends Fragment {
             NumberCountAnimator.Formatter untilFormatter = p == 0
                     ? val -> getString(R.string.home_pity_until_5star, val) + getString(R.string.home_pity_record_hint)
                     : val -> getString(R.string.home_pity_until_5star, val);
-            if (tvPityUntil5Star.isAttachedToWindow()) {
-                NumberCountAnimator.animate(tvPityUntil5Star, until, untilFormatter);
-            } else {
-                NumberCountAnimator.setImmediate(tvPityUntil5Star, until, untilFormatter);
-            }
+            NumberCountAnimator.animate(tvPityUntil5Star, until, untilFormatter);
         }
 
         if (tvPityGuaranteeBadge != null) {

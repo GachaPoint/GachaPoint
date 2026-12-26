@@ -9,14 +9,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import ru.menshovanton.gachapoint.data.db.entities.SavingsEntity;
 import ru.menshovanton.gachapoint.data.local.Preferences;
+import ru.menshovanton.gachapoint.di.DataRevisionManager;
 import ru.menshovanton.gachapoint.domain.enums.GameType;
 
 public class PiggyBankRepository {
 
+    private final Context context;
     private final DatabaseRepository databaseRepository;
     private final Preferences preferences;
     private final Map<GameType, SavingsEntity> cache = new ConcurrentHashMap<>();
+    private final java.util.List<Runnable> pendingLoadCallbacks = new java.util.ArrayList<>();
     private volatile boolean isLoaded = false;
+    private boolean isLoading = false;
 
     public PiggyBankRepository(@NonNull Context context) {
         this(context, new DatabaseRepository(context), new Preferences(context));
@@ -27,6 +31,7 @@ public class PiggyBankRepository {
     }
 
     public PiggyBankRepository(@NonNull Context context, @NonNull DatabaseRepository databaseRepository, @NonNull Preferences preferences) {
+        this.context = context != null ? context.getApplicationContext() : null;
         this.databaseRepository = databaseRepository;
         this.preferences = preferences;
         initCache();
@@ -41,12 +46,21 @@ public class PiggyBankRepository {
 
     public void resetCache() {
         isLoaded = false;
+        isLoading = false;
+        pendingLoadCallbacks.clear();
         for (GameType game : GameType.values()) {
             cache.put(game, new SavingsEntity(game.getCode(), 0, 0, 0, 0, 0));
         }
     }
 
     public void loadFromDatabase(Runnable onComplete) {
+        if (onComplete != null) {
+            pendingLoadCallbacks.add(onComplete);
+        }
+        if (isLoading) {
+            return;
+        }
+        isLoading = true;
         databaseRepository.getAllSavings(list -> {
             if (list != null) {
                 for (SavingsEntity entity : list) {
@@ -55,7 +69,12 @@ public class PiggyBankRepository {
                 }
             }
             isLoaded = true;
-            if (onComplete != null) onComplete.run();
+            isLoading = false;
+            java.util.List<Runnable> callbacks = new java.util.ArrayList<>(pendingLoadCallbacks);
+            pendingLoadCallbacks.clear();
+            for (Runnable callback : callbacks) {
+                callback.run();
+            }
         });
     }
 
@@ -149,6 +168,7 @@ public class PiggyBankRepository {
         preferences.savePiggyBankAutoSubsRemainder(gameType, safeSubs);
         preferences.savePiggyBankAutoDailiesRemainder(gameType, safeDailies);
         preferences.savePiggyBankAutoRemainder(gameType, (safeSubs + safeDailies) % gameType.getPullCost());
+        DataRevisionManager.getInstance(context).markPiggyBankDirty();
     }
 
     public int getEffectiveRemainderGems(GameType gameType) {

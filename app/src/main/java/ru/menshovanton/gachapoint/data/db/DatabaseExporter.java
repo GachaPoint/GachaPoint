@@ -23,42 +23,45 @@ public final class DatabaseExporter {
             return false;
         }
         AppLogger.i("DatabaseExporter", "Starting database export to: " + targetUri);
-        AppDatabase room = AppDatabase.getInstance(context);
+        final boolean[] success = {false};
+        AppDatabase.runExclusiveDbOperation(() -> {
+            AppDatabase room = AppDatabase.getInstance(context);
 
-        try {
-            checkpoint(room);
-        } catch (Exception e) {
-            AppLogger.e("DatabaseExporter", "Error during WAL checkpoint before export", e);
-            return false;
-        }
-
-        File dbFile = context.getDatabasePath(AppDatabase.DATABASE_NAME);
-        if (!dbFile.exists()) {
-            AppLogger.w("DatabaseExporter", "Database file does not exist: " + dbFile.getAbsolutePath());
-            return false;
-        }
-
-        try (InputStream in  = new FileInputStream(dbFile);
-             OutputStream out = context.getContentResolver().openOutputStream(targetUri)) {
-
-            if (out == null) {
-                AppLogger.e("DatabaseExporter", "Target OutputStream is null for URI: " + targetUri);
-                return false;
+            try {
+                checkpoint(room);
+            } catch (Exception e) {
+                AppLogger.e("DatabaseExporter", "Error during WAL checkpoint before export", e);
+                return;
             }
 
-            byte[] buffer = new byte[8192];
-            int length;
-            while ((length = in.read(buffer)) > 0) {
-                out.write(buffer, 0, length);
+            File dbFile = context.getDatabasePath(AppDatabase.DATABASE_NAME);
+            if (!dbFile.exists()) {
+                AppLogger.w("DatabaseExporter", "Database file does not exist: " + dbFile.getAbsolutePath());
+                return;
             }
-            out.flush();
-            AppLogger.i("DatabaseExporter", "Database exported successfully (" + dbFile.length() + " bytes).");
-            return true;
 
-        } catch (IOException e) {
-            AppLogger.e("DatabaseExporter", "IOException during database export", e);
-            return false;
-        }
+            try (InputStream in = new FileInputStream(dbFile);
+                 OutputStream out = context.getContentResolver().openOutputStream(targetUri)) {
+
+                if (out == null) {
+                    AppLogger.e("DatabaseExporter", "Target OutputStream is null for URI: " + targetUri);
+                    return;
+                }
+
+                byte[] buffer = new byte[8192];
+                int length;
+                while ((length = in.read(buffer)) > 0) {
+                    out.write(buffer, 0, length);
+                }
+                out.flush();
+                AppLogger.i("DatabaseExporter", "Database exported successfully (" + dbFile.length() + " bytes).");
+                success[0] = true;
+
+            } catch (IOException e) {
+                AppLogger.e("DatabaseExporter", "IOException during database export", e);
+            }
+        });
+        return success[0];
     }
 
     private static void checkpoint(RoomDatabase room) throws IOException {

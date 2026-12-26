@@ -24,6 +24,8 @@ import ru.menshovanton.gachapoint.R;
 public class MoreView extends Fragment {
 
     private MoreViewModel viewModel;
+    private boolean isFirstResume = true;
+    private long lastBadgesRevision = -1L;
 
     private View helpButton;
     private View infoButton;
@@ -57,6 +59,7 @@ public class MoreView extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        isFirstResume = true;
         View view = inflater.inflate(R.layout.fragment_more, container, false);
 
         helpButton = view.findViewById(R.id.mcv_item_help);
@@ -109,6 +112,17 @@ public class MoreView extends Fragment {
     }
 
     private void observeViewModel() {
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext())
+                .getMoreBadgesRevisionLiveData()
+                .observe(getViewLifecycleOwner(), rev -> {
+                    if (rev != null && rev != lastBadgesRevision) {
+                        lastBadgesRevision = rev;
+                        if (viewModel != null) {
+                            viewModel.refreshBadges();
+                        }
+                    }
+                });
+
         viewModel.getNavigateToHelpEvent().observe(getViewLifecycleOwner(), unused ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_to_help));
 
@@ -256,9 +270,12 @@ public class MoreView extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (viewModel != null) {
+        long currentRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getMoreBadgesRevision();
+        if (viewModel != null && (isFirstResume || currentRevision != lastBadgesRevision)) {
             viewModel.refreshBadges();
         }
+        lastBadgesRevision = currentRevision;
+        isFirstResume = false;
     }
 
     @Override

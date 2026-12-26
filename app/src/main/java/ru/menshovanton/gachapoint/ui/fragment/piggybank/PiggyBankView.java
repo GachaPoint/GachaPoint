@@ -75,6 +75,8 @@ public class PiggyBankView extends Fragment {
     private TextView tvEmptySavingsDesc;
     private View btnEmptySavingsSetGoal;
     private boolean isFirstLoad = true;
+    private boolean isFirstResume = true;
+    private long lastLoadedRevision = -1L;
 
     private MaterialButtonToggleGroup toggleActionMode;
     private MaterialButton btnModePulls;
@@ -116,6 +118,8 @@ public class PiggyBankView extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         mainActivityView = (MainActivityView) getActivity();
+        isFirstResume = true;
+        lastLoadedRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getPiggyBankRevision();
         View view = inflater.inflate(R.layout.fragment_piggy_bank, container, false);
 
         btnBack = view.findViewById(R.id.btn_back);
@@ -529,10 +533,17 @@ public class PiggyBankView extends Fragment {
     public void onResume() {
         super.onResume();
         updatePillsVisibility();
+        long currentRevision = ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext()).getPiggyBankRevision();
         if (viewModel != null) {
-            viewModel.refreshData();
-            viewModel.syncAndRefresh();
+            if (isFirstResume) {
+                viewModel.syncAndRefresh();
+            } else if (currentRevision != lastLoadedRevision) {
+                viewModel.refreshData();
+                viewModel.syncAndRefresh();
+            }
         }
+        lastLoadedRevision = currentRevision;
+        isFirstResume = false;
     }
 
     @SuppressLint("SetTextI18n")
@@ -551,6 +562,18 @@ public class PiggyBankView extends Fragment {
                 }
             });
         }
+
+        ru.menshovanton.gachapoint.di.DataRevisionManager.getInstance(requireContext())
+                .getPiggyBankRevisionLiveData()
+                .observe(getViewLifecycleOwner(), rev -> {
+                    if (rev != null && rev != lastLoadedRevision) {
+                        lastLoadedRevision = rev;
+                        if (viewModel != null) {
+                            viewModel.refreshData();
+                            viewModel.syncAndRefresh();
+                        }
+                    }
+                });
 
         viewModel.getStateLiveData().observe(getViewLifecycleOwner(), state -> {
             if (state == null) return;

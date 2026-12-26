@@ -6,6 +6,6 @@
         android:angle="135"
         android:startColor="#16FFB300"
         android:centerColor="#06FFD54F"
-        android:endColor="#00000000"
+        android:endColor="@color/card_bg"
         android:type="linear" />
 </shape>
